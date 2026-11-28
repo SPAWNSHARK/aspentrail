@@ -89,13 +89,18 @@
   function placeEye(at, yaw) { var cam = document.getElementById('cam'), rig = document.getElementById('player'); cam.object3D.position.set(at.x, 1.6, at.z); rig.object3D.position.y = at.y - 1.6;
     var lc = cam.components['look-controls']; if (lc && yaw != null) { lc.yawObject.rotation.y = yaw; lc.pitchObject.rotation.x = -0.05; } }
   function shell(show) { var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return; S.traverse(function (o) { if (/^Exterior_Shell|^Gear_/.test(o.name) && o.parent && !/^Exterior_Shell|^Gear_/.test(o.parent.name)) o.visible = show; }); }
+  function chip(on) { var c = document.getElementById('kr-chip');
+    if (!on) { if (c) c.remove(); return; } if (c) return; c = document.createElement('button'); c.id = 'kr-chip'; c.textContent = 'CABIN MENU';
+    c.style.cssText = 'position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:58;padding:10px 16px;border-radius:999px;border:1px solid rgba(160,220,255,.5);background:rgba(8,14,28,.82);color:#cfeaff;font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:2px';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (n) { c.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+    c.addEventListener('click', function (e) { e.stopPropagation(); cabinMenu(); }); document.body.appendChild(c); }
   function board(on) {
     if (on && !JOBS.aboard && !JOBS.hatchDone) { return cabinRuntime(function (C) { if (!C) { JOBS.hatchDone = true; return board(true); }
       L() && L().toast('Boarding hatch opening…'); C.set('Boarding_Hatch', true).then(function () { JOBS.hatchDone = true; board(true); setTimeout(function () { C.set('Boarding_Hatch', false).catch(function () {}); }, 1500); }).catch(function () { JOBS.hatchDone = true; board(true); }); }); }
     var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return; JOBS.aboard = on; window.WAYFARER.frozen = on;
-    if (on) { shell(false); var sp = S.getObjectByName('Cabin_Spawn') || S.getObjectByName('Pilot_Anchor') || S, p = wpos(sp); placeEye(new THREE.Vector3(p.x, p.y + (sp === S ? 1.2 : 1.55), p.z), 0);
-      L() && L().toast('Aboard the Firefly — look around. Tap the cabin for the pilot’s seat or to step out.'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.4); JOBS.menuT = setTimeout(cabinMenu, 1400); }
-    else { JOBS.hatchDone = false; shell(true); document.getElementById('player').object3D.position.y = 0; placeEye(new THREE.Vector3(5.5, 1.6, -33), Math.atan2(5.5, 5)); }
+    if (on) { shell(false); var sp = S.getObjectByName('Cabin_Spawn') || S.getObjectByName('Pilot_Anchor') || S, p = wpos(sp); placeEye(new THREE.Vector3(p.x, p.y + (sp === S ? 1.0 : 1.2), p.z), 0);
+      L() && L().toast('Aboard the Firefly — look around. Tap the cabin for the pilot’s seat or to step out.'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.4); chip(true); }
+    else { chip(false); JOBS.hatchDone = false; shell(true); document.getElementById('player').object3D.position.y = 0; placeEye(new THREE.Vector3(5.5, 1.6, -33), Math.atan2(5.5, 5)); }
   }
   // FIREFLY v1.1 CABIN (crew/firefly-cabin.mjs = the pack's cabin_runtime.mjs): six live displays fed from real game state, and the
   // animated lockers / quarantine door / work tray / mission display / boarding hatch. allowBoarding = docked in the hangar (pressurised).
@@ -125,7 +130,7 @@
 
   // the hangar launch: the lower bow jaw swings open (kit Jaw_Open), the Firefly rides the dock down and away, then Flight Mode
   function launch() {
-    clearTimeout(JOBS.menuT); closeP(); var J = JOBS.models.jaw, S = JOBS.models.ship; if (!J || !S) { location.href = 'minigame.html?ship=firefly'; return; }
+    clearTimeout(JOBS.menuT); chip(false); closeP(); var J = JOBS.models.jaw, S = JOBS.models.ship; if (!J || !S) { location.href = 'minigame.html?ship=firefly'; return; }
     window.WAYFARER.frozen = true; if (window.WF_SOUND) WF_SOUND.alarm && WF_SOUND.alarm(); speak('Hangar control. Bow doors opening. Good hunting, Captain.');
     var mix = new THREE.AnimationMixer(J.scene), clip = THREE.AnimationClip.findByName(J.animations, 'Jaw_Open'); if (clip) { var a = mix.clipAction(clip); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play(); }
     var gear = S.animations && THREE.AnimationClip.findByName(S.animations, 'Landing_Gear_Retract'), smix = new THREE.AnimationMixer(S.scene); if (gear) { var g = smix.clipAction(gear); g.setLoop(THREE.LoopOnce); g.clampWhenFinished = true; g.play(); }
@@ -232,7 +237,7 @@
     var tex = new THREE.TextureLoader().load('images/planets/auralis.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
     var pl = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.MeshBasicMaterial({ map: tex, fog: false })); pl.position.set(-70, 25, -230); pl.name = 'HangarPlanet'; sc.object3D.add(pl);
   }
-  window.WF_ROOMJOBS = { jobs: JOBS, actions: ACTIONS, launch: launch, panel: panel };
+  window.WF_ROOMJOBS = { jobs: JOBS, actions: ACTIONS, launch: launch, panel: panel, board: board };
   AFRAME.registerComponent('wf-kitroom', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
     build: function (sc) {
