@@ -274,11 +274,110 @@
     var m = new THREE.Mesh(g, mat); m.name = name || 'wall'; if (/^(ShaftArc|ShaftFront|Part)/.test(m.name)) m.userData.v8Skip = true; root.add(m); return m;
   }
   function arcPts(r, d0, d1, step, cx, cz) { var p = [], n = Math.max(2, Math.ceil(Math.abs(d1 - d0) / step)), k; for (k = 0; k <= n; k++) { var a = (d0 + (d1 - d0) * k / n) * Math.PI / 180; p.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); } return p; }
+
+  // ── Nov 28: windows in the shaft wall + facade round the Core door ───────────────────────────────────────────────
+
+  // Gothic pointed-arch stained-glass window (Nov 28, user ref: church stairwell window): backlit leaded glass in stone tracery, drawn once and shared
+  function gothicGlassTex() {
+    var W = 256, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), i, k;
+    x.fillStyle = '#4a443d'; x.fillRect(0, 0, W, H);                                                          // stone spandrels
+    function arch(x0, x1, yb, ys, ya) { x.beginPath(); x.moveTo(x0, yb); x.lineTo(x0, ys); x.quadraticCurveTo(x0, (ys + ya) / 2 + 6, (x0 + x1) / 2, ya); x.quadraticCurveTo(x1, (ys + ya) / 2 + 6, x1, ys); x.lineTo(x1, yb); x.closePath(); }
+    function glass(x0, x1, yb, ys, ya, hue) {
+      x.save(); arch(x0, x1, yb, ys, ya); x.clip();
+      var g = x.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, 'hsl(' + hue + ',55%,62%)'); g.addColorStop(0.5, 'hsl(' + (hue + 25) + ',60%,48%)'); g.addColorStop(1, 'hsl(' + (hue - 20) + ',55%,70%)'); x.fillStyle = g; x.fillRect(x0, ya, x1 - x0, yb - ya);
+      x.fillStyle = 'rgba(255,240,200,0.45)'; x.beginPath(); x.ellipse((x0 + x1) / 2, (ya + yb) / 2 + 30, (x1 - x0) * 0.4, (yb - ya) * 0.12, 0, 0, 7); x.fill();   // pale clear panes behind the motif
+      x.strokeStyle = '#141414'; x.lineWidth = 3;
+      var cx = (x0 + x1) / 2;
+      for (k = 0; k < 4; k++) { var yy = yb - 40 - k * 62, sw = (x1 - x0) * (0.38 - k * 0.04);                         // fleur-de-lis style leaves stacked up the lancet
+        [-1, 1].forEach(function (sd) { x.fillStyle = k % 2 ? 'rgba(70,170,90,0.9)' : 'rgba(40,150,110,0.9)'; x.beginPath(); x.moveTo(cx, yy); x.bezierCurveTo(cx + sd * sw * 1.5, yy - 10, cx + sd * sw * 1.3, yy - 52, cx + sd * 2, yy - 56); x.closePath(); x.fill(); x.stroke(); });
+        x.beginPath(); x.moveTo(cx, yy + 14); x.lineTo(cx, yy - 56); x.stroke(); }
+      for (i = 0; i < 10; i++) { x.beginPath(); x.moveTo(x0, yb - i * 52); x.lineTo(x1, yb - i * 52 + (i % 2 ? 18 : -18)); x.stroke(); }          // lead cames
+      x.restore();
+    }
+    glass(28, 122, 504, 250, 150, 95); glass(134, 228, 504, 250, 150, 150);                                    // two lancets
+    x.save(); x.beginPath(); x.arc(128, 98, 58, 0, 7); x.clip();                                                // rose: quatrefoil of four coloured petals
+    [[128, 60, 40], [128, 136, 140], [90, 98, 110], [166, 98, 70]].forEach(function (p) { var g2 = x.createRadialGradient(p[0], p[1], 2, p[0], p[1], 40); g2.addColorStop(0, 'hsl(' + p[2] + ',70%,75%)'); g2.addColorStop(1, 'hsl(' + (p[2] + 30) + ',55%,40%)'); x.fillStyle = g2; x.beginPath(); x.arc(p[0], p[1], 34, 0, 7); x.fill(); x.strokeStyle = '#141414'; x.lineWidth = 3; x.stroke(); });
+    x.restore();
+    x.strokeStyle = '#6f675c'; x.lineWidth = 9; x.beginPath(); x.arc(128, 98, 58, 0, 7); x.stroke(); x.lineWidth = 8; x.beginPath(); x.moveTo(128, 250); x.lineTo(128, 512); x.stroke();   // stone tracery
+    x.lineWidth = 6; x.strokeStyle = '#6f675c'; arch(28, 122, 504, 250, 150); x.stroke(); arch(134, 228, 504, 250, 150); x.stroke();
+    x.lineWidth = 12; x.strokeStyle = '#7a7266'; arch(6, 250, 520, 250, 8); x.stroke();                           // outer pointed arch frame
+    var t = new THREE.CanvasTexture(cv); t.anisotropy = 2; return t;
+  }
+  function stainedPane(root, a1, a2, y0, y1, tex) {
+    var n = 8, pos = [], uv = [], idx = [], k, r = SH_R - 0.03;
+    for (k = 0; k <= n; k++) { var a = (a1 + (a2 - a1) * k / n) * Math.PI / 180, u = k / n; pos.push(r * Math.cos(a), y0, 36 + r * Math.sin(a), r * Math.cos(a), y1, 36 + r * Math.sin(a)); uv.push(u, 0, u, 1); if (k) { var v = (k - 1) * 2; idx.push(v, v + 2, v + 3, v, v + 3, v + 1); } }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, color: 0x8c8c8c, side: THREE.DoubleSide, fog: false })); m.name = 'ShaftArcGlass'; m.userData.v8Skip = true; root.add(m);
+    var lp = new THREE.PointLight(0x9fe6b8, 0.5, 7, 1.5); lp.position.set((r - 2.2) * Math.cos((a1 + a2) / 360 * Math.PI), (y0 + y1) / 2, 36 + (r - 2.2) * Math.sin((a1 + a2) / 360 * Math.PI)); root.add(lp);   // coloured spill into the foyer
+  }
+  function buildShaftWindows(root, mat, a0) {
+    var WA = [64, 77, 90, 103, 116], HW = 5.2, WY0 = LOW + 1.0, WY1 = 2.7, k;                        // window centres (deg, arcPts system: 90 = straight behind the foyer), half-width deg, glass y range
+    var cur = a0, end = 180 - a0, tex = gothicGlassTex();
+    var fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 });
+    var lm = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, fog: false });
+    WA.forEach(function (c) {
+      var a1 = c - HW, a2 = c + HW;
+      polyWall(root, mat, arcPts(SH_R, cur, a1, 2, 0, 36), LOW, SH_TOP, 9, 'ShaftArc');              // solid wall up to the window
+      polyWall(root, mat, arcPts(SH_R, a1, a2, 2, 0, 36), LOW, WY0, 2, 'ShaftArc');                   // sill wall
+      polyWall(root, mat, arcPts(SH_R, a1, a2, 2, 0, 36), WY1, SH_TOP, 3, 'ShaftArc');                // wall over the window
+      stainedPane(root, a1, a2, WY0, WY1, tex);
+      [a1, a2].forEach(function (a) { var r = a * Math.PI / 180, p = new THREE.Mesh(new THREE.BoxGeometry(0.16, WY1 - WY0 + 0.3, 0.22), fm); p.position.set((SH_R - 0.08) * Math.cos(r), (WY0 + WY1) / 2, 36 + (SH_R - 0.08) * Math.sin(r)); p.rotation.y = -(r - Math.PI / 2) * -1 + Math.PI; p.rotation.y = Math.PI / 2 - r; p.userData.v8Skip = true; root.add(p); });
+      var chord = 2 * SH_R * Math.sin(HW * Math.PI / 180), mid = c * Math.PI / 180;
+      [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.05, a1, a2, 2, 0, 36), y - 0.06, y + 0.06, 1, 'ShaftWinRail').userData.v8Skip = true; });
+      polyWall(root, lm, arcPts(SH_R - 0.07, a1, a2, 2, 0, 36), WY1 - 0.2, WY1 - 0.14, 1, 'ShaftWinLight').userData.v8Skip = true;   // pale light line under the head
+    });
+    polyWall(root, mat, arcPts(SH_R, cur = WA[WA.length - 1] + HW, end, 2, 0, 36), LOW, SH_TOP, 9, 'ShaftArc');
+  }
+  function buildCoreFacade(root) {
+    var CZ = 36, R0 = 9.4, R1 = 9.74, TH0 = 0.135, TH1 = 0.40, H = SH_TOP - LOW, k, side;
+    var cv = document.createElement('canvas'); cv.width = cv.height = 256; var x = cv.getContext('2d'), i;
+    x.fillStyle = '#2b3138'; x.fillRect(0, 0, 256, 256);
+    for (i = 0; i < 700; i++) { x.fillStyle = 'rgba(' + (i % 2 ? '255,255,255' : '0,0,0') + ',0.035)'; x.fillRect(0, Math.random() * 256, 256, 1); }
+    x.strokeStyle = '#161a1f'; x.lineWidth = 4; x.strokeRect(2, 2, 252, 252); x.strokeStyle = 'rgba(160,200,225,0.18)'; x.lineWidth = 1.5; x.strokeRect(9, 9, 238, 238);
+    x.fillStyle = '#10151a'; [[18, 18], [238, 18], [18, 238], [238, 238]].forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], 3, 0, 7); x.fill(); });
+    var base = new THREE.CanvasTexture(cv); base.wrapS = base.wrapT = THREE.RepeatWrapping;
+    function pm(w) { var t = base.clone(); t.needsUpdate = true; t.repeat.set(w / 2.2, H / 2.2); return new THREE.MeshStandardMaterial({ map: t, color: 0xc4ccd4, roughness: 0.55, metalness: 0.45, envMapIntensity: 0.25, side: THREE.DoubleSide }); }
+    var steel = new THREE.MeshStandardMaterial({ color: 0x59626b, roughness: 0.4, metalness: 0.75, envMapIntensity: 0.3 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.8, metalness: 0.2, side: THREE.DoubleSide });
+    var glow = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, fog: false }), teal = new THREE.MeshBasicMaterial({ color: 0x3fe0c8, fog: false });
+    function put(m, name) { m.name = name; m.userData.v8Skip = true; root.add(m); return m; }
+    function polar(r, th, y) { return [r * Math.sin(th), y, CZ + r * Math.cos(th)]; }
+    function cyl(a, b, r, y0, y1, mat, name) { var g = new THREE.CylinderGeometry(r, r, y1 - y0, Math.max(4, Math.ceil((b - a) / 0.04)), Math.max(1, Math.round((y1 - y0) / 1.5)), true, a, b - a), m = new THREE.Mesh(g, mat); m.position.set(0, (y0 + y1) / 2, CZ); return put(m, name); }
+    function box(w, h, d, r, th, y, mat, name) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), p = polar(r, th, y); m.position.set(p[0], p[1], p[2]); m.rotation.y = th; return put(m, name); }
+    var OPEN = LOW + 3.05;                                                                           // top of the doorway opening
+    [-1, 1].forEach(function (sd) {
+      var a = sd > 0 ? TH0 : -TH1, b = sd > 0 ? TH1 : -TH0, w = (TH1 - TH0) * R1;
+      cyl(a, b, R1, LOW, SH_TOP, pm(w), 'CoreWallFacade');                                          // full-height front panel either side of the door
+      box(0.34, H, 0.5, R1 + 0.06, sd * (TH1 + 0.012), LOW + H / 2, steel, 'CoreWallPilaster');   // outer pilaster
+      box(0.05, H - 0.4, 0.06, R1 + 0.33, sd * (TH1 + 0.012), LOW + H / 2, glow, 'CoreFacadeLight'); // its pale light line
+      box(0.3, OPEN - LOW + 0.2, 0.62, R1 + 0.1, sd * (TH0 - 0.004), (LOW + OPEN) / 2, steel, 'CoreWallJamb');   // door-side pilaster (the surround)
+      box(0.05, OPEN - LOW - 0.1, 0.06, R1 + 0.42, sd * (TH0 + 0.005), (LOW + OPEN) / 2, teal, 'CoreFacadeLight');
+      box(2 * 0.14, 3.4, 0.05, (R0 + R1) / 2, sd * 0.001 + sd * (TH0 - 0.02), LOW + 1.5, dark, 'CoreFacadeReveal').visible = false;
+    });
+    cyl(-TH0, TH0, R1, OPEN, SH_TOP, pm(2 * TH0 * R1), 'CoreWallFacade');                          // panel over the door
+    cyl(-TH0, TH0, R0 + 0.04, LOW, OPEN, dark, 'CoreFacadeSoffit').visible = false;
+    box(3.7, 0.3, 0.8, R1 + 0.12, 0, OPEN + 0.15, steel, 'CoreWallHeader');                          // projecting header over the doorway
+    box(3.4, 0.05, 0.06, R1 + 0.52, 0, OPEN - 0.02, teal, 'CoreFacadeLight');
+    // soffit + reveal jambs (inside the opening, between the Core wall and the facade skin)
+    box(2.8, 0.1, R1 - R0, (R0 + R1) / 2, 0, OPEN - 0.05, dark, 'CoreFacadeSoffit');
+    [-1, 1].forEach(function (sd) { box(0.1, OPEN - LOW, R1 - R0, (R0 + R1) / 2, sd * 0.136, (LOW + OPEN) / 2, dark, 'CoreFacadeReveal'); });
+    // emblem: glowing ring + core dot above the header, flanked by two light bars
+    (function () {
+      var p = polar(R1 + 0.03, 0, LOW + 5.1), ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 48), teal), dot = new THREE.Mesh(new THREE.CircleGeometry(0.28, 32), teal), r2 = new THREE.Mesh(new THREE.RingGeometry(0.9, 0.93, 48), glow);
+      [ring, dot, r2].forEach(function (m) { m.position.set(p[0], p[1], p[2]); put(m, 'CoreFacadeEmblem'); });
+      [-1, 1].forEach(function (sd) { box(1.5, 0.05, 0.05, R1 + 0.04, sd * 0.19, LOW + 5.1, glow, 'CoreFacadeLight'); });
+    })();
+    // horizontal light bands across both panels
+    [LOW + 6.3, LOW + 7.6].forEach(function (y) { [-1, 1].forEach(function (sd) { var a = sd > 0 ? TH0 + 0.02 : -TH1 + 0.02, b = sd > 0 ? TH1 - 0.02 : -TH0 - 0.02; cyl(a, b, R1 + 0.02, y, y + 0.05, glow, 'CoreFacadeLight'); }); });
+    // a warm-white spot on the facade so the foyer reads lit
+    var pl = new THREE.PointLight(0xd8e8ff, 1.0, 9, 1.5); pl.position.set(0, LOW + 3.6, CZ + R1 + 2.2); root.add(pl);
+  }
   function buildStairShaft(root) {
     var mat = M.steel.clone(); mat.side = THREE.DoubleSide; mat.color.set(0x24272b); mat.roughness = 0.7; mat.envMapIntensity = 0.3; root.userData.shaftMat = mat;
     var a0 = Math.asin(-(36 - MOUTH) / SH_R) * 180 / Math.PI;                 // where r 16 crosses z 25.8  (≈ −40.8°)
     var xE = SH_R * Math.cos(a0 * Math.PI / 180);
-    polyWall(root, mat, arcPts(SH_R, a0, 180 - a0, 2, 0, 36), LOW, SH_TOP, 9, 'ShaftArc');               // round outer wall, through +z
+    buildShaftWindows(root, mat, a0);   /* Nov 28 (user: 'behind me shouldn't there be windows'): five tall slot windows onto space in the curved wall behind the foyer */
+    buildCoreFacade(root);              /* Nov 28 (user: 'add a front-facing cover around the door'): framed facade on the Core wall at the stair foot */
     polyWall(root, mat, [[xE, MOUTH], [2.62, MOUTH]], LOW, SH_TOP, 9, 'ShaftFrontE');                     // flat front either side of the hall mouth
     polyWall(root, mat, [[-xE, MOUTH], [-2.62, MOUTH]], LOW, SH_TOP, 9, 'ShaftFrontW');
     // Nov 27 (user sketch: stairs live inside a CLOSED tower round the core): roof over the whole shaft, hole = the Library wall r 10.2
