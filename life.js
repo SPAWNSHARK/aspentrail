@@ -122,7 +122,7 @@
     '#wf-log.bp svg.map{flex:1 1 auto;min-height:0;height:100%;max-height:none;width:100%}#wf-log.bp .go{flex:none}#wf-log.bp .mr .opt-t{flex:0 0 44px}' +
     '#wf-log.bp .go{display:none;align-items:center;gap:6px;margin:6px 0 2px}#wf-log.bp .go span{flex:1;color:#ffd27a;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.8px}#wf-log.bp .go button{padding:7px 14px;border-radius:3px;border:1px solid rgba(255,210,122,.5);background:rgba(255,210,122,.06);color:#ffd27a;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:1.2px}#wf-log.bp .go button.on{background:rgba(255,210,122,.25);color:#fff;border-color:#ffd27a}' +
     '#wf-log.bp .mr button.on{background:rgba(127,227,255,.2);border-color:#7fe3ff;color:#fff}' +
-    '#wf-log.bp .hd b{color:#f2f8ff;text-shadow:none}#wf-log.bp .hd span{color:#d6e6fa;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:1.2px}#wf-log.bp .x{color:#f2f8ff}' +
+    '#wf-log.bp .hd b{color:#f2f8ff;text-shadow:none}#wf-log.bp .hd span{color:#d6e6fa;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:1.2px}#wf-log.bp .x{color:#f2f8ff}#wf-log.bp .x.mapx{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:54px;height:54px;padding:0;border-radius:50%;border:1px solid rgba(127,227,255,.55);background:rgba(10,20,36,.92);font-size:22px;line-height:1;z-index:5}' +
     '#wf-log.bp p.sub{color:#d6e6fa;font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.4px}' +
     '#wf-log.bp svg.map{background:#0a1424;border:1px solid rgba(127,227,255,.4);border-radius:2px;box-shadow:none;max-height:calc(100vh - 250px)}' +
     '#wf-log.bp svg.map .rm:hover path,#wf-log.bp svg.map .rm:hover rect,#wf-log.bp svg.map .rm:hover circle,#wf-log.bp svg.map .rm:hover polygon,#wf-log.bp svg.map .rm:hover ellipse{fill:rgba(255,255,255,.14)}' +
@@ -145,7 +145,7 @@
     var c = credits(), rk = window.WF_MISSIONS ? WF_MISSIONS.rank(c).name : '';
     box.innerHTML = '';
     var isMap = tab === 'map'; box.classList.toggle('bp', isMap); if (box.style.display !== 'none') box.style.display = isMap ? 'flex' : 'block';
-    var hd = el('div', 'hd', isMap ? '<b>DECK MAP</b><span>SS WAYFARER · NCC-WF01</span>' : '<b>SHIP LOG</b><span>' + c + ' cr' + (rk ? ' · ' + rk : '') + '</span>'), x = el('button', 'x', '✕'); x.onclick = close; hd.appendChild(x); box.appendChild(hd);
+    var hd = el('div', 'hd', isMap ? '<b>DECK MAP</b><span>SS WAYFARER · NCC-WF01</span>' : '<b>SHIP LOG</b><span>' + c + ' cr' + (rk ? ' · ' + rk : '') + '</span>'), x = el('button', 'x', '✕'); x.onclick = close; if (isMap) { x.className = 'x mapx'; box.appendChild(x); } else hd.appendChild(x); box.appendChild(hd);
     var T = [['goals', 'GOALS'], ['cargo', 'CARGO'], ['disc', 'SCIENCE']].concat(EXTRA.map(function (x) { return [x.id, x.label]; }));
     if (!isMap) { var tabs = el('div', 'tabs'); tabs.style.gridTemplateColumns = 'repeat(' + T.length + ',1fr)';
     T.forEach(function (q) { var b = el('button', tab === q[0] ? 'on' : '', q[1]); b.onclick = function () { tab = q[0]; render(); }; tabs.appendChild(b); }); box.appendChild(tabs); }
@@ -410,8 +410,6 @@
       var m = P.apply(null, WF_SPEC.pt(sx, st.rc, (st.t0 + st.t1) / 2)), t = add('text', { x: m[0], y: m[1], 'text-anchor': 'middle', fill: '#ffd27a', 'font-size': 6.2, 'font-family': FONT, 'letter-spacing': 1, 'pointer-events': 'none' }); t.textContent = lower ? 'UP' : 'DOWN'; });
     if (eng) { for (z = -50; z <= 50; z += 10) { var gz = P(0, z), tk = add('text', { x: 66, y: gz[1] + 2, fill: 'rgba(207,238,255,.45)', 'font-size': 6, 'font-family': FONT }); tk.textContent = (z > 0 ? '+' : '') + z + ' m'; add('path', { d: 'M62 ' + gz[1] + 'H68', stroke: 'rgba(207,238,255,.4)', 'stroke-width': .6 }); } }
     // title block + compass + scale
-    var tb = add('rect', { x: 372, y: 892, width: 164, height: 38, fill: 'rgba(10,20,36,.9)', stroke: 'rgba(127,227,255,.5)', 'stroke-width': .8 });
-    [['SS WAYFARER', 'font-weight:700', 902], [lower ? 'LOWER DECK · y −5.95' : 'UPPER DECK · y 0.00', '', 913], ['1:125 · layout.json ship coords', '', 924]].forEach(function (q) { var t = add('text', { x: 378, y: q[2], fill: C_TXT, 'font-size': 7, 'font-family': FONT, 'letter-spacing': .8 }); t.textContent = q[0]; });
     add('circle', { cx: 84, cy: 100, r: 16, fill: 'none', stroke: 'rgba(207,238,255,.6)', 'stroke-width': .8 }); add('path', { d: 'M84 86 L89 106 L84 102 L79 106 Z', fill: C_TXT }); var nt = add('text', { x: 84, y: 82, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT }); nt.textContent = 'BOW';
     add('path', { d: 'M62 920H142M62 916V924M102 917V923M142 916V924', stroke: 'rgba(160,220,255,.8)', 'stroke-width': 1, fill: 'none' }); var sc = add('text', { x: 102, y: 934, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 6.5, 'font-family': FONT }); sc.textContent = '10 m';
     var rt = add('g', { 'pointer-events': 'none' }), live = add('g', { 'pointer-events': 'none' }), goBar = el('div', 'go', ''), dest = mapDest;
