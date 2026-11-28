@@ -91,7 +91,7 @@
   function shell(show) { var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return; S.traverse(function (o) { if (/^Exterior_Shell|^Gear_/.test(o.name) && o.parent && !/^Exterior_Shell|^Gear_/.test(o.parent.name)) o.visible = show; }); }
   function chip(on) { var c = document.getElementById('kr-chip');
     if (!on) { if (c) c.remove(); return; } if (c) return; c = document.createElement('button'); c.id = 'kr-chip'; c.textContent = 'CABIN MENU';
-    c.style.cssText = 'position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:58;padding:10px 16px;border-radius:999px;border:1px solid rgba(160,220,255,.5);background:rgba(8,14,28,.82);color:#cfeaff;font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:2px';
+    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:58;padding:10px 16px;border-radius:999px;border:1px solid rgba(160,220,255,.5);background:rgba(8,14,28,.82);color:#cfeaff;font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:2px';
     ['pointerdown', 'touchstart', 'mousedown'].forEach(function (n) { c.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
     c.addEventListener('click', function (e) { e.stopPropagation(); cabinMenu(); }); document.body.appendChild(c); }
   // BOARDING WALK-IN (user, Nov 28): the camera stands outside the aft hatch, the hatch opens (Boarding_Hatch_Open), you walk up the ramp
