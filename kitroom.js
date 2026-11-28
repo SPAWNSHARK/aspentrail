@@ -97,7 +97,7 @@
   // BOARDING WALK-IN (user, Nov 28): the camera stands outside the aft hatch, the hatch opens (Boarding_Hatch_Open), you walk up the ramp
   // and in (camera glide, step-up, bob), the hatch closes behind you, then you WALK the cabin aisle freely (bounds polygon); walking back
   // out through the hatch steps you out. The cabin menu is the CABIN MENU chip / tapping the ship.
-  var CAB = [[-0.95, -39.3], [0.95, -39.3], [0.95, -32.45], [-0.95, -32.45]], FLOOR_IN = 0.86, EYE_IN = 1.2;
+  var CAB = [[-0.95, -39.3], [0.95, -39.3], [0.95, -32.45], [-0.95, -32.45]], FLOOR_IN = 1.22, EYE_IN = 1.2;
   function board(on) {
     var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return;
     if (on && !JOBS.aboard && !JOBS.walkIn) {
@@ -191,7 +191,7 @@
       var n = 1500, pos = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var u = Math.random() * 2 - 1, th = Math.random() * 6.283, q = Math.sqrt(1 - u * u); pos.set([q * Math.cos(th) * 400, Math.abs(u) * 400 - 20, -Math.abs(q * Math.sin(th)) * 400 - 40], i * 3);   /* Nov 28: stars only out beyond the open bow, not all round the bay */ }
       var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sc.object3D.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdfe8ff, size: 1.4, sizeAttenuation: false, fog: false })));
     } var ringG = new THREE.RingGeometry(0.42, 0.5, 40), self = this;
-    if (ID === 'firefly' && this.models.ship) { var anc = this.models.jaw && this.models.jaw.scene.getObjectByName('Firefly_Docking_Anchor'); if (anc) anc.add(this.models.ship.scene); this.models.ship.scene.traverse(function (o) { if (o.isMesh) self.meshes.push(o); }); }
+    if (ID === 'firefly' && this.models.ship) { var anc = this.models.jaw && this.models.jaw.scene.getObjectByName('Firefly_Docking_Anchor'); if (anc) anc.add(this.models.ship.scene); this.models.ship.scene.scale.y = 1.3; /* Nov 28: taller cruiser = 1.3 m headroom for the avatar (user) */ this.models.ship.scene.traverse(function (o) { if (o.isMesh) self.meshes.push(o); }); }
     if (ID === 'firefly' && this.models.ship) { var sp0 = this.models.ship.scene, bb0 = new THREE.Box3().setFromObject(sp0), c0 = bb0.getCenter(new THREE.Vector3()), r0 = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.75, 60), new THREE.MeshBasicMaterial({ color: 0x6fd0ff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
       r0.rotation.x = -Math.PI / 2; sc.object3D.add(r0); r0.position.set(c0.x, 0.03, c0.z + 2); this.spots.push({ A: ACTIONS.firefly[0], m: sp0, c: c0, ring: r0 }); }
     (ACTIONS[ID] || []).forEach(function (A) {
@@ -231,7 +231,7 @@
     var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
   function buildHangar(root, sc) {
-    var X = 13.2, Z0 = -22.8, Z1 = -46.5, H = 3.3, L = Z0 - Z1, g = new THREE.Group(); g.name = 'HangarEnclosure'; sc.object3D.add(g);   /* world coords: root is shifted by -fy */
+    var X = 13.2, Z0 = -22.8, Z1 = -46.5, H = 4.6, L = Z0 - Z1, g = new THREE.Group(); g.name = 'HangarEnclosure'; sc.object3D.add(g);   /* world coords: root is shifted by -fy */
     var tw = panelTex('#3b434c', '#1b2026'); tw.repeat.set(8, 1);
     var wallM = new THREE.MeshStandardMaterial({ map: tw, roughness: 0.75, metalness: 0.35, side: THREE.DoubleSide }); wallM.userData = { v8Skip: true };
     var tc = panelTex('#3d464f', '#171c21'); tc.repeat.set(10, 8);
