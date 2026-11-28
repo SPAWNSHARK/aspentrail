@@ -244,7 +244,8 @@
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
         var w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z;
-        if (bb.max.y < 0.45 || bb.min.y > 1.4 || w * d > 12 || w > 7 || d > 7 || w * d < 0.0004) return;
+        var fb = (window.WAYFARER && window.WAYFARER.scanBase) || 0;
+        if (bb.max.y < fb + 0.45 || bb.min.y > fb + 1.4 || w * d > 12 || w > 7 || d > 7 || w * d < 0.0004) return;
         if (skip(o)) return;
         out.push([bb.min.x, bb.min.z, bb.max.x, bb.max.z]);
       });

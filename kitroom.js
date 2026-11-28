@@ -98,6 +98,21 @@
   // and in (camera glide, step-up, bob), the hatch closes behind you, then you WALK the cabin aisle freely (bounds polygon); walking back
   // out through the hatch steps you out. The cabin menu is the CABIN MENU chip / tapping the ship.
   var CAB = [[-0.95, -39.3], [0.95, -39.3], [0.95, -32.45], [-0.95, -32.45]], FLOOR_IN = 1.22, EYE_IN = 1.2;
+  // Cabin mode (user, Nov 28: no ceiling + can't walk): the exterior shell is hidden aboard, so a graphite ceiling plate with light panels closes the
+  // cabin at the 1.3x interior height, and mobile.js collision is rescanned relative to the cabin floor (scanBase) with the shell hidden.
+  function cabinMode(on) {
+    var sc = document.querySelector('a-scene').object3D, g = sc.getObjectByName('CabinCeiling');
+    if (g) { g.parent.remove(g); }
+    window.WAYFARER.scanBase = on ? FLOOR_IN : 0;
+  if (on) { var bx = new THREE.Box3(); sc.updateMatrixWorld(true); sc.traverse(function (o) { if (!o.isMesh || !o.geometry) return; for (var q = o, ok = false; q; q = q.parent) if (q.name === 'Firefly_Single_Room_Interior') ok = true; if (!ok) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bx.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (bx.max.x - bx.min.x > 1.8 || bx.max.z - bx.min.z > 2.5) o.userData.noCollide = true; }); }
+    if (on) { g = new THREE.Group(); g.name = 'CabinCeiling'; var CY = 3.36, zc = (CAB[0][1] + CAB[2][1]) / 2, L = Math.abs(CAB[0][1] - CAB[2][1]) + 0.4;
+      var pm = new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.7, metalness: 0.4 }); pm.userData = { v8Skip: true };
+      var pl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, L), pm); pl.position.set(0, CY + 0.04, zc); pl.userData.noCollide = true; g.add(pl);
+      var lm = new THREE.MeshBasicMaterial({ color: 0xdff0ff, fog: false });
+      for (var z = CAB[0][1] + 0.7; z < CAB[2][1]; z += 1.7) { var ls = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.03, 0.5), lm); ls.position.set(0, CY - 0.005, z); ls.userData.noCollide = true; g.add(ls); }
+      sc.add(g); }
+    setTimeout(function () { var c = document.querySelector('[wayfarer-mobile]'); if (c && c.components['wayfarer-mobile']) c.components['wayfarer-mobile'].scanSolids(); }, 300);
+  }
   function board(on) {
     var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return;
     if (on && !JOBS.aboard && !JOBS.walkIn) {
@@ -107,7 +122,7 @@
         if (!C) return go(); L() && L().toast('Boarding hatch opening…'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.5);
         C.set('Boarding_Hatch', true).then(go).catch(go); }); }
     if (on) return;
-    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.frozen = false; window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
+    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.frozen = false; cabinMode(false); window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
     placeEye(new THREE.Vector3(0, 1.6, -31.0), Math.PI);
   }
   function boardTick(dt) {
@@ -115,7 +130,7 @@
       z = -30.2 + (-34.9 + 30.2) * e, step = Math.min(1, Math.max(0, (-z - 32.6) / 1.0)), y = FLOOR_IN * step + EYE_IN + Math.sin(w.t * 7.5) * 0.018 * (1 - u * 0.6);
     var cam = document.getElementById('cam'), rig = document.getElementById('player'); cam.object3D.position.set(0, 1.6, z); rig.object3D.position.y = y - 1.6;
     if (!w.shell && z < -33.5) { w.shell = true; shell(false); }
-    if (u >= 1) { JOBS.walkIn = null; JOBS.aboard = true; rig.object3D.position.y = FLOOR_IN + EYE_IN - 1.6; window.WAYFARER.bounds = CAB; window.WAYFARER.frozen = false;
+    if (u >= 1) { JOBS.walkIn = null; JOBS.aboard = true; rig.object3D.position.y = FLOOR_IN + EYE_IN - 1.6; window.WAYFARER.bounds = CAB; window.WAYFARER.frozen = false; cabinMode(true);
       if (JOBS.cabinC) JOBS.cabinC.set('Boarding_Hatch', false).catch(function () {}); chip(true);
       L() && L().toast('Aboard the Firefly — walk the cabin. Pilot seats up front; walk back out the hatch to leave.'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.4); }
   }
