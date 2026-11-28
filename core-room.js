@@ -75,7 +75,7 @@
     (function () {
       var NB = 22, TH0 = 0.3, SPAN = Math.PI * 2 - 0.6, DT = SPAN / NB, R = WR - 0.06, k, i;
       // ledge round the wall
-      [-Math.PI / 2 + 0.118, Math.PI / 2 + 0.118].forEach(function (a0) { var led = new THREE.Mesh(new THREE.RingGeometry(WR - 0.7, WR - 0.1, 48, 1, a0, Math.PI - 0.236), steel.clone()); led.material.side = THREE.DoubleSide; led.userData.v8Skip = true; led.rotation.x = -Math.PI / 2; led.position.y = 1.05; g.add(led); });   // Nov 28: was a CLOSED cylinder = a full disc over the floor + pit (user: 'no need to cover the bottom layer'); now a 0.6 m ledge ring
+      [-Math.PI / 2 + 0.118, Math.PI / 2 + 0.118].forEach(function (a0) { var led = new THREE.Mesh(new THREE.RingGeometry(WR - 0.7, WR - 0.1, 48, 1, a0, Math.PI - 0.236), steel.clone()); led.material.side = THREE.DoubleSide; led.userData.v8Skip = true; led.rotation.x = -Math.PI / 2; led.position.y = 1.05; /* Nov 28: floating slab removed (user) */ });   // Nov 28: was a CLOSED cylinder = a full disc over the floor + pit (user: 'no need to cover the bottom layer'); now a 0.6 m ledge ring
       // ribbed pilasters (one InstancedMesh): lathe profile with soft ribs, grown-tissue material (shares the heartbeat pulse)
       var pr = []; for (k = 0; k <= 40; k++) { var yy = k / 40 * WH, rr = 0.2 + 0.05 * Math.sin(k * 1.6) + (k < 3 ? 0.08 * (3 - k) : 0) + (k > 37 ? 0.07 * (k - 37) : 0); pr.push(new THREE.Vector2(rr, yy - WH / 2)); }
       var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), bio, NB + 1), M = new THREE.Matrix4();
@@ -86,7 +86,7 @@
       var pg = new THREE.SphereGeometry(0.3, 14, 10); pg.scale(1.5, 0.5, 0.8);
       var pods = new THREE.InstancedMesh(pg, podM, NB), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
       for (i = 0; i < NB; i++) { var tb = TH0 + (i + 0.5) * DT; E.set(0, tb, 0); Q.setFromEuler(E); P.set(Math.sin(tb) * (WR - 0.45), 1.18, Math.cos(tb) * (WR - 0.45)); M.compose(P, Q, (i === 10 || i === 11) ? new THREE.Vector3(0, 0, 0) : S); pods.setMatrixAt(i, M); }
-      pods.userData.v8Skip = true; g.add(pods);
+      pods.userData.v8Skip = true; /* pods sat on the removed ledge */
       // live monitor textures: 6 kinds, shared by both tiers
       var TW = 256, TX = [], CV = [], kind;
       for (kind = 0; kind < 6; kind++) { var cv = document.createElement('canvas'); cv.width = cv.height = TW; var tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.repeat.x = -1; tx.offset.x = 1; TX.push(tx); CV.push(cv); }
