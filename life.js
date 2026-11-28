@@ -526,27 +526,49 @@
   }
   // CUTAWAY: longitudinal section, bow up, both decks stacked in one frame (z along the page, height across it)
   function drawSection() {
-    var M = mapSvg('56 62 488 876'), svg = M.svg, add = M.add, SY = 16, X0 = 300, ZO = 500, Pz = function (z) { return ZO + z * MS; }, Py = function (y) { return X0 - y * SY; };   // y up → left is up? deck stack: upper at right of lower
-    // horizontal axis = height (right = up); vertical axis = z (bow up)
-    var PR = LAYOUT.deckProfiles;
-    var hull = [[0, -52], [-2.8, -48], [-3.6, -40], [-4.2, -24], [-4.2, 30], [-3.8, 46], [-2, 52]];   // schematic keel line (below upper floor)
-    var top = [[-52, 1.2], [-40, 2.6], [-24, 3.4], [20, 3.4], [26, 3.6], [34, 8.4], [38, 9.4], [46, 7.8], [52, 3]];
-    var d = 'M' + Py(-4.6) + ' ' + Pz(-50); top.forEach(function (q) { d += 'L' + Py(q[1]) + ' ' + Pz(q[0]); }); d += 'L' + Py(-4.6) + ' ' + Pz(52) + 'Z';
-    add('path', { d: d, fill: 'rgba(20,50,80,.35)', stroke: C_HULL, 'stroke-width': 2.2, 'stroke-linejoin': 'round' });
-    function band(y0, y1, z0, z1, id, label, fill, stroke) { var g = add('g', { class: 'rm' }); var r = add('rect', { x: Py(y1), y: Pz(z0), width: (y1 - y0) * SY, height: (z1 - z0) * MS, fill: fill || 'rgba(127,227,255,.10)', stroke: stroke || C_LINE, 'stroke-width': 1.3 }, g);
-      if (id) g.addEventListener('click', function (ev) { var R = RMS.filter(function (q) { return q.id === id; })[0]; if (R && !svg._dragged) { close(); if (PAGE !== id) { if (window.WF_LOADSCREEN) WF_LOADSCREEN.leave(R.page); else toast('Heading to the ' + R.name.toLowerCase() + '…'); setTimeout(function () { location.href = R.page; }, window.WF_LOADSCREEN ? 400 : 250); } } });
-      if (label) { var t = add('text', { x: Py((y0 + y1) / 2), y: Pz((z0 + z1) / 2), 'text-anchor': 'middle', fill: C_TXT, 'font-size': 6.6, 'font-weight': 700, 'font-family': FONT, 'letter-spacing': 1, transform: 'rotate(-90 ' + Py((y0 + y1) / 2) + ' ' + Pz((z0 + z1) / 2) + ')', stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke' }, g); t.textContent = label; } }
-    var UY0 = 0, UY1 = 3.24, LY0 = LOWY, LY1 = -0.23;
-    band(UY0, UY1, -38, -24, 'bridge', 'BRIDGE'); band(UY0, UY1, -24, 25.8, null, 'UPPER ATRIUM', 'rgba(127,227,255,.05)'); band(LY0, LY1, -24, 25.8, null, 'LOWER ATRIUM', 'rgba(127,227,255,.05)');
-    band(LY0, LY1, -49, -24, 'firefly', 'FIREFLY HANGAR'); band(UY0, UY1, 26, 46, 'library', 'LIBRARY'); band(LY0, LY1, 26.6, 45.4, 'core', 'ENGINE ROOM');
-    band(LOWY, 9.4 - 0, 31, 41, null, '', 'rgba(79,191,168,.14)', C_BIO);   // Second Brain: one column from the reactor pit up through the Library
-    var br = add('text', { x: Py(2.7), y: Pz(36), 'text-anchor': 'middle', fill: C_BIO, 'font-size': 6.6, 'font-family': FONT, 'letter-spacing': 1, transform: 'rotate(-90 ' + Py(2.7) + ' ' + Pz(36) + ')' }); br.textContent = 'SECOND BRAIN';
-    add('path', { d: 'M' + Py(0) + ' ' + Pz(30) + 'L' + Py(LOWY) + ' ' + Pz(46), stroke: '#ffd27a', 'stroke-width': 3, 'stroke-dasharray': '1.5 2.5' }); var st = add('text', { x: Py(-2.8) + 14, y: Pz(38), fill: '#ffd27a', 'font-size': 6.4, 'font-family': FONT }); st.textContent = 'STAIRS';
-    add('path', { d: 'M' + Py(0) + ' 70V930', stroke: 'rgba(207,238,255,.35)', 'stroke-width': .6, 'stroke-dasharray': '4 3' });
-    [['UPPER FLOOR y 0.00', 0], ['LOWER FLOOR y −5.95', LOWY]].forEach(function (q) { var t = add('text', { x: Py(q[1]), y: 76, 'text-anchor': 'middle', fill: 'rgba(207,238,255,.6)', 'font-size': 6.4, 'font-family': FONT }); t.textContent = q[0]; });
-    var t2 = add('text', { x: 300, y: 920, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT, 'letter-spacing': 1 }); t2.textContent = 'LONGITUDINAL SECTION · BOW ▲ · VERTICAL SCALE ×2';
+    var M = mapSvg('56 62 488 876'), svg = M.svg, add = M.add, SY = 26, X0 = 262, ZO = 500;   // vertical = z (bow ▲), horizontal = height (right = up), vertical exaggeration ×3.25
+    var Pz = function (z) { return ZO + z * MS; }, Py = function (y) { return X0 + y * SY; };
+    var UY0 = 0, UY1 = 3.24, LY0 = LOWY, LY1 = -0.23, KEEL = -6.7, ROOF = 3.95;
+    function path(pts, close) { var d = ''; pts.forEach(function (q, i) { d += (i ? 'L' : 'M') + Py(q[1]).toFixed(1) + ' ' + Pz(q[0]).toFixed(1); }); return d + (close ? 'Z' : ''); }
+    // hull: [z, y] points, top line (bow → stern) then keel (stern → bow); the Library dome rises above the roof
+    var top = [[-52, 0.2], [-48, 1.3], [-42, 2.4], [-36, 3.3], [-30, ROOF], [25.5, ROOF], [27, 5.0], [30, 6.7], [36, 7.5], [42, 6.7], [45, 5.0], [46.5, ROOF], [49, 3.4], [52, 1.6]];
+    var keel = [[52, -1.4], [49, -4.6], [44, -6.2], [38, KEEL], [-36, KEEL], [-44, -5.9], [-50, -3.6], [-52.6, -1.6]];
+    add('path', { d: path(top.concat(keel), true), fill: 'rgba(20,50,80,.35)', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    add('path', { d: path(top.map(function (q) { return [q[0], q[1] - 0.22]; }).slice(2, -2).concat(keel.map(function (q) { return [q[0], q[1] + 0.22]; }).slice(2, -2)), true), fill: 'none', stroke: 'rgba(201,138,82,.45)', 'stroke-width': 0.8 });   // inner hull skin
+    // deck plates (floor slabs) with their level labels
+    [[UY0, 'UPPER DECK  y 0.00'], [LOWY, 'LOWER DECK  y −5.95']].forEach(function (q) { add('path', { d: 'M' + Py(q[0] - 0.22) + ' ' + Pz(-47) + 'V' + Pz(50), stroke: 'rgba(207,238,255,.55)', 'stroke-width': 1.2 }); add('path', { d: 'M' + Py(q[0]) + ' ' + Pz(-47) + 'V' + Pz(50), stroke: 'rgba(127,227,255,.5)', 'stroke-width': .7, 'stroke-dasharray': '3 3' }); var t = add('text', { x: Py(q[0]), y: 78, 'text-anchor': 'middle', fill: 'rgba(207,238,255,.7)', 'font-size': 6.2, 'font-family': FONT, 'letter-spacing': .8 }); t.textContent = q[1]; });
+    function go(g, id) { g.addEventListener('click', function () { var R = RMS.filter(function (q) { return q.id === id; })[0]; if (R && !svg._dragged) { close(); if (PAGE !== id) { if (window.WF_LOADSCREEN) WF_LOADSCREEN.leave(R.page); else toast('Heading to the ' + R.name.toLowerCase() + '…'); setTimeout(function () { location.href = R.page; }, window.WF_LOADSCREEN ? 400 : 250); } } }); }
+    function band(y0, y1, z0, z1, id, label, fill, stroke) { var g = add('g', { class: 'rm' }); add('rect', { x: Py(y0), y: Pz(z0), width: (y1 - y0) * SY, height: (z1 - z0) * MS, fill: fill || 'rgba(127,227,255,.10)', stroke: stroke || C_LINE, 'stroke-width': 1.2 }, g);
+      if (id) go(g, id);
+      if (label) { var cx = Py((y0 + y1) / 2), cy = Pz((z0 + z1) / 2), t = add('text', { x: cx, y: cy, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-weight': 700, 'font-family': FONT, 'letter-spacing': 1.2, transform: 'rotate(-90 ' + cx + ' ' + cy + ')', stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke', 'pointer-events': 'none' }, g); t.textContent = label; } return g; }
+    // upper deck
+    band(UY0, UY1, -36, -24, 'bridge', 'COMMAND BRIDGE');
+    band(UY0, UY1, -24, 25.8, null, 'UPPER ATRIUM', 'rgba(127,227,255,.05)');
+    band(UY0, UY1 + 0.0, 26, 46, 'library', 'LIBRARY');
+    // lower deck
+    band(LY0, LY1, -49, -24, 'firefly', 'FIREFLY HANGAR');
+    band(LY0, LY1, -24, 25.8, null, 'LOWER ATRIUM', 'rgba(127,227,255,.05)');
+    band(LY0, LY1, 26.6, 45.4, 'core', 'ENGINE ROOM');
+    // Library dome over the roof line
+    var dome = path([[26, UY1], [27, 5.0], [30, 6.7], [36, 7.5], [42, 6.7], [45, 5.0], [46, UY1]], false); add('path', { d: dome, fill: 'rgba(127,227,255,.07)', stroke: C_LINE, 'stroke-width': 1.2 }); var dt = add('text', { x: Py(6.0), y: Pz(36), 'text-anchor': 'middle', fill: C_TXT, 'font-size': 6, 'font-family': FONT, 'letter-spacing': 1, transform: 'rotate(-90 ' + Py(6.0) + ' ' + Pz(36) + ')' }); dt.textContent = 'GLASS DOME';
+    // THE SECOND BRAIN: reactor pit → hydrogel column (r 5) → brain at the Library floor, one structure through both decks
+    var BZ0 = 31, BZ1 = 41, bg = add('g', { class: 'rm' }); go(bg, 'core');
+    add('rect', { x: Py(-6.3), y: Pz(BZ0), width: 7.6 * SY, height: (BZ1 - BZ0) * MS, rx: 10, fill: 'rgba(79,191,168,.16)', stroke: C_BIO, 'stroke-width': 1.5 }, bg);
+    add('ellipse', { cx: Py(-0.2), cy: Pz(36), rx: 1.25 * SY, ry: 3.4 * MS, fill: 'rgba(240,170,170,.55)', stroke: '#f2b9b9', 'stroke-width': 1 }, bg);
+    add('path', { d: 'M' + Py(-1.45) + ' ' + Pz(36) + 'Q' + Py(-0.2) + ' ' + Pz(33.6) + ' ' + Py(1.05) + ' ' + Pz(36) + 'M' + Py(-1.45) + ' ' + Pz(36) + 'Q' + Py(-0.2) + ' ' + Pz(38.4) + ' ' + Py(1.05) + ' ' + Pz(36), fill: 'none', stroke: '#c46a6a', 'stroke-width': .8 }, bg);   // fissure / folds
+    add('path', { d: 'M' + Py(-6.3) + ' ' + Pz(36) + 'H' + Py(-1.5), stroke: '#6dffd0', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: .8 }, bg);   // plasma column
+    var bt = add('text', { x: Py(-3.4), y: Pz(32.2), 'text-anchor': 'middle', fill: C_BIO, 'font-size': 6, 'font-family': FONT, 'letter-spacing': 1, transform: 'rotate(-90 ' + Py(-3.4) + ' ' + Pz(32.2) + ')', 'pointer-events': 'none' }, bg); bt.textContent = 'SECOND BRAIN';
+    // twin staircases (centre-line cut): lower atrium foot → Library wall
+    add('path', { d: 'M' + Py(LOWY) + ' ' + Pz(46) + 'L' + Py(0) + ' ' + Pz(30.5), stroke: '#ffd27a', 'stroke-width': 3, 'stroke-dasharray': '1.5 2.5' }); var st = add('text', { x: Py(-2.6), y: Pz(48.8), 'text-anchor': 'middle', fill: '#ffd27a', 'font-size': 6, 'font-family': FONT }); st.textContent = 'STAIRS';
+    // engines (aft) and bow window, schematic
+    var eg = add('g', {}); [[-4.6, -2], [-1.6, 0.6]].forEach(function (q) { add('rect', { x: Py(q[0]), y: Pz(47.6), width: (q[1] - q[0]) * SY, height: 3.2 * MS, rx: 3, fill: 'rgba(255,170,90,.14)', stroke: C_HULL, 'stroke-width': 1 }, eg); }); var et = add('text', { x: Py(-1.5), y: Pz(52.4), 'text-anchor': 'middle', fill: C_HULL, 'font-size': 5.6, 'font-family': FONT, 'letter-spacing': 1 }); et.textContent = 'ENGINES';
+    var wp = path([[-40.5, 1.2], [-37.6, 2.7], [-36, UY1]], false); add('path', { d: wp, fill: 'none', stroke: '#7fe3ff', 'stroke-width': 2, opacity: .75 }); var wt = add('text', { x: Py(1.2) + 8, y: Pz(-41.5), fill: C_LINE, 'font-size': 5.6, 'font-family': FONT }); wt.textContent = 'BRIDGE WINDOW';
+    // z ruler (left edge) + centre axis
+    for (var zz = -50; zz <= 50; zz += 10) { var gz = Pz(zz); add('path', { d: 'M62 ' + gz + 'H70', stroke: 'rgba(207,238,255,.45)', 'stroke-width': .6 }); var tk = add('text', { x: 74, y: gz + 2, fill: 'rgba(207,238,255,.5)', 'font-size': 5.8, 'font-family': FONT }); tk.textContent = (zz > 0 ? '+' : '') + zz + ' m'; }
+    var bow = add('text', { x: 300, y: 70, 'text-anchor': 'middle', fill: C_HULL, 'font-size': 6.6, 'font-family': FONT, 'letter-spacing': 2 }); bow.textContent = '▲ BOW';
+    var t2 = add('text', { x: 300, y: 920, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT, 'letter-spacing': 1 }); t2.textContent = 'LONGITUDINAL SECTION ON THE KEEL LINE · AFT ▼ · HEIGHT ×3.25';
     var live = add('g', { 'pointer-events': 'none' });
-    box.appendChild(el('p', 'sub', 'Cutaway: both decks stacked · the Second Brain runs from the reactor pit up through the Library · tap a room'));
+    box.appendChild(el('p', 'sub', 'Cutaway: keel-line section, both decks · the Second Brain runs from the reactor to the Library · tap a room'));
     box.appendChild(svg); mapZoom(svg); svg._rot = { g: svg, w: 0, h: 0 }; if (mapCtl) { box.appendChild(mapCtl); mapCtl = null; }
     function drawLive() { while (live.firstChild) live.removeChild(live.firstChild); var sc2 = document.querySelector('a-scene'); if (!sc2 || !sc2.camera || !XF[PAGE]) return; var cp = new AFRAME.THREE.Vector3(); sc2.camera.getWorldPosition(cp); var s = XF[PAGE].to(cp.x, cp.z), py = document.getElementById('player'), y = onLower() ? LOWY : 0; if (PAGE === 'corridor' && py) y = py.object3D.position.y;
       add('circle', { cx: Py(y + 1.0), cy: Pz(s[1]), r: 5, fill: '#ffe14d', stroke: '#0a1424', 'stroke-width': 1 }, live); }
