@@ -74,7 +74,7 @@
     var v = document.createElement('video'); v.src = 'images/intro.mp4?v=1'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
     v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:' + (innerWidth > innerHeight ? 'contain' : 'cover') + ';background:#000';
     var b = document.createElement('button'); b.textContent = 'SKIP'; b.setAttribute('aria-label', 'Skip intro');
-    b.style.cssText = 'position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:8px 16px;border-radius:14px;border:1px solid rgba(236,217,173,.4);background:rgba(0,0,0,.35);color:#ecd9ad;font:300 11px "Avenir Next",Avenir,Helvetica,Arial,sans-serif;letter-spacing:.3em;opacity:.8';
+    b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,300px);height:min(64vw,300px);border-radius:50%;border:1.5px solid rgba(236,217,173,.55);background:rgba(10,14,30,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ecd9ad;font:300 20px "Avenir Next",Avenir,Helvetica,Arial,sans-serif;letter-spacing:.4em;padding:0 0 0 .4em;opacity:.85;-webkit-tap-highlight-color:transparent'
     d.appendChild(v); d.appendChild(b); document.documentElement.appendChild(d); intro = d;
     var done = false;
     function end() { if (done) return; done = true; try { v.pause(); } catch (e) {} d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); if (intro === d) intro = null; }, 700); }
@@ -91,9 +91,11 @@
   var rec = null; try { rec = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
   if (typeof rec === 'number') rec = { t: rec };
   var opened = false; try { opened = !!sessionStorage.getItem('wf-opened'); sessionStorage.setItem('wf-opened', '1'); } catch (e) { opened = true; }
-  window.WF_FIRSTOPEN = !opened;
+  var sameRef = false; try { sameRef = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  var fresh = !opened || !sameRef;                 // every app launch: new session, or no in-app referrer (Home Screen launch / typed URL); in-app navigation keeps a same-origin referrer
+  window.WF_FIRSTOPEN = fresh;
   var viaTravel = !!(rec && rec.t && Date.now() - rec.t < 60000);
-  if (viaTravel || !opened) {                      // travel arrival, or the app/tab was just opened (first page of the session)
+  if (viaTravel || fresh) {                      // travel arrival, or the app/tab was just opened (first page of the session)
     var hadGoto = false; try { hadGoto = !!sessionStorage.getItem('wf-goto'); } catch (e) {}
     show(2000, true, viaTravel ? rec.l : 'LOADING THE SS WAYFARER...');
     if (!viaTravel) playIntro();
