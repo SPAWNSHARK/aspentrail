@@ -3,7 +3,7 @@
 import json, math, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 D = '/tmp/map-test/'; L = json.load(open('reference/atrium-kit/layout.json'))
-S = 24; SX0, SZ0, SX1, SZ1 = -23, -53, 23, 57; W, H = (SX1 - SX0) * S, (SZ1 - SZ0) * S
+S = 24; SX0, SZ0, SX1, SZ1 = -30, -53, 30, 57; W, H = (SX1 - SX0) * S, (SZ1 - SZ0) * S
 P = lambda x, z: ((x - SX0) * S, (z - SZ0) * S)
 BZ = 0.765
 XF = {  # page-local (x,z) → ship (x,z)
