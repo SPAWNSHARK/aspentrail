@@ -698,3 +698,4 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 
 - [x] DOOR RECESS RESIZE (Nov 28, user: "still seeing black bars"; door.js ?v=20261128zk on all pages): generic recess back plate/sides/top shrunk from 2.5×3.1 (sides ±1.22, top 3.08) to 2.1×2.96 (sides ±1.04, top 2.94) so it no longer sticks out past the ±1.1 × 2.9 frame. Headless xeno/bridge/lounge frames clean. iPhone NOT verified (fully close + reopen the Home Screen app to load ?zk).
 - [x] MAP BOTTOM BAR = YOUR SKETCH (Nov 28, user sketch: round ✕ left + 2×2 buttons right; life.js ?v=20261128lo): .mbar pinned to the bottom of the deck-map panel (margin-top:auto, safe-area padding) holds the 58 px ✕ and the UPPER/LOWER + NAVIGATION/ENGINEERING grid.
+- [x] MAP FILLS THE SCREEN + PUSHED DOWN (Nov 28, user; life.js ?v=20261128lq): svg height cap removed so the map uses all space above the bottom bar; panel top padding safe-area + 34 px so the header clears the iPhone status area.
