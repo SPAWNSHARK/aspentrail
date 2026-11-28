@@ -359,7 +359,17 @@
     var env = [], z; for (z = -52; z <= 52; z += 2) env.push([z, Math.max(hullHW(up, z), hullHW(lo, z))]); env = env.filter(function (q) { return q[1] > 0; });
     if (!IMG) add('polygon', { points: ptsS(profPoly(env, 0.9)), fill: 'none', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
     if (!IMG) add('polygon', { points: ptsS(profPoly(lower ? lo : up, 0)), fill: 'rgba(20,50,80,.35)', stroke: 'rgba(127,227,255,.55)', 'stroke-width': 1.2 });
-    [-1, 1].forEach(function (sx) { var a = P(sx * 22.5, 24), b = P(sx * 18, 30); add('rect', { x: Math.min(a[0], P(sx * 27.5, 24)[0]), y: P(0, 24)[1], width: 5 * MS, height: 22 * MS, rx: 5, fill: 'none', stroke: C_HULL, 'stroke-width': 1.3, 'stroke-dasharray': '5 3' }); add('path', { d: 'M' + P(sx * 18.3, 31)[0] + ' ' + P(0, 31)[1] + 'H' + P(sx * 22.5, 31)[0], stroke: C_HULL, 'stroke-width': 1.3 }); });   // engine nacelles + struts
+    [-1, 1].forEach(function (sx) {   // ENGINE NACELLES (exterior pods, decoration only): strut from the hull, ribbed copper body, bow intake, glowing aft exhaust
+      var X0 = 22.9, X1 = 27.1, ZB = 25, ZA = 46, cx = sx * (X0 + X1) / 2, W = (X1 - X0) * MS, g = add('g', { 'pointer-events': 'none' });
+      var a = P(cx, ZB), b = P(cx, ZA), px = function (x) { return P(x, 0)[0]; }, pz = function (z) { return P(0, z)[1]; };
+      [29.5, 40].forEach(function (zs) { add('path', { d: 'M' + px(sx * 18.2) + ' ' + pz(zs - 0.9) + 'L' + px(sx * X0) + ' ' + pz(zs - 0.5) + 'V' + pz(zs + 0.5) + 'L' + px(sx * 18.2) + ' ' + pz(zs + 0.9) + 'Z', fill: 'rgba(120,76,44,.55)', stroke: C_HULL, 'stroke-width': 1 }, g); });   // pylons
+      add('path', { d: 'M' + px(cx) + ' ' + (pz(ZB) - 7) + 'L' + px(sx * X1) + ' ' + pz(ZB + 3) + 'V' + pz(ZA - 2) + 'Q' + px(sx * X1) + ' ' + pz(ZA) + ' ' + px(cx) + ' ' + pz(ZA) + 'Q' + px(sx * X0) + ' ' + pz(ZA) + ' ' + px(sx * X0) + ' ' + pz(ZA - 2) + 'V' + pz(ZB + 3) + 'Z', fill: 'rgba(96,60,34,.8)', stroke: C_HULL, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, g);   // body + pointed intake
+      add('path', { d: 'M' + px(cx - sx * 0.9) + ' ' + pz(ZB + 2) + 'V' + pz(ZA - 3), stroke: 'rgba(255,200,140,.35)', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);   // highlight along the pod
+      for (var q = ZB + 4; q < ZA - 2; q += 3.4) add('path', { d: 'M' + px(sx * X0) + ' ' + pz(q) + 'H' + px(sx * X1), stroke: 'rgba(30,18,10,.75)', 'stroke-width': 1.1 }, g);   // plating ribs
+      add('ellipse', { cx: px(cx), cy: pz(ZB + 1.5), rx: W * .26, ry: 3, fill: 'rgba(127,227,255,.55)', stroke: C_LINE, 'stroke-width': .8 }, g);   // intake glow
+      add('ellipse', { cx: px(cx), cy: pz(ZA) + 1, rx: W * .38, ry: 5, fill: 'rgba(127,227,255,.35)', stroke: C_LINE, 'stroke-width': 1.1 }, g); add('ellipse', { cx: px(cx), cy: pz(ZA) + 1, rx: W * .2, ry: 2.6, fill: '#bff4ff' }, g);   // exhaust
+      add('path', { d: 'M' + px(cx) + ' ' + (pz(ZA) + 6) + 'v14', stroke: 'rgba(127,227,255,.35)', 'stroke-width': W * .3, 'stroke-linecap': 'round' }, g);   // exhaust plume
+    });
     if (!IMG) add('path', { d: 'M' + MOX + ' 70V930', stroke: 'rgba(207,238,255,.5)', 'stroke-width': .6, 'stroke-dasharray': '12 3 2 3' });
     var gR = M.add('g', { id: 'mapnav' });
     var GR = function (at) { return add('g', at || {}, svg); };
