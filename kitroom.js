@@ -166,7 +166,7 @@
     swapFurniture();
     this.sc = sc;
     if (ID === 'firefly') {   // open space below/ahead of the bow jaw
-      var n = 1500, pos = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var u = Math.random() * 2 - 1, th = Math.random() * 6.283, q = Math.sqrt(1 - u * u); pos.set([q * Math.cos(th) * 400, u * 400, q * Math.sin(th) * 400], i * 3); }
+      var n = 1500, pos = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var u = Math.random() * 2 - 1, th = Math.random() * 6.283, q = Math.sqrt(1 - u * u); pos.set([q * Math.cos(th) * 400, Math.abs(u) * 400 - 20, -Math.abs(q * Math.sin(th)) * 400 - 40], i * 3);   /* Nov 28: stars only out beyond the open bow, not all round the bay */ }
       var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sc.object3D.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdfe8ff, size: 1.4, sizeAttenuation: false, fog: false })));
     } var ringG = new THREE.RingGeometry(0.42, 0.5, 40), self = this;
     if (ID === 'firefly' && this.models.ship) { var anc = this.models.jaw && this.models.jaw.scene.getObjectByName('Firefly_Docking_Anchor'); if (anc) anc.add(this.models.ship.scene); this.models.ship.scene.traverse(function (o) { if (o.isMesh) self.meshes.push(o); }); }
@@ -196,6 +196,42 @@
       if (this.ride) { var rp = wpos(this.ride); placeEye(new THREE.Vector3(rp.x, rp.y + 0.15, rp.z), null); } }
   };
 
+
+  // ───────── HANGAR ENCLOSURE (Nov 28, user: "the firefly room is fucked up completely"; inspo = ribbed cargo-bay tunnel + panelled hangar with a window on space) ─────────
+  // The kit hangar only had side walls to z −42 and NO ceiling (open to the stars). Build: wall extensions to the bow, a panelled ceiling with ribs and
+  // glowing light panels, wall pilasters with vertical light strips, grated deck lanes, and a planet out past the open bow.
+  function panelTex(base, seam, grate) {
+    var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+    if (grate) { x.fillStyle = '#05070a'; for (var i = 0; i < 16; i++) for (var j = 0; j < 16; j++) x.fillRect(i * 16 + 3, j * 16 + 3, 10, 10); x.fillStyle = '#c8902a'; for (var k = 0; k < 4; k++) x.fillRect(k * 64 + 29, 0, 6, 3); }
+    else { x.strokeStyle = seam; x.lineWidth = 3; x.strokeRect(2, 2, 252, 252); x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 256); x.moveTo(0, 128); x.lineTo(256, 128); x.stroke();
+      for (var n = 0; n < 900; n++) { x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 1); } }
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  function buildHangar(root, sc) {
+    var X = 13.2, Z0 = -22.8, Z1 = -46.5, H = 3.3, L = Z0 - Z1, g = new THREE.Group(); g.name = 'HangarEnclosure'; sc.object3D.add(g);   /* world coords: root is shifted by -fy */
+    var tw = panelTex('#3b434c', '#1b2026'); tw.repeat.set(8, 1);
+    var wallM = new THREE.MeshStandardMaterial({ map: tw, roughness: 0.75, metalness: 0.35, side: THREE.DoubleSide }); wallM.userData = { v8Skip: true };
+    var tc = panelTex('#3d464f', '#171c21'); tc.repeat.set(10, 8);
+    var ceilM = new THREE.MeshBasicMaterial({ map: tc, color: 0xb4bec8, side: THREE.DoubleSide, fog: false });
+    var ribM = new THREE.MeshStandardMaterial({ color: 0x20262d, roughness: 0.6, metalness: 0.55 }), lightM = new THREE.MeshBasicMaterial({ color: 0xd6ecff, fog: false }), cyanM = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, fog: false });
+    function box(w, h, d, m, x, y, z, name) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (name) b.name = name; b.userData.v8Skip = true; g.add(b); return b; }
+    var zc = (Z0 + Z1) / 2;
+    box(2 * X, 0.2, L, ceilM, 0, H, zc, 'HangarCeiling');
+    var ext = 42.1 - 46.5 < 0 ? 4.4 : 0; box(0.3, H, 4.5, wallM, -X + 0.1, H / 2, -44.25, 'HangarWallL'); box(0.3, H, 4.5, wallM, X - 0.1, H / 2, -44.25, 'HangarWallR');
+    for (var z = -26; z >= -46; z -= 3) {
+      box(2 * X, 0.28, 0.4, ribM, 0, H - 0.14, z, 'HangarRib');
+      [-1, 1].forEach(function (sd) { box(0.5, H, 0.45, ribM, sd * (X - 0.45), H / 2, z, 'HangarPilaster'); box(0.04, H - 0.7, 0.05, cyanM, sd * (X - 0.74), H / 2, z - 0.02, 'HangarStrip'); });
+      for (var k = -2; k <= 2; k++) box(1.9, 0.05, 1.2, lightM, k * 4.4, H - 0.05, z - 1.5, 'HangarLight');
+    }
+    // grated deck lanes + a lit centre rail either side of the cradle
+    var gt = panelTex('#2a3038', '#000', true); gt.repeat.set(2, 6); var gm = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.5, metalness: 0.6 });
+    [-6.5, 6.5].forEach(function (x) { var p = new THREE.Mesh(new THREE.PlaneGeometry(4, L), gm); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.012, zc); p.name = 'HangarGrate'; p.userData.v8Skip = true; g.add(p); box(0.12, 0.02, L, cyanM, x > 0 ? 4.35 : -4.35, 0.02, zc, 'HangarRail'); });
+    // lights
+    [-28, -35, -42].forEach(function (z) { var l = new THREE.PointLight(0xe8f2ff, 6, 18, 1.6); l.position.set(0, 2.9, z); g.add(l); });
+    // the planet out past the open bow
+    var tex = new THREE.TextureLoader().load('images/planets/auralis.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
+    var pl = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.MeshBasicMaterial({ map: tex, fog: false })); pl.position.set(-70, 25, -230); pl.name = 'HangarPlanet'; sc.object3D.add(pl);
+  }
   window.WF_ROOMJOBS = { jobs: JOBS, actions: ACTIONS, launch: launch, panel: panel };
   AFRAME.registerComponent('wf-kitroom', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
@@ -220,6 +256,7 @@
         [[0, 0], [3, 2], [-3, -2]].forEach(function (o, i) { var l = new THREE.PointLight(i ? 0xffb060 : 0xffc890, i ? 3 : 5, 14, 1.8); l.position.set(cx + o[0], 2.7, cz + o[1]); flat.add(l); });
         if (ID === 'engine') { var core = new THREE.PointLight(0x3fe0c8, 10, 16, 1.6); core.position.set(0, 1.6, 36); flat.add(core); }
       }).catch(function (e) { console.error(e); });
+      if (ID === 'firefly') buildHangar(root, sc);
       window.WAYFARER.door.roomExit(ID);
       this.spawn();
     },
