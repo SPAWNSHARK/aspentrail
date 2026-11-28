@@ -192,7 +192,7 @@
     corridor: { c: [300, 500], m: function (x, z) { return [x * 12, (z - 0.9) * 10.5]; }, page: 'index.html', name: 'ATRIUM', em: '🚪' },
     quarters: { c: [300, 500], m: function (x, z) { return [x * 12, (z - 0.9) * 10.5]; }, page: 'quarters.html', name: "CAPTAIN'S QTRS", em: '🎖', nolabel: true }   /* ship coords, like the atrium */
   };
-  var OFFR = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5 };
+  var OFFR = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6 };
   function mapPt(room, lx, lz) { var R = ROOMS[room], q = R.m(lx, lz), k = (room === 'corridor' || room === 'quarters') ? KC : SR; return [R.c[0] + q[0] * k, R.c[1] + q[1] * k]; }
   // TAP-TO-TRAVEL (user, Nov 28): a tap on the deck map is turned back into the room's own metres (inverse of ROOMS[id].m) and you are put on that exact spot.
   var INV = {   // map-px offset from the room centre (already divided by px/m) -> room-local [x, z]
@@ -290,8 +290,8 @@
   // Three views: DECK (upper/lower, navigation), ENGINEERING (adds machinery + metre grid), CUTAWAY (longitudinal section of both decks).
   var MS = 8, MOX = 300, MOZ = 500, LOWY = -5.95;
   function MP(x, z) { return [MOX + x * MS, MOZ + z * MS]; }
-  var SH = { bridge: 0.74, holodeck: 0.53, lounge: 0.58, media: 0.67 };   // map-image shrink about each door (tools/assemble-deck.py)
-  var BZ = 0.765;   // the Bridge page is 18 m long, the kit's Command_Bridge shell 14 m: page furniture is squeezed by this to sit inside the kit outline (known mismatch)
+  var SH = { bridge: 1, holodeck: 1, lounge: 1, media: 1 };   // map-image shrink about each door (tools/assemble-deck.py)
+  var BZ = 1;   // the Bridge page is 18 m long, the kit's Command_Bridge shell 14 m: page furniture is squeezed by this to sit inside the kit outline (known mismatch)
   var XF = {   // room-local (page world) ↔ ship metres. rd = the local z of that room's door
     corridor: { to: function (x, z) { return [x, z]; }, from: function (x, z) { return [x, z]; } },
     xeno: null, mess: null, maint: null, firefly: null,
@@ -318,8 +318,20 @@
     var R = LAYOUT && LAYOUT.rooms.Captains_Quarters; if (!R || R._fixed) return; R._fixed = 1;
     R.polygon = [[-4.75, -3.75], [4.75, -3.75], [4.75, 3.85], [-4.75, 3.85]].map(function (q) { return XF.quarters.to(q[0], q[1]); });
   }
+  var TRUE_ROOMS = null, HULL = null;
+  function fixTrue() {   // true-scale room outlines (page-local, maps/rooms-true.json) replace the smaller kit polygons; hull widened to contain them (maps/hull.json)
+    if (!LAYOUT) return;
+    if (TRUE_ROOMS && !LAYOUT._true) { LAYOUT._true = 1;
+      var K = { bridge: 'Command_Bridge', holodeck: 'Holodeck', lounge: 'Crew_Lounge', media: 'Media_Nexus' };
+      Object.keys(K).forEach(function (k) { var R = LAYOUT.rooms[K[k]]; if (!R || !TRUE_ROOMS[k]) return; delete R.center; delete R.radius;
+        R.polygon = TRUE_ROOMS[k].map(function (q) { return XF[k].to(q[0], q[1]); }); }); }
+    if (HULL && LAYOUT.deckProfiles && !LAYOUT._hull) { LAYOUT._hull = 1; LAYOUT.deckProfiles.upper = HULL.upper; LAYOUT.deckProfiles.lower = HULL.lower; }
+  }
   function mapData(cb) {
-    var n = 3; function done() { if (--n === 0) { fixQuarters(); cb(); } }
+    var n = 5; function done() { if (--n === 0) { fetch0(); } }
+    function fetch0() { fixTrue(); fixQuarters(); cb(); }
+    fetch('maps/rooms-true.json?v=1').then(function (r) { return r.json(); }).then(function (d) { TRUE_ROOMS = d; }).catch(function () {}).then(done);
+    fetch('maps/hull.json?v=1').then(function (r) { return r.json(); }).then(function (d) { HULL = d; }).catch(function () {}).then(done);
     if (LAYOUT) done(); else fetch('reference/atrium-kit/layout.json').then(function (r) { return r.json(); }).then(function (d) { LAYOUT = d; }).catch(function () {}).then(done);
     deckData(function () { done(); });
     if (DECK2) done(); else fetch('maps/deck-lower.json?v=1').then(function (r) { return r.json(); }).then(function (d) { DECK2 = d; }).catch(function () { DECK2 = {}; }).then(done);
@@ -433,9 +445,9 @@
       var sc2 = document.querySelector('a-scene'), eng2 = window.WAYFARER && window.WAYFARER.crew && window.WAYFARER.crew.engine, L = window.WAYFARER && window.WAYFARER.crewLayout, snap = load('wf-crew', null), where = {};
       {
         var NAMES = { nav: 'Aster', eng: 'Forge', sci: 'Vesper', com: 'Echo', tac: 'Sentinel', sen: 'Prism', ember: 'Ember', nimbus: 'Nimbus', orbit: 'Orbit', pixel: 'Pixel' };
-        var list = eng2 ? Array.from(eng2.npcs.values()).map(function (n) { return { id: n.id, node: n.node, x: n.pos.x, z: n.pos.z, cat: n.kind === 'cat' }; })
+        var list = eng2 ? Array.from(eng2.npcs.values()).map(function (n) { return { id: n.id, node: n.node, x: n.pos.x, y: n.pos.y, z: n.pos.z, cat: n.kind === 'cat' }; })
                         : ((snap && snap.npcs) || []).map(function (n) { return { id: n.id, node: n.node, x: n.pos && n.pos.x, z: n.pos && n.pos.z, cat: /ember|nimbus|orbit|pixel/.test(n.id) }; });
-        list.forEach(function (n) { var nd = L && L.nodes[n.node], room = nd ? nd.room : null, xf = room && XF[room]; if (!xf) return; var ny = n.y != null ? n.y : (nd && nd.y != null ? nd.y : (n.pos && n.pos.y != null ? n.pos.y : 0)); if ((LOWER.indexOf(room) >= 0 || ny < -3) !== lower) return; var off = OFFR[room] || 0, lx = n.x != null ? n.x - off * 100 : nd.lx, lz = n.z != null ? n.z : nd.lz, s = xf.to(lx, lz), p = P(s[0], s[1]), col = n.cat ? '#ffb0e0' : '#7fd8ff';
+        list.forEach(function (n) { var nd = L && L.nodes[n.node], room = nd ? nd.room : null, xf = room && XF[room]; if (!xf) return; var ny = n.y != null ? n.y : (nd && nd.y != null ? nd.y : (n.pos && n.pos.y != null ? n.pos.y : 0)); if ((LOWER.indexOf(room) >= 0 || room === 'core' || ny < -3) !== lower) return; var off = OFFR[room] || 0, lx = n.x != null ? n.x - off * 100 : nd.lx, lz = n.z != null ? n.z : nd.lz, s = xf.to(lx, lz), p = P(s[0], s[1]), col = n.cat ? '#ffb0e0' : '#7fd8ff';
           add('circle', { cx: p[0], cy: p[1], r: n.cat ? 3.4 : 4.4, fill: col, stroke: '#0a1424', 'stroke-width': 1 }, live);
           var t = add('text', { x: p[0] + 6, y: p[1] + 3, fill: col, 'font-size': 6.8, 'font-weight': 700, 'font-family': FONT, stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke' }, live); t.textContent = NAMES[n.id]; (where[room] = where[room] || []).push(NAMES[n.id]); });
       }

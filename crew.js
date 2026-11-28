@@ -16,11 +16,11 @@
 (function () {
   if (!window.AFRAME) return;
   var FILE = (location.pathname.split('/').pop() || 'index.html').replace(/\?.*$/, '');
-  var PAGE = { '': 'corridor', 'index.html': 'corridor', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media', 'library.html': 'library' }[FILE];
+  var PAGE = { '': 'corridor', 'index.html': 'corridor', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media', 'library.html': 'library', 'core.html': 'core' }[FILE];
   if (!PAGE) return;
   var CAPTURE = /[?&]capture/.test(location.search);                   // portal photo captures: the consoles, but never the crew
   var THREE = AFRAME.THREE, W = window.WAYFARER = window.WAYFARER || {};
-  var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5 };
+  var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6 };
   var KEY = 'wf-crew', VER = 2;
 
   // ───────────────────────── the ship graph (room-local metres; +x starboard on room pages, corridor = world) ─────────────────────────
@@ -32,7 +32,7 @@
                     ['sen', 'Sensors', [2.27, 1.78], [2.97, 2.24], 57], ['com', 'Communications', [3.41, -0.33], [4.19, -0.02], 68], ['tac', 'Tactical', [4.02, -2.64], [4.85, -2.52], 82] ];
   function buildLayout() {
     var L = { nodes: {}, edges: [], stations: [], spots: [], gates: {} };
-    function N(id, room, x, z) { L.nodes[id] = { x: x + OFF[room] * 100, y: 0, z: z, room: room, lx: x, lz: z }; }
+    function N(id, room, x, z, y) { L.nodes[id] = { x: x + OFF[room] * 100, y: y || 0, z: z, room: room, lx: x, lz: z }; }
     function E(a, b, door) { var e = { a: a, b: b }; if (door) { e.door = door; e.xfer = true; } L.edges.push(e); }
     function chain(ids) { for (var i = 1; i < ids.length; i++) E(ids[i - 1], ids[i]); }
     function spot(id, type) { L.spots.push({ node: id, room: L.nodes[id].room, type: type }); }
@@ -115,6 +115,47 @@
 
     // (Nov 27: the atrium core / mezzanine / gallery graph was removed — the core is core.html and the Library is its own page again; crew stays on the upper walkways)
 
+
+    // LOWER DECK (Nov 28, user: crew on the lower deck / map): Library ⇄ stair flights (atrium page, real tread heights from WF_SPEC) ⇄ stair-foot
+    // foyer ⇄ Core door (core.html, gallery ring r 8) ⇄ Core north door ⇄ lower hall. All lower atrium nodes sit in room 'corridor' at y −5.95.
+    var SP = window.WF_SPEC;
+    if (SP) {
+      var LOWY = SP.decks.lower, cz = SP.shaft.cz, st = SP.stairs;
+      [-1, 1].forEach(function (sg) {
+        var tag = sg > 0 ? 's' : 'p', dp = SP.pt(sg, 10.9, 2.0), top = SP.pt(sg, st.rc, st.t1);
+        // Library side: stair door sits at library-local (−sg·9.195, 4.41); approach node 0.9 m inside
+        N('li_st' + tag, 'library', -sg * 8.38, 4.02);
+        E(sg > 0 ? 'li_w' : 'li_e', 'li_st' + tag); gate('li_st' + tag, -sg * 0.9, 0.4);
+        // atrium side: door node at the top vestibule, landing, then the flight down
+        N('st_d' + tag, 'corridor', dp[0], dp[1], 0); gate('st_d' + tag, (0 - dp[0]) / 10.9, (cz - dp[1]) / 10.9);
+        E('li_st' + tag, 'st_d' + tag, sg > 0 ? 'libstarboard' : 'libport');
+        N('st_t' + tag, 'corridor', top[0], top[1], 0); E('st_d' + tag, 'st_t' + tag);
+        var prev = 'st_t' + tag;
+        for (var i = 1; i <= 7; i++) {
+          var th = st.t1 - (st.t1 - st.t0) * i / 7, q = SP.pt(sg, st.rc, th), yy = SP.stairY(q[0], q[1]);
+          N('st_' + tag + i, 'corridor', q[0], q[1], yy == null ? LOWY : yy); E(prev, 'st_' + tag + i); prev = 'st_' + tag + i;
+        }
+        var ft = SP.pt(sg, st.rc, 0.2); N('st_f' + tag, 'corridor', ft[0], ft[1], LOWY); E(prev, 'st_f' + tag);
+        E('st_f' + tag, 'fy_c');
+      });
+      var fc = SP.pt(1, 12.7, 0);
+      N('fy_c', 'corridor', fc[0], fc[1], LOWY); N('fy_d', 'corridor', 0, SP.doors.core.z + 1.4, LOWY); E('fy_c', 'fy_d'); gate('fy_d', 0, -1);
+      spot('fy_c', 'explore');
+      // Core room (core.html page-local, ring r 8 round the pit), south door = stair foyer, north door = lower hall tunnel
+      N('co_s', 'core', 0, 9.3); N('co_n', 'core', 0, -9.3); gate('co_s', 0, 1); gate('co_n', 0, -1);
+      var cr = [];
+      for (var k = 0; k < 12; k++) { var ca = k / 12 * Math.PI * 2; N('co_r' + k, 'core', Math.sin(ca) * 8, Math.cos(ca) * 8); cr.push('co_r' + k); }
+      chain(cr.concat(['co_r0'])); E('co_s', 'co_r0'); E('co_n', 'co_r6');
+      spot('co_r3', 'explore'); spot('co_r9', 'explore'); spot('co_r4', 'rest');
+      E('fy_d', 'co_s', 'core');
+      // lower hall + the tunnel to the Core north door (ship coords, atrium lower deck)
+      N('lh_t', 'corridor', 0, SP.doors.corenorth.z - 1.0, LOWY); gate('lh_t', 0, 1);
+      N('lh_a', 'corridor', 0, 20, LOWY); N('lh_b', 'corridor', 0, 6, LOWY); N('lh_c', 'corridor', 0, -8, LOWY); N('lh_d', 'corridor', 0, -18, LOWY);
+      N('lh_bw', 'corridor', -2.6, 6, LOWY); N('lh_be', 'corridor', 2.6, 6, LOWY);
+      chain(['lh_t', 'lh_a', 'lh_b', 'lh_c', 'lh_d']); E('lh_b', 'lh_bw'); E('lh_b', 'lh_be');
+      E('lh_t', 'co_n', 'corenorth');
+      spot('lh_bw', 'rest'); spot('lh_be', 'explore'); spot('lh_c', 'explore'); spot('lh_d', 'explore');
+    }
     // doorways (corridor door node ⇄ room door node)
     E('c_bd', 'b_door', 'bridge'); E('c_ld', 'li_door', 'library'); E('c_hd', 'h_door', 'holodeck'); E('c_lo', 'l_door', 'lounge'); E('c_me', 'm_door', 'media');
 
@@ -132,7 +173,7 @@
   // ───────────────────────── page glue ─────────────────────────
   function pageDoor(id) {
     if (PAGE === 'corridor') { var ds = W.corridorDoors || []; for (var i = 0; i < ds.length; i++) if (ds[i].d && ds[i].d.id === id) return ds[i]; return null; }
-    return id === PAGE ? W.roomDoor || null : null;
+    return (W.roomDoors && W.roomDoors[id] && id === PAGE) ? W.roomDoors[id] : (id === PAGE ? W.roomDoor || null : null);
   }
   function toast(t) {
     var e = document.getElementById('wf-crew-toast');
@@ -189,7 +230,7 @@
               n.xferAt = this.time + 1.4; n.xferFrom = n.node; n.blocked = 0; this.set(n, 'WALK', 'Walk_InPlace');
             }
             if (this.time < n.xferAt) return;
-            n.xferAt = 0; var p = this.layout.nodes[next]; n.pos = { x: p.x, y: 0, z: p.z }; n.node = next; n.route.shift(); n.bestDist = Infinity; n.progressAt = this.time; n.emergeAt = this.time + 0.9;
+            n.xferAt = 0; var p = this.layout.nodes[next]; n.pos = { x: p.x, y: p.y || 0, z: p.z }; n.node = next; n.route.shift(); n.bestDist = Infinity; n.progressAt = this.time; n.emergeAt = this.time + 0.9;
             var g = this.layout.gates[next]; if (g) n.yaw = Math.atan2(-g.x, -g.z);
             this.emit('room_enter', { npc: n.id, room: p.room, door: e.door });
             if (!n.route.length) this.arrive(n);

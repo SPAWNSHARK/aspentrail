@@ -42,7 +42,7 @@ def place(base, key, layer, fit=False):
     t = im.transform((W, H), Image.AFFINE, tuple(M.reshape(-1)), Image.BICUBIC)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sh.paste((0, 0, 0, 150), mask=t.split()[3].filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(7)))
     USED.append(t.split()[3]); base.alpha_composite(sh); base.alpha_composite(t)
-SCALES = {}; USED = []; CUR = ['upper']; FIT_HULL = ('bridge', 'holodeck', 'lounge', 'media')
+WIDE = {}; SCALES = {}; USED = []; CUR = ['upper']; FIT_HULL = ()   # true scale (Nov 28): rooms are no longer shrunk; the hull is widened to contain them (widen_profile)
 def font(sz): 
     for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSansMono-Bold.ttf']:
         try: return ImageFont.truetype(f, sz)
@@ -101,12 +101,26 @@ def fillers(img, hull, seed):
             d.line(pts, fill=(14, 18, 26, 255), width=9, joint='curve'); d.line(pts, fill=(184, 112, 64, 255), width=5, joint='curve'); d.line(pts, fill=(90, 210, 255, 190), width=1, joint='curve')
             for t in (0.3, 0.7): d.ellipse([ax + (bx - ax) * t - 2, by - 2, ax + (bx - ax) * t + 2, by + 2], fill=(180, 240, 255, 255))
     return len(placed)
+
+def widen_profile(prof, keys):
+    """Hull half-width per z = max(kit profile, true-scale room outlines + 1 m), smoothed, so rooms sit at their real size inside the drawn hull."""
+    pr = L['deckProfiles'][prof]; pts = []
+    for k in keys:
+        m = json.load(open(D + k + '-meta.json')); f = XF.get(k, ident); b = [f(*q) for q in m['bnd']]
+        for i in range(len(b)):
+            (x0, z0), (x1, z1) = b[i], b[(i + 1) % len(b)]
+            for t in np.linspace(0, 1, 24): pts.append((z0 + (z1 - z0) * t, abs(x0 + (x1 - x0) * t) + 1.0))
+    zs = np.arange(pr[0][0], pr[-1][0] + 0.01, 1.0)
+    env = np.array([max([h for z, h in pts if abs(z - zz) <= 1.0] + [0]) for zz in zs])
+    base = np.interp(zs, [p[0] for p in pr], [p[1] for p in pr]); h = np.maximum(base, env)
+    for _ in range(3): h = np.maximum(h, np.convolve(np.pad(h, 3, mode='edge'), np.ones(7) / 7, 'valid'))   # smooth, never below the envelope
+    return [[float(z), float(v)] for z, v in zip(zs[::2], h[::2])]
 def deck(name, prof, atrium, rooms, doors_y, clean=False):
     USED.clear(); CUR[0] = prof
     img = Image.new('RGBA', (W, H), (7, 18, 38, 255)); d = ImageDraw.Draw(img)
     for x in range(SX0, SX1 + 1, 2): d.line([P(x, SZ0), P(x, SZ1)], fill=(70, 140, 200, 26 if x % 10 else 60))
     for z in range(SZ0, SZ1 + 1, 2): d.line([P(SX0, z), P(SX1, z)], fill=(70, 140, 200, 26 if z % 10 else 60))
-    pr = L['deckProfiles'][prof]; hull = [P(hw, z) for z, hw in pr] + [P(-hw, z) for z, hw in reversed(pr)]
+    pr = widen_profile(prof, [k for k, _ in rooms if k in ('bridge', 'holodeck', 'lounge', 'media', 'quarters', 'medbay')]); WIDE[prof] = pr; hull = [P(hw, z) for z, hw in pr] + [P(-hw, z) for z, hw in reversed(pr)]
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).polygon(hull, fill=(0, 0, 0, 190)); img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
     d.polygon(hull, fill=(21, 30, 44, 255)); d.line(hull + [hull[0]], fill=(184, 112, 64, 255), width=5, joint='curve')
     d.line([P(0, -50), P(0, 54)], fill=(90, 160, 200, 40), width=1)
@@ -128,3 +142,6 @@ for c in (True,):
     deck('UPPER DECK', 'upper', 'index', [('bridge', 'bridge'), ('holodeck', 'holodeck'), ('lounge', 'lounge'), ('media', 'media'), ('quarters', 'quarters'), ('library', 'library')], 0, c)
     deck('LOWER DECK', 'lower', 'index-lower', [('firefly', 'firefly'), ('medbay', 'medbay'), ('mess', 'mess'), ('xeno', 'xeno'), ('maint', 'maint'), ('core', 'core')], -5.3, c)
 print('SCALES', SCALES)
+
+json.dump({k: [[z, round(h, 2)] for z, h in v] for k, v in WIDE.items()}, open('maps/hull.json', 'w'))
+print('wrote maps/hull.json')
