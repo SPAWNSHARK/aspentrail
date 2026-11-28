@@ -313,7 +313,7 @@
     { k: 'Xenobiology', id: 'xeno', name: 'XENOBIOLOGY', deck: 'lower', page: 'xeno.html' }, { k: 'Mess_Hall', id: 'mess', name: 'MESS HALL', deck: 'lower', page: 'mess.html' },
     { k: 'Maintenance_Storage', id: 'maint', name: 'MAINTENANCE', deck: 'lower', page: 'maint.html' }, { k: 'Engine_Room', id: 'core', name: 'ENGINE ROOM', deck: 'lower', page: 'core.html' }
   ];
-  var mapCtl = null, mapTok = 0, mapDest = null, LAYOUT = null, DECK2 = null, mapMode = 'nav', headUp = true;
+  var mapCtl = null, mapTok = 0, mapDest = null, LAYOUT = null, DECK2 = null, mapMode = 'nav', headUp = false;   // map is FIXED, nose down (user, Nov 28): no heading rotation, no cutaway
   function fixQuarters() {   // the quarters pack is 9.5 × 7.6 m, the kit polygon is bigger: taps/routes use the real pack rectangle
     var R = LAYOUT && LAYOUT.rooms.Captains_Quarters; if (!R || R._fixed) return; R._fixed = 1;
     R.polygon = [[-4.75, -3.75], [4.75, -3.75], [4.75, 3.85], [-4.75, 3.85]].map(function (q) { return XF.quarters.to(q[0], q[1]); });
@@ -325,10 +325,10 @@
     if (DECK2) done(); else fetch('maps/deck-lower.json?v=1').then(function (r) { return r.json(); }).then(function (d) { DECK2 = d; }).catch(function () { DECK2 = {}; }).then(done);
   }
   function mapControls() {
-    var which = mapDeck || (onLower() ? 'lower' : 'upper'), wrap = el('div', 'mc', '');
+    if (mapDeck === 'cut') mapDeck = null; var which = mapDeck || (onLower() ? 'lower' : 'upper'), wrap = el('div', 'mc', '');
     function row(items, on, fn) { var r = el('div', 'mr', ''); items.forEach(function (q) { var b = el('button', on === q[0] ? 'on' : '', q[1]); b.onclick = function () { fn(q[0]); }; r.appendChild(b); }); wrap.appendChild(r); }
-    row([['upper', 'UPPER'], ['lower', 'LOWER'], ['cut', 'CUTAWAY']], which, function (v) { mapDeck = v; render(); });
-    if (which !== 'cut') row([['nav', 'NAVIGATION'], ['eng', 'ENGINEERING']], mapMode, function (v) { mapMode = v; render(); });
+    row([['upper', 'UPPER'], ['lower', 'LOWER']], which, function (v) { mapDeck = v; render(); });
+    row([['nav', 'NAVIGATION'], ['eng', 'ENGINEERING']], mapMode, function (v) { mapMode = v; render(); });
     mapCtl = wrap;
   }
   function hullHW(prof, z) { if (!prof || z < prof[0][0] || z > prof[prof.length - 1][0]) return 0; for (var i = 1; i < prof.length; i++) if (z <= prof[i][0]) { var a = prof[i - 1], b = prof[i], t = (z - a[0]) / (b[0] - a[0] || 1); return a[1] + (b[1] - a[1]) * t; } return 0; }
@@ -337,7 +337,7 @@
     if (PAGE === 'hiveport') return renderHiveMap();
     mapControls();
     var which = mapDeck || (onLower() ? 'lower' : 'upper');
-    var tok = ++mapTok; mapData(function () { if (tok !== mapTok || !box || tab !== 'map' || !LAYOUT) return; if (which === 'cut') drawSection(); else drawDeck(which); });
+    var tok = ++mapTok; mapData(function () { if (tok !== mapTok || !box || tab !== 'map' || !LAYOUT) return; drawDeck(which); });
   }
   function mapSvg(vb) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', vb); svg.setAttribute('class', 'map');
@@ -416,7 +416,7 @@
     add('path', { d: 'M62 920H142M62 916V924M102 917V923M142 916V924', stroke: 'rgba(160,220,255,.8)', 'stroke-width': 1, fill: 'none' }); var sc = add('text', { x: 102, y: 934, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 6.5, 'font-family': FONT }); sc.textContent = '10 m';
     var rt = add('g', { 'pointer-events': 'none' }), live = add('g', { 'pointer-events': 'none' }), goBar = el('div', 'go', ''), dest = mapDest;
     box.appendChild(el('p', 'sub', 'Tap a spot to plan a route, then GO · drag to pan · pinch to zoom'));
-    box.appendChild(svg); wrapRot(svg); mapZoom(svg); box.appendChild(goBar); var leg = el('p', 'sub', ''); box.appendChild(leg); if (mapCtl) { box.appendChild(mapCtl); mapCtl = null; }
+    box.appendChild(svg); wrapRot(svg); mapAng = 180; applyRot(svg); mapZoom(svg); box.appendChild(goBar); var leg = el('p', 'sub', ''); box.appendChild(leg); if (mapCtl) { box.appendChild(mapCtl); mapCtl = null; }
     function drawRoute() {
       while (rt.firstChild) rt.removeChild(rt.firstChild); goBar.style.display = dest ? 'flex' : 'none'; if (!dest) return; goBar.innerHTML = '';
       var rp = planRoute(dest), info = el('span', '', ''), go = el('button', 'on', 'GO'), clr = el('button', '', 'CLEAR');
@@ -448,7 +448,7 @@
           add('circle', { cx: p0[0], cy: p0[1], r: 9, fill: 'none', stroke: '#ffe14d', 'stroke-width': .9 }, live);
           add('path', { d: 'M0 -8 L5.5 5.5 L0 2.5 L-5.5 5.5 Z', fill: '#ffe14d', stroke: '#0a1424', 'stroke-width': 1, transform: 'translate(' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ') rotate(' + ang.toFixed(0) + ')' }, live); if (headUp) { mapAng = ang; } }
       }
-      if (headUp && mapAng != null) applyRot(svg);
+      if (mapAng != null) applyRot(svg);
       leg.innerHTML = Object.keys(where).map(function (r) { return r.toUpperCase() + ': ' + where[r].join(', '); }).join(' · ');
     }
     drawLive(); clearInterval(mapTimer); mapTimer = setInterval(function () { if (!box || box.style.display === 'none' || tab !== 'map' || !svg.isConnected) { clearInterval(mapTimer); return; } drawLive(); }, 400);
@@ -534,57 +534,6 @@
       var r = svg.getBoundingClientRect(), dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6 && V[2] < V0[2] - 1) { svg._dragged = true; V[0] -= dx / r.width * V[2]; V[1] -= dy / r.height * V[3]; set(); } });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { svg.addEventListener(n, function (e) { delete pts[e.pointerId]; if (!Object.keys(pts).length) setTimeout(function () { svg._dragged = false; }, 60); }); });
   }
-  // CUTAWAY: longitudinal section, bow up, both decks stacked in one frame (z along the page, height across it)
-  function drawSection() {
-    var M = mapSvg('56 62 488 876'), svg = M.svg, add = M.add, SY = 26, X0 = 262, ZO = 500;   // vertical = z (bow ▲), horizontal = height (right = up), vertical exaggeration ×3.25
-    var Pz = function (z) { return ZO + z * MS; }, Py = function (y) { return X0 + y * SY; };
-    var UY0 = 0, UY1 = 3.24, LY0 = LOWY, LY1 = -0.23, KEEL = -6.7, ROOF = 3.95;
-    function path(pts, close) { var d = ''; pts.forEach(function (q, i) { d += (i ? 'L' : 'M') + Py(q[1]).toFixed(1) + ' ' + Pz(q[0]).toFixed(1); }); return d + (close ? 'Z' : ''); }
-    // hull: [z, y] points, top line (bow → stern) then keel (stern → bow); the Library dome rises above the roof
-    var top = [[-52, 0.2], [-48, 1.3], [-42, 2.4], [-36, 3.3], [-30, ROOF], [25.5, ROOF], [27, 5.0], [30, 6.7], [36, 7.5], [42, 6.7], [45, 5.0], [46.5, ROOF], [49, 3.4], [52, 1.6]];
-    var keel = [[52, -1.4], [49, -4.6], [44, -6.2], [38, KEEL], [-36, KEEL], [-44, -5.9], [-50, -3.6], [-52.6, -1.6]];
-    add('path', { d: path(top.concat(keel), true), fill: 'rgba(20,50,80,.35)', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
-    add('path', { d: path(top.map(function (q) { return [q[0], q[1] - 0.22]; }).slice(2, -2).concat(keel.map(function (q) { return [q[0], q[1] + 0.22]; }).slice(2, -2)), true), fill: 'none', stroke: 'rgba(201,138,82,.45)', 'stroke-width': 0.8 });   // inner hull skin
-    // deck plates (floor slabs) with their level labels
-    [[UY0, 'UPPER DECK  y 0.00'], [LOWY, 'LOWER DECK  y −5.95']].forEach(function (q) { add('path', { d: 'M' + Py(q[0] - 0.22) + ' ' + Pz(-47) + 'V' + Pz(50), stroke: 'rgba(207,238,255,.55)', 'stroke-width': 1.2 }); add('path', { d: 'M' + Py(q[0]) + ' ' + Pz(-47) + 'V' + Pz(50), stroke: 'rgba(127,227,255,.5)', 'stroke-width': .7, 'stroke-dasharray': '3 3' }); var t = add('text', { x: Py(q[0]), y: 78, 'text-anchor': 'middle', fill: 'rgba(207,238,255,.7)', 'font-size': 6.2, 'font-family': FONT, 'letter-spacing': .8 }); t.textContent = q[1]; });
-    function go(g, id) { g.addEventListener('click', function () { var R = RMS.filter(function (q) { return q.id === id; })[0]; if (R && !svg._dragged) { close(); if (PAGE !== id) { if (window.WF_LOADSCREEN) WF_LOADSCREEN.leave(R.page); else toast('Heading to the ' + R.name.toLowerCase() + '…'); setTimeout(function () { location.href = R.page; }, window.WF_LOADSCREEN ? 400 : 250); } } }); }
-    function band(y0, y1, z0, z1, id, label, fill, stroke) { var g = add('g', { class: 'rm' }); add('rect', { x: Py(y0), y: Pz(z0), width: (y1 - y0) * SY, height: (z1 - z0) * MS, fill: fill || 'rgba(127,227,255,.10)', stroke: stroke || C_LINE, 'stroke-width': 1.2 }, g);
-      if (id) go(g, id);
-      if (label) { var cx = Py((y0 + y1) / 2), cy = Pz((z0 + z1) / 2), t = add('text', { x: cx, y: cy, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-weight': 700, 'font-family': FONT, 'letter-spacing': 1.2, transform: 'rotate(-90 ' + cx + ' ' + cy + ')', stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke', 'pointer-events': 'none' }, g); t.textContent = label; } return g; }
-    // upper deck
-    band(UY0, UY1, -36, -24, 'bridge', 'COMMAND BRIDGE');
-    band(UY0, UY1, -24, 25.8, null, 'UPPER ATRIUM', 'rgba(127,227,255,.05)');
-    band(UY0, UY1 + 0.0, 26, 46, 'library', 'LIBRARY');
-    // lower deck
-    band(LY0, LY1, -49, -24, 'firefly', 'FIREFLY HANGAR');
-    band(LY0, LY1, -24, 25.8, null, 'LOWER ATRIUM', 'rgba(127,227,255,.05)');
-    band(LY0, LY1, 26.6, 45.4, 'core', 'ENGINE ROOM');
-    // Library dome over the roof line
-    var dome = path([[26, UY1], [27, 5.0], [30, 6.7], [36, 7.5], [42, 6.7], [45, 5.0], [46, UY1]], false); add('path', { d: dome, fill: 'rgba(127,227,255,.07)', stroke: C_LINE, 'stroke-width': 1.2 }); var dt = add('text', { x: Py(6.0), y: Pz(36), 'text-anchor': 'middle', fill: C_TXT, 'font-size': 6, 'font-family': FONT, 'letter-spacing': 1, transform: 'rotate(-90 ' + Py(6.0) + ' ' + Pz(36) + ')' }); dt.textContent = 'GLASS DOME';
-    // THE SECOND BRAIN: reactor pit → hydrogel column (r 5) → brain at the Library floor, one structure through both decks
-    var BZ0 = 31, BZ1 = 41, bg = add('g', { class: 'rm' }); go(bg, 'core');
-    add('rect', { x: Py(-6.3), y: Pz(BZ0), width: 7.6 * SY, height: (BZ1 - BZ0) * MS, rx: 10, fill: 'rgba(79,191,168,.16)', stroke: C_BIO, 'stroke-width': 1.5 }, bg);
-    add('ellipse', { cx: Py(-0.2), cy: Pz(36), rx: 1.25 * SY, ry: 3.4 * MS, fill: 'rgba(240,170,170,.55)', stroke: '#f2b9b9', 'stroke-width': 1 }, bg);
-    add('path', { d: 'M' + Py(-1.45) + ' ' + Pz(36) + 'Q' + Py(-0.2) + ' ' + Pz(33.6) + ' ' + Py(1.05) + ' ' + Pz(36) + 'M' + Py(-1.45) + ' ' + Pz(36) + 'Q' + Py(-0.2) + ' ' + Pz(38.4) + ' ' + Py(1.05) + ' ' + Pz(36), fill: 'none', stroke: '#c46a6a', 'stroke-width': .8 }, bg);   // fissure / folds
-    add('path', { d: 'M' + Py(-6.3) + ' ' + Pz(36) + 'H' + Py(-1.5), stroke: '#6dffd0', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: .8 }, bg);   // plasma column
-    var bt = add('text', { x: Py(-3.4), y: Pz(32.2), 'text-anchor': 'middle', fill: C_BIO, 'font-size': 6, 'font-family': FONT, 'letter-spacing': 1, transform: 'rotate(-90 ' + Py(-3.4) + ' ' + Pz(32.2) + ')', 'pointer-events': 'none' }, bg); bt.textContent = 'SECOND BRAIN';
-    // twin staircases (centre-line cut): lower atrium foot → Library wall
-    add('path', { d: 'M' + Py(LOWY) + ' ' + Pz(46) + 'L' + Py(0) + ' ' + Pz(30.5), stroke: '#ffd27a', 'stroke-width': 3, 'stroke-dasharray': '1.5 2.5' }); var st = add('text', { x: Py(-2.6), y: Pz(48.8), 'text-anchor': 'middle', fill: '#ffd27a', 'font-size': 6, 'font-family': FONT }); st.textContent = 'STAIRS';
-    // engines (aft) and bow window, schematic
-    var eg = add('g', {}); [[-4.6, -2], [-1.6, 0.6]].forEach(function (q) { add('rect', { x: Py(q[0]), y: Pz(47.6), width: (q[1] - q[0]) * SY, height: 3.2 * MS, rx: 3, fill: 'rgba(255,170,90,.14)', stroke: C_HULL, 'stroke-width': 1 }, eg); }); var et = add('text', { x: Py(-1.5), y: Pz(52.4), 'text-anchor': 'middle', fill: C_HULL, 'font-size': 5.6, 'font-family': FONT, 'letter-spacing': 1 }); et.textContent = 'ENGINES';
-    var wp = path([[-40.5, 1.2], [-37.6, 2.7], [-36, UY1]], false); add('path', { d: wp, fill: 'none', stroke: '#7fe3ff', 'stroke-width': 2, opacity: .75 }); var wt = add('text', { x: Py(1.2) + 8, y: Pz(-41.5), fill: C_LINE, 'font-size': 5.6, 'font-family': FONT }); wt.textContent = 'BRIDGE WINDOW';
-    // z ruler (left edge) + centre axis
-    for (var zz = -50; zz <= 50; zz += 10) { var gz = Pz(zz); add('path', { d: 'M62 ' + gz + 'H70', stroke: 'rgba(207,238,255,.45)', 'stroke-width': .6 }); var tk = add('text', { x: 74, y: gz + 2, fill: 'rgba(207,238,255,.5)', 'font-size': 5.8, 'font-family': FONT }); tk.textContent = (zz > 0 ? '+' : '') + zz + ' m'; }
-    var bow = add('text', { x: 300, y: 70, 'text-anchor': 'middle', fill: C_HULL, 'font-size': 6.6, 'font-family': FONT, 'letter-spacing': 2 }); bow.textContent = '▲ BOW';
-    var t2 = add('text', { x: 300, y: 920, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT, 'letter-spacing': 1 }); t2.textContent = 'LONGITUDINAL SECTION ON THE KEEL LINE · AFT ▼ · HEIGHT ×3.25';
-    var live = add('g', { 'pointer-events': 'none' });
-    box.appendChild(el('p', 'sub', 'Cutaway: keel-line section, both decks · the Second Brain runs from the reactor to the Library · tap a room'));
-    box.appendChild(svg); mapZoom(svg); svg._rot = { g: svg, w: 0, h: 0 }; if (mapCtl) { box.appendChild(mapCtl); mapCtl = null; }
-    function drawLive() { while (live.firstChild) live.removeChild(live.firstChild); var sc2 = document.querySelector('a-scene'); if (!sc2 || !sc2.camera || !XF[PAGE]) return; var cp = new AFRAME.THREE.Vector3(); sc2.camera.getWorldPosition(cp); var s = XF[PAGE].to(cp.x, cp.z), py = document.getElementById('player'), y = onLower() ? LOWY : 0; if (PAGE === 'corridor' && py) y = py.object3D.position.y;
-      add('circle', { cx: Py(y + 1.0), cy: Pz(s[1]), r: 5, fill: '#ffe14d', stroke: '#0a1424', 'stroke-width': 1 }, live); }
-    drawLive(); clearInterval(mapTimer); mapTimer = setInterval(function () { if (!box || box.style.display === 'none' || tab !== 'map' || !svg.isConnected) { clearInterval(mapTimer); return; } drawLive(); }, 400);
-  }
-
   // ── the menu-bar button (clipboard) ──
   var ICON = '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg>';
   function button() {
