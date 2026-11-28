@@ -701,3 +701,5 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 - [x] MAP FILLS THE SCREEN + PUSHED DOWN (Nov 28, user; life.js ?v=20261128lq): svg height cap removed so the map uses all space above the bottom bar; panel top padding safe-area + 34 px so the header clears the iPhone status area.
 
 - [x] DOOR WALL OPENING FOLLOWS FRAME (Nov 28, user: "arched doorway stuck on top of a rectangular one, competing"; atrium.js ?v=20261128zl): buildWalls lintel bottom now follows the door frame's rounded top corners (y 2.87 flat, curving down to ≈2.55 at the jamb) instead of a square y 2.95 notch, so no dark rectangle shows behind the arch. Side doors only (hall walls); Library/Core/stair doors unchanged. Headless xeno/bridge/lounge clean; iPhone NOT verified.
+
+- [x] HALL WALL-TOP GAP (Nov 28, user IMG_7599: black band along the wall/ceiling line; atrium.js ?v=20261128zn): buildWalls H 3.2 → 3.36 so the hall walls meet the kit ceiling (3.32) / HallCeiling (3.24); the 4–12 cm void showed the black background. Headless render clean; iPhone NOT verified.
