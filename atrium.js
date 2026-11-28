@@ -272,9 +272,9 @@
     function seg(a, b, mat, r, hh, yc) { var g = new THREE.CylinderGeometry(r, r, hh, Math.max(4, Math.ceil((b - a) / 0.05)), Math.max(1, Math.round(hh / 1.2)), true, a, b - a), m = new THREE.Mesh(g, mat); m.position.set(0, yc, 36); root.add(m); return m; }
     solid.forEach(function (s) { if (s[1] - s[0] > 0.01) seg(s[0], s[1], cm, R, h, y0 + h / 2); });
     var lm = new THREE.MeshStandardMaterial({ color: 0x3a434c, roughness: 0.75, metalness: 0.15, emissive: new THREE.Color(0x10151a), envMapIntensity: 0.1, side: THREE.DoubleSide });   // door headers: too small for the V8 pass, so they showed the raw warm wall texture
-    seg(-GAPW, GAPW, lm, R, h - 3.1, y0 + 3.1 + (h - 3.1) / 2).userData.v8Skip = true;   // lintel over the core door
+    seg(-GAPW, GAPW, lm, R, h - 2.95, y0 + 2.95 + (h - 2.95) / 2).userData.v8Skip = true;   // lintel over the core door
     (function () { var xm = new THREE.MeshStandardMaterial({ color: 0x2a2f35, roughness: 0.85, metalness: 0.1, emissive: new THREE.Color(0x0e1216), envMapIntensity: 0.1, side: THREE.DoubleSide }), top = SH_TOP + 0.23 - 0.23, bot = y0 + h; if (top > bot) { var q = seg(-ST_T0, ST_T0, xm, 10.22, top - bot, (top + bot) / 2);   /* the Library's own wall (r 10.2) is what the foyer actually sees above y -0.23: skin it graphite */ q.userData.v8Skip = true; } })();   // Nov 28: the stair-foot foyer is a tall room: its Core wall runs up to the shaft roof
-    seg(Math.PI - GAPW, Math.PI + GAPW, lm, R, h - 3.1, y0 + 3.1 + (h - 3.1) / 2).userData.v8Skip = true;   // lintel over the north core door
+    seg(Math.PI - GAPW, Math.PI + GAPW, lm, R, h - 2.95, y0 + 2.95 + (h - 2.95) / 2).userData.v8Skip = true;   // lintel over the north core door
     var wy0 = y0 + 0.25, wy1 = -1.2, wh = wy1 - wy0;
     wins.forEach(function (w) {
       var gm = M.glass.clone(); gm.opacity = 0.10; seg(w[0], w[1], gm, R, wh, wy0 + wh / 2);                       // the pane
