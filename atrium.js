@@ -136,6 +136,41 @@
       var sill = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), M.bronze); sill.position.set(s * 4.54, y0 + 0.9, zm); root.add(sill); }); }); });
   }
 
+
+  // ── Nov 28 LOWER ATRIUM GARDEN (user sketch IMG_7603: a small garden in the middle of the lower hall, lens-shaped like the opening above) ──
+  var GD = { zc: 0.25, hl: 14.5, hw: 1.7 };
+  function gardenHW(z) { var q = (z - GD.zc) / GD.hl; return Math.abs(q) >= 1 ? 0 : GD.hw * Math.pow(1 - q * q, 0.7); }
+  function buildGarden(root) {
+    var y0 = LOW, g = new THREE.Group(); g.name = 'LowerGarden'; root.add(g);
+    function lens(k, n) { var pts = [], i, z, w; for (i = 0; i <= n; i++) { z = GD.zc - GD.hl + 2 * GD.hl * i / n; pts.push([gardenHW(z) * k, z]); } for (i = n; i >= 0; i--) { z = GD.zc - GD.hl + 2 * GD.hl * i / n; pts.push([-gardenHW(z) * k, z]); } return pts; }
+    function shp(k) { return new THREE.Shape(lens(k, 40).map(function (p) { return new THREE.Vector2(p[0], -p[1]); })); }
+    function mat(c, r, e) { var m = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0.05 }); if (e) { m.emissive = new THREE.Color(e); m.emissiveIntensity = 0.5; } return m; }
+    function add(m, name) { m.name = name; m.userData.v8Skip = true; m.userData.noCollide = true; g.add(m); return m; }
+    // curb: gunmetal ring with a pale-blue light line on top
+    var outer = shp(1.08), hole = new THREE.Path(); shp(0.97).getPoints(60).forEach(function (p, i) { i ? hole.lineTo(p.x, p.y) : hole.moveTo(p.x, p.y); }); outer.holes.push(hole);
+    var curb = add(new THREE.Mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.34, bevelEnabled: false }), mat(0x59626b, 0.5)), 'GardenCurb'); curb.rotation.x = -Math.PI / 2; curb.position.y = y0;
+    var line = add(new THREE.Mesh(new THREE.ExtrudeGeometry(outer, { depth: 0.02, bevelEnabled: false }), new THREE.MeshBasicMaterial({ color: 0x9fd8ff })), 'GardenCurbLight'); line.rotation.x = -Math.PI / 2; line.position.y = y0 + 0.345;
+    // soil + moss
+    var soil = add(new THREE.Mesh(new THREE.ShapeGeometry(shp(0.97), 24), mat(0x2f4a2a, 0.95, 0x0b1a0a)), 'GardenSoil'); soil.rotation.x = -Math.PI / 2; soil.position.y = y0 + 0.28;
+    // deterministic scatter
+    var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function spot(margin) { for (var t = 0; t < 40; t++) { var z = GD.zc + (rnd() * 2 - 1) * GD.hl * 0.95, w = gardenHW(z) - margin; if (w > 0.15) return [(rnd() * 2 - 1) * w, z]; } return [0, GD.zc]; }
+    var M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+    // ferns / shrubs: squashed low-poly cones
+    var NF = MOB ? 70 : 140, fern = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.38, 5), mat(0x2f7a38, 0.8, 0x0c280c), NF);
+    for (var i = 0; i < NF; i++) { var s2 = spot(0.12); e.set((rnd() - .5) * 0.5, rnd() * 6.28, (rnd() - .5) * 0.5); q.setFromEuler(e); var k = 0.6 + rnd() * 1.0; p.set(s2[0], y0 + 0.28 + 0.25 * k, s2[1]); sc.set(k * 1.3, k, k * 1.3); fern.setMatrixAt(i, M4.compose(p, q, sc)); }
+    add(fern, 'GardenFerns');
+    // small trees (2.2-3 m): trunk + 2 low-poly canopies
+    var NT = MOB ? 6 : 9, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 1, 6), mat(0x4a3a2c, 0.9), NT),
+        can1 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0x3f8f45, 0.7, 0x0e3a14), NT), can2 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0x57b060, 0.7, 0x124a1a), NT);
+    GD.trees = [];
+    for (var j = 0; j < NT; j++) { var z = GD.zc - GD.hl * 0.82 + (GD.hl * 1.64) * (j + 0.5) / NT, w = gardenHW(z) - 0.35, x = (j % 2 ? 1 : -1) * w * (0.2 + rnd() * 0.7), h = 2.2 + rnd() * 0.8, r = 0.75 + rnd() * 0.3; GD.trees.push([x, z]);
+      q.identity(); p.set(x, y0 + 0.28 + h / 2, z); sc.set(1, h, 1); trunk.setMatrixAt(j, M4.compose(p, q, sc));
+      p.set(x, y0 + 0.28 + h * 0.95, z); sc.set(r, r * 0.8, r); can1.setMatrixAt(j, M4.compose(p, q, sc));
+      p.set(x + 0.25, y0 + 0.28 + h * 1.12, z - 0.2); sc.set(r * 0.65, r * 0.55, r * 0.65); can2.setMatrixAt(j, M4.compose(p, q, sc)); }
+    add(trunk, 'GardenTrunks'); add(can1, 'GardenCanopy'); add(can2, 'GardenCanopyTop');
+  }
+
   // ── Nov 28 REBUILD (user: "just a plain ass stairwell"): ONE wide flight per side, wall to wall (Library wall r 10.2 -> shaft wall r 16),
   // open to the tall lit shaft, no tunnel / kit rails / foyer arches. Same footprint as before (foot θ 0.41, top θ 1.92, landing to 2.18) so
   // the map routes, spawns and Library stair doors still line up. Treads/risers = 34 plain steps of 17.5 cm; a flat landing in front of the Library door.
@@ -348,6 +383,7 @@
   }
   // movement limits the floor ray can't see: the shaft wall, the hall-mouth jambs and the lower partition (door open = passable)
   function wallBlocked(fy, x0, z0, x1, z1, lowDoor) {
+    if (fy < -3 && gardenHW(z1) > 0 && Math.abs(x1) < gardenHW(z1) * 1.08 + BODY_R) return true;   // the garden bed (lower hall)
     if (z1 > MOUTH - 0.1 && Math.hypot(x1, z1 - 36) > SH_R - 0.35) return true;
     if ((z0 < MOUTH) !== (z1 < MOUTH)) { var t = (MOUTH - z0) / (z1 - z0), xx = x0 + (x1 - x0) * t; if (Math.abs(xx) > 2.45) return true; }
     if (fy < -3 && (z0 < 24.9) !== (z1 < 24.9)) { var t2 = (24.9 - z0) / (z1 - z0), x2 = x0 + (x1 - x0) * t2; if (Math.abs(x2) > 0.95) return true; }
@@ -475,7 +511,7 @@
       mats(envMap(sc.renderer)); buildLights(flat); buildStairShaft(flat); buildStairs(flat); collectSolids(flat);   /* Nov 27: the core + mezzanine Library moved to core.html / library.html (loading weight) */
       var loader = new THREE.GLTFLoader(), parts = ['Split_Hall_Upper', 'Atrium_Lower'], left = parts.length + 1, failed = [];
       parts.forEach(function (n) { loader.load(KIT + n + '.glb?v=1', function (g) { root.add(merge(g.scene, walk)); if (--left === 0) self.ready(failed); }, null, function (e) { console.error('atrium', n, e); failed.push(n); if (--left === 0) self.ready(failed); }); });
-      fetch('reference/atrium-kit/layout.json').then(function(r){if(!r.ok)throw Error('layout '+r.status);return r.json();}).then(function(LY){buildWalls(flat,LY.corridor.outerPolygon);}).catch(function(e){console.error(e);failed.push('layout / walls');}).then(function(){if(--left===0)self.ready(failed);});
+      fetch('reference/atrium-kit/layout.json').then(function(r){if(!r.ok)throw Error('layout '+r.status);return r.json();}).then(function(LY){buildWalls(flat,LY.corridor.outerPolygon);buildGarden(flat);}).catch(function(e){console.error(e);failed.push('layout / walls');}).then(function(){if(--left===0)self.ready(failed);});
       buildDoors(sc, flat);
       // v0.4: exterior effects are confined to the real skylight.
       this.hyper = buildSkylightView(flat);
