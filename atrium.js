@@ -124,7 +124,7 @@
     hole.moveTo(-2.05, 17.55); hole.lineTo(2.05, 17.55); hole.lineTo(2.05, -18.05); hole.lineTo(-2.05, -18.05); hole.lineTo(-2.05, 17.55); sh.holes.push(hole);
     var hc = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.steel); hc.name = 'HallCeiling'; hc.rotation.x = -Math.PI / 2; hc.position.y = 3.24; root.add(hc);
     // (the old upper aft-apron ceiling plane at y 3.22 is gone: it sat 2 cm under ShaftRoof (3.24) and covered nothing the shaft roof does not)
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(10.35, 0.04, 6, 128), M.amber); ring.rotation.x = Math.PI / 2; ring.position.set(0, 3.12, 36); root.add(ring);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(10.35, 0.025, 6, 128), new THREE.MeshBasicMaterial({ color: 0x5f7a92, fog: false })); ring.name = 'LibraryCoveRing'; ring.userData.v8Skip = true; ring.rotation.x = Math.PI / 2; ring.position.set(0, 3.12, 36); root.add(ring);
     // amber cove strips along the top of the hall walls (both decks) and a bronze sill line
     [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) {
       var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 34), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? 3.05 : HL - 0.15), 0.75); root.add(strip);
@@ -141,9 +141,9 @@
     var risM = topM.clone(); risM.color.set(0x2c3238); risM.emissive = new THREE.Color(0x0a0e12);
     var wallM = M.steel.clone(); wallM.side = THREE.DoubleSide; wallM.color.set(0x2a2f35); wallM.roughness = 0.85; wallM.metalness = 0.1; wallM.emissive = new THREE.Color(0x0e1216); wallM.envMapIntensity = 0.1;
     var glowM = new THREE.MeshBasicMaterial({ color: 0x8fb8d8, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    var lineM = new THREE.MeshBasicMaterial({ color: 0xcfe8ff, fog: false, side: THREE.DoubleSide });
+    var lineM = new THREE.MeshBasicMaterial({ color: 0x9cbcd6, fog: false, side: THREE.DoubleSide });
     var railM = new THREE.MeshStandardMaterial({ color: 0x59626b, metalness: 0.85, roughness: 0.35 });
-    var flrM = M.floor.clone(); flrM.map = null; flrM.color.set(0x3a4047); flrM.emissive = new THREE.Color(0x10151a); flrM.roughness = 0.55; flrM.metalness = 0.3; flrM.side = THREE.DoubleSide; flrM.polygonOffset = true; flrM.polygonOffsetFactor = -2; flrM.polygonOffsetUnits = -2;
+    var flrM = M.floor.clone(); flrM.map = null; flrM.color.set(0x3a4047); flrM.emissive = new THREE.Color(0x10151a); flrM.roughness = 0.55; flrM.metalness = 0.3; flrM.envMapIntensity = 0.12; flrM.side = THREE.DoubleSide; flrM.polygonOffset = true; flrM.polygonOffsetFactor = -2; flrM.polygonOffsetUnits = -2;
     function mk(P, I, mat, name, isWalk) {
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
       var m = new THREE.Mesh(g, mat); m.name = name; m.userData.v8Skip = true; root.add(m); if (isWalk) walk.push(m); return m;
@@ -184,8 +184,8 @@
       radial(sg, ST_RI + 0.01, ST_RO, ST_TE, LOW, SH_TOP, wallM, 'StairCap');                                                  // closes the top of the flight
       radial(sg, 9.4, ST_RI + 0.01, ST_T0, LOW, SH_TOP, wallM, 'StairFootPlate');                                              // closes the gap behind the inner wall at the foot
       rail(sg, ST_RI + 0.045, ST_T0, ST_T1, 'StairHandrailI'); rail(sg, ST_RO - 0.045, ST_T0, ST_TE - 0.05, 'StairHandrailO');
-      ribbon(sg, ST_RI + 0.02, function (t) { return yLine(t) + 2.5; }, 0.07, ST_T0, ST_T1, 24, lineM, 'StairLineI');
-      ribbon(sg, ST_RO - 0.02, function (t) { return yLine(t) + 2.5; }, 0.07, ST_T0, ST_TE - 0.03, 28, lineM, 'StairLineO');
+      ribbon(sg, ST_RI + 0.02, function (t) { return yLine(t) + 2.5; }, 0.05, ST_T0, ST_T1 - 0.2, 22, lineM, 'StairLineI');
+      ribbon(sg, ST_RO - 0.02, function (t) { return yLine(t) + 2.5; }, 0.05, ST_T0, ST_TE - 0.03, 28, lineM, 'StairLineO');
       [0.12, 0.45, 0.78].forEach(function (f) { var t = ST_T0 + (ST_T1 - ST_T0) * f, l = new THREE.PointLight(0xe4f0ff, 1.1, 11, 1.5); l.position.set(sg * 13.1 * Math.sin(t), yLine(t) + 2.2, 36 + 13.1 * Math.cos(t)); root.add(l); });
     });
     // lower foyer: one wide floor between the two feet, lit, with the Core door in its wall (the lower core wall r 9.4 is raised to the roof in buildLowerCore)
@@ -255,7 +255,7 @@
     // lights: white-blue, spread down the shaft (fewer on phones)
     var L = MOB ? [[0, -4.6], [90, -3.2], [180, -4.6], [60, 0.8], [120, 0.8]] : [[0, -4.6], [45, -3.0], [90, -4.6], [135, -3.0], [180, -4.6], [30, 0.8], [90, 0.8], [150, 0.8], [60, -1.6], [120, -1.6]];
     L.forEach(function (q) { var a = q[0] * Math.PI / 180, l = new THREE.PointLight(0xd8e8ff, 0.8, 13, 1.5); l.position.set(12.9 * Math.cos(a), q[1], 36 + 12.9 * Math.sin(a)); root.add(l); });
-    [-1, 1].forEach(function (d) { var ll = new THREE.PointLight(0xd8e8ff, 0.6, 8, 1.5); ll.position.set(d * 9.9, 1.9, 30.2); root.add(ll); });   // upper landings: the Library wall beside the door read black
+    [-1, 1].forEach(function (d) { var ll = new THREE.PointLight(0xd8e8ff, 0.3, 8, 1.5); ll.position.set(d * 10.6, 2.4, 29.2); root.add(ll); });   // upper landings: the Library wall beside the door read black
     var mid = new THREE.PointLight(0xd8e8ff, 0.8, 14, 1.5); mid.position.set(0, -2.8, 44.5); root.add(mid);       // base of the stairs, between the two flights
   }
   // glass portholes in the lower core wall (r 9.4, y LOW … −0.23): θ is CylinderGeometry's (from +z toward +x)
@@ -268,9 +268,10 @@
     var GAPW = 0.118; solid = solid.reduce(function (o, q) { if (q[0] < 0 && q[1] > 0) { o.push([q[0], -GAPW]); o.push([GAPW, q[1]]); } else o.push(q); return o; }, []);
     function seg(a, b, mat, r, hh, yc) { var g = new THREE.CylinderGeometry(r, r, hh, Math.max(4, Math.ceil((b - a) / 0.05)), Math.max(1, Math.round(hh / 1.2)), true, a, b - a), m = new THREE.Mesh(g, mat); m.position.set(0, yc, 36); root.add(m); return m; }
     solid.forEach(function (s) { if (s[1] - s[0] > 0.01) seg(s[0], s[1], cm, R, h, y0 + h / 2); });
-    seg(-GAPW, GAPW, cm, R, h - 3.1, y0 + 3.1 + (h - 3.1) / 2);   // lintel over the core door
-    seg(-ST_T0, ST_T0, cm, R, SH_TOP + 0.23, -0.23 + (SH_TOP + 0.23) / 2);   // Nov 28: the stair-foot foyer is a tall room: its Core wall runs up to the shaft roof
-    seg(Math.PI - GAPW, Math.PI + GAPW, cm, R, h - 3.1, y0 + 3.1 + (h - 3.1) / 2);   // lintel over the north core door
+    var lm = new THREE.MeshStandardMaterial({ color: 0x3a434c, roughness: 0.75, metalness: 0.15, emissive: new THREE.Color(0x10151a), envMapIntensity: 0.1, side: THREE.DoubleSide });   // door headers: too small for the V8 pass, so they showed the raw warm wall texture
+    seg(-GAPW, GAPW, lm, R, h - 3.1, y0 + 3.1 + (h - 3.1) / 2).userData.v8Skip = true;   // lintel over the core door
+    (function () { var xm = new THREE.MeshStandardMaterial({ color: 0x2a2f35, roughness: 0.85, metalness: 0.1, emissive: new THREE.Color(0x0e1216), envMapIntensity: 0.1, side: THREE.DoubleSide }), top = SH_TOP + 0.23 - 0.23, bot = y0 + h; if (top > bot) { var q = seg(-ST_T0, ST_T0, xm, 10.22, top - bot, (top + bot) / 2);   /* the Library's own wall (r 10.2) is what the foyer actually sees above y -0.23: skin it graphite */ q.userData.v8Skip = true; } })();   // Nov 28: the stair-foot foyer is a tall room: its Core wall runs up to the shaft roof
+    seg(Math.PI - GAPW, Math.PI + GAPW, lm, R, h - 3.1, y0 + 3.1 + (h - 3.1) / 2).userData.v8Skip = true;   // lintel over the north core door
     var wy0 = y0 + 0.25, wy1 = -1.2, wh = wy1 - wy0;
     wins.forEach(function (w) {
       var gm = M.glass.clone(); gm.opacity = 0.10; seg(w[0], w[1], gm, R, wh, wy0 + wh / 2);                       // the pane
@@ -398,9 +399,9 @@
 
   // ── lights ──
   function buildLights(root) {
-    root.add(new THREE.HemisphereLight(0xffd8b0, 0x1a0e06, 0.35));
+    root.add(new THREE.HemisphereLight(0xdfe6ee, 0x1c2024, 0.35));
     var L = MOB ? [[0, 2.6, -12], [0, 2.6, 12], [0, -3.4, -10], [0, -3.4, 10]] : [[0, 2.6, -16], [0, 2.6, 0], [0, 2.6, 16], [0, -3.4, -14], [0, -3.4, 0], [0, -3.4, 14], [-10, 2.4, 32], [10, -3.4, 40]];
-    L.forEach(function (p) { var l = new THREE.PointLight(0xffb060, (p[0] === 0 ? 6 : 1.2), 18, 1.8); l.position.set(p[0], p[1], p[2]); root.add(l); });
+    L.forEach(function (p) { var l = new THREE.PointLight(0xe4ecf4, (p[0] === 0 ? 6 : 1.2), 18, 1.8); l.position.set(p[0], p[1], p[2]); root.add(l); });
   }
 
   // ── doors (shared door.js) ──
