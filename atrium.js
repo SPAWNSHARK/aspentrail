@@ -106,7 +106,9 @@
           var mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
           if (DOORS.some(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })) {      // doorway: only the lintel above it
             var vv = pos.length / 3, top = y0 + (y0 === 0 ? H : HL), uu0 = run / 3, uu1 = (run + L / steps) / 3; run += L / steps;
-            pos.push(x0, y0 + 2.95, z0, x1, y0 + 2.95, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
+            var dd = DOORS.filter(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })[0], du = Math.hypot(mx - dd.x, mz - dd.z) + 0.05, cu = Math.max(0, du - 0.55),
+                lb = y0 + (du <= 0.55 ? 2.87 : 2.35 + Math.sqrt(Math.max(0, 0.3025 - cu * cu)) - 0.04);   /* Nov 28 (user: arch stuck on a rectangle): the wall opening follows the frame's rounded corners instead of a square notch */
+            pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
           var v = pos.length / 3, u0 = run / 3, u1 = (run + L / steps) / 3; run += L / steps;
           var hh = y0 === 0 ? H : HL; pos.push(x0, y0, z0, x1, y0, z1, x1, y0 + hh, z1, x0, y0 + hh, z0); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
         }
