@@ -126,9 +126,12 @@
     // (the old upper aft-apron ceiling plane at y 3.22 is gone: it sat 2 cm under ShaftRoof (3.24) and covered nothing the shaft roof does not)
     var ring = new THREE.Mesh(new THREE.TorusGeometry(10.35, 0.025, 6, 128), new THREE.MeshBasicMaterial({ color: 0x5f7a92, fog: false })); ring.name = 'LibraryCoveRing'; ring.userData.v8Skip = true; ring.rotation.x = Math.PI / 2; ring.position.set(0, 3.12, 36); root.add(ring);
     // amber cove strips along the top of the hall walls (both decks) and a bronze sill line
-    [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) {
-      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 34), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? 3.05 : HL - 0.15), 0.75); root.add(strip);
-      var sill = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 34), M.bronze); sill.position.set(s * 4.54, y0 + 0.9, 0.75); root.add(sill); }); });
+    // split round the side doors (z -14 and 9, gap ±1.7): the single 34 m bars used to run straight across every door frame (user: door-frame border glitches)
+    var GAPS = [-14, 9], Z0 = -16.25, Z1 = 17.75, SEGS = [], zc = Z0;
+    GAPS.forEach(function (gz) { SEGS.push([zc, gz - 1.7]); zc = gz + 1.7; }); SEGS.push([zc, Z1]);
+    [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { SEGS.forEach(function (sg) { var len = sg[1] - sg[0], zm = (sg[0] + sg[1]) / 2;
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, len), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? 3.05 : HL - 0.15), zm); root.add(strip);
+      var sill = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), M.bronze); sill.position.set(s * 4.54, y0 + 0.9, zm); root.add(sill); }); }); });
   }
 
   // ── Nov 28 REBUILD (user: "just a plain ass stairwell"): ONE wide flight per side, wall to wall (Library wall r 10.2 -> shaft wall r 16),
