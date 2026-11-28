@@ -301,6 +301,7 @@
     media: { to: function (x, z) { return [4.6 - (z - 8.9) * SH.media, 9 + x * SH.media]; }, from: function (x, z) { return [(z - 9) / SH.media, 8.9 - (x - 4.6) / SH.media]; } },
     library: { to: function (x, z) { return [-x, 36 - z]; }, from: function (x, z) { return [-x, 36 - z]; } },
     medbay: { to: function (x, z) { return [-4.6 + (z - 3.4), -14 - x]; }, from: function (x, z) { return [-(z + 14), x + 4.6 + 3.4]; } },
+    quarters: { to: function (x, z) { return [-4.6 + (z - 3.85), 9 - x]; }, from: function (x, z) { return [9 - z, x + 4.6 + 3.85]; } },   // pack-local (door +Z at z 3.85) → ship; same pattern as the Medbay
     core: { to: function (x, z) { return [x, 36 + z]; }, from: function (x, z) { return [x, z - 36]; } }
   };
   ['xeno', 'mess', 'maint', 'firefly'].forEach(function (k) { XF[k] = XF.corridor; });
@@ -313,8 +314,12 @@
     { k: 'Maintenance_Storage', id: 'maint', name: 'MAINTENANCE', deck: 'lower', page: 'maint.html' }, { k: 'Engine_Room', id: 'core', name: 'ENGINE ROOM', deck: 'lower', page: 'core.html' }
   ];
   var mapCtl = null, mapTok = 0, mapDest = null, LAYOUT = null, DECK2 = null, mapMode = 'nav', headUp = true;
+  function fixQuarters() {   // the quarters pack is 9.5 × 7.6 m, the kit polygon is bigger: taps/routes use the real pack rectangle
+    var R = LAYOUT && LAYOUT.rooms.Captains_Quarters; if (!R || R._fixed) return; R._fixed = 1;
+    R.polygon = [[-4.75, -3.75], [4.75, -3.75], [4.75, 3.85], [-4.75, 3.85]].map(function (q) { return XF.quarters.to(q[0], q[1]); });
+  }
   function mapData(cb) {
-    var n = 3; function done() { if (--n === 0) cb(); }
+    var n = 3; function done() { if (--n === 0) { fixQuarters(); cb(); } }
     if (LAYOUT) done(); else fetch('reference/atrium-kit/layout.json').then(function (r) { return r.json(); }).then(function (d) { LAYOUT = d; }).catch(function () {}).then(done);
     deckData(function () { done(); });
     if (DECK2) done(); else fetch('maps/deck-lower.json?v=1').then(function (r) { return r.json(); }).then(function (d) { DECK2 = d; }).catch(function () { DECK2 = {}; }).then(done);
@@ -426,7 +431,7 @@
           var t = add('text', { x: p[0] + 6, y: p[1] + 3, fill: col, 'font-size': 6.8, 'font-weight': 700, 'font-family': FONT, stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke' }, live); t.textContent = NAMES[n.id]; (where[room] = where[room] || []).push(NAMES[n.id]); });
       }
       load('wf-faults', []).forEach(function (f) { var xf = XF[f.room]; if (!xf || lower !== (LOWER.indexOf(f.room) >= 0)) return; var s = xf.to(f.x, f.z), p = P(s[0], s[1]), o = (Date.now() / 400 | 0) % 2 ? 1 : .45; add('path', { d: 'M' + p[0] + ' ' + (p[1] - 8) + 'L' + (p[0] + 7) + ' ' + (p[1] + 5) + 'H' + (p[0] - 7) + 'Z', fill: 'none', stroke: '#ff6b5a', 'stroke-width': 1.3, opacity: o }, live); });
-      if (sc2 && sc2.camera && onLower() === lower && PAGE !== 'quarters') {      // YOU
+      if (sc2 && sc2.camera && onLower() === lower) {      // YOU
         var cp = new AFRAME.THREE.Vector3(), cd = new AFRAME.THREE.Vector3(), xf2 = XF[PAGE]; sc2.camera.getWorldPosition(cp); sc2.camera.getWorldDirection(cd);
         if (xf2) { var s0 = xf2.to(cp.x, cp.z), s1 = xf2.to(cp.x + cd.x, cp.z + cd.z), p0 = P(s0[0], s0[1]), p1 = P(s1[0], s1[1]), ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI + 90;
           add('circle', { cx: p0[0], cy: p0[1], r: 9, fill: 'none', stroke: '#ffe14d', 'stroke-width': .9 }, live);
@@ -482,7 +487,7 @@
   }
   window.WF_MAPDBG = { astar: function () { return astar.apply(null, arguments); }, grid: function (w) { return walkGrid(w); }, cell: cellOf, GNX: GNX, GX0: GX0, GZ0: GZ0 };
   function plen(p) { var s = 0; for (var i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; }
-  function youShip() { var sc = document.querySelector('a-scene'), xf = XF[PAGE]; if (!sc || !sc.camera || !xf || PAGE === 'quarters') return null; var cp = new AFRAME.THREE.Vector3(); sc.camera.getWorldPosition(cp); var py = document.getElementById('player'), s = xf.to(cp.x, cp.z), low = onLower(); if (PAGE === 'corridor' && py) low = py.object3D.position.y < -3; return { s: s, deck: low ? 'lower' : 'upper' }; }
+  function youShip() { var sc = document.querySelector('a-scene'), xf = XF[PAGE]; if (!sc || !sc.camera || !xf) return null; var cp = new AFRAME.THREE.Vector3(); sc.camera.getWorldPosition(cp); var py = document.getElementById('player'), s = xf.to(cp.x, cp.z), low = onLower(); if (PAGE === 'corridor' && py) low = py.object3D.position.y < -3; return { s: s, deck: low ? 'lower' : 'upper' }; }
   // route legs: [{deck, pts}] from the player to a destination {s:[x,z], deck}; a different deck means: to the nearest stairs, down/up, on to the goal
   function planRoute(dest) {
     var you = youShip(); if (!you) return null; if (you.deck === dest.deck) { var p = astar(you.deck, you.s, dest.s); return p ? { legs: [{ deck: you.deck, pts: p }], len: plen(p) } : null; }
