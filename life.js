@@ -327,7 +327,8 @@
   function mapControls() {
     var which = mapDeck || (onLower() ? 'lower' : 'upper'), wrap = el('div', 'mc', '');
     function row(items, on, fn) { var r = el('div', 'mr', ''); items.forEach(function (q) { var b = el('button', on === q[0] ? 'on' : '', q[1]); b.onclick = function () { fn(q[0]); }; r.appendChild(b); }); wrap.appendChild(r); }
-    row([['upper', 'UPPER'], ['lower', 'LOWER']], which, function (v) { mapDeck = v; render(); });
+    row([['upper', 'UPPER'], ['lower', 'LOWER'], ['cut', 'CUTAWAY']], which, function (v) { mapDeck = v; render(); });
+    if (which !== 'cut') row([['nav', 'NAVIGATION'], ['eng', 'ENGINEERING']], mapMode, function (v) { mapMode = v; render(); });
     mapCtl = wrap;
   }
   function hullHW(prof, z) { if (!prof || z < prof[0][0] || z > prof[prof.length - 1][0]) return 0; for (var i = 1; i < prof.length; i++) if (z <= prof[i][0]) { var a = prof[i - 1], b = prof[i], t = (z - a[0]) / (b[0] - a[0] || 1); return a[1] + (b[1] - a[1]) * t; } return 0; }
@@ -351,8 +352,8 @@
   var C_HULL = '#c98a52', C_LINE = '#7fe3ff', C_BIO = '#4fbfa8', C_TXT = '#cfeeff', FONT = 'ui-monospace,Menlo,monospace';
   function drawDeck(which) {
     var M = mapSvg('56 62 488 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
+    var IMG = !eng, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py); ENGINEERING uses the vector blueprint
     var ptsS = function (a) { return a.map(function (q) { var p = P(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
-    var IMG = true, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py)
     var i0 = P(-23, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261128m', x: i0[0], y: i0[1], width: 46 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
     // exterior hull = the widest of both deck profiles at each station (+ plating); each deck's own outline sits inside it (taper per elevation)
     var env = [], z; for (z = -52; z <= 52; z += 2) env.push([z, Math.max(hullHW(up, z), hullHW(lo, z))]); env = env.filter(function (q) { return q[1] > 0; });
@@ -546,7 +547,7 @@
     var t2 = add('text', { x: 300, y: 920, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT, 'letter-spacing': 1 }); t2.textContent = 'LONGITUDINAL SECTION · BOW ▲ · VERTICAL SCALE ×2';
     var live = add('g', { 'pointer-events': 'none' });
     box.appendChild(el('p', 'sub', 'Cutaway: both decks stacked · the Second Brain runs from the reactor pit up through the Library · tap a room'));
-    box.appendChild(svg); mapZoom(svg); svg._rot = { g: svg, w: 0, h: 0 };
+    box.appendChild(svg); mapZoom(svg); svg._rot = { g: svg, w: 0, h: 0 }; if (mapCtl) { box.appendChild(mapCtl); mapCtl = null; }
     function drawLive() { while (live.firstChild) live.removeChild(live.firstChild); var sc2 = document.querySelector('a-scene'); if (!sc2 || !sc2.camera || !XF[PAGE]) return; var cp = new AFRAME.THREE.Vector3(); sc2.camera.getWorldPosition(cp); var s = XF[PAGE].to(cp.x, cp.z), py = document.getElementById('player'), y = onLower() ? LOWY : 0; if (PAGE === 'corridor' && py) y = py.object3D.position.y;
       add('circle', { cx: Py(y + 1.0), cy: Pz(s[1]), r: 5, fill: '#ffe14d', stroke: '#0a1424', 'stroke-width': 1 }, live); }
     drawLive(); clearInterval(mapTimer); mapTimer = setInterval(function () { if (!box || box.style.display === 'none' || tab !== 'map' || !svg.isConnected) { clearInterval(mapTimer); return; } drawLive(); }, 400);
