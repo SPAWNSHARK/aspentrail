@@ -290,14 +290,15 @@
   // Three views: DECK (upper/lower, navigation), ENGINEERING (adds machinery + metre grid), CUTAWAY (longitudinal section of both decks).
   var MS = 8, MOX = 300, MOZ = 500, LOWY = -5.95;
   function MP(x, z) { return [MOX + x * MS, MOZ + z * MS]; }
+  var SH = { bridge: 0.74, holodeck: 0.53, lounge: 0.58, media: 0.67 };   // map-image shrink about each door (tools/assemble-deck.py)
   var BZ = 0.765;   // the Bridge page is 18 m long, the kit's Command_Bridge shell 14 m: page furniture is squeezed by this to sit inside the kit outline (known mismatch)
   var XF = {   // room-local (page world) ↔ ship metres. rd = the local z of that room's door
     corridor: { to: function (x, z) { return [x, z]; }, from: function (x, z) { return [x, z]; } },
     xeno: null, mess: null, maint: null, firefly: null,
-    bridge: { to: function (x, z) { return [x, -24 + (z - 7.9) * BZ]; }, from: function (x, z) { return [x, (z + 24) / BZ + 7.9]; } },
-    holodeck: { to: function (x, z) { return [-4.6 + (z - 8.7), -14 - x]; }, from: function (x, z) { return [-(z + 14), x + 4.6 + 8.7]; } },
-    lounge: { to: function (x, z) { return [4.6 - (z - 8.7), -14 + x]; }, from: function (x, z) { return [z + 14, 8.7 - (x - 4.6)]; } },
-    media: { to: function (x, z) { return [4.6 - (z - 8.9), 9 + x]; }, from: function (x, z) { return [z - 9, 8.9 - (x - 4.6)]; } },
+    bridge: { to: function (x, z) { return [x * SH.bridge, -24 + (z - 8.3) * SH.bridge]; }, from: function (x, z) { return [x / SH.bridge, (z + 24) / SH.bridge + 8.3]; } },
+    holodeck: { to: function (x, z) { return [-4.6 + (z - 8.7) * SH.holodeck, -14 - x * SH.holodeck]; }, from: function (x, z) { return [-(z + 14) / SH.holodeck, (x + 4.6) / SH.holodeck + 8.7]; } },
+    lounge: { to: function (x, z) { return [4.6 - (z - 8.7) * SH.lounge, -14 + x * SH.lounge]; }, from: function (x, z) { return [(z + 14) / SH.lounge, 8.7 - (x - 4.6) / SH.lounge]; } },
+    media: { to: function (x, z) { return [4.6 - (z - 8.9) * SH.media, 9 + x * SH.media]; }, from: function (x, z) { return [(z - 9) / SH.media, 8.9 - (x - 4.6) / SH.media]; } },
     library: { to: function (x, z) { return [-x, 36 - z]; }, from: function (x, z) { return [-x, 36 - z]; } },
     medbay: { to: function (x, z) { return [-4.6 + (z - 3.4), -14 - x]; }, from: function (x, z) { return [-(z + 14), x + 4.6 + 3.4]; } },
     core: { to: function (x, z) { return [x, 36 + z]; }, from: function (x, z) { return [x, z - 36]; } }
@@ -346,34 +347,35 @@
   function drawDeck(which) {
     var M = mapSvg('56 62 488 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
     var ptsS = function (a) { return a.map(function (q) { var p = P(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
-    var PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;
+    var IMG = true, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py)
+    var i0 = P(-23, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261128m', x: i0[0], y: i0[1], width: 46 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
     // exterior hull = the widest of both deck profiles at each station (+ plating); each deck's own outline sits inside it (taper per elevation)
     var env = [], z; for (z = -52; z <= 52; z += 2) env.push([z, Math.max(hullHW(up, z), hullHW(lo, z))]); env = env.filter(function (q) { return q[1] > 0; });
-    add('polygon', { points: ptsS(profPoly(env, 0.9)), fill: 'none', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
-    add('polygon', { points: ptsS(profPoly(lower ? lo : up, 0)), fill: 'rgba(20,50,80,.35)', stroke: 'rgba(127,227,255,.55)', 'stroke-width': 1.2 });
+    if (!IMG) add('polygon', { points: ptsS(profPoly(env, 0.9)), fill: 'none', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    if (!IMG) add('polygon', { points: ptsS(profPoly(lower ? lo : up, 0)), fill: 'rgba(20,50,80,.35)', stroke: 'rgba(127,227,255,.55)', 'stroke-width': 1.2 });
     [-1, 1].forEach(function (sx) { var a = P(sx * 22.5, 24), b = P(sx * 18, 30); add('rect', { x: Math.min(a[0], P(sx * 27.5, 24)[0]), y: P(0, 24)[1], width: 5 * MS, height: 22 * MS, rx: 5, fill: 'none', stroke: C_HULL, 'stroke-width': 1.3, 'stroke-dasharray': '5 3' }); add('path', { d: 'M' + P(sx * 18.3, 31)[0] + ' ' + P(0, 31)[1] + 'H' + P(sx * 22.5, 31)[0], stroke: C_HULL, 'stroke-width': 1.3 }); });   // engine nacelles + struts
-    add('path', { d: 'M' + MOX + ' 70V930', stroke: 'rgba(207,238,255,.5)', 'stroke-width': .6, 'stroke-dasharray': '12 3 2 3' });
+    if (!IMG) add('path', { d: 'M' + MOX + ' 70V930', stroke: 'rgba(207,238,255,.5)', 'stroke-width': .6, 'stroke-dasharray': '12 3 2 3' });
     var gR = M.add('g', { id: 'mapnav' });
     var GR = function (at) { return add('g', at || {}, svg); };
     // ── atrium ──
     var ga = GR({ class: 'rm' }); ga.addEventListener('click', function (ev) { mapClick(svg, ev, 'corridor', lower); });
-    add('polygon', { points: ptsS(LAYOUT.corridor.outerPolygon), fill: 'url(#dh)', stroke: C_LINE, 'stroke-width': 1.6 }, ga);
-    var op = ptsS(LAYOUT.corridor.upperOpening); add('polygon', { points: op, fill: lower ? 'rgba(127,227,255,.10)' : 'rgba(0,0,0,.35)', stroke: lower ? 'rgba(127,227,255,.5)' : C_LINE, 'stroke-width': 1, 'stroke-dasharray': lower ? '3 3' : '' }, ga);
+    add('polygon', { points: ptsS(LAYOUT.corridor.outerPolygon), fill: IMG ? 'rgba(0,0,0,.003)' : 'url(#dh)', stroke: IMG ? 'none' : C_LINE, 'stroke-width': 1.6 }, ga);
+    var op = ptsS(LAYOUT.corridor.upperOpening); if (!IMG) add('polygon', { points: op, fill: lower ? 'rgba(127,227,255,.10)' : 'rgba(0,0,0,.35)', stroke: lower ? 'rgba(127,227,255,.5)' : C_LINE, 'stroke-width': 1, 'stroke-dasharray': lower ? '3 3' : '' }, ga);
     var at = P(0, 0); var tA = add('text', { x: at[0], y: at[1], 'text-anchor': 'middle', fill: C_TXT, 'font-size': 8, 'letter-spacing': 3, 'font-family': FONT, transform: 'rotate(-90 ' + at[0] + ' ' + at[1] + ')', opacity: .85 }, ga); tA.textContent = lower ? 'LOWER ATRIUM' : 'UPPER ATRIUM';
     // ── rooms ──
     RMS.filter(function (r) { return r.deck === which; }).forEach(function (r) {
       var R = LAYOUT.rooms[r.k]; if (!R) return; var g = GR({ class: 'rm' }), cx, cz;
       g.addEventListener('click', function (ev) { mapClick(svg, ev, r.id, lower); });
       if (R.center) { cx = R.center[0]; cz = R.center[2]; var c = P(cx, cz), rr = R.radius * MS;
-        add('circle', { cx: c[0], cy: c[1], r: rr, fill: 'url(#dh)', stroke: C_LINE, 'stroke-width': 1.8 }, g);
-        if (lower) { add('circle', { cx: c[0], cy: c[1], r: 5.85 * MS, fill: 'rgba(0,0,0,.4)', stroke: 'rgba(127,227,255,.6)', 'stroke-width': 1 }, g); }
-        add('circle', { cx: c[0], cy: c[1], r: 5 * MS, fill: 'rgba(79,191,168,.16)', stroke: C_BIO, 'stroke-width': 1.3, 'stroke-dasharray': lower ? '' : '4 2' }, g);          // the Second Brain's chamber: one structure through both decks
-        add('circle', { cx: c[0], cy: c[1], r: lower ? 1.35 * MS : 2.2 * MS, fill: 'rgba(79,191,168,.38)', stroke: C_BIO, 'stroke-width': 1 }, g); }
-      else { add('polygon', { points: ptsS(R.polygon), fill: 'url(#dh)', stroke: C_LINE, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, g); cx = 0; cz = 0; R.polygon.forEach(function (q) { cx += q[0]; cz += q[1]; }); cx /= R.polygon.length; cz /= R.polygon.length; }
+        add('circle', { cx: c[0], cy: c[1], r: rr, fill: IMG ? 'rgba(0,0,0,.003)' : 'url(#dh)', stroke: IMG ? 'none' : C_LINE, 'stroke-width': 1.8 }, g);
+        if (lower && !IMG) { add('circle', { cx: c[0], cy: c[1], r: 5.85 * MS, fill: 'rgba(0,0,0,.4)', stroke: 'rgba(127,227,255,.6)', 'stroke-width': 1 }, g); }
+        if (!IMG) add('circle', { cx: c[0], cy: c[1], r: 5 * MS, fill: 'rgba(79,191,168,.16)', stroke: C_BIO, 'stroke-width': 1.3, 'stroke-dasharray': lower ? '' : '4 2' }, g);          // the Second Brain's chamber: one structure through both decks
+        if (!IMG) add('circle', { cx: c[0], cy: c[1], r: lower ? 1.35 * MS : 2.2 * MS, fill: 'rgba(79,191,168,.38)', stroke: C_BIO, 'stroke-width': 1 }, g); }
+      else { add('polygon', { points: ptsS(R.polygon), fill: IMG ? 'rgba(0,0,0,.003)' : 'url(#dh)', stroke: IMG ? 'none' : C_LINE, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, g); cx = 0; cz = 0; R.polygon.forEach(function (q) { cx += q[0]; cz += q[1]; }); cx /= R.polygon.length; cz /= R.polygon.length; }
       // furniture from the real collision scan, moved into ship coordinates
       var src = (lower ? D2 : D1) && (lower ? D2 : D1)[r.id], xf = XF[r.id];
-      if (src && src.solids && xf) src.solids.forEach(function (b) { var q = [xf.to(b[0], b[1]), xf.to(b[2], b[1]), xf.to(b[2], b[3]), xf.to(b[0], b[3])]; add('polygon', { points: ptsS(q), fill: eng ? 'rgba(127,227,255,.30)' : 'rgba(127,227,255,.16)', stroke: 'rgba(127,227,255,.5)', 'stroke-width': .5 }, g); });
-      if (r.id === 'firefly') {   // the Firefly on its cradle, nose to the forward launch jaw + the triangular loading ramp (schematic: anchors not measured)
+      if (!IMG && src && src.solids && xf) src.solids.forEach(function (b) { var q = [xf.to(b[0], b[1]), xf.to(b[2], b[1]), xf.to(b[2], b[3]), xf.to(b[0], b[3])]; add('polygon', { points: ptsS(q), fill: eng ? 'rgba(127,227,255,.30)' : 'rgba(127,227,255,.16)', stroke: 'rgba(127,227,255,.5)', 'stroke-width': .5 }, g); });
+      if (!IMG && r.id === 'firefly') {   // the Firefly on its cradle, nose to the forward launch jaw + the triangular loading ramp (schematic: anchors not measured)
         add('polygon', { points: ptsS([[0, -47], [3.2, -42], [4.4, -37], [3, -33.5], [-3, -33.5], [-4.4, -37], [-3.2, -42]]), fill: 'rgba(201,138,82,.25)', stroke: C_HULL, 'stroke-width': 1.4 }, g);
         add('polygon', { points: ptsS([[-4.2, -46.5], [4.2, -46.5], [0, -52]]), fill: 'none', stroke: C_HULL, 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }, g);
         add('path', { d: 'M' + P(-6, -32)[0] + ' ' + P(0, -32)[1] + 'H' + P(6, -32)[0], stroke: C_HULL, 'stroke-width': 1, 'stroke-dasharray': '2 2' }, g); }
@@ -383,7 +385,7 @@
       // door: a gap bar on the wall at the door
       var dr = R.door; if (dr) { var d = P(dr[0], dr[2]), vert = Math.abs(dr[0]) > 2.4; add('path', { d: vert ? 'M' + d[0] + ' ' + (d[1] - 1.05 * MS) + 'V' + (d[1] + 1.05 * MS) : 'M' + (d[0] - 1.05 * MS) + ' ' + d[1] + 'H' + (d[0] + 1.05 * MS), stroke: '#ffd27a', 'stroke-width': 3, 'stroke-linecap': 'butt' }, svg); }
     });
-    if (lower) add('polygon', { points: ptsS(LAYOUT.corridor.outerPolygon), fill: 'none', stroke: C_LINE, 'stroke-width': 1.2, 'pointer-events': 'none' });
+    if (lower && !IMG) add('polygon', { points: ptsS(LAYOUT.corridor.outerPolygon), fill: 'none', stroke: C_LINE, 'stroke-width': 1.2, 'pointer-events': 'none' });
     // twin curved stairs: identical on both decks
     [-1, 1].forEach(function (sx) { var d = '', a, p, st = WF_SPEC.stairs, k; for (k = 0; k <= 24; k++) { a = st.t0 + (st.t1 - st.t0) * k / 24; p = P.apply(null, WF_SPEC.pt(sx, st.ro, a)); d += (d ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
       for (k = 24; k >= 0; k--) { a = st.t0 + (st.t1 - st.t0) * k / 24; p = P.apply(null, WF_SPEC.pt(sx, st.ri, a)); d += 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
