@@ -94,13 +94,30 @@
     c.style.cssText = 'position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:58;padding:10px 16px;border-radius:999px;border:1px solid rgba(160,220,255,.5);background:rgba(8,14,28,.82);color:#cfeaff;font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:2px';
     ['pointerdown', 'touchstart', 'mousedown'].forEach(function (n) { c.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
     c.addEventListener('click', function (e) { e.stopPropagation(); cabinMenu(); }); document.body.appendChild(c); }
+  // BOARDING WALK-IN (user, Nov 28): the camera stands outside the aft hatch, the hatch opens (Boarding_Hatch_Open), you walk up the ramp
+  // and in (camera glide, step-up, bob), the hatch closes behind you, then you WALK the cabin aisle freely (bounds polygon); walking back
+  // out through the hatch steps you out. The cabin menu is the CABIN MENU chip / tapping the ship.
+  var CAB = [[-0.95, -39.3], [0.95, -39.3], [0.95, -32.45], [-0.95, -32.45]], FLOOR_IN = 0.86, EYE_IN = 1.2;
   function board(on) {
-    if (on && !JOBS.aboard && !JOBS.hatchDone) { return cabinRuntime(function (C) { if (!C) { JOBS.hatchDone = true; return board(true); }
-      L() && L().toast('Boarding hatch opening…'); C.set('Boarding_Hatch', true).then(function () { JOBS.hatchDone = true; board(true); setTimeout(function () { C.set('Boarding_Hatch', false).catch(function () {}); }, 1500); }).catch(function () { JOBS.hatchDone = true; board(true); }); }); }
-    var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return; JOBS.aboard = on; window.WAYFARER.frozen = on;
-    if (on) { shell(false); var sp = S.getObjectByName('Cabin_Spawn') || S.getObjectByName('Pilot_Anchor') || S, p = wpos(sp); placeEye(new THREE.Vector3(p.x, p.y + (sp === S ? 1.0 : 1.2), p.z), 0);
-      L() && L().toast('Aboard the Firefly — look around. Tap the cabin for the pilot’s seat or to step out.'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.4); chip(true); }
-    else { chip(false); JOBS.hatchDone = false; shell(true); document.getElementById('player').object3D.position.y = 0; placeEye(new THREE.Vector3(5.5, 1.6, -33), Math.atan2(5.5, 5)); }
+    var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return;
+    if (on && !JOBS.aboard && !JOBS.walkIn) {
+      JOBS.walkIn = { t: -1, shell: false }; window.WAYFARER.frozen = true; JOBS.savedBounds = window.WAYFARER.bounds;
+      placeEye(new THREE.Vector3(0, 1.6, -30.2), 0);
+      return cabinRuntime(function (C) { var go = function () { JOBS.walkIn.t = 0; JOBS.cabinC = C; };
+        if (!C) return go(); L() && L().toast('Boarding hatch opening…'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.5);
+        C.set('Boarding_Hatch', true).then(go).catch(go); }); }
+    if (on) return;
+    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.frozen = false; window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
+    placeEye(new THREE.Vector3(0, 1.6, -31.0), Math.PI);
+  }
+  function boardTick(dt) {
+    var w = JOBS.walkIn; if (!w || w.t < 0) return; w.t += Math.min(dt, 50) / 1000; var D = 3.4, u = Math.min(1, w.t / D), e = u * u * (3 - 2 * u),
+      z = -30.2 + (-34.9 + 30.2) * e, step = Math.min(1, Math.max(0, (-z - 32.6) / 1.0)), y = FLOOR_IN * step + EYE_IN + Math.sin(w.t * 7.5) * 0.018 * (1 - u * 0.6);
+    var cam = document.getElementById('cam'), rig = document.getElementById('player'); cam.object3D.position.set(0, 1.6, z); rig.object3D.position.y = y - 1.6;
+    if (!w.shell && z < -33.5) { w.shell = true; shell(false); }
+    if (u >= 1) { JOBS.walkIn = null; JOBS.aboard = true; rig.object3D.position.y = FLOOR_IN + EYE_IN - 1.6; window.WAYFARER.bounds = CAB; window.WAYFARER.frozen = false;
+      if (JOBS.cabinC) JOBS.cabinC.set('Boarding_Hatch', false).catch(function () {}); chip(true);
+      L() && L().toast('Aboard the Firefly — walk the cabin. Pilot seats up front; walk back out the hatch to leave.'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.4); }
   }
   // FIREFLY v1.1 CABIN (crew/firefly-cabin.mjs = the pack's cabin_runtime.mjs): six live displays fed from real game state, and the
   // animated lockers / quarantine door / work tray / mission display / boarding hatch. allowBoarding = docked in the hangar (pressurised).
@@ -134,7 +151,7 @@
     window.WAYFARER.frozen = true; if (window.WF_SOUND) WF_SOUND.alarm && WF_SOUND.alarm(); speak('Hangar control. Bow doors opening. Good hunting, Captain.');
     var mix = new THREE.AnimationMixer(J.scene), clip = THREE.AnimationClip.findByName(J.animations, 'Jaw_Open'); if (clip) { var a = mix.clipAction(clip); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play(); }
     var gear = S.animations && THREE.AnimationClip.findByName(S.animations, 'Landing_Gear_Retract'), smix = new THREE.AnimationMixer(S.scene); if (gear) { var g = smix.clipAction(gear); g.setLoop(THREE.LoopOnce); g.clampWhenFinished = true; g.play(); }
-    JOBS.launchT = 0; JOBS.mix = mix; JOBS.smix = smix; L() && L().event('launch');
+    if (JOBS.bow) JOBS.bow.visible = false; JOBS.launchT = 0; JOBS.mix = mix; JOBS.smix = smix; L() && L().event('launch');
     var S = JOBS.models.ship.scene, pilot = S.getObjectByName('Pilot_Anchor') || S.getObjectByName('Pilot_Seat_Anchor');
     if (JOBS.aboard && pilot) { JOBS.ride = pilot; var lc0 = document.getElementById('cam').components['look-controls']; if (lc0) { lc0.yawObject.rotation.y = 0; lc0.pitchObject.rotation.x = -0.1; } }   /* ride out in the pilot's seat */
     else { var cam = document.getElementById('cam'); cam.object3D.position.set(9, 1.6, -27); var lc = cam.components['look-controls']; if (lc) { lc.yawObject.rotation.y = Math.atan2(9, 11); lc.pitchObject.rotation.x = -0.32; } }   /* watch from the hangar's starboard side */
@@ -193,6 +210,7 @@
     });
   };
   JOBS.tick = function (t, dt) {
+    boardTick(dt); if (this.aboard && !this.walkIn && !window.WAYFARER.frozen && document.getElementById('cam').object3D.position.z > -33.0) board(false);
     if (this.cabin) this.cabin.update(Math.min(dt, 50) / 1000);
     var k = 0.5 + 0.5 * Math.sin(t / 400); this.spots.forEach(function (s) { s.ring.material.opacity = 0.3 + 0.35 * k; });
     if (this.launchT != null) { var s = Math.min(dt, 50) / 1000; this.launchT += s; this.mix.update(s); this.smix.update(s);
@@ -220,6 +238,12 @@
     var ceilM = new THREE.MeshBasicMaterial({ map: tc, color: 0xb4bec8, side: THREE.DoubleSide, fog: false });
     var ribM = new THREE.MeshStandardMaterial({ color: 0x20262d, roughness: 0.6, metalness: 0.55 }), lightM = new THREE.MeshBasicMaterial({ color: 0xd6ecff, fog: false }), cyanM = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, fog: false });
     function box(w, h, d, m, x, y, z, name) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (name) b.name = name; b.userData.v8Skip = true; g.add(b); return b; }
+    var bow = new THREE.Group(); bow.name = 'HangarBow'; g.add(bow); JOBS.bow = bow; var bz = Z1 + 0.15;
+    function bbox(w, h, d, m, x, y, z, name) { var b = box(w, h, d, m, x, y, z, name); g.remove(b); bow.add(b); return b; }
+    bbox(5.2, H, 0.3, wallM, -10.6, H / 2, bz, 'BowL'); bbox(5.2, H, 0.3, wallM, 10.6, H / 2, bz, 'BowR'); bbox(16, 0.7, 0.3, wallM, 0, 0.35, bz, 'BowSill'); bbox(16, 0.7, 0.3, wallM, 0, H - 0.35, bz, 'BowHead');
+    bbox(16.2, 0.06, 0.34, cyanM, 0, 0.72, bz + 0.02, 'BowFrameLo'); bbox(16.2, 0.06, 0.34, cyanM, 0, H - 0.72, bz + 0.02, 'BowFrameHi'); bbox(0.06, H - 1.4, 0.34, cyanM, -8.05, H / 2, bz + 0.02, 'BowFrameL'); bbox(0.06, H - 1.4, 0.34, cyanM, 8.05, H / 2, bz + 0.02, 'BowFrameR');
+    for (var mx = -6; mx <= 6; mx += 4) bbox(0.22, H - 1.4, 0.36, ribM, mx, H / 2, bz, 'BowMullion');
+    bbox(16, H - 1.4, 0.02, new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.06, depthWrite: false, fog: false }), 0, H / 2, bz + 0.1, 'BowGlass');
     var zc = (Z0 + Z1) / 2;
     box(2 * X, 0.2, L, ceilM, 0, H, zc, 'HangarCeiling');
     var ext = 42.1 - 46.5 < 0 ? 4.4 : 0; box(0.3, H, 4.5, wallM, -X + 0.1, H / 2, -44.25, 'HangarWallL'); box(0.3, H, 4.5, wallM, X - 0.1, H / 2, -44.25, 'HangarWallR');
@@ -235,7 +259,7 @@
     [-28, -35, -42].forEach(function (z) { var l = new THREE.PointLight(0xe8f2ff, 6, 18, 1.6); l.position.set(0, 2.9, z); g.add(l); });
     // the planet out past the open bow
     var tex = new THREE.TextureLoader().load('images/planets/auralis.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
-    var pl = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.MeshBasicMaterial({ map: tex, fog: false })); pl.position.set(-70, 25, -230); pl.name = 'HangarPlanet'; sc.object3D.add(pl);
+    var pl = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.MeshBasicMaterial({ map: tex, fog: false })); pl.position.set(-30, 14, -190); pl.name = 'HangarPlanet'; sc.object3D.add(pl);
   }
   window.WF_ROOMJOBS = { jobs: JOBS, actions: ACTIONS, launch: launch, panel: panel, board: board };
   AFRAME.registerComponent('wf-kitroom', {
