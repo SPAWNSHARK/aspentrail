@@ -155,20 +155,33 @@
     // deterministic scatter
     var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     function spot(margin) { for (var t = 0; t < 40; t++) { var z = GD.zc + (rnd() * 2 - 1) * GD.hl * 0.95, w = gardenHW(z) - margin; if (w > 0.15) return [(rnd() * 2 - 1) * w, z]; } return [0, GD.zc]; }
-    var M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
-    // ferns / shrubs: squashed low-poly cones
-    var NF = MOB ? 70 : 140, fern = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.38, 5), mat(0x2f7a38, 0.8, 0x0c280c), NF);
-    for (var i = 0; i < NF; i++) { var s2 = spot(0.12); e.set((rnd() - .5) * 0.5, rnd() * 6.28, (rnd() - .5) * 0.5); q.setFromEuler(e); var k = 0.6 + rnd() * 1.0; p.set(s2[0], y0 + 0.28 + 0.25 * k, s2[1]); sc.set(k * 1.3, k, k * 1.3); fern.setMatrixAt(i, M4.compose(p, q, sc)); }
-    add(fern, 'GardenFerns');
-    // small trees (2.2-3 m): trunk + 2 low-poly canopies
-    var NT = MOB ? 6 : 9, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 1, 6), mat(0x4a3a2c, 0.9), NT),
-        can1 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0x3f8f45, 0.7, 0x0e3a14), NT), can2 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0x57b060, 0.7, 0x124a1a), NT);
-    GD.trees = [];
-    for (var j = 0; j < NT; j++) { var z = GD.zc - GD.hl * 0.82 + (GD.hl * 1.64) * (j + 0.5) / NT, w = gardenHW(z) - 0.35, x = (j % 2 ? 1 : -1) * w * (0.2 + rnd() * 0.7), h = 2.2 + rnd() * 0.8, r = 0.75 + rnd() * 0.3; GD.trees.push([x, z]);
-      q.identity(); p.set(x, y0 + 0.28 + h / 2, z); sc.set(1, h, 1); trunk.setMatrixAt(j, M4.compose(p, q, sc));
-      p.set(x, y0 + 0.28 + h * 0.95, z); sc.set(r, r * 0.8, r); can1.setMatrixAt(j, M4.compose(p, q, sc));
-      p.set(x + 0.25, y0 + 0.28 + h * 1.12, z - 0.2); sc.set(r * 0.65, r * 0.55, r * 0.65); can2.setMatrixAt(j, M4.compose(p, q, sc)); }
-    add(trunk, 'GardenTrunks'); add(can1, 'GardenCanopy'); add(can2, 'GardenCanopyTop');
+    var M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+    // frond texture: central rib + leaflets, glowing veins, transparent background
+    var cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; var cx = cv.getContext('2d');
+    for (var li = 0; li < 14; li++) { var ly = 235 - li * 15, len = 52 * Math.sin(Math.PI * (0.15 + 0.85 * (1 - li / 14)) * 0.95) + 8;
+      [-1, 1].forEach(function (sd) { cx.beginPath(); cx.moveTo(64, ly); cx.quadraticCurveTo(64 + sd * len * 0.6, ly - 18, 64 + sd * len, ly - 6); cx.quadraticCurveTo(64 + sd * len * 0.55, ly - 4, 64, ly + 2); cx.fillStyle = li % 2 ? '#7fe08a' : '#a6f0a0'; cx.fill(); cx.strokeStyle = '#e8fff0'; cx.lineWidth = 1; cx.stroke(); }); }
+    cx.beginPath(); cx.moveTo(64, 250); cx.lineTo(64, 6); cx.strokeStyle = '#f2fff6'; cx.lineWidth = 3; cx.stroke();
+    var ft = new THREE.CanvasTexture(cv);
+    var fm = new THREE.MeshStandardMaterial({ map: ft, emissiveMap: ft, emissive: 0x58c878, emissiveIntensity: 0.55, color: 0x7fd890, roughness: 0.7, alphaTest: 0.5, side: THREE.DoubleSide });
+    var fg = new THREE.PlaneGeometry(0.7, 1, 1, 4), fp = fg.attributes.position; for (var vi = 0; vi < fp.count; vi++) { var yy = fp.getY(vi) + 0.5; fp.setY(vi, yy); fp.setZ(vi, yy * yy * 0.45); } fg.computeVertexNormals();
+    // shrub clumps: 4 fronds each
+    var NC = MOB ? 34 : 60, fr = new THREE.InstancedMesh(fg, fm, NC * 4), ix = 0;
+    for (var i = 0; i < NC; i++) { var s2 = spot(0.1), k = 0.5 + rnd() * 0.7, yaw0 = rnd() * 6.28; for (var f = 0; f < 4; f++) { e.set(-(0.15 + rnd() * 0.5), yaw0 + f * 1.57 + (rnd() - .5) * 0.5, 0, 'YXZ'); q.setFromEuler(e); p.set(s2[0], y0 + 0.28, s2[1]); sc.set(k, k, k); fr.setMatrixAt(ix++, M4.compose(p, q, sc)); } }
+    add(fr, 'GardenFronds');
+    // tall pale trees: 2-segment leaning trunk, big drooping fronds on top, hanging glow vines
+    var NT = MOB ? 6 : 9, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.1, 1, 6), mat(0xc9d6c4, 0.8, 0x3a5a44), NT * 2),
+        crown = new THREE.InstancedMesh(fg, fm, NT * 8), vines = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 4), new THREE.MeshBasicMaterial({ color: 0x9dffc0 }), NT * 5);
+    GD.trees = []; var tx = 0, cxi = 0, vx = 0;
+    for (var j = 0; j < NT; j++) { var z = GD.zc - GD.hl * 0.85 + (GD.hl * 1.7) * (j + 0.5) / NT, w = gardenHW(z) - 0.4, x = (j % 2 ? 1 : -1) * w * (0.15 + rnd() * 0.6), h = 2.4 + rnd() * 0.9, lean = (rnd() - .5) * 0.5; GD.trees.push([x, z]);
+      var bx = x, bz = z, by = y0 + 0.28;
+      for (var sg = 0; sg < 2; sg++) { var ex = bx + lean * (h / 2) * 0.5, ez = bz + (sg ? -0.15 : 0.1), ey = by + h / 2; e.set(0, 0, -lean * 0.5); q.setFromEuler(e); p.set((bx + ex) / 2, (by + ey) / 2, (bz + ez) / 2); sc.set(1 - sg * 0.35, h / 2, 1 - sg * 0.35); trunk.setMatrixAt(tx++, M4.compose(p, q, sc)); bx = ex; bz = ez; by = ey; }
+      for (var f2 = 0; f2 < 8; f2++) { var ya = f2 * 0.785 + rnd() * 0.3, kk = 1.5 + rnd() * 0.7; e.set(-(0.9 + rnd() * 0.6), ya, 0, 'YXZ'); q.setFromEuler(e); p.set(bx, by, bz); sc.set(kk, kk, kk); crown.setMatrixAt(cxi++, M4.compose(p, q, sc)); }
+      for (var v = 0; v < 5; v++) { var vl = 0.8 + rnd() * 1.5, ang = rnd() * 6.28, rr = 0.3 + rnd() * 0.5; q.identity(); p.set(bx + Math.cos(ang) * rr, by - vl / 2 - 0.1, bz + Math.sin(ang) * rr); sc.set(1, vl, 1); vines.setMatrixAt(vx++, M4.compose(p, q, sc)); } }
+    add(trunk, 'GardenTrunks'); add(crown, 'GardenCrowns'); add(vines, 'GardenVines');
+    // bioluminescent flowers + floating spores
+    var NB = MOB ? 40 : 80, orbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), NB), cols = [0x7ffcff, 0xff7ad9, 0xc8ff7a, 0x9a8cff];
+    for (var o = 0; o < NB; o++) { var s3 = spot(0.1), hgt = o % 3 ? 0.35 + rnd() * 0.5 : 1.2 + rnd() * 2.2, rs = o % 3 ? 0.045 : 0.025; p.set(s3[0], y0 + 0.28 + hgt, s3[1]); q.identity(); sc.set(rs, rs, rs); orbs.setMatrixAt(o, M4.compose(p, q, sc)); orbs.setColorAt(o, col.setHex(cols[o % 4])); }
+    add(orbs, 'GardenGlow');
   }
 
   // ── Nov 28 REBUILD (user: "just a plain ass stairwell"): ONE wide flight per side, wall to wall (Library wall r 10.2 -> shaft wall r 16),
@@ -407,9 +420,13 @@
         'void main(){',
         'vec2 s=uv0*vec2(80.,700.);vec2 id=floor(s);vec2 f=fract(s)-.5;',
         'float star=step(.983,h(id))*(1.-smoothstep(.025,.16,length(f)));',
-        'float n1=h(floor(uv0*vec2(6.,40.)));vec2 cu=uv0*vec2(3.,22.);vec2 ci=floor(cu),cf=fract(cu);cf=cf*cf*(3.-2.*cf);float nb=mix(mix(h(ci),h(ci+vec2(1.,0.)),cf.x),mix(h(ci+vec2(0.,1.)),h(ci+vec2(1.,1.)),cf.x),cf.y);',
+        'vec2 P=vec2(uv0.x*4.1,uv0.y*35.6);',
+        'float vn=0.;{vec2 g=P*vec2(.7,.7);float a=.5;for(int i=0;i<4;i++){vec2 ci=floor(g),cf=fract(g);cf=cf*cf*(3.-2.*cf);vn+=a*mix(mix(h(ci),h(ci+vec2(1.,0.)),cf.x),mix(h(ci+vec2(0.,1.)),h(ci+vec2(1.,1.)),cf.x),cf.y);g*=2.1;a*=.5;}}',
+        'float along=P.y*.8+P.x*.9-4.;float d=abs(along-vn*6.+2.8);float band=exp(-d*d*.045);float core=exp(-pow(P.y+6.,2.)*.012)*band;float dust=smoothstep(.45,.75,vn)*band;',
+        'vec3 gal=vec3(.10,.13,.26)*band+vec3(.38,.30,.42)*band*band*vn+vec3(.95,.78,.55)*core*.55-vec3(.08,.08,.10)*dust;',
         'vec2 s2=uv0*vec2(40.,350.);vec2 id2=floor(s2);vec2 f2=fract(s2)-.5;float big=step(.985,h(id2+7.))*(1.-smoothstep(.04,.3,length(f2)));',
-        'vec3 quiet=vec3(.03,.05,.11)+vec3(.05,.10,.24)*nb+vec3(.16,.05,.20)*pow(nb,3.)*smoothstep(.2,.9,uv0.y)+star*vec3(.9,.95,1.)+big*vec3(1.,.97,.9);',
+        'float dens=step(.975-band*.05,h(id+3.))*(1.-smoothstep(.02,.14,length(f)));',
+        'vec3 quiet=vec3(.012,.02,.05)+vec3(.02,.04,.10)*vn+gal+star*vec3(.9,.95,1.)+dens*vec3(.8,.88,1.)+big*vec3(1.,.95,.85);',
         'float lane=floor(uv0.x*100.);float n=h(vec2(lane,4.));',
         'float z=fract(uv0.y*(3.+n*8.)+clock*(1.3+n*2.5)+n*31.);',
         'float line=pow(max(0.,1.-abs(fract(uv0.x*100.)-.5)*2.),5.);',
