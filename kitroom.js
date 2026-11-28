@@ -227,10 +227,22 @@
   JOBS.tick = function (t, dt) {
     boardTick(dt); if (this.aboard && !this.walkIn && !window.WAYFARER.frozen && document.getElementById('cam').object3D.position.z > -33.0) board(false);
     if (this.cabin) this.cabin.update(Math.min(dt, 50) / 1000);
+    this.hangTick(t, dt, this.launchT != null);
     var k = 0.5 + 0.5 * Math.sin(t / 400); this.spots.forEach(function (s) { s.ring.material.opacity = 0.3 + 0.35 * k; });
     if (this.launchT != null) { var s = Math.min(dt, 50) / 1000; this.launchT += s; this.mix.update(s); this.smix.update(s);
-      var sh = this.models.ship.scene; if (this.launchT > 3.2) { var u = this.launchT - 3.2; sh.position.z -= u * u * 1.8 * s * 10; sh.position.y -= u * 0.4 * s * 10; }
-      if (this.launchT > 6.2 && !this.gone) { this.gone = true; blackout(900, function () {}); setTimeout(function () { location.href = 'minigame.html?ship=firefly'; }, 800); }
+      var sh = this.models.ship.scene, T = this.launchT;
+      if (!this.plume) { var bb = new THREE.Box3().setFromObject(sh), cc = bb.getCenter(new THREE.Vector3()); this.y0 = sh.position.y;
+        var mat = new THREE.SpriteMaterial({ map: glowTex('120,200,255'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 }); this.plume = new THREE.Sprite(mat);
+        this.plume.position.copy(sh.worldToLocal(new THREE.Vector3(cc.x, cc.y, bb.max.z + 0.2))); sh.add(this.plume); this.plumeScale = 1 / Math.max(0.01, sh.scale.x); this.plume.scale.set(0.01, 0.01, 1);
+        this.fl = new THREE.PointLight(0x8fd0ff, 0, 14, 1.6); this.fl.position.copy(this.plume.position); sh.add(this.fl); }
+      if (T > 1.6) { var h = Math.min(1, (T - 1.6) / 1.4); sh.position.y = this.y0 + 0.35 * (h * h * (3 - 2 * h)); }                               /* lifts off the cradle */
+      var pw = Math.min(1, Math.max(0, (T - 1.8) / 1.5)); this.plume.material.opacity = pw * (0.75 + 0.25 * Math.sin(T * 40)); var ps = (1.2 + pw * 3.2 + (T > 3.2 ? (T - 3.2) * 2 : 0)) * this.plumeScale; this.plume.scale.set(ps, ps * 0.7, 1); this.fl.intensity = pw * 14;
+      if (T > 3.2) { var u = T - 3.2; sh.position.z -= u * u * 1.8 * s * 10; if (T > 3.6) sh.position.y -= 0 ; }
+      if (T > 2.2 && T < 6) { var sk = 0.004 * Math.min(1, (T - 2.2)); var cm = document.getElementById('cam'); if (!this.ride && cm) { cm.object3D.position.y = 1.6 + (Math.random() - 0.5) * sk * 2; } }
+      if (!this.said1 && T > 0.6) { this.said1 = true; speak('Clamps released.'); } if (!this.said2 && T > 2.4) { this.said2 = true; speak('Thrusters hot. Launching.'); }
+      if (T > 6.2 && !this.gone) { this.gone = true; blackout(900, function () {}); setTimeout(function () { location.href = 'minigame.html?ship=firefly'; }, 800); }
+      if (!this.ride) { var cam = document.getElementById('cam'), lc = cam.components['look-controls'], sw = wpos(sh), dx = sw.x - cam.object3D.position.x, dz = sw.z - cam.object3D.position.z, dy = sw.y + 1.2 - 1.6;
+        if (lc) { lc.yawObject.rotation.y += (Math.atan2(-dx, -dz) - lc.yawObject.rotation.y) * Math.min(1, s * 3); lc.pitchObject.rotation.x += (Math.atan2(dy, Math.hypot(dx, dz)) - lc.pitchObject.rotation.x) * Math.min(1, s * 3); } }
       if (this.ride) { var rp = wpos(this.ride); placeEye(new THREE.Vector3(rp.x, rp.y + 0.15, rp.z), null); } }
   };
 
@@ -270,12 +282,64 @@
     // grated deck lanes + a lit centre rail either side of the cradle
     var gt = panelTex('#2a3038', '#000', true); gt.repeat.set(2, 6); var gm = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.5, metalness: 0.6 });
     [-6.5, 6.5].forEach(function (x) { var p = new THREE.Mesh(new THREE.PlaneGeometry(4, L), gm); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.012, zc); p.name = 'HangarGrate'; p.userData.v8Skip = true; g.add(p); box(0.12, 0.02, L, cyanM, x > 0 ? 4.35 : -4.35, 0.02, zc, 'HangarRail'); });
+    buildHangarDetail(g, X, Z0, Z1, H);
     // lights
     [-28, -35, -42].forEach(function (z) { var l = new THREE.PointLight(0xe8f2ff, 6, 18, 1.6); l.position.set(0, 2.9, z); g.add(l); });
     // the planet out past the open bow
     var tex = new THREE.TextureLoader().load('images/planets/auralis.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
     var pl = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.MeshBasicMaterial({ map: tex, fog: false })); pl.position.set(-30, 14, -190); pl.name = 'HangarPlanet'; sc.object3D.add(pl);
   }
+
+  // HANGAR DETAIL + LIVE PARTS (Nov 28, user: "loading dock, cruiser and animation could still use work"): hazard-striped landing pad with a pulsing ring,
+  // chevrons chasing toward the bow doors, hazard bands + pipe runs on the walls, crates, an overhead gantry with a roaming crane, rotating beacons.
+  function stripeTex(a, b, w, h) { var c = document.createElement('canvas'); c.width = 128; c.height = 128; var x = c.getContext('2d'); x.fillStyle = b; x.fillRect(0, 0, 128, 128); x.fillStyle = a;
+    for (var i = -128; i < 256; i += 32) { x.beginPath(); x.moveTo(i, 128); x.lineTo(i + 16, 128); x.lineTo(i + 144, 0); x.lineTo(i + 128, 0); x.fill(); }
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w, h); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  function glowTex(rgb) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+  function buildHangarDetail(g, X, Z0, Z1, H) {
+    var HG = JOBS.hang = { chase: [], beacons: [], ringMats: [], crane: null }, PZ = -36.2, zc = (Z0 + Z1) / 2, L = Z0 - Z1;
+    function box(w, h, d, m, x, y, z, name) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.name = name; b.userData.v8Skip = true; g.add(b); return b; }
+    var steel = new THREE.MeshStandardMaterial({ color: 0x3a424b, roughness: 0.55, metalness: 0.65 }), dark = new THREE.MeshStandardMaterial({ color: 0x1c2127, roughness: 0.6, metalness: 0.5 });
+    var haz = new THREE.MeshStandardMaterial({ map: stripeTex('#f0b020', '#14171b', 6, 1), roughness: 0.7, metalness: 0.2 });
+    // landing pad: hazard border + pulsing double ring + cross marks (pad sits just above the deck; noCollide so the cradle area stays walkable)
+    var padHaz = new THREE.MeshStandardMaterial({ map: stripeTex('#f0b020', '#14171b', 10, 1), roughness: 0.7, metalness: 0.2 });
+    [[-1, 0], [1, 0]].forEach(function (sd) { var b = box(0.5, 0.012, 11, padHaz, sd[0] * 5.4, 0.018, PZ, 'PadHazard'); b.userData.noCollide = true; });
+    [[-1], [1]].forEach(function (sd) { var b = box(11.3, 0.012, 0.5, padHaz, 0, 0.018, PZ + sd[0] * 5.25, 'PadHazardEnd'); b.userData.noCollide = true; });
+    [3.6, 4.4].forEach(function (r, i) { var m = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, fog: false, depthWrite: false }); HG.ringMats.push(m);
+      var rg = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.07, 64), m); rg.rotation.x = -Math.PI / 2; rg.position.set(0, 0.03, PZ); rg.name = 'PadRing'; rg.userData.noCollide = true; rg.userData.v8Skip = true; g.add(rg); });
+    // chevrons chasing toward the bow doors down both guide lanes
+    for (var i = 0; i < 10; i++) { [-3.0, 3.0].forEach(function (x) { var m = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.2, fog: false, depthWrite: false });
+      var sh = new THREE.Shape(); sh.moveTo(-0.28, 0); sh.lineTo(0, -0.34); sh.lineTo(0.28, 0); sh.lineTo(0.2, 0.05); sh.lineTo(0, -0.2); sh.lineTo(-0.2, 0.05);
+      var mesh = new THREE.Mesh(new THREE.ShapeGeometry(sh), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, 0.03, -41 - i * 0.55 + 0); mesh.name = 'Chevron'; mesh.userData.noCollide = true; mesh.userData.v8Skip = true; g.add(mesh); HG.chase.push({ m: m, i: i }); }); }
+    // wall hazard bands, pipe runs, tool lockers, crates
+    [-1, 1].forEach(function (sd) {
+      var hb = box(0.06, 0.28, L - 1.5, haz, sd * (X - 0.72), 0.42, zc, 'WallHazard'); hb.userData.noCollide = true;
+      [3.15, 3.5].forEach(function (y, k) { var pm = new THREE.Mesh(new THREE.CylinderGeometry(0.09 - k * 0.02, 0.09 - k * 0.02, L - 1, 12), steel); pm.rotation.x = Math.PI / 2; pm.position.set(sd * (X - 0.95), y, zc); pm.name = 'HangarPipe'; pm.userData.v8Skip = true; pm.userData.noCollide = true; g.add(pm); });
+      for (var z = -27.5; z > -46; z -= 3) { var br = box(0.18, 0.5, 0.12, dark, sd * (X - 0.95), 3.3, z, 'PipeBracket'); br.userData.noCollide = true; }
+      [-30, -41].forEach(function (z, k) { box(0.8, 1.9, 1.5, steel, sd * (X - 1.35), 0.95, z, 'ToolLocker'); box(0.04, 1.5, 1.1, new THREE.MeshBasicMaterial({ color: k ? 0xffb060 : 0x7fd8ff, fog: false }), sd * (X - 1.74), 1.0, z, 'LockerLight').userData.noCollide = true; });
+    });
+    [[-11.0, -33.5, 1.2], [-11.2, -34.9, 0.9], [11.0, -36.5, 1.3], [10.9, -45, 1.0], [-10.9, -45.3, 0.9]].forEach(function (c, k) { var cm = new THREE.MeshStandardMaterial({ map: stripeTex(k % 2 ? '#c8cdd2' : '#e8a020', '#2a3038', 2, 2), roughness: 0.65, metalness: 0.35 }); cm.userData = { v8Skip: true }; var b = box(c[2], c[2], c[2], cm, c[0], c[2] / 2, c[1], 'Crate'); b.rotation.y = k * 0.3; });
+    // overhead gantry: two rails along the hall, a cross-beam that travels, crane block on a cable
+    [-5.5, 5.5].forEach(function (x) { box(0.3, 0.3, L - 1, dark, x, H - 0.55, zc, 'GantryRail').userData.noCollide = true; box(0.05, 0.05, L - 1, new THREE.MeshBasicMaterial({ color: 0xffb060, fog: false }), x, H - 0.72, zc, 'GantryLine').userData.noCollide = true; });
+    var cr = new THREE.Group(); cr.name = 'GantryCrane'; var bm = box(11.4, 0.34, 0.5, steel, 0, 0, 0, 'GantryBeam'); g.remove(bm); cr.add(bm);
+    var tr = box(0.9, 0.5, 0.9, dark, 0, -0.3, 0, 'GantryTrolley'); g.remove(tr); cr.add(tr); var cb = box(0.04, 1.3, 0.04, steel, 0, -1.2, 0, 'GantryCable'); g.remove(cb); cr.add(cb);
+    var hk = box(0.4, 0.28, 0.4, new THREE.MeshStandardMaterial({ color: 0xd8a020, roughness: 0.5, metalness: 0.4 }), 0, -1.95, 0, 'GantryHook'); g.remove(hk); cr.add(hk); [bm, tr, cb, hk].forEach(function (o) { o.userData.noCollide = true; });
+    cr.position.set(0, H - 0.4, -30); g.add(cr); HG.crane = cr;
+    // rotating beacons on the four hangar corner pilasters (amber; red + faster while launching)
+    [[-X + 0.9, -27], [X - 0.9, -27], [-X + 0.9, -45], [X - 0.9, -45]].forEach(function (b) {
+      var gr = new THREE.Group(); gr.position.set(b[0], H - 0.9, b[1]); var base = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.12, 12), dark); gr.add(base);
+      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffa030, fog: false })); bulb.position.y = 0.12; gr.add(bulb);
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(0.9, 3.2, 14, 1, true), new THREE.MeshBasicMaterial({ map: glowTex('255,160,50'), color: 0xffffff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      var beam = new THREE.Group(); beam.add(cone); cone.rotation.z = Math.PI / 2; cone.position.x = 1.6; gr.add(beam); gr.userData.noCollide = true; gr.traverse(function (o) { o.userData.noCollide = true; o.userData.v8Skip = true; });
+      g.add(gr); HG.beacons.push({ g: gr, beam: beam, bulb: bulb, cone: cone, ph: b[0] + b[1] }); });
+  }
+  JOBS.hangTick = function (t, dt, alert) {
+    var HG = this.hang; if (!HG) return; var s = t / 1000, k = 0.5 + 0.5 * Math.sin(s * 2.4);
+    HG.ringMats.forEach(function (m, i) { m.opacity = alert ? 0.5 + 0.5 * Math.abs(Math.sin(s * 6)) : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(s * 2 - i * 1.3)); if (alert) m.color.setHex(0xffb040); });
+    HG.chase.forEach(function (c) { var ph = (s * (alert ? 5 : 2.2) - c.i * 0.45) % 3; c.m.opacity = ph < 0 ? 0.15 : Math.max(0.12, 1 - ph * 0.9); if (alert) c.m.color.setHex(0xffb040); });
+    HG.beacons.forEach(function (b) { b.beam.rotation.y = s * (alert ? 7 : 2.2) + b.ph; var c = alert ? 0xff3a2a : 0xffa030; b.bulb.material.color.setHex(c); });
+    if (HG.crane && !this.launchT) { HG.crane.position.z = -35 + Math.sin(s * 0.18) * 8; HG.crane.children[1].position.x = Math.sin(s * 0.27) * 4; HG.crane.children[2].position.x = HG.crane.children[1].position.x; HG.crane.children[3].position.x = HG.crane.children[1].position.x; }
+  };
   window.WF_ROOMJOBS = { jobs: JOBS, actions: ACTIONS, launch: launch, panel: panel, board: board };
   AFRAME.registerComponent('wf-kitroom', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
