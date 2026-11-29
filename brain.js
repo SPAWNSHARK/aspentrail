@@ -386,9 +386,16 @@
     },
     tickEels: function (t) {
       var T = t / 1000, M = this._m, Q = this._q, V = this._v, SC = this._sc;
+      var dtE = Math.min(0.1, Math.max(0.001, T - (this._lt || T))); this._lt = T;
+      var pl = null, cam = this.el.sceneEl && this.el.sceneEl.camera;
+      if (cam) { var wp = this._wp || (this._wp = new THREE.Vector3()); cam.getWorldPosition(wp); pl = this.el.object3D.worldToLocal(wp.clone()); if (Math.hypot(pl.x, pl.z) > 10.5) pl = null; }
       for (var e = 0; e < this.eels.length; e++) {
-        var E = this.eels[e], a = E.ph + T * E.sp * E.dir, head = new THREE.Vector3(Math.cos(a) * (E.r + Math.sin(T * 0.37 + e) * 1.2), E.y + Math.sin(T * 0.5 + e * 2) * 2.2, Math.sin(a) * (E.r + Math.sin(T * 0.37 + e) * 1.2));
+        var E = this.eels[e]; E.off = E.off || 0;
+        if (pl) { var cur = E.ph + T * E.sp * E.dir + E.off, br = Math.atan2(pl.z, pl.x), df = Math.atan2(Math.sin(br - cur), Math.cos(br - cur)); E.off += df * (e < 2 ? 0.9 : 0.25) * dtE; E.fr = Math.min(1, (E.fr || 0) + dtE * 0.5); }
+        else E.fr = Math.max(0, (E.fr || 0) - dtE * 0.3);
+        var a = E.ph + T * E.sp * E.dir + E.off, head = new THREE.Vector3(Math.cos(a) * (E.r + Math.sin(T * 0.37 + e) * 1.2), E.y + Math.sin(T * 0.5 + e * 2) * 2.2, Math.sin(a) * (E.r + Math.sin(T * 0.37 + e) * 1.2));
         head.y = E.y + Math.sin(T * 0.5 + e * 2) * 1.2;
+        if (E.fr) { var fk = E.fr * (e < 2 ? 0.8 : 0.3); head.y += (-1.6 - head.y) * fk; var rr = Math.hypot(head.x, head.z) || 1, tr = rr + (4.3 - rr) * fk; head.x *= tr / rr; head.z *= tr / rr; }
         var ex = head.x / 3.1, ey = (head.y + 3.85) / 2.6, ez = (head.z + 0.2) / 3.6, ed = Math.sqrt(ex * ex + ey * ey + ez * ez);   /* never through the brain */
         if (ed < 1) { head.x /= ed; head.y = (head.y + 3.85) / ed - 3.85; head.z = (head.z + 0.2) / ed - 0.2; }
         var hr = Math.hypot(head.x, head.z); if (hr > 4.5) { head.x *= 4.5 / hr; head.z *= 4.5 / hr; }
