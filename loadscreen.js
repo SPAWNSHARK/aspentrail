@@ -74,7 +74,7 @@
     var v = document.createElement('video'); v.src = 'images/intro.mp4?v=1'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
     v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:' + (innerWidth > innerHeight ? 'contain' : 'cover') + ';background:#000';
     var b = document.createElement('button'); b.textContent = 'SKIP'; b.setAttribute('aria-label', 'Skip intro');
-    b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,300px);height:min(64vw,300px);border-radius:50%;border:1.5px solid rgba(236,217,173,.55);background:rgba(10,14,30,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ecd9ad;font:300 20px "Avenir Next",Avenir,Helvetica,Arial,sans-serif;letter-spacing:.4em;padding:0 0 0 .4em;opacity:.85;-webkit-tap-highlight-color:transparent'
+    b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30vw,120px);height:min(30vw,120px);border-radius:50%;border:1.5px solid rgba(236,217,173,.55);background:rgba(10,14,30,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ecd9ad;font:300 14px "Avenir Next",Avenir,Helvetica,Arial,sans-serif;letter-spacing:.4em;padding:0 0 0 .4em;opacity:.85;-webkit-tap-highlight-color:transparent'
     d.appendChild(v); d.appendChild(b); document.documentElement.appendChild(d); intro = d;
     var done = false;
     function end() { if (done) return; done = true; try { v.pause(); } catch (e) {} d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); if (intro === d) intro = null; }, 700); }
