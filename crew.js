@@ -309,8 +309,8 @@
     // ── CREW ORDERS (user, Nov 26): battle stations · red alert · shore leave · stand down — given from the Bridge, obeyed shipwide ──
     ordersTab: function (box, el, rerender) {
       var self = this, cur = this.order && this.order.kind;
-      var O = [['stations', '🪑 Battle stations', 'Every droid returns to its Bridge chair and stays there.'], ['redalert', '🚨 Red alert', 'Klaxons, red lights on every deck, all hands to the Bridge.'],
-               ['shoreleave', '🍹 Shore leave', 'Droids knock off and hang out in the Lounge and Media Nexus.'], ['standdown', '✅ Stand down', 'Back to the normal routine.']];
+      var O = [['stations', (window.WF_I||function(){return ''})('sit') + 'Battle stations', 'Every droid returns to its Bridge chair and stays there.'], ['redalert', (window.WF_I||function(){return ''})('warning') + 'Red alert', 'Klaxons, red lights on every deck, all hands to the Bridge.'],
+               ['shoreleave', (window.WF_I||function(){return ''})('drink') + 'Shore leave', 'Droids knock off and hang out in the Lounge and Media Nexus.'], ['standdown', (window.WF_I||function(){return ''})('goals') + 'Stand down', 'Back to the normal routine.']];
       box.appendChild(el('p', 'sub', PAGE === 'bridge' ? 'Current order: <b>' + (cur ? O.filter(function (q) { return q[0] === cur; })[0][1] : 'normal duty') + '</b>' : 'Orders are given from the Command Bridge. Current: <b>' + (cur || 'normal duty') + '</b>'));
       O.forEach(function (q) {
         var b = el('div', 'goal' + (cur === q[0] || (!cur && q[0] === 'standdown') ? ' done' : ''), '<b>' + q[1] + '</b><br><span style="font-size:12px;color:#d9c4ae">' + q[2] + '</span>');
@@ -451,9 +451,9 @@
       if (!box) { box = document.createElement('div'); box.id = 'wf-cat-menu'; document.body.appendChild(box);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(function (e) { box.addEventListener(e, function (ev) { ev.stopPropagation(); }, { passive: true }); }); }
       var tr = n.memory.trust, hearts = '♥♥♥♥♥'.slice(0, Math.max(1, Math.round(tr * 5))) + '<span style="opacity:.3">' + '♥♥♥♥♥'.slice(Math.max(1, Math.round(tr * 5))) + '</span>';
-      var treats = L ? L.count('treat') : 0, opts = [['pet', '✋ Pet'], ['treat', '🐟 Treat ×' + treats], ['laser', '🔴 Laser'], ['wand', '🪶 Wand']];
-      if (L && L.count('catnip')) opts.push(['catnip', '🌿 Catnip ×' + L.count('catnip')]);
-      if (tr >= 0.7) opts.push(['trick', '✨ Trick']);
+      var treats = L ? L.count('treat') : 0, opts = [['pet', (window.WF_I||function(){return ''})('pet') + 'Pet'], ['treat', (window.WF_I||function(){return ''})('feed') + 'Treat ×' + treats], ['laser', (window.WF_I||function(){return ''})('laser') + 'Laser'], ['wand', (window.WF_I||function(){return ''})('interact') + 'Wand']];
+      if (L && L.count('catnip')) opts.push(['catnip', (window.WF_I||function(){return ''})('kitty-room') + 'Catnip ×' + L.count('catnip')]);
+      if (tr >= 0.7) opts.push(['trick', (window.WF_I||function(){return ''})('jump') + 'Trick']);
       box.innerHTML = '<h3>' + n.name + ' <small>' + n.personality + '</small><span>' + hearts + '</span></h3><div></div>';
       var row = box.querySelector('div');
       opts.concat([['x', '✕']]).forEach(function (o) { var b = document.createElement('button'); b.innerHTML = o[1]; if (o[0] === 'x') b.className = 'x';

@@ -17,15 +17,15 @@
 
   // ── wallet + cargo ──
   var ITEMS = {
-    treat:   { name: 'Cat treats', icon: '🐟', note: 'Tap a cat with treats in your cargo to feed it (Lounge cat play).' },
-    laser:   { name: 'Laser pointer', icon: '🔴', note: 'Cats chase the dot. Lounge cat play.' },
-    wand:    { name: 'Feather wand', icon: '🪶', note: 'Cats pounce on it. Lounge cat play.' },
-    catnip:  { name: 'K’Vetar catnip', icon: '🌿', note: 'A cat goes wild: +12% trust. From Purr & Plenty at the Hiveport.' },
-    idol:    { name: 'Resin idol of the Hive Mother', icon: '🗿', note: 'Trophy · Odds & Ends, Hiveport' },
-    chart:   { name: 'Hand-inked star chart', icon: '🗺️', note: 'Trophy · Odds & Ends, Hiveport' },
-    geode:   { name: 'Singing crystal geode', icon: '💎', note: 'Trophy · Odds & Ends, Hiveport' },
-    tooth:   { name: 'Bioship tooth', icon: '🦷', note: 'Trophy · Odds & Ends, Hiveport' },
-    model:   { name: 'Brass model of the Wayfarer', icon: '🚀', note: 'Trophy · Odds & Ends, Hiveport' }
+    treat:   { name: 'Cat treats', icon: 'feed', note: 'Tap a cat with treats in your cargo to feed it (Lounge cat play).' },
+    laser:   { name: 'Laser pointer', icon: 'laser', note: 'Cats chase the dot. Lounge cat play.' },
+    wand:    { name: 'Feather wand', icon: 'interact', note: 'Cats pounce on it. Lounge cat play.' },
+    catnip:  { name: 'K’Vetar catnip', icon: 'kitty-room', note: 'A cat goes wild: +12% trust. From Purr & Plenty at the Hiveport.' },
+    idol:    { name: 'Resin idol of the Hive Mother', icon: 'cargo', note: 'Trophy · Odds & Ends, Hiveport' },
+    chart:   { name: 'Hand-inked star chart', icon: 'navigation', note: 'Trophy · Odds & Ends, Hiveport' },
+    geode:   { name: 'Singing crystal geode', icon: 'cargo', note: 'Trophy · Odds & Ends, Hiveport' },
+    tooth:   { name: 'Bioship tooth', icon: 'cargo', note: 'Trophy · Odds & Ends, Hiveport' },
+    model:   { name: 'Brass model of the Wayfarer', icon: 'hangar', note: 'Trophy · Odds & Ends, Hiveport' }
   };
   function credits() { return load('wf-credits', 0); }
   function add(n, why) { var c = credits() + n; save('wf-credits', c); if (why) toast('+' + n + ' cr · ' + why); refresh(); return c; }
@@ -145,7 +145,7 @@
     var c = credits(), rk = window.WF_MISSIONS ? WF_MISSIONS.rank(c).name : '';
     box.innerHTML = '';
     var isMap = tab === 'map'; box.classList.toggle('bp', isMap); if (box.style.display !== 'none') box.style.display = isMap ? 'flex' : 'block';
-    var hd = el('div', 'hd', isMap ? '<b>DECK MAP</b><span>SS WAYFARER · NCC-WF01</span>' : '<b>SHIP LOG</b><span>' + c + ' cr' + (rk ? ' · ' + rk : '') + '</span>'), x = el('button', 'x', '✕'); x.onclick = close; if (isMap) { x.className = 'x mapx'; box.appendChild(x); } else hd.appendChild(x); box.appendChild(hd);
+    var hd = el('div', 'hd', isMap ? '<b>DECK MAP</b><span>SS WAYFARER · NCC-WF01</span>' : '<b>SHIP LOG</b><span>' + c + ' cr' + (rk ? ' · ' + rk : '') + '</span>'), x = el('button', 'x', '✕'); x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>'; x.onclick = close; if (isMap) { x.className = 'x mapx'; box.appendChild(x); } else hd.appendChild(x); box.appendChild(hd);
     var T = [['goals', 'GOALS'], ['cargo', 'CARGO'], ['disc', 'SCIENCE']].concat(EXTRA.map(function (x) { return [x.id, x.label]; }));
     if (!isMap) { var tabs = el('div', 'tabs'); tabs.style.gridTemplateColumns = 'repeat(' + T.length + ',1fr)';
     T.forEach(function (q) { var b = el('button', tab === q[0] ? 'on' : '', q[1]); b.onclick = function () { tab = q[0]; render(); }; tabs.appendChild(b); }); box.appendChild(tabs); }
@@ -158,23 +158,23 @@
     st.list.forEach(function (g) { var d = el('div', 'goal' + (g.done ? ' done' : ''), (g.done ? '✓ ' : '') + g.text + '<small>' + Math.min(g.have, g.n) + ' / ' + g.n + '</small><i><u style="width:' + Math.min(100, g.have / g.n * 100) + '%"></u></i>'); box.appendChild(d); });
     if (st.bonus) box.appendChild(el('p', 'sub', 'All done for today — new goals tomorrow.'));
     var FL = load('wf-faults', []), RN = { corridor: 'atrium', bridge: 'Bridge', holodeck: 'Holodeck', lounge: 'Crew Lounge', media: 'Media Nexus', library: 'Library' };
-    if (FL.length) box.appendChild(el('p', 'sub', '⚠ Forge reports: ' + FL.map(function (f) { return f.kind === 'spark' ? 'sparking conduit' : f.kind === 'coolant' ? 'coolant leak' : 'power relay'; }).map(function (k, i) { return k + ' (' + RN[FL[i].room] + ')'; }).join(' · ') + ' — 80 cr each'));
+    if (FL.length) box.appendChild(el('p', 'sub', (window.WF_I||function(){return ''})('warning') + 'Forge reports: ' + FL.map(function (f) { return f.kind === 'spark' ? 'sparking conduit' : f.kind === 'coolant' ? 'coolant leak' : 'power relay'; }).map(function (k, i) { return k + ' (' + RN[FL[i].room] + ')'; }).join(' · ') + ' — 80 cr each'));
   }
   function renderDisc() {      // Vesper's science log: what you've scanned in Flight Mode
     var D = load('wf-discoveries', []), pl = D.filter(function (d) { return d.kind === 'planet'; }).length, an = D.length - pl;
     box.appendChild(el('p', 'sub', 'Vesper\u2019s science log · ' + pl + ' / 12 worlds scanned · ' + an + ' anomal' + (an === 1 ? 'y' : 'ies') + '<br>New anomalies appear every day near random planets — fly close and press SCAN.'));
     if (!D.length) box.appendChild(el('p', 'sub', 'Nothing logged yet. In Flight Mode, fly close to a planet and tap SCAN.'));
-    D.slice().reverse().forEach(function (d) { box.appendChild(el('div', 'goal', '<b>' + (d.kind === 'planet' ? '🪐 ' : '✴️ ') + d.name + '</b><small>' + d.when + '</small><br><span style="font-size:12px;color:#d9c4ae">' + d.note + '</span>' +
+    D.slice().reverse().forEach(function (d) { box.appendChild(el('div', 'goal', '<b>' + (window.WF_I||function(){return ''})(d.kind === 'planet' ? 'planetary-travel' : 'scan') + d.name + '</b><small>' + d.when + '</small><br><span style="font-size:12px;color:#d9c4ae">' + d.note + '</span>' +
       (d.facts ? '<ul style="margin:6px 0 0 16px;padding:0;font-size:12px;color:#f0e2d0">' + d.facts.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' : ''))); });
   }
   function renderCargo() {
     var v = inv(), any = false;
     Object.keys(v).forEach(function (k) { if (!v[k]) return; any = true; var it = ITEMS[k] || { name: k, icon: '▪', note: '' };
-      box.appendChild(el('div', 'item', '<em>' + it.icon + '</em><div><b>' + it.name + '</b><small>' + it.note + '</small></div><b>×' + v[k] + '</b>')); });
+      box.appendChild(el('div', 'item', '<em>' + (window.WF_I && WF_I(it.icon) || it.icon) + '</em><div><b>' + it.name + '</b><small>' + it.note + '</small></div><b>×' + v[k] + '</b>')); });
     if (!any) box.appendChild(el('p', 'sub', 'Your cargo hold is empty.'));
     var u = load('wf-upgrades', {}); var up = [];
     if (u.engine) up.push('Engines Mk ' + u.engine); if (u.shield) up.push('Shields Mk ' + u.shield); if (u.gun) up.push('Cannons Mk ' + u.gun); if (u.paint && u.paint !== 'copper') up.push(u.paint + ' paint');
-    box.appendChild(el('p', 'sub', up.length ? '🛠 Ship: ' + up.join(' · ') : '🛠 Ship upgrades: buy them at Chitin & Thrust in the Hiveport'));
+    box.appendChild(el('p', 'sub', up.length ? (window.WF_I||function(){return ''})('engineering') + 'Ship: ' + up.join(' · ') : (window.WF_I||function(){return ''})('engineering') + 'Ship upgrades: buy them at Chitin & Thrust in the Hiveport'));
   }
 
   // ── DECK MAP (user, Nov 26: "a helluva lot more detailed and realistic, and live"): a blueprint of the whole deck, bow up.
