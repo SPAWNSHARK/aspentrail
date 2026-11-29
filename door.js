@@ -145,32 +145,23 @@
   }
   // the plaque itself (user, Nov 25): the oxblood leather + gold-filigree panel from their book (images/nameplate.png, the
   // 'MENU' plaque with its lettering removed); our gold Michroma lettering + logo wings sit on it, inside the corner leaves.
-  var PLAQUE = new Image(); PLAQUE.src = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '') + 'images/nameplate.png?v=1';
-  PLAQUE.onload = function () { PLATES.forEach(function (p) { p.draw(); p.tex.needsUpdate = true; }); };
+  // GLASS DOOR SIGNS (Nov 29, user: match the glassy ship; Wayfarer_Door_Sign_System_V1): copper rim + smoked-glass face + line glyph + divider + name + status underline.
+  // The pack's SVG template is rasterised once per sign (async Image, redraws the texture when decoded). Status = neutral (no real per-door state is wired here).
+  var SIGN_ICONS = {"media": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m10 9 5 3-5 3Z\"/>", "quarters": "<path d=\"M3 19V5m0 11h18v3m-18-6h18v3M7 13V9h5a3 3 0 0 1 3 3v1M21 13v6\"/>", "xenobiology": "<path d=\"M6 3c0 8 12 10 12 18M18 3C18 11 6 13 6 21M7 6h10M9 10h6m-6 4h6m-8 4h10\"/>", "engineering": "<path d=\"m13 2-8 12h6l-1 8 9-12h-6Z\"/>", "library": "<path d=\"M3 5h5v15H3zM8 5h5v15H8zM15 5l4-1 4 15-4 1zM4 8h3m2 0h3\"/>", "bridge": "<path d=\"M7 13V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v7M7 13H4v4h16v-4h-3M12 17v4m-5 0h10\"/>", "holodeck": "<path d=\"M3 19 7 6h10l4 13ZM5 13h14M10 6 9 19m5-13 1 13M3 19h18\"/>", "lounge": "<path d=\"M5 12V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M5 10H3v8h18v-8h-2M5 13h14M5 18v2m14-2v2\"/>", "kitty-room": "<circle cx=\"6\" cy=\"8\" r=\"1.8\"/><circle cx=\"10\" cy=\"5\" r=\"1.8\"/><circle cx=\"15\" cy=\"5\" r=\"1.8\"/><circle cx=\"19\" cy=\"8\" r=\"1.8\"/><path d=\"M12 11c-3 0-7 4-7 7 0 4 5 2 7 2s7 2 7-2c0-3-4-7-7-7Z\"/>", "second-brain": "<path d=\"M12 5c-2-4-7-2-7 2-4 0-4 7-1 8-1 4 4 7 8 4 4 3 9 0 8-4 3-1 3-8-1-8 0-4-5-6-7-2ZM12 5v14M5 7l3 3-2 4M19 7l-3 3 2 4M8 10h4m0 4h6\"/>", "medbay": "<path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z\"/>", "exit": "<path d=\"M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5\"/>", "mess-hall": "<path d=\"M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-4 4-4 9 0 10v8m0-18v10\"/>", "hangar": "<path d=\"M12 3 16 10l5 5v4l-7-3-2 5-2-5-7 3v-4l5-5Z M12 7v6\"/>", "atrium": "<path d=\"M2 20h20M3 20v-2a9 9 0 0 1 18 0v2M12 9c-3 3-4 7-4 11m4-11c3 3 4 7 4 11M5 15h14\"/>", "layers": "<path d=\"m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5\"/>", "dock": "<path d=\"M3 20V9l5-5h8l5 5v11M7 20v-8h10v8M4 20h16\"/>", "corridor": "<path d=\"M3 21V3h18v18M8 21V7h8v14M3 3l5 4m13-4-5 4\"/>"};
+  var SIGN_TPL = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"256\" viewBox=\"0 0 1024 256\">\n<defs><linearGradient id=\"copper\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#f4c8a0\"/><stop offset=\".20\" stop-color=\"#bc8055\"/><stop offset=\".48\" stop-color=\"#67402e\"/><stop offset=\".77\" stop-color=\"#c68b61\"/><stop offset=\"1\" stop-color=\"#603829\"/></linearGradient><linearGradient id=\"glass\" x1=\"0\" y1=\"0\" x2=\".2\" y2=\"1\"><stop stop-color=\"#354c55\"/><stop offset=\".46\" stop-color=\"#15232b\"/><stop offset=\"1\" stop-color=\"#0d161c\"/></linearGradient><linearGradient id=\"sheen\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b2d8df\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#b2d8df\" stop-opacity=\"0\"/></linearGradient></defs>\n<rect x=\"2\" y=\"2\" width=\"1020\" height=\"252\" rx=\"112\" fill=\"#302521\" stroke=\"#49372e\" stroke-width=\"3\"/><rect x=\"7\" y=\"7\" width=\"1010\" height=\"242\" rx=\"109\" fill=\"url(#copper)\"/><rect x=\"16\" y=\"16\" width=\"992\" height=\"224\" rx=\"100\" fill=\"#10171b\"/><rect x=\"22\" y=\"22\" width=\"980\" height=\"212\" rx=\"94\" fill=\"url(#glass)\" stroke=\"{{COLOR}}\" stroke-opacity=\".8\" stroke-width=\"3\"/><rect x=\"32\" y=\"31\" width=\"960\" height=\"105\" rx=\"51\" fill=\"url(#sheen)\"/><path d=\"M110 39 H914\" stroke=\"#edf8fa\" stroke-opacity=\".12\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<g transform=\"translate(104 80) scale(4)\" fill=\"none\" stroke=\"#d3f3f5\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{{ICON}}</g><path d=\"M238 64v128\" stroke=\"#93bec7\" stroke-opacity=\".5\" stroke-width=\"2\"/>\n<text x=\"{{TEXTX}}\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial, Liberation Sans, sans-serif\" font-size=\"{{SIZE}}\" font-weight=\"600\" letter-spacing=\"2.3\" fill=\"#f3f6f5\">{{LABEL}}</text>{{ARROW}}<rect x=\"443\" y=\"224\" width=\"138\" height=\"3\" rx=\"1.5\" fill=\"{{COLOR}}\" opacity=\".85\"/>\n</svg>";
+  var SIGN_BY_NAME = { 'COMMAND BRIDGE': 'bridge', 'THE LIBRARY': 'library', 'THE CORE': 'second-brain', 'HOLODECK': 'holodeck', 'CREW LOUNGE': 'lounge', 'MEDIA NEXUS': 'media', "CAPTAIN'S QUARTERS": 'quarters',
+    'FIREFLY HANGAR': 'hangar', 'MEDBAY': 'medbay', 'XENOBIOLOGY': 'xenobiology', 'MESS HALL': 'mess-hall', 'MAINTENANCE': 'engineering', 'LOWER ATRIUM': 'atrium', 'ATRIUM': 'atrium', 'HANGAR': 'hangar', 'ENGINEERING': 'engineering', 'CORRIDOR': 'corridor', 'EXIT': 'exit' };
+  function signSvg(text) {
+    var icon = SIGN_ICONS[SIGN_BY_NAME[text]] || SIGN_ICONS.corridor, label = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '\u2019');
+    var size = Math.min(53, 655 / (String(text).length * 0.67)).toFixed(1);
+    return SIGN_TPL.replace(/\{\{COLOR\}\}/g, '#65b6c7').replace('{{ICON}}', icon).replace('{{TEXTX}}', '618').replace('{{SIZE}}', size).replace('{{LABEL}}', label).replace('{{ARROW}}', '');
+  }
   function plate(text, w, h) {
-    var c = cv(w, h), x = c.getContext('2d'), t = new THREE.CanvasTexture(c);
-    function draw() {
-      x.clearRect(0, 0, w, h);
-      if (PLAQUE.complete && PLAQUE.naturalWidth) x.drawImage(PLAQUE, 0, 0, w, h);
-      else { x.fillStyle = '#5a1414'; x.fillRect(w * 0.02, h * 0.06, w * 0.96, h * 0.88); }
-      var gold = x.createLinearGradient(0, h * 0.3, 0, h * 0.72); gold.addColorStop(0, '#fff1c8'); gold.addColorStop(0.45, '#e8bc70'); gold.addColorStop(0.55, '#b07a34'); gold.addColorStop(1, '#f6d690');
-      x.textAlign = 'center'; x.textBaseline = 'middle';
-      var cy = h * 0.5, inner = w * 0.66, wing = w * 0.055, room = inner - wing * 2 - 30, fs = Math.min(h * 0.26, room / (text.length * 0.92));
-      x.font = '400 ' + fs + 'px ' + FONT; if (x.letterSpacing !== undefined) x.letterSpacing = (fs * 0.06) + 'px';
-      var tw = x.measureText(text).width;
-      if (tw > room) { fs *= room / tw; x.font = '400 ' + fs + 'px ' + FONT; if (x.letterSpacing !== undefined) x.letterSpacing = (fs * 0.06) + 'px'; tw = x.measureText(text).width; }
-      x.fillStyle = 'rgba(20,4,2,0.75)'; x.fillText(text, w / 2 + 2, cy + 3);          // pressed into the leather
-      x.fillStyle = gold; x.fillText(text, w / 2, cy + 1);
-      [-1, 1].forEach(function (sd) {                                                    // small logo wings, clear of the corner leaves
-        var st = w / 2 + sd * (tw / 2 + 14);
-        for (var k = 0; k < 3; k++) {
-          var y = cy - h * 0.075 + k * h * 0.075, len = wing * (1 - k * 0.2), th = h * 0.032;
-          x.fillStyle = gold; x.beginPath();
-          x.moveTo(st, y - th / 2); x.lineTo(st + sd * len * 0.82, y - th / 2); x.lineTo(st + sd * len, y); x.lineTo(st + sd * len * 0.82, y + th / 2); x.lineTo(st, y + th / 2); x.closePath(); x.fill();
-        }
-      });
-    }
-    draw(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; PLATES.push({ draw: draw, tex: t }); return t;
+    var c = cv(w, h), x = c.getContext('2d'), t = new THREE.CanvasTexture(c), img = new Image(), ok = false;
+    function draw() { x.clearRect(0, 0, w, h); if (ok) x.drawImage(img, 0, 0, w, h); }
+    img.onload = function () { ok = true; draw(); t.needsUpdate = true; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(signSvg(text));
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
   function buttonFace(state) {           // open | close | press
     var S = 256, c = cv(S, S), x = c.getContext('2d'), hot = state === 'press';
@@ -248,7 +239,7 @@
     // Nov 28 (user: "you can see through the door"): a SHALLOW sealed reveal for doors set in a curved wall — back plate just behind the leaves + thin side/top slabs (no deep box: that z-fought the wall)
     if (o.shallow) { [[0, 1.4, -0.34, 2.0, 2.8, 0.03], [-0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0, 2.78, -0.17, 1.9, 0.03, 0.36]]   /* Nov 28: sized INSIDE the frame (opening ±0.86 x 2.55, frame top 2.9) - the old 2.4 x 3.3 slabs stuck out round it as black rails/posts */.forEach(function (q) {
       var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); b.userData.v8Skip = true; g.add(b); }); }
-    var nm = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.36), new THREE.MeshBasicMaterial({ map: plate(o.name, 1024, 330), transparent: true, alphaTest: 0.02, fog: false, toneMapped: false }));
+    var nm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: plate(o.name, 1024, 256), transparent: true, alphaTest: 0.02, fog: false, toneMapped: false }));
     nm.position.set(0, (DOOR_H + FR_TOP) / 2, 0.16); g.add(nm);
     if (depth > 0.2 && !o.noPockets) {  // free-standing (room) door: threshold, plus pocket housings the leaves slide into
       var th = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, 0.02, depth), R.side); th.position.set(0, 0.01, 0.12 - depth / 2); g.add(th);
