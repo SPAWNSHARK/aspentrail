@@ -1,0 +1,240 @@
+/* VARKESH OUTPOST (Nov 28, user picked "planet landings → one walkable planet"): the rust desert world you start beside in Flight Mode.
+   Arrive by LAND in Flight Mode: a short descent cutscene (the Firefly drops onto the pad, gear out, dust ring), then you walk the outpost:
+   dune terrain, a trader market with three species, a fire pit, wind-blown dust, desert-glass shards to collect and sell, and the ship to take off again.
+   All procedural (no new art); the traders are the hiveport species GLBs. Terrain height follows the player; WAYFARER.bounds is a circle. */
+(function () {
+  'use strict';
+  var THREE = window.THREE, PHONE = /iPhone|iPad|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 700;
+  var $ = function (id) { return document.getElementById(id); };
+  function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var L = function () { return window.WF_LIFE; };
+  function speak(t, v) { if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(t, v || 'intercom'); }
+  var R_OUT = 120, PAD = { x: 0, z: -22 };
+
+  // ───────── terrain ─────────
+  function sstep(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function hAt(x, z) {
+    var r = Math.hypot(x, z), f = sstep(30, 56, r), far = 0.45 + 0.55 * Math.min(1, r / 170);
+    var h = Math.sin(x * 0.045) * Math.cos(z * 0.038) * 5.5 + Math.sin(x * 0.11 + z * 0.07) * 1.8 + Math.sin(z * 0.2 + x * 0.13) * 0.6 + Math.sin((x + z) * 0.02) * 8;
+    return h * f * far;
+  }
+  function buildTerrain(root) {
+    var S = 520, N = PHONE ? 110 : 150, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2);
+    var p = g.attributes.position, col = new Float32Array(p.count * 3), c1 = new THREE.Color(0xd9a066), c2 = new THREE.Color(0xb4572b), c3 = new THREE.Color(0xf0c78e), c = new THREE.Color();
+    for (var i = 0; i < p.count; i++) { var x = p.getX(i), z = p.getZ(i), h = hAt(x, z); p.setY(i, h);
+      var n = 0.5 + 0.5 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2) * Math.cos(z * 0.27); c.copy(c1).lerp(c2, Math.min(1, Math.max(0, (h + 2) / 14) * 0.6 + n * 0.25)).lerp(c3, Math.max(0, 0.4 - Math.abs(h) * 0.05) * (1 - n) * 0.6);
+      if (Math.hypot(x, z) < 34) c.lerp(new THREE.Color(0xc99560), 0.4);
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })); m.name = 'Terrain'; m.userData.noCollide = true; m.userData.v8Skip = true; root.add(m);
+    // scattered rocks
+    var rg = new THREE.DodecahedronGeometry(1, 0), rm = new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 1, flatShading: true }), K = PHONE ? 60 : 110, im = new THREE.InstancedMesh(rg, rm, K), d = new THREE.Object3D(), s = 12345;
+    function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    for (var k = 0; k < K; k++) { var a = rnd() * 6.283, r = 40 + rnd() * 190, x = Math.cos(a) * r, z = Math.sin(a) * r, sc = 0.5 + rnd() * 2.4; d.position.set(x, hAt(x, z) + sc * 0.3, z); d.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); d.scale.set(sc, sc * (0.5 + rnd() * 0.6), sc * (0.8 + rnd() * 0.5)); d.updateMatrix(); im.setMatrixAt(k, d.matrix); }
+    im.name = 'Rocks'; im.userData.noCollide = true; im.userData.v8Skip = true; root.add(im);
+  }
+  function buildSky(root, sunDir) {
+    var m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir.clone().normalize() } },
+      vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'varying vec3 v; uniform vec3 sun; void main(){ float h = clamp(v.y, -0.2, 1.0); vec3 hor = vec3(0.96,0.66,0.40), mid = vec3(0.82,0.42,0.30), top = vec3(0.16,0.14,0.34);' +
+        'vec3 c = mix(hor, mid, smoothstep(0.0,0.25,h)); c = mix(c, top, smoothstep(0.2,0.9,h)); float s = max(dot(normalize(v), sun), 0.0); c += vec3(1.0,0.82,0.55) * (pow(s, 24.0) * 0.55 + pow(s, 400.0) * 1.6);' +
+        'if (v.y < 0.0) c = hor * 0.9; vec3 q = floor(v * 140.0); float st = fract(sin(dot(q, vec3(12.9,78.2,37.7))) * 43758.5); c += vec3(step(0.9985, st)) * smoothstep(0.35, 0.8, h) * 0.8; gl_FragColor = vec4(c,1.0); }' });
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 16), m); dome.name = 'Sky'; dome.userData.noCollide = true; dome.userData.v8Skip = true; dome.renderOrder = -10; root.add(dome);
+    // second, smaller sun + a pale moon, as additive glows
+    function glow(rgb, size, dir, name) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.4, 'rgba(' + rgb + ',.5)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); sp.position.copy(dir).multiplyScalar(700); sp.scale.set(size, size, 1); sp.name = name; sp.userData.noCollide = true; root.add(sp); return sp; }
+    glow('255,230,170', 190, sunDir.clone().normalize(), 'Sun'); glow('255,150,110', 55, new THREE.Vector3(0.55, 0.33, -0.6).normalize(), 'Sun2'); glow('210,225,255', 38, new THREE.Vector3(-0.7, 0.5, 0.4).normalize(), 'Moon');
+  }
+
+  // ───────── outpost ─────────
+  function canvasTex(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  function stripes(a, b) { return canvasTex(128, 32, function (x, w, h) { for (var i = 0; i < 8; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 16, 0, 16, h); } }); }
+  function flat(o, nc) { o.userData.v8Skip = true; if (nc) o.userData.noCollide = true; return o; }
+  function buildOutpost(root, S) {
+    var g = new THREE.Group(); g.name = 'Outpost'; root.add(g);
+    var cloth = [0xb4472a, 0xd49a3a, 0x3b7f86, 0x8a3c5c], metal = new THREE.MeshStandardMaterial({ color: 0x54483e, roughness: 0.6, metalness: 0.6 }), wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.9 });
+    var warm = new THREE.MeshBasicMaterial({ color: 0xffc070, fog: false });
+    function lantern(x, y, z, withLight) { var l = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), warm); l.position.set(x, y, z); flat(l, true); g.add(l); if (withLight) { var pl = new THREE.PointLight(0xffa860, 1.6, 12, 1.7); pl.position.set(x, y, z); g.add(pl); S.flick.push(pl); } }
+    // central fire pit
+    var fy = hAt(0, 6); for (var i = 0; i < 10; i++) { var a = i / 10 * 6.283, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 1, flatShading: true })); st.position.set(Math.cos(a) * 1.05, fy + 0.15, 6 + Math.sin(a) * 1.05); flat(st); g.add(st); }
+    var fm = new THREE.SpriteMaterial({ map: S.glowTex('255,150,60'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), flame = new THREE.Sprite(fm); flame.position.set(0, fy + 0.8, 6); flame.scale.set(1.8, 2.4, 1); flame.userData.noCollide = true; g.add(flame); S.fire = flame;
+    var fp = new THREE.PointLight(0xff8a40, 4, 22, 1.5); fp.position.set(0, fy + 1.2, 6); g.add(fp); S.flick.push(fp);
+    // landing pad
+    var pad = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.4, 0.25, 40), new THREE.MeshStandardMaterial({ map: stripes('#2a2420', '#3a322a'), color: 0x8a7a6a, roughness: 0.8, metalness: 0.4 })); pad.position.set(PAD.x, hAt(PAD.x, PAD.z) + 0.1, PAD.z); pad.name = 'Pad'; flat(pad, true); g.add(pad);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(7.6, 7.75, 48), new THREE.MeshBasicMaterial({ color: 0xffb060, side: THREE.DoubleSide, fog: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(PAD.x, pad.position.y + 0.14, PAD.z); ring.userData.noCollide = true; g.add(ring); S.padRing = ring;
+    // market stalls on an arc, each with a trader spot in front of it
+    var stalls = [{ x: -13, z: 12, ry: 0.55, c: 0 }, { x: 0, z: 19, ry: 0, c: 1 }, { x: 13, z: 12, ry: -0.55, c: 2 }, { x: -22, z: 0, ry: 1.1, c: 3 }];
+    S.stalls = stalls;
+    stalls.forEach(function (st) {
+      var s = new THREE.Group(); s.position.set(st.x, hAt(st.x, st.z), st.z); s.rotation.y = st.ry + Math.PI; g.add(s);
+      [[-2, -1.2], [2, -1.2], [-2, 1.2], [2, 1.2]].forEach(function (p, i) { var po = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, i < 2 ? 2.7 : 2.3, 8), wood); po.position.set(p[0], (i < 2 ? 2.7 : 2.3) / 2, p[1]); flat(po); s.add(po); });
+      var cn = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.06, 3.1), new THREE.MeshStandardMaterial({ map: stripes('#' + cloth[st.c].toString(16).padStart(6, '0'), '#e9d6b0'), roughness: 0.9, side: THREE.DoubleSide })); cn.position.set(0, 2.62, 0); cn.rotation.x = -0.14; flat(cn, true); s.add(cn);
+      var tb = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.9, 0.9), wood); tb.position.set(0, 0.45, 0.4); flat(tb); s.add(tb);
+      for (var k = 0; k < 4; k++) { var cr = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.5), metal); cr.position.set(-1.3 + k * 0.85, 1.1, 0.4); cr.rotation.y = k; flat(cr, true); s.add(cr); }
+      lantern(st.x + Math.cos(st.ry) * -2, 2.4, st.z, st.c < 2);
+    });
+    // two domed tents behind the market + a water tower
+    [[-30, 10, 4.5, 0x8d6a46], [30, 6, 5, 0x7a5a3c], [26, -14, 3.8, 0x9a7a52]].forEach(function (t) {
+      var dm = new THREE.Mesh(new THREE.SphereGeometry(t[2], 20, 10, 0, 6.283, 0, 1.5708), new THREE.MeshStandardMaterial({ color: t[3], roughness: 0.95, side: THREE.DoubleSide })); dm.position.set(t[0], hAt(t[0], t[1]), t[1]); flat(dm); g.add(dm);
+      var dr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.1, 0.3), new THREE.MeshBasicMaterial({ color: 0x120a06 })); dr.position.set(t[0] - Math.sign(t[0]) * t[2] * 0.96, hAt(t[0], t[1]) + 1.05, t[1]); dr.rotation.y = Math.PI / 2; flat(dr, true); g.add(dr);
+      lantern(t[0] - Math.sign(t[0]) * (t[2] + 0.2), 2.4, t[1] + 1.2, false); });
+    var tw = new THREE.Group(); tw.position.set(-34, hAt(-34, -12), -12); g.add(tw);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) { var lg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 7, 8), metal); lg.position.set(p[0] * 1.2, 3.5, p[1] * 1.2); lg.rotation.set(-p[1] * 0.05, 0, p[0] * 0.05); flat(lg); tw.add(lg); });
+    var tk = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 3, 20), new THREE.MeshStandardMaterial({ color: 0x6a5a4a, roughness: 0.5, metalness: 0.7 })); tk.position.y = 8.5; flat(tk); tw.add(tk);
+    var tc = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.1, 20), metal); tc.position.y = 10.5; flat(tc, true); tw.add(tc);
+    // banners
+    [[-8, 15, 0xd49a3a], [8, 15, 0xb4472a], [0, 26, 0x3b7f86]].forEach(function (b) {
+      var po = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 5.5, 8), wood); po.position.set(b[0], hAt(b[0], b[1]) + 2.75, b[1]); flat(po); g.add(po);
+      var fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3, 6, 10), new THREE.MeshStandardMaterial({ color: b[2], side: THREE.DoubleSide, roughness: 0.9 })); fl.position.set(b[0] + 0.85, hAt(b[0], b[1]) + 3.7, b[1]); flat(fl, true); g.add(fl); S.flags.push(fl); fl.userData.base = fl.geometry.attributes.position.array.slice(); });
+    return g;
+  }
+
+  // ───────── the component ─────────
+  var S = { flick: [], flags: [], dust: null, npcs: [], glass: [], taps: [] };
+  S.glowTex = function (rgb) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+
+  var panel = $('pl-panel'), chip = $('pl-chip');
+  function openPanel(title, text, buttons) {
+    panel.innerHTML = '<h3>' + title + '</h3><p>' + text + '</p>'; (buttons || []).forEach(function (b) { var e = document.createElement('button'); e.textContent = b[0]; e.onclick = function (ev) { ev.stopPropagation(); var keep = b[1](); if (keep !== false) closePanel(); }; panel.appendChild(e); });
+    var x = document.createElement('button'); x.textContent = 'Close'; x.onclick = function (ev) { ev.stopPropagation(); closePanel(); }; panel.appendChild(x);
+    panel.style.display = 'block'; S.panelOpen = true; window.WAYFARER.frozen = true; }
+  function closePanel() { panel.style.display = 'none'; S.panelOpen = false; if (!S.cut) window.WAYFARER.frozen = false; }
+  function glassCount() { return load('wf-glass', 0); }
+  function glassHud() { var n = glassCount(), e = $('pl-glass'); e.style.display = n ? 'block' : 'none'; e.textContent = '◆ Desert glass × ' + n; }
+
+  var TRADERS = [
+    { id: 'khorath', stall: 0, name: 'KHORATH · DUNE MERCHANT', line: 'Fresh from the caravans. Water, salted fish for your cats, and a little something to make them bounce off the walls.',
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+    { id: 'velari', stall: 1, name: 'VELARI · STAR-READER', line: 'The dunes keep old maps. This one was inked by a hand that never saw this sky, and still got it right. I will part with it for the right price.',
+      deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
+    { id: 'morren', stall: 2, name: 'MORREN · GLASS BROKER', line: 'Desert glass sings when the wind hits it right. Bring me the shards you find out on the dunes. Forty a piece, no haggling.',
+      deal: function () { var n = glassCount(); return n ? [['Sell all desert glass (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass', 0); if (L()) { L().add(c * 40, 'desert glass'); L().event('trade'); } glassHud(); }]] : [['(You have no desert glass yet)', function () { return false; }]]; } }
+  ];
+  function talk(t) { openPanel(t.name, t.line, t.deal()); if (window.WF_SOUND) WF_SOUND.alien && WF_SOUND.alien('query'); speak(t.line.split('.')[0] + '.', 'kvetar'); }
+
+  AFRAME.registerComponent('wf-planet', {
+    init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
+    build: function (sc) {
+      var self = this, scene = sc.object3D, root = new THREE.Group(); root.name = 'VarkeshRoot'; scene.add(root); this.root = root; window.WF_PLANET = { S: S, hAt: hAt };
+      var sunDir = new THREE.Vector3(-0.5, 0.42, -0.75);
+      scene.fog = new THREE.FogExp2(0xd8995f, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(0xd8995f);
+      buildSky(root, sunDir); buildTerrain(root);
+      var hemi = new THREE.HemisphereLight(0xffe0b8, 0x7a4a2a, 0.95); root.add(hemi); var sun = new THREE.DirectionalLight(0xffd8a0, 2.1); sun.position.copy(sunDir).multiplyScalar(100); root.add(sun);
+      buildOutpost(root, S);
+      this.dustInit(root); this.placeGlass(root); this.loadShip(root, sc); this.loadTraders(root);
+      // movement bounds + start state
+      var b = []; for (var i = 0; i < 40; i++) { var a = i / 40 * 6.283; b.push([Math.cos(a) * R_OUT, Math.sin(a) * R_OUT]); } window.WAYFARER.bounds = b;
+      var cam = $('cam'); S.cam = cam; S.rig = $('player');
+      this.tapInit(sc); glassHud();
+      L() && L().event('room:planet');
+      // arrival: descent cutscene (skippable) unless asked otherwise
+      S.cut = { t: 0, len: 9 }; window.WAYFARER.frozen = true; $('pl-skip').style.display = 'block'; $('pl-skip').onclick = function () { S.cut.t = S.cut.len; };
+      cam.object3D.position.set(15, 1.6, -8); S.rig.object3D.position.y = hAt(15, -8); this.aim(cam, new THREE.Vector3(PAD.x, 30, PAD.z));
+      var f = $('wf-fade'); setTimeout(function () { f.style.opacity = 0; if (window.WF_LOADSCREEN) WF_LOADSCREEN.ready(); }, 400);
+      if (window.WF_SOUND) { WF_SOUND.warp && WF_SOUND.warp(0.3); }
+      speak('Atmospheric entry complete. Touching down at Varkesh Outpost.');
+    },
+    aim: function (cam, target) {
+      var lc = cam.components['look-controls']; if (!lc) return; var p = cam.object3D.position, rig = S.rig.object3D.position, dx = target.x - p.x, dz = target.z - p.z, dy = target.y - (p.y + rig.y);
+      lc.yawObject.rotation.y = Math.atan2(-dx, -dz); lc.pitchObject.rotation.x = Math.atan2(dy, Math.hypot(dx, dz)); },
+    dustInit: function (root) {
+      var K = PHONE ? 220 : 420, pos = new Float32Array(K * 3), g = new THREE.BufferGeometry(); S.dustPos = pos; for (var i = 0; i < K; i++) { pos[i * 3] = (Math.random() - 0.5) * 80; pos[i * 3 + 1] = Math.random() * 9; pos[i * 3 + 2] = (Math.random() - 0.5) * 80; }
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); var pt = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, color: 0xf2c690, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true })); pt.frustumCulled = false; pt.userData.noCollide = true; root.add(pt); S.dust = pt; },
+    placeGlass: function (root) {
+      var got = load('wf-glass-day', null), today = new Date().toDateString(); if (!got || got.d !== today) { got = { d: today, taken: [] }; save('wf-glass-day', got); }
+      var s = 777, rnd = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, mat = new THREE.MeshBasicMaterial({ color: 0x7fe8e0, fog: false }), gm = new THREE.OctahedronGeometry(0.28, 0);
+      for (var i = 0; i < 8; i++) { var a = rnd() * 6.283, r = 45 + rnd() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r, m = new THREE.Mesh(gm, mat); m.scale.set(1, 1.8, 1); m.position.set(x, hAt(x, z) + 0.55, z); m.userData.noCollide = true; m.userData.v8Skip = true; m.userData.idx = i;
+        var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex('120,240,230'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); gl.scale.set(2.4, 2.4, 1); m.add(gl); if (got.taken.indexOf(i) >= 0) m.visible = false; root.add(m); S.glass.push(m); }
+    },
+    loadShip: function (root, sc) {
+      var loader = new THREE.GLTFLoader(); loader.load('models/atrium/Firefly_WF01_Mobile.glb?v=1', function (g) {
+        var sh = g.scene; sh.name = 'FireflyLanded'; sh.updateMatrixWorld(true); var bb = new THREE.Box3().setFromObject(sh), c = bb.getCenter(new THREE.Vector3());
+        var hold = new THREE.Group(); hold.name = 'ShipHold'; sh.position.set(-c.x, -bb.min.y, -c.z); hold.add(sh); hold.position.set(PAD.x, hAt(PAD.x, PAD.z) + 0.3, PAD.z); root.add(hold); S.ship = hold; S.shipRaw = sh; S.shipH = bb.max.y - bb.min.y; S.shipLen = bb.max.z - bb.min.z;
+        // the rest of the ship stays in the hangar pose: nose −Z, hatch toward +Z (the market). Hide the interior to keep draw cost down; the gear is already out in this model.
+        sh.traverse(function (o) { if (/Firefly_Single_Room_Interior/.test(o.name)) o.visible = false; });
+        var mix = new THREE.AnimationMixer(sh); S.shipMix = mix; var clip = THREE.AnimationClip.findByName(g.animations, 'Landing_Gear_Deploy'); if (clip) { var a = mix.clipAction(clip); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; S.gearAct = a; }
+        var plume = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex('150,210,255'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 })); plume.position.set(0, -0.2, 0); plume.scale.set(5, 6, 1); hold.add(plume); S.plume = plume;
+        S.tapTargets = S.tapTargets || []; S.tapTargets.push({ obj: hold, fn: function () { shipPrompt(); } }); hold.userData.noCollide = false;
+      }, null, function (e) { console.warn('planet: ship failed', e); });
+    },
+    loadTraders: function (root) {
+      var loader = new THREE.GLTFLoader(), list = TRADERS.slice(0, PHONE ? 3 : 3);
+      list.forEach(function (T) {
+        loader.load('hiveport/species/' + T.id + '_v2_01.glb', function (g) {
+          var m = g.scene, st = S.stalls[T.stall], sx = st.x + Math.sin(st.ry) * -1.4, sz = st.z - Math.cos(st.ry) * 1.4;
+          // stand behind the table (stall counter faces the centre), looking at the fire pit
+          var ox = st.x + Math.sin(st.ry + Math.PI) * -1.5, oz = st.z + Math.cos(st.ry + Math.PI) * -1.5; ox = st.x - Math.sin(st.ry) * 1.6; oz = st.z + Math.cos(st.ry) * 1.6; ox = st.x; oz = st.z + 0.9 * (st.z > 0 ? 1 : 0);
+          m.position.set(st.x, hAt(st.x, st.z), st.z + (st.z > 0 ? 1.4 : 0)); if (T.id === 'morren') m.position.set(st.x + 1.2, hAt(st.x + 1.2, st.z + 1.4), st.z + 1.4);
+          m.rotation.y = Math.atan2(0 - m.position.x, 6 - m.position.z); root.add(m); m.userData.noCollide = false;
+          var mix = new THREE.AnimationMixer(m), idle = THREE.AnimationClip.findByName(g.animations, 'Idle') || g.animations[0]; if (idle) mix.clipAction(idle).play(); S.npcs.push({ mix: mix, obj: m, T: T });
+          var bb = new THREE.Box3().setFromObject(m), hh = bb.max.y - bb.min.y; if (hh > 0 && (hh < 1.2 || hh > 3)) { m.scale.multiplyScalar(1.9 / hh); }
+          S.tapTargets = S.tapTargets || []; S.tapTargets.push({ obj: m, fn: function () { talk(T); } });
+        }, null, function (e) { console.warn('planet: trader', T.id, e); });
+      });
+    },
+    tapInit: function (sc) {
+      var ray = new THREE.Raycaster(), v = new THREE.Vector2(), down = null, canvas = sc.canvas || sc.renderer.domElement;
+      canvas.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY, Date.now()]; });
+      canvas.addEventListener('pointerup', function (e) {
+        if (!down || S.cut || S.panelOpen || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 12 || Date.now() - down[2] > 450) return; down = null;
+        var r = canvas.getBoundingClientRect(); v.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, sc.camera); var cp = sc.camera.getWorldPosition(new THREE.Vector3());
+        // glass shards first (generous radius), then NPCs / the ship
+        var best = null, bd = 1e9; S.glass.forEach(function (m) { if (!m.visible) return; var d = m.getWorldPosition(new THREE.Vector3()).distanceTo(cp); if (d < 7 && ray.ray.distanceToPoint(m.position) < 1.4 && d < bd) { bd = d; best = m; } });
+        if (best) { best.visible = false; var got = load('wf-glass-day', { d: '', taken: [] }); got.taken.push(best.userData.idx); save('wf-glass-day', got); save('wf-glass', glassCount() + 1); glassHud(); L() && L().toast('+1 desert glass'); L() && L().event('glass'); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('affirm', 0, 0.4); return; }
+        var hits = []; (S.tapTargets || []).forEach(function (t) { var h = ray.intersectObject(t.obj, true); if (h.length) hits.push({ d: h[0].distance, t: t }); }); hits.sort(function (a, b) { return a.d - b.d; });
+        if (hits.length) { var h0 = hits[0]; var tp = h0.t.obj.getWorldPosition(new THREE.Vector3()); if (tp.distanceTo(cp) > 16) { L() && L().toast('Too far away. Walk closer.'); return; } h0.t.fn(); }
+      });
+    },
+    tick: function (t, dt) {
+      if (!S.rig) return; var s = Math.min(dt, 50) / 1000, time = t / 1000, cam = S.cam;
+      S.flick.forEach(function (l, i) { l.intensity = (i === 0 ? 4 : 1.6) * (0.85 + 0.15 * Math.sin(time * 9 + i * 2) * Math.sin(time * 5.3 + i)); });
+      if (S.fire) { var fs = 1.6 + 0.35 * Math.sin(time * 11) + 0.15 * Math.sin(time * 23); S.fire.scale.set(fs, fs * 1.4, 1); }
+      if (S.padRing) S.padRing.material.color.setHex(S.cut ? 0xff8a3a : 0xffb060);
+      S.flags.forEach(function (f) { var p = f.geometry.attributes.position, b = f.userData.base; for (var i = 0; i < p.count; i++) { var x = b[i * 3] + 0.75; p.array[i * 3 + 2] = Math.sin(time * 3 + x * 2.2) * 0.12 * x; } p.needsUpdate = true; });
+      S.glass.forEach(function (m, i) { if (m.visible) { m.rotation.y = time * 1.2 + i; m.position.y += Math.sin(time * 2 + i) * 0.0015; } });
+      var cp = cam.object3D.position; var rig = S.rig.object3D.position;
+      if (S.dust) { var d = S.dustPos; for (var i = 0; i < d.length; i += 3) { d[i] += (3.2 + Math.sin(i) * 0.6) * s; d[i + 1] += Math.sin(time + i) * 0.1 * s; if (d[i] > 40) d[i] -= 80; } S.dust.position.set(Math.round(cp.x), 0, Math.round(cp.z)); S.dust.geometry.attributes.position.needsUpdate = true; }
+      S.npcs.forEach(function (n) { n.mix.update(s); });
+      if (S.shipMix) S.shipMix.update(s);
+      if (S.cut) { this.descent(s, time); return; }
+      // walk: ride the terrain
+      var gy = hAt(cp.x, cp.z); rig.y += (gy - rig.y) * Math.min(1, s * 10);
+      // near the hatch → TAKE OFF chip; near a trader → no auto prompt (tap them)
+      if (S.ship) { var hp = new THREE.Vector3(PAD.x, 0, PAD.z + 5.4), dd = Math.hypot(cp.x - hp.x, cp.z - hp.z); var show = dd < 4.5 && !S.panelOpen; chip.style.display = show ? 'block' : 'none'; if (show) chip.textContent = 'BOARD & TAKE OFF'; chip.onclick = function () { shipPrompt(); }; }
+    },
+    descent: function (s, time) {
+      var C = S.cut; C.t += s; var u = Math.min(1, C.t / C.len), sh = S.ship; if (!sh) { return; }
+      var gy = hAt(PAD.x, PAD.z) + 0.3, e = 1 - Math.pow(1 - u, 2.2);
+      sh.position.y = gy + (1 - e) * 120; sh.rotation.z = Math.sin(time * 1.3) * 0.05 * (1 - u); sh.rotation.x = -0.12 * (1 - u) * (1 - u);
+      if (S.plume) { S.plume.material.opacity = Math.min(1, (1 - u) * 3) * (0.7 + 0.3 * Math.sin(time * 40)); var pp = 4 + 3 * (1 - u); S.plume.scale.set(pp, pp * 1.4, 1); }
+      if (!C.gear && C.t > C.len * 0.45) { C.gear = true; if (S.gearAct) S.gearAct.reset().play(); }
+      var cam = S.cam; cam.object3D.position.set(15 - u * 2, 1.6, -8); S.rig.object3D.position.y = hAt(15, -8); this.aim(cam, new THREE.Vector3(PAD.x, sh.position.y + 2.5, PAD.z));
+      if (C.t > C.len * 0.93 && !C.dust) { C.dust = true; this.puff(); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('servo', 0, 0.6); }
+      if (C.t >= C.len) { S.cut = null; $('pl-skip').style.display = 'none'; sh.position.y = gy; sh.rotation.set(0, 0, 0); if (S.plume) S.plume.material.opacity = 0; if (S.gearAct) { S.gearAct.reset().play(); S.gearAct.time = S.gearAct.getClip().duration; }
+        cam.object3D.position.set(0, 1.6, PAD.z + 12.5); S.rig.object3D.position.y = hAt(0, PAD.z + 12.5); var lc = cam.components['look-controls']; if (lc) { lc.yawObject.rotation.y = Math.PI * 0.0 + Math.PI; lc.pitchObject.rotation.x = 0; }
+        window.WAYFARER.frozen = false; L() && L().toast('Varkesh Outpost — tap the traders, collect the glowing desert glass out on the dunes.'); L() && L().event('landing'); }
+    },
+    puff: function () {
+      var root = this.root, items = [];
+      for (var i = 0; i < 14; i++) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex('230,190,140'), transparent: true, depthWrite: false, fog: true, opacity: 0.55 })); var a = i / 14 * 6.283; sp.position.set(PAD.x + Math.cos(a) * 3, hAt(PAD.x, PAD.z) + 0.8, PAD.z + Math.sin(a) * 3); sp.scale.set(3, 3, 1); sp.userData.noCollide = true; root.add(sp); items.push({ sp: sp, a: a, t: 0 }); }
+      var t0 = performance.now(); (function step() { var u = (performance.now() - t0) / 2600; items.forEach(function (it) { var r = 3 + u * 16; it.sp.position.x = PAD.x + Math.cos(it.a) * r; it.sp.position.z = PAD.z + Math.sin(it.a) * r; it.sp.scale.setScalar(3 + u * 7); it.sp.material.opacity = 0.55 * (1 - u); });
+        if (u < 1) requestAnimationFrame(step); else items.forEach(function (it) { root.remove(it.sp); }); })();
+    }
+  });
+
+  function shipPrompt() {
+    if (S.cut) return;
+    openPanel('FIREFLY WF-01', 'Fuelled and ready on the pad. Lift off and return to orbit around Varkesh?', [['Take off', function () { takeOff(); return false; }]]);
+  }
+  function takeOff() {
+    closePanel(); window.WAYFARER.frozen = true; chip.style.display = 'none'; speak('Pad clear. Lifting off. Good hunting, Captain.'); L() && L().event('takeoff');
+    var sh = S.ship, t0 = performance.now(), f = $('wf-fade'), root = S.cam && S.cam.sceneEl;
+    if (S.gearAct) { S.gearAct.timeScale = -1; S.gearAct.paused = false; S.gearAct.play(); }
+    (function lift() { var u = (performance.now() - t0) / 3200; if (S.plume) { S.plume.material.opacity = Math.min(1, u * 3); S.plume.scale.set(5, 7, 1); } if (u > 0.2) sh.position.y += (u - 0.2) * 1.2 + (u > 0.6 ? (u - 0.6) * 9 : 0);
+      if (S.cam) window.WF_PLANET.S.cam && (function () { var cam = S.cam, lc = cam.components['look-controls'], p = cam.object3D.position, dx = PAD.x - p.x, dz = PAD.z - p.z, dy = sh.position.y + 1 - 1.6; if (lc) { lc.yawObject.rotation.y += (Math.atan2(-dx, -dz) - lc.yawObject.rotation.y) * 0.1; lc.pitchObject.rotation.x += (Math.atan2(dy, Math.hypot(dx, dz)) - lc.pitchObject.rotation.x) * 0.1; } })();
+      if (u < 1) return requestAnimationFrame(lift);
+      f.style.background = '#fff4e0'; f.style.transition = 'opacity .5s'; f.style.opacity = 1; try { sessionStorage.removeItem('wf-loadscreen'); } catch (e) {}
+      setTimeout(function () { location.href = 'minigame.html?ship=firefly&dest=VARKESH'; }, 550); })();
+  }
+})();

@@ -142,6 +142,7 @@
     #exit-x { position:fixed; left:calc(12px + env(safe-area-inset-left,0px)); top:calc(12px + env(safe-area-inset-top,0px)); z-index:40; width:36px; height:36px; border-radius:50%; padding:0;
       border:1px solid rgba(255,255,255,.35); background:rgba(20,16,22,.45); -webkit-backdrop-filter:blur(16px) saturate(170%); backdrop-filter:blur(16px) saturate(170%); color:#fff; font:600 17px/34px -apple-system,system-ui,sans-serif; text-align:center; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.35); }
     #exit-x:active { background:rgba(255,255,255,.25); } body.docking #exit-x { display:none; } #fm-mid { display:none !important; }
+    #land { position:absolute; left:50%; transform:translateX(-50%); top:calc(108px + env(safe-area-inset-top,0px)); display:none; padding:10px 22px; border-radius:22px; background:linear-gradient(140deg,rgba(255,170,100,.45),rgba(200,90,40,.35)); border:1px solid rgba(255,190,130,.85); color:#fff; font:700 13px -apple-system,system-ui,sans-serif; letter-spacing:2px; pointer-events:auto; cursor:pointer; box-shadow:0 0 24px rgba(255,120,60,.5); }
     #dock-skip { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(28px + env(safe-area-inset-bottom,0px)); display:none; padding:9px 18px; border-radius:18px; background:rgba(20,14,10,.45); border:1px solid rgba(255,210,150,.5); color:#ffe2bf; font:700 12px -apple-system,system-ui,sans-serif; letter-spacing:2px; pointer-events:auto; cursor:pointer; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); z-index:30; }
     body.docking #hud > *:not(#dock-skip):not(#hail), body.docking #fm-bar, body.docking #wf-btns-fm { display:none !important; }
     body.explore #score-display, body.explore #lives-display, body.explore #lock { display:none !important; }   /* Fire + reticle stay: shooting for fun in Explore (user, Nov 26) */
@@ -180,6 +181,7 @@
     <div id="hail"></div>
     <div id="objective"></div>
     <div id="dock">DOCK AT HIVEPORT</div>
+    <div id="land">LAND ON VARKESH</div>
     <div id="dock-skip">SKIP ›</div>
     <div id="scan">SCAN</div>
     <div id="nav"><b id="nav-prev">‹</b><span><i id="nav-name">AURALIS</i><small id="nav-dist"></small></span><b id="nav-next">›</b><b id="nav-warp">WARP</b></div>
@@ -634,6 +636,12 @@ function finishScan() {
 document.getElementById('scan').addEventListener('click', e => { e.stopPropagation(); startScan(); });
 ['pointerdown', 'touchstart'].forEach(n => document.getElementById('scan').addEventListener(n, e => e.stopPropagation()));
 addEventListener('keydown', e => { if (e.code === 'KeyG') startScan(); });
+function landPlanet() { return planets.find(p => p.name === 'VARKESH'); }
+function updateLand() { const P = landPlanet(), el = document.getElementById('land'); if (!P) return; const d = shipPos.distanceTo(P.group.position); el.style.display = (state === 'playing' && !warp && !dockSeq && d < P.r * 1.9 + 40) ? 'block' : 'none'; }
+function landNow() { const wf = document.getElementById('warp-flash'); wf.style.transition = 'opacity .7s ease-in'; wf.style.opacity = 1;
+  setTimeout(() => { document.documentElement.style.background = document.body.style.background = '#dff0ff'; try { sessionStorage.removeItem('wf-loadscreen'); } catch (e) {} location.href = 'planet.html?world=varkesh'; }, 750); }
+document.getElementById('land').addEventListener('click', e => { e.stopPropagation(); landNow(); });
+['pointerdown', 'touchstart'].forEach(n => document.getElementById('land').addEventListener(n, e => e.stopPropagation()));
 function updateDock() { const near = state === 'playing' && !warp && !dockSeq && shipPos.distanceTo(STATION.group.position) < 170; document.getElementById('dock').style.display = near ? 'block' : 'none'; }
 function arriveFromBridge() {
   if (/from=station/.test(location.search)) {                       // undocking: just off the Hiveport, nose pointed away from it
@@ -1300,7 +1308,7 @@ if (window.WF_SOUND) { const mc = document.getElementById('fm-midcol');
     const fwd = new THREE.Vector3(0,0,-1)
       .applyEuler(new THREE.Euler(shipPitch, shipYaw, 0, 'YXZ'));
     shipPos.addScaledVector(fwd, SHIP_SPEED * dt);
-    collidePlanets(); updateDock(); checkVisits(dt); updateScan(dt, clock.elapsedTime);
+    collidePlanets(); updateDock(); updateLand(); checkVisits(dt); updateScan(dt, clock.elapsedTime);
     if (window.WF_SOUND) { [[enemies, true], [friendlies, false]].forEach(([L, alien]) => L.forEach(e => { const d = e.mesh.position.distanceTo(shipPos); if (d < 22 && !e._fb) { e._fb = true; WF_SOUND.flyby(panOf(e.mesh.position), alien); } else if (d > 40) e._fb = false; })); }
     playerShip.position.copy(shipPos);
     playerShip.rotation.set(shipPitch, shipYaw, shipRoll, 'YXZ');

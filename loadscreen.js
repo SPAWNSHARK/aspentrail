@@ -10,7 +10,7 @@
    Pages hide it via ready(); a page with no #wf-fade / pending wf-goto gets a fallback (scene loaded + 1.8 s). Hard cap 25 s. */
 (function () {
   var KEY = 'wf-loadscreen', SRC = 'images/wayfarer-loading-clean.gif?v=1', CAP = 25000, IW = 852, IH = 1846, TY = 1333;
-  var NAMES = { index: 'ATRIUM', atrium: 'ATRIUM', corridor: 'ATRIUM', bridge: 'COMMAND BRIDGE', holodeck: 'HOLODECK', lounge: 'CREW LOUNGE', media: 'MEDIA NEXUS',
+  var NAMES = { planet: 'VARKESH OUTPOST', index: 'ATRIUM', atrium: 'ATRIUM', corridor: 'ATRIUM', bridge: 'COMMAND BRIDGE', holodeck: 'HOLODECK', lounge: 'CREW LOUNGE', media: 'MEDIA NEXUS',
     library: 'LIBRARY', core: 'CORE', corenorth: 'CORE', medbay: 'MEDBAY', xeno: 'XENOBIOLOGY LAB', mess: 'MESS HALL', maint: 'MAINTENANCE BAY', firefly: 'HANGAR',
     quarters: "CAPTAIN'S QUARTERS", engine: 'ENGINE ROOM', station: 'HIVEPORT', hangar: 'SHIP VIEW', minigame: 'FLIGHT MODE', core2: 'CORE' };
   var FULL = { minigame: 'LAUNCHING FLIGHT MODE...', hangar: 'LOADING SHIP VIEW...' };
