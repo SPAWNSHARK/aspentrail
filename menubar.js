@@ -11,27 +11,23 @@
   css.textContent =
     'html,body{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%!important;height:max(var(--wf-h,0px),100lvh,100%)!important;min-height:max(var(--wf-h,0px),100lvh,100%)!important;overflow:hidden;background:#000}' +
     'a-scene,a-scene .a-canvas,a-scene canvas.a-canvas{position:fixed!important;top:0!important;left:0!important;width:100%!important;height:max(var(--wf-h,0px),100lvh,100%)!important}' +
-    '#wf-btns{justify-content:flex-end!important;gap:6px!important;box-sizing:border-box!important;height:calc(62px + env(safe-area-inset-top,0px))!important;padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important;' +
-      'background:linear-gradient(180deg,rgba(5,8,20,.97),rgba(10,16,34,.92))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:#070b1c!important;border-bottom:1px solid rgba(77,227,255,.30)!important;box-shadow:none!important;' +
-      'padding-left:calc(14px + env(safe-area-inset-left,0px))!important;padding-right:calc(8px + env(safe-area-inset-right,0px))!important}' +
+    '#wf-btns{justify-content:flex-end!important;gap:8px!important;box-sizing:border-box!important;height:calc(62px + env(safe-area-inset-top,0px))!important;padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important;' +
+      'background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important;' +
+      'padding-left:calc(14px + env(safe-area-inset-left,0px))!important;padding-right:calc(12px + env(safe-area-inset-right,0px))!important}' +
+    '#wf-btns > *{pointer-events:auto}' +
     '#wf-btns:before{display:none!important}' +
     'body.reading #wf-btns,body.reading #wf-btns.wf-ctl,body.reading #wf-btns .wf-ctl,body.reading #wf-set .wf-ctl{opacity:1!important;pointer-events:auto!important}' +
     '#wf-ai,#wf-log{top:calc(72px + env(safe-area-inset-top,0px))!important}#wf-log{max-height:calc(100vh - 92px - env(safe-area-inset-top,0px))!important}' +
-    '#wf-clock{margin-right:auto;display:flex;align-items:center;font:700 16px -apple-system,system-ui,sans-serif;color:#e8f6ff;letter-spacing:.4px;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(77,227,255,.45)}' +
-    '#wf-clock small{display:inline-flex;align-items:center;gap:4px;font:700 11px -apple-system,system-ui,sans-serif;color:#7fe8ff;margin-left:10px;letter-spacing:.6px}' +
-    '#wf-btns > b{width:38px!important;height:36px!important;border-radius:10px!important;display:inline-flex!important;align-items:center;justify-content:center}' +
-    '.ic{--c:#4de3ff;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;pointer-events:none;box-sizing:border-box;' +
-      'background:radial-gradient(120% 120% at 25% 15%,rgba(255,255,255,.14),rgba(255,255,255,0) 45%),linear-gradient(160deg,#141c42,#080c20);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);' +
-      'box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px color-mix(in srgb,var(--c) 38%,transparent)}' +
-    '.ic svg{width:18px!important;height:18px!important;display:block!important;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--c))}' +
+    '#wf-clock{margin-right:auto;display:flex;align-items:center;height:38px;padding:0 15px;border-radius:999px;box-sizing:border-box;font:700 15px -apple-system,system-ui,sans-serif;color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums}' +
+    '#wf-clock small{display:inline-flex;align-items:center;gap:4px;font:600 11px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.82);margin-left:10px;letter-spacing:.4px}' +
+    '#wf-btns > b{width:40px!important;height:40px!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}' +
+    '.ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;pointer-events:none;position:relative;z-index:1}' +
+    '.ic svg{width:20px!important;height:20px!important;display:block!important;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
     '#wf-set .ic{width:28px;height:28px;flex:none}' +
-    '#wf-btns > b:active .ic,#wf-btns > b.open .ic{transform:scale(.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 16px color-mix(in srgb,var(--c) 70%,transparent)}' +
-    '#wf-btns > b:active,#wf-btns > b.open{background:none!important}' +
-    '#wf-set{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:70;display:none;min-width:230px;padding:8px;border-radius:18px;' +
-      'background:linear-gradient(140deg,rgba(120,180,255,.12),rgba(120,180,255,.03)),rgba(8,12,28,.94);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(77,227,255,.30);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 18px rgba(60,140,255,.18)}' +
-    '#wf-set.open{display:block}#wf-set b{display:flex!important;align-items:center;gap:12px;width:auto!important;height:auto!important;padding:8px 10px!important;border-radius:12px!important;cursor:pointer;color:#e8f6ff;font:600 14px -apple-system,system-ui,sans-serif}' +
-    '#wf-set b svg.raw{display:none!important}#wf-set b .lb{flex:1}#wf-set b .st{color:#7fe8ff;font-size:12px}#wf-set b:active,#wf-set b.on{background:rgba(77,227,255,.14)!important}' +
-    '#wf-set .t{font:800 10.5px -apple-system,system-ui,sans-serif;letter-spacing:2.5px;color:#7fa8d8;padding:4px 12px 6px}';
+    '#wf-set{position:fixed!important;right:calc(12px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:70;display:none;min-width:236px;padding:8px;border-radius:24px}' +
+    '#wf-set.open{display:block}#wf-set b{display:flex!important;align-items:center;gap:12px;width:auto!important;height:auto!important;padding:8px 10px!important;border-radius:12px!important;cursor:pointer;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}' +
+    '#wf-set b svg.raw{display:none!important}#wf-set b .lb{flex:1}#wf-set b .st{color:rgba(255,255,255,.7);font-size:12px}#wf-set b:active,#wf-set b.on{background:rgba(255,255,255,.12)!important}' +
+    '#wf-set .t{font:800 10.5px -apple-system,system-ui,sans-serif;letter-spacing:2.5px;color:rgba(255,255,255,.6);padding:4px 12px 6px}';
   document.head.appendChild(css);
   // Standalone (Home Screen app) fix, Nov 27: iOS reports a layout viewport ~44 pt shorter than the screen, leaving a black band under the
   // scene even with position:fixed 100%. Measure the real screen height and size everything in px.
@@ -60,6 +56,7 @@
     person: ['#4de3ff', '<circle cx="12" cy="7.8" r="3.3"/><path d="M5.4 20.5c.6-3.7 3.2-5.6 6.6-5.6s6 1.9 6.6 5.6"/>'],
     stick:  ['#8aa4ff', '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>'],
     eye:    ['#c58bff', '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>'],
+    glass:  ['#b6c6ff', '<path d="M12 3l8 9-8 9-8-9z"/><path d="M4 12h16"/>'],
     coin:   ['#7fe8ff', '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 8v8M9.4 10.2h4.2a1.6 1.6 0 0 1 0 3.2H9.4"/>']
   };
   function ic(n) { var d = ICONS[n] || ICONS.stick; return '<span class="em ic" style="--c:' + d[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + d[1] + '</svg></span>'; }
@@ -71,7 +68,7 @@
   function clock() {
     var c = document.getElementById('wf-clock'); if (!c) return;
     var d = new Date(), h = d.getHours() % 12 || 12, m = ('0' + d.getMinutes()).slice(-2), cr = window.WF_LIFE ? WF_LIFE.credits() : null;
-    c.innerHTML = h + ':' + m + (cr != null ? '<small><svg viewBox="0 0 24 24" width="13" height="13" style="fill:none;stroke:#7fe8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #4de3ff)">' + ICONS.coin[1] + '</svg>' + cr.toLocaleString() + '</small>' : '');
+    c.innerHTML = h + ':' + m + (cr != null ? '<small><svg viewBox="0 0 24 24" width="13" height="13" style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">' + ICONS.coin[1] + '</svg>' + cr.toLocaleString() + '</small>' : '');
   }
   function dress() {
     row = document.getElementById('wf-btns'); if (!row) return false;
@@ -86,7 +83,8 @@
       function applyStick() { var w = SZ[cfg.s][1]; stSt.textContent = '#wf-joy,#wf-stick{width:' + w + 'px!important;height:' + w + 'px!important;opacity:' + OP[cfg.o][1] + '}#wf-joy i,#wf-stick i{width:' + Math.round(w * 0.42) + 'px!important;height:' + Math.round(w * 0.42) + 'px!important;margin:-' + Math.round(w * 0.21) + 'px 0 0 -' + Math.round(w * 0.21) + 'px!important}';
         try { localStorage.setItem('wf-stick', JSON.stringify(cfg)); } catch (e) {} szB.querySelector('.st').textContent = SZ[cfg.s][0]; opB.querySelector('.st').textContent = OP[cfg.o][0]; }
       function setRow(icon, label, fn) { var b = document.createElement('b'); b.innerHTML = em(icon) + '<span class="lb">' + label + '</span><span class="st"></span>'; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); applyStick(); }); set.appendChild(b); return b; }
-      var szB = setRow('stick', 'Thumbstick size', function () { cfg.s = (cfg.s + 1) % 3; }), opB = setRow('eye', 'Thumbstick opacity', function () { cfg.o = (cfg.o + 1) % 3; }); applyStick(); }
+      var szB = setRow('stick', 'Thumbstick size', function () { cfg.s = (cfg.s + 1) % 3; }), opB = setRow('eye', 'Thumbstick opacity', function () { cfg.o = (cfg.o + 1) % 3; }); applyStick();
+      var glB = setRow('glass', 'Glass effects', function () { if (window.WF_GLASS) WF_GLASS.setMode(WF_GLASS.mode() === 'lite' ? 'full' : 'lite'); glSt(); }); function glSt() { glB.querySelector('.st').textContent = window.WF_GLASS ? (WF_GLASS.mode() === 'lite' ? 'Lite' : 'Full') : ''; } glSt(); }
     // new buttons
     if (!row.querySelector('.wf-mapbtn') && window.WF_LIFE) { var mp = mk('Deck map', 'map', function () { WF_LIFE.open('map'); }); mp.classList.add('wf-mapbtn'); row.appendChild(mp); }
     if (!set.querySelector('.wf-manrow') && window.WF_MANUAL) { var mn = document.createElement('b'); mn.className = 'wf-manrow'; mn.innerHTML = em('manual') + '<span class="lb">Captain\u2019s Manual</span><span class="st"></span>';
