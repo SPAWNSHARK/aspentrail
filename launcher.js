@@ -22,12 +22,13 @@
     var d = document.createElement('div'); d.id = 'wf-launch';
     d.innerHTML = '<div class="hb">'+BRAIN+'<span>HALCYON · TAP TO TALK</span></div><h1>SS WAYFARER</h1><p>WHERE TO, CAPTAIN?</p>';
     var g = document.createElement('div'); g.className = 'g'; d.appendChild(g);
-    var s = document.createElement('button'); s.className = 'stay'; s.innerHTML = ico('deck-access') + '<span class="t">STAY IN THE ATRIUM</span>'; s.onclick = function () { d.remove(); }; g.appendChild(s);
+    var s = document.createElement('button'); s.className = 'stay'; s.innerHTML = ico('deck-access') + '<span class="t">STAY IN THE ATRIUM</span>'; s.onclick = function () { d.remove(); }; s.style.animationDelay = (0.12 + T.length * 0.05) + 's';
     T.forEach(function (t) {
       var b = document.createElement('button'); b.innerHTML = ico(ICN[t[0]]) + '<span class="t">' + t[1] + '<small>' + t[2] + '</small></span>';
       b.onclick = function () { var LS = window.WF_LOADSCREEN; if (LS) LS.leave(t[0]); setTimeout(function () { location.href = t[0]; }, LS ? 450 : 0); };
       b.style.animationDelay = (0.12 + T.indexOf(t) * 0.05) + 's'; g.appendChild(b);
     });
+    g.appendChild(s);
     d.querySelector('.hb').onclick = function () { d.remove(); if (window.WF_AI) WF_AI.open(); };
     document.body.appendChild(d);
   }
