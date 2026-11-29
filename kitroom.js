@@ -122,16 +122,16 @@
         if (!C) return go(); L() && L().toast('Boarding hatch opening…'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.5);
         C.set('Boarding_Hatch', true).then(go).catch(go); }); }
     if (on) return;
-    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.frozen = false; if (JOBS.ramp) { JOBS.ramp.visible = false; JOBS.ramp.userData.light.intensity = 0; } cabinMode(false); window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
+    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.eyeH = 1.6; window.WAYFARER.frozen = false; if (JOBS.ramp) { JOBS.ramp.visible = false; JOBS.ramp.userData.light.intensity = 0; } cabinMode(false); window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
     placeEye(new THREE.Vector3(0, 1.6, -31.0), Math.PI);
   }
   function boardTick(dt) {
     var w = JOBS.walkIn; if (!w || w.t < 0) return; w.t += Math.min(dt, 50) / 1000; var D = 3.4, u = Math.min(1, w.t / D), e = u * u * (3 - 2 * u),
       z = -30.2 + (-34.9 + 30.2) * e, step = Math.min(1, Math.max(0, (-z - 30.85) / 2.25)), y = FLOOR_IN * step + EYE_IN + Math.sin(w.t * 7.5) * 0.018 * (1 - u * 0.6);
     if (JOBS.ramp) { var ru = Math.min(1, w.t / 1.1); JOBS.ramp.scale.z = Math.max(0.01, ru * ru * (3 - 2 * ru)); JOBS.ramp.userData.light.intensity = 3 * Math.min(1, w.t / 0.8) * (w.shell ? Math.max(0, 1 - (w.t - D * 0.8) / 0.7) : 1); }
-    var cam = document.getElementById('cam'), rig = document.getElementById('player'); cam.object3D.position.set(0, 1.6, z); rig.object3D.position.y = y - 1.6;
+    var cam = document.getElementById('cam'), rig = document.getElementById('player'); cam.object3D.position.set(0, 1.6, z); rig.object3D.position.y = y - 1.6; window.WAYFARER.eyeH = EYE_IN;
     if (!w.shell && z < -33.5) { w.shell = true; shell(false); }
-    if (u >= 1) { JOBS.walkIn = null; JOBS.aboard = true; rig.object3D.position.y = FLOOR_IN + EYE_IN - 1.6; window.WAYFARER.bounds = CAB; window.WAYFARER.frozen = false; cabinMode(true);
+    if (u >= 1) { JOBS.walkIn = null; JOBS.aboard = true; rig.object3D.position.y = FLOOR_IN + EYE_IN - 1.6; window.WAYFARER.eyeH = EYE_IN; window.WAYFARER.bounds = CAB; window.WAYFARER.frozen = false; cabinMode(true);
       if (JOBS.cabinC) JOBS.cabinC.set('Boarding_Hatch', false).catch(function () {}); chip(true);
       L() && L().toast('Aboard the Firefly — walk the cabin. Pilot seats up front; walk back out the hatch to leave.'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.4); }
   }

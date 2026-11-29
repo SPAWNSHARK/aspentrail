@@ -51,7 +51,7 @@
   setInterval(checkAlert, 1000);
 
   // 3 — effects mode: saved choice > auto. Auto = lite on reduced-transparency or weak devices.
-  function saved() { try { return localStorage.getItem('wf-glass') || 'auto'; } catch (e) { return 'auto'; } }
+  function saved() { try { var v = localStorage.getItem('wf-glass'); return v === 'lite' || v === 'full' ? v : 'auto'; } catch (e) { return 'auto'; } }
   function weak() {
     try {
       if (window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches) return true;

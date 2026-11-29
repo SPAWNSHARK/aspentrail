@@ -2,6 +2,7 @@
    Arrive by LAND in Flight Mode: a short descent cutscene (the Firefly drops onto the pad, gear out, dust ring), then you walk the outpost:
    dune terrain, a trader market with three species, a fire pit, wind-blown dust, desert-glass shards to collect and sell, and the ship to take off again.
    All procedural (no new art); the traders are the hiveport species GLBs. Terrain height follows the player; WAYFARER.bounds is a circle. */
+(function(){try{var o=localStorage.getItem('wf-glass');if(o!==null&&/^\d+$/.test(o)){if(localStorage.getItem('wf-glass-count')===null)localStorage.setItem('wf-glass-count',o);localStorage.removeItem('wf-glass');}}catch(e){}})();
 (function () {
   'use strict';
   var THREE = window.THREE, PHONE = /iPhone|iPad|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 700;
@@ -100,7 +101,7 @@
     var x = document.createElement('button'); x.textContent = 'Close'; x.onclick = function (ev) { ev.stopPropagation(); closePanel(); }; panel.appendChild(x);
     panel.style.display = 'block'; S.panelOpen = true; window.WAYFARER.frozen = true; }
   function closePanel() { panel.style.display = 'none'; S.panelOpen = false; if (!S.cut) window.WAYFARER.frozen = false; }
-  function glassCount() { return load('wf-glass', 0); }
+  function glassCount() { return load('wf-glass-count', 0); }
   function glassHud() { var n = glassCount(), e = $('pl-glass'); e.style.display = n ? 'block' : 'none'; e.textContent = '◆ Desert glass × ' + n; }
 
   var TRADERS = [
@@ -109,7 +110,7 @@
     { id: 'velari', stall: 1, name: 'VELARI · STAR-READER', line: 'The dunes keep old maps. This one was inked by a hand that never saw this sky, and still got it right. I will part with it for the right price.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'morren', stall: 2, name: 'MORREN · GLASS BROKER', line: 'Desert glass sings when the wind hits it right. Bring me the shards you find out on the dunes. Forty a piece, no haggling.',
-      deal: function () { var n = glassCount(); return n ? [['Sell all desert glass (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass', 0); if (L()) { L().add(c * 40, 'desert glass'); L().event('trade'); } glassHud(); }]] : [['(You have no desert glass yet)', function () { return false; }]]; } }
+      deal: function () { var n = glassCount(); return n ? [['Sell all desert glass (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, 'desert glass'); L().event('trade'); } glassHud(); }]] : [['(You have no desert glass yet)', function () { return false; }]]; } }
   ];
   function talk(t) { openPanel(t.name, t.line, t.deal()); if (window.WF_SOUND) WF_SOUND.alien && WF_SOUND.alien('query'); speak(t.line.split('.')[0] + '.', 'kvetar'); }
 
@@ -181,7 +182,7 @@
         var r = canvas.getBoundingClientRect(); v.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, sc.camera); var cp = sc.camera.getWorldPosition(new THREE.Vector3());
         // glass shards first (generous radius), then NPCs / the ship
         var best = null, bd = 1e9; S.glass.forEach(function (m) { if (!m.visible) return; var d = m.getWorldPosition(new THREE.Vector3()).distanceTo(cp); if (d < 7 && ray.ray.distanceToPoint(m.position) < 1.4 && d < bd) { bd = d; best = m; } });
-        if (best) { best.visible = false; var got = load('wf-glass-day', { d: '', taken: [] }); got.taken.push(best.userData.idx); save('wf-glass-day', got); save('wf-glass', glassCount() + 1); glassHud(); L() && L().toast('+1 desert glass'); L() && L().event('glass'); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('affirm', 0, 0.4); return; }
+        if (best) { best.visible = false; var got = load('wf-glass-day', { d: '', taken: [] }); got.taken.push(best.userData.idx); save('wf-glass-day', got); save('wf-glass-count', glassCount() + 1); glassHud(); L() && L().toast('+1 desert glass'); L() && L().event('glass'); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('affirm', 0, 0.4); return; }
         var hits = []; (S.tapTargets || []).forEach(function (t) { var h = ray.intersectObject(t.obj, true); if (h.length) hits.push({ d: h[0].distance, t: t }); }); hits.sort(function (a, b) { return a.d - b.d; });
         if (hits.length) { var h0 = hits[0]; var tp = h0.t.obj.getWorldPosition(new THREE.Vector3()); if (tp.distanceTo(cp) > 16) { L() && L().toast('Too far away. Walk closer.'); return; } h0.t.fn(); }
       });

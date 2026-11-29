@@ -26,11 +26,11 @@
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261129ar1"></script>
   <script src="manual.js?v=20261129ar1"></script>
-  <script src="glass-ui.js?v=20261129g10"></script>
+  <script src="glass-ui.js?v=20261129fx1"></script>
   <script src="menubar.js?v=20261129ar1"></script>
   <script src="ai.js?v=20261129ar1"></script>
   <script src="sound.js?v=20261127s"></script>
-  <script src="avatar.js?v=20261129ar1"></script>
+  <script src="avatar.js?v=20261129fx1"></script>
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
@@ -528,9 +528,10 @@
       return CH;
     }
     function chairPose(yaw, raise) { var c = chairNodes(); if (!c) return; c.swivel.quaternion.setFromAxisAngle(AXZ, yaw); c.arms.forEach(function (a) { if (a) a.quaternion.setFromAxisAngle(AXX, -raise); }); c.root.updateMatrixWorld(true); }
+    var SEAT_ADJ = [0.28, 0.22];   // Player Upgrade rig: [up, back] metres (screenshot Nov 29: sat low and on the front edge)
     function seatXform() {                                     // where the avatar's feet go, and which way it faces, for the current swivel
       var c = chairNodes(), q = wquat(c.swivel).multiply(BASIS), f = V3(0, 0, 1).applyQuaternion(q);
-      return { p: wpos(c.seat).sub(V3(0, 0.86, -0.13).applyQuaternion(q)), yaw: Math.atan2(-f.x, -f.z), f: f };
+      var adj = window.__SEATADJ || SEAT_ADJ; return { p: wpos(c.seat).sub(V3(0, 0.86, -0.13).applyQuaternion(q)).add(f.clone().multiplyScalar(-adj[1])).add(V3(0, adj[0], 0)), yaw: Math.atan2(-f.x, -f.z), f: f };
     }
     function eyePose() {                                       // seated eye: the chair's Eye_Anchor, looking where the chair looks
       var c = chairNodes(), x = seatXform(); return { p: wpos(c.eye).add(x.f.clone().multiplyScalar(0.12)).add(V3(0, 0.08, 0)), yaw: x.yaw };

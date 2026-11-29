@@ -63,7 +63,7 @@
       sc.object3D.add(this.J.root);
       // the user's EXPLORER suit (models/player/explorer.glb, skinned, Idle + Walk_InPlace) replaces the procedural figure once
       // it loads; walk/idle blend by real speed. Model forward = +Z, ours = −Z → turned 180°. Falls back to the procedural body.
-      var self2 = this, holder = document.createElement('a-entity'); holder.setAttribute('gltf-model', 'models/player/wayfarer-player-armory.glb?v=1');   // PLAYER UPGRADE V1 (3 outfits); falls back to Mk II, then the command explorer
+      var self2 = this, holder = document.createElement('a-entity'); holder.setAttribute('gltf-model', 'models/player/wayfarer-player-armory.glb?v=2');   // PLAYER UPGRADE V1 (3 outfits); falls back to Mk II, then the command explorer
       holder.addEventListener('model-error', function () { holder._wfFb = (holder._wfFb || 0) + 1; if (holder._wfFb === 1) holder.setAttribute('gltf-model', 'models/player/wayfarer-player.glb?v=1'); else if (holder._wfFb === 2) holder.setAttribute('gltf-model', 'models/player/explorer_mk2.glb?v=2'); else if (holder._wfFb === 3) holder.setAttribute('gltf-model', 'models/player/explorer_command.glb?v=1'); });   // + Sit_Down, Stand_Up, Seated_Idle (navigation kit)
       holder.addEventListener('model-loaded', function () {
         var m = holder.getObject3D('mesh'); if (!m) return; var clips = m.animations || [];
@@ -185,7 +185,7 @@
       var e = new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(this._q || (this._q = new THREE.Quaternion())), 'YXZ'), want = e.y;
       if (this.speed > 0.3 && d > 1e-4) want = Math.atan2(-dx, -dz);
       var df = Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw)); this.yaw += df * Math.min(1, s * 9);
-      if (!SC) { J.root.position.set(wp.x, wp.y - 1.6, wp.z); J.root.rotation.y = this.yaw; }
+      if (!SC) { J.root.position.set(wp.x, wp.y - (window.WAYFARER.eyeH || 1.6), wp.z); J.root.rotation.y = this.yaw; }
       if (SC) {} else if (this.kit) {                                       // kit avatar: blend idle → walk, stride rate follows speed
         var kw = Math.min(1, this.speed / 1.35), rate = Math.max(.35, Math.min(2.2, this.speed / 1.22)); kw = kw * kw * (3 - 2 * kw);
         var hw = 0; if (this.holdAct) { var ht = (this.holdLock || this.speed < .5) ? 1 : 0; this.hw = (this.hw || 0) + (ht - (this.hw || 0)) * Math.min(1, s * 10); hw = this.hw; this.holdAct.setEffectiveWeight(hw); if (hw < .02 && !ht && !this.holdLock) { /* walking armed: keep layer ticking at zero weight */ } } else this.hw = 0;
