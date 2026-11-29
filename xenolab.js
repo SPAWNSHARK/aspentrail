@@ -98,7 +98,7 @@
     var s = add(G2, new THREE.SphereGeometry(.2, 12, 10), M(0xffffff, { e: 0xd8ffd0, ei: .8 }), 0, 1.15, 0); s.scale.set(1, 1.6, 1);   // the "specimen"
     for (var i = 0; i < 5; i++) { var a = i / 5 * 6.28, tn = add(G2, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.1, 0), new THREE.Vector3(Math.cos(a) * .2, 1.4, Math.sin(a) * .2), new THREE.Vector3(Math.cos(a) * .3, 1.8, Math.sin(a) * .3)]), 8, .015, 5), M(0xd8ffd0, { e: 0xaaffcc, ei: .5 }), 0, 0, 0); }
     for (i = 0; i < 6; i++) leds.add(x + Math.cos(rot) * (-.3 + i * .12), .22, z - Math.sin(rot) * (-.3 + i * .12) + .0, rot);
-    var sp = add(G2, new THREE.PointLight(col, 1.6, 4.5, 1.6), null, 0, 1.2, 0);
+    var sp = new THREE.PointLight(col, 1.6, 4.5, 1.6); sp.position.set(0, 1.2, 0); G2.add(sp);
   }
   function shelf(g, F, R, cx, cz, w, rot) {   // supply shelving with bottles, hormone canisters and labelled jars
     var G2 = new THREE.Group(); G2.position.set(cx, 0, cz); G2.rotation.y = rot; g.add(G2); var steel = M(0x56655f, { m: .6, r: .4 });
@@ -165,10 +165,11 @@
     var wp = new THREE.Vector3(); trap.eye.getWorldPosition(wp); var lp = trap.eye.worldToLocal(cp.clone()).normalize(); trap.pupil.position.copy(lp).multiplyScalar(.17);
   }
 
+  function bigMeshes(sc) { var out = [], bb = new THREE.Box3(), sz = new THREE.Vector3(); sc.object3D.traverse(function (o) { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || (o.userData && (o.userData.wfPortal || o.userData.v8Skip))) return; if (!o.geometry) return; bb.setFromObject(o); bb.getSize(sz); if (Math.max(sz.x, sz.z) > 7 && sz.y < 12 && bb.max.x < 0 && bb.min.x > -20) out.push(o); }); return out; }
   // ───────── assemble ─────────
   function build(sc) {
-    sceneEl = sc; var J = window.WF_ROOMJOBS.jobs, shellM = labMat(), R = rnd(11);
-    J.meshes.forEach(function (o) { if (o.isMesh && !o.name) { o.material = shellM; o.userData.v8Skip = true; } });
+    sceneEl = sc; var shellM = labMat(), R = rnd(11);
+    bigMeshes(sc).forEach(function (o) { o.material = shellM; o.userData.v8Skip = true; });
     G = new THREE.Group(); G.name = 'XenoLab'; sc.object3D.add(G); var F = Fronds(1400); leds = Leds(220); G.add(F.mesh); G.add(leds.mesh);
     sc.setAttribute('fog', 'type: exponential; color: #0f2a22; density: 0.028');
     // benches (two rows) + wall towers
@@ -202,7 +203,7 @@
     window.WF_XENOLAB = { group: G, trap: trap };
   }
   AFRAME.registerComponent('wf-xenolab', {
-    init: function () { var sc = this.el.sceneEl, n = 0, iv = setInterval(function () { if (++n > 80) clearInterval(iv); if (window.WF_ROOMJOBS && window.WF_ROOMJOBS.jobs && window.WF_ROOMJOBS.jobs.meshes.length > 3 && sc.camera) { clearInterval(iv); build(sc); } }, 300); },
+    init: function () { var sc = this.el.sceneEl, n = 0, iv = setInterval(function () { if (++n > 80) clearInterval(iv); if (sc.camera && bigMeshes(sc).length > 2) { clearInterval(iv); build(sc); } }, 300); },
     tick: function (t, dt) { if (!G) return; var s = (t || performance.now()) / 1000; if (((s * 5) | 0) !== this._b) { this._b = (s * 5) | 0; blink(s); } tickTrap(t, Math.min(.1, (dt || 16) / 1000)); }
   });
 }());
