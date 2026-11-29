@@ -75,7 +75,7 @@
     ],
     engine: [
       [/^Console_body|^ControlScreen|^Reactor/, '⚛ Halcyon core', function () { var w = load('wf-warp', null), now = Date.now(), nxt = w ? Math.max(0, Math.round((w.next - now) / 1000)) : null;
-        panel('HALCYON POWER CORE', '<p>Output <b>' + (92 + Math.round(Math.random() * 7)) + '%</b> · induction rings stable · next light-speed jump ' + (nxt == null ? 'unscheduled' : 'in ' + Math.floor(nxt / 60) + ' min ' + (nxt % 60) + ' s') + '.</p>',
+        panel('HALCYON POWER CORE', '<p>Output <b>' + Math.max(60, 100 - 6 * load('wf-faults', []).length) + '%</b> · ' + (load('wf-faults', []).length ? load('wf-faults', []).length + ' open fault(s) draining output' : 'induction rings stable') + ' · next light-speed jump ' + (nxt == null ? 'unscheduled' : 'in ' + Math.floor(nxt / 60) + ' min ' + (nxt % 60) + ' s') + '.</p>',
           [['🚀 Spin up a light-speed jump now', function () { save('wf-warp', { until: 0, next: Date.now() + 25000 }); speak('Engineering to all decks. Spooling the drive. Light speed in twenty five seconds.'); L() && L().event('reactor'); }]]); }]
     ],
     firefly: [
