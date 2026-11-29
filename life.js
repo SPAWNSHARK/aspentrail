@@ -265,7 +265,7 @@
   // LOWER DECK MAP (Nov 26 atrium rebuild): the kit's lower rooms in ship coordinates (reference/atrium-kit/layout.json), the lower
   // atrium, the twin stairs and the Engine Room; you on any lower-deck page (or downstairs in the atrium). UPPER / LOWER toggle.
   var LOWER = ['medbay', 'xeno', 'mess', 'maint', 'firefly', 'engine'], LPAGE = { Medbay: 'medbay', Xenobiology: 'xeno', Mess_Hall: 'mess', Maintenance_Storage: 'maint', Firefly_Hangar: 'firefly' };
-  var LNAME = { Medbay: '⚕ MEDBAY', Xenobiology: '🧪 XENOBIOLOGY', Mess_Hall: '🍽 MESS HALL', Maintenance_Storage: '🔧 MAINTENANCE', Firefly_Hangar: '🚀 FIREFLY HANGAR' };
+  var LNAME = { Medbay: '⚕ MEDBAY', Xenobiology: '🧪 XENOBIOLOGY', Mess_Hall: '🍽 MESS HALL', Maintenance_Storage: '🔧 ARMORY', Firefly_Hangar: '🚀 FIREFLY HANGAR' };
   var mapDeck = null;
   function onLower() { if (LOWER.indexOf(PAGE) >= 0 || PAGE === 'core') return true; if (PAGE !== 'corridor') return false; var p = document.getElementById('player'); return !!(p && p.object3D.position.y < -3); }
   function deckTabs() { var row = el('div', 'sub', ''); row.style.cssText = 'display:flex;gap:8px;justify-content:center;margin:0 0 6px';
@@ -311,7 +311,7 @@
     { k: 'Media_Nexus', id: 'media', name: 'MEDIA NEXUS', deck: 'upper', page: 'media.html' }, { k: 'Library_Halcyon', id: 'library', name: 'LIBRARY', deck: 'upper', page: 'library.html' },
     { k: 'Firefly_Hangar', id: 'firefly', name: 'FIREFLY HANGAR', deck: 'lower', page: 'firefly.html' }, { k: 'Medbay', id: 'medbay', name: 'MEDBAY', deck: 'lower', page: 'medbay.html' },
     { k: 'Xenobiology', id: 'xeno', name: 'XENOBIOLOGY', deck: 'lower', page: 'xeno.html' }, { k: 'Mess_Hall', id: 'mess', name: 'MESS HALL', deck: 'lower', page: 'mess.html' },
-    { k: 'Maintenance_Storage', id: 'maint', name: 'MAINTENANCE', deck: 'lower', page: 'maint.html' }, { k: 'Engine_Room', id: 'core', name: 'ENGINE ROOM', deck: 'lower', page: 'core.html' }
+    { k: 'Maintenance_Storage', id: 'maint', name: 'ARMORY & WORKSHOP', deck: 'lower', page: 'maint.html' }, { k: 'Engine_Room', id: 'core', name: 'ENGINE ROOM', deck: 'lower', page: 'core.html' }
   ];
   var mapCtl = null, mapTop = null, mapTok = 0, mapDest = null, LAYOUT = null, DECK2 = null, mapMode = 'nav', headUp = false;   // map is FIXED, nose down (user, Nov 28): no heading rotation, no cutaway
   function fixQuarters() {   // the quarters pack is 9.5 × 7.6 m, the kit polygon is bigger: taps/routes use the real pack rectangle

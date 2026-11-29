@@ -1,0 +1,86 @@
+[
+  {
+    "file": "armor-cabinet.glb",
+    "meshes": 5,
+    "animations": 0,
+    "bytes": 6092
+  },
+  {
+    "file": "cell-charger.glb",
+    "meshes": 10,
+    "animations": 0,
+    "bytes": 13392
+  },
+  {
+    "file": "door-plaque.glb",
+    "meshes": 3,
+    "animations": 0,
+    "bytes": 3624
+  },
+  {
+    "file": "energy-cell.glb",
+    "meshes": 4,
+    "animations": 0,
+    "bytes": 6436
+  },
+  {
+    "file": "equipment-terminal.glb",
+    "meshes": 4,
+    "animations": 0,
+    "bytes": 5020
+  },
+  {
+    "file": "holo-target.glb",
+    "meshes": 5,
+    "animations": 0,
+    "bytes": 7828
+  },
+  {
+    "file": "mod-bench.glb",
+    "meshes": 8,
+    "animations": 0,
+    "bytes": 9320
+  },
+  {
+    "file": "plasma-carbine.glb",
+    "meshes": 22,
+    "animations": 0,
+    "bytes": 22872
+  },
+  {
+    "file": "pulse-sidearm.glb",
+    "meshes": 13,
+    "animations": 0,
+    "bytes": 16108
+  },
+  {
+    "file": "shock-baton.glb",
+    "meshes": 5,
+    "animations": 0,
+    "bytes": 7496
+  },
+  {
+    "file": "sidearm-locker.glb",
+    "meshes": 5,
+    "animations": 0,
+    "bytes": 6076
+  },
+  {
+    "file": "wayfarer-player-armory.glb",
+    "meshes": 6,
+    "animations": 36,
+    "bytes": 4330976
+  },
+  {
+    "file": "weapon-rack.glb",
+    "meshes": 14,
+    "animations": 0,
+    "bytes": 14116
+  },
+  {
+    "file": "wrist-shield.glb",
+    "meshes": 4,
+    "animations": 0,
+    "bytes": 4564
+  }
+]

@@ -12,7 +12,7 @@
     medbay:   { glb: 'Medbay', key: 'Medbay', fy: -5.3, hello: 'Medbay — recovery beds. You’ll wake up here if you ever pass out planetside.' },
     xeno:     { glb: 'Xenobiology', key: 'Xenobiology', fy: -5.3, hello: 'Xenobiology — specimen tanks for whatever you bring back from the surface.' },
     mess:     { glb: 'Mess_Hall', key: 'Mess_Hall', fy: -5.3, hello: 'Mess Hall & Galley.' },
-    maint:    { glb: 'Maintenance_Storage', key: 'Maintenance_Storage', fy: -5.3, hello: 'Maintenance & Storage.' },
+    maint:    { glb: 'Maintenance_Storage', key: 'Maintenance_Storage', fy: -5.3, hello: 'Armory & Workshop.' },
     firefly:  { glb: 'Firefly_Hangar', key: 'Firefly_Hangar', fy: -5.3, extra: [['Triangular_Jaw_Dock', 0, 0, 0, 'jaw'], ['Firefly_WF01_Mobile_v11', 0, 0, 0, 'ship', 'Firefly_WF01_Mobile']], hello: 'Firefly Hangar — the Pathfinder cruiser WF-01. Tap her to board. Planet landings launch from here (coming soon).' },
     engine:   { glb: 'Engine_Room_Halcyon_Lower', circle: [0, 36, 9.0], core: 3.2, fy: -5.3, hello: 'Engine Room — the Halcyon power core, right under the Library.' }
   };

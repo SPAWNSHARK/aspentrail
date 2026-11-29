@@ -27,7 +27,7 @@
     { id: 'medbay',   name: 'MEDBAY',            x: -4.6, z: -14,  rot: 90,   y: LOW, tint: 0x7fffd0},
     { id: 'xeno',     name: 'XENOBIOLOGY',       x: -4.6, z: 9,    rot: 90,   y: LOW, tint: 0x9aff6a},
     { id: 'mess',     name: 'MESS HALL',         x: 4.6,  z: -14,  rot: -90,  y: LOW, tint: 0xffc070},
-    { id: 'maint',    name: 'MAINTENANCE',       x: 4.6,  z: 9,    rot: -90,  y: LOW, tint: 0xd0a080},
+    { id: 'maint',    name: 'ARMORY & WORKSHOP',       x: 4.6,  z: 9,    rot: -90,  y: LOW, tint: 0xd0a080},
     { id: 'libstair-starboard', name: 'THE LIBRARY', x: SPEC.doors.libstarboard.x, z: SPEC.doors.libstarboard.z, rot: SPEC.doors.libstarboard.rot, y: 0, tint: 0xffb040, wing: 'starboard' },   // Nov 27: back into the Library from the top of each staircase (core wall, same spot as the Library's own stairs door)
     { id: 'libstair-port',      name: 'THE LIBRARY', x: SPEC.doors.libport.x, z: SPEC.doors.libport.z, rot: SPEC.doors.libport.rot, y: 0, tint: 0x4f8cff, wing: 'port' },
     { id: 'lowerhall', name: 'LOWER ATRIUM',     x: SPEC.doors.lowerhall.x, z: SPEC.doors.lowerhall.z, rot: SPEC.doors.lowerhall.rot, y: LOW, tint: 0x6fd0ff, pass: true, noRecess: true }   // Nov 27: the stair apron's door into the lower hall (no page: just a doorway)

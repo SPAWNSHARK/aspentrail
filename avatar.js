@@ -63,8 +63,8 @@
       sc.object3D.add(this.J.root);
       // the user's EXPLORER suit (models/player/explorer.glb, skinned, Idle + Walk_InPlace) replaces the procedural figure once
       // it loads; walk/idle blend by real speed. Model forward = +Z, ours = −Z → turned 180°. Falls back to the procedural body.
-      var self2 = this, holder = document.createElement('a-entity'); holder.setAttribute('gltf-model', 'models/player/wayfarer-player.glb?v=1');   // PLAYER UPGRADE V1 (3 outfits); falls back to Mk II, then the command explorer
-      holder.addEventListener('model-error', function () { holder._wfFb = (holder._wfFb || 0) + 1; if (holder._wfFb === 1) holder.setAttribute('gltf-model', 'models/player/explorer_mk2.glb?v=2'); else if (holder._wfFb === 2) holder.setAttribute('gltf-model', 'models/player/explorer_command.glb?v=1'); });   // + Sit_Down, Stand_Up, Seated_Idle (navigation kit)
+      var self2 = this, holder = document.createElement('a-entity'); holder.setAttribute('gltf-model', 'models/player/wayfarer-player-armory.glb?v=1');   // PLAYER UPGRADE V1 (3 outfits); falls back to Mk II, then the command explorer
+      holder.addEventListener('model-error', function () { holder._wfFb = (holder._wfFb || 0) + 1; if (holder._wfFb === 1) holder.setAttribute('gltf-model', 'models/player/wayfarer-player.glb?v=1'); else if (holder._wfFb === 2) holder.setAttribute('gltf-model', 'models/player/explorer_mk2.glb?v=2'); else if (holder._wfFb === 3) holder.setAttribute('gltf-model', 'models/player/explorer_command.glb?v=1'); });   // + Sit_Down, Stand_Up, Seated_Idle (navigation kit)
       holder.addEventListener('model-loaded', function () {
         var m = holder.getObject3D('mesh'); if (!m) return; var clips = m.animations || [];
         // Warm ship lighting can leave metallic armor black: reuse the room reflection map if available.
@@ -78,6 +78,7 @@
         var mx = new THREE.AnimationMixer(m), idle = self2.findClip(clips, 'Idle'), walk = self2.findClip(clips, 'Walk_InPlace');
         self2.kit = { mx: mx, idle: idle && mx.clipAction(idle), walk: walk && mx.clipAction(walk), clips: clips, acts: {} };
         [self2.kit.idle, self2.kit.walk].forEach(function (a) { if (a) { a.play(); a.setEffectiveWeight(0); } });
+        self2.bones = new Map(); m.traverse(function (o) { if (o.isBone) self2.bones.set(o.name, o); });   // ARMORY V1: sockets (hand_R, forearm_L …)
       });
       sc.appendChild(holder);
       try { this.outfit = localStorage.getItem('wayfarer.player.outfit') || 'uniform'; this.helmet = localStorage.getItem('wayfarer.player.helmet') === '1'; } catch (e) { this.outfit = 'uniform'; }
@@ -105,7 +106,14 @@
         // 'owned' = the caller writes the camera entity's world pose itself (cinematics): no 3rd-person lens offset.
         // 'free' = the caller places the camera entity (e.g. at the eye anchor) and the normal 1st/3rd view rules apply.
         script: function (st) { self.scripted = st || null; },
-        ready: function () { return !!self.kit; }, setOutfit: function (o, opt) { self.setOutfit(o, opt); }, outfit: function () { return { outfit: self.outfit, helmet: self.helmet }; } };
+        ready: function () { return !!self.kit; },
+        // ARMORY V1 visuals interface (armory-runtime.mjs): { mixer, bones, play(name), once, lock, firstPerson }
+        visuals: function () { if (!self.kit) return null; if (self._vis) return self._vis;
+          var K = self.kit, V = self._vis = { mixer: K.mx, bones: self.bones, once: new Set(), get lock() { return !!self.holdLock; }, set lock(v) { self.holdLock = !!v; }, get firstPerson() { return self.view !== 'third'; },
+            play: function (nm) { if (nm === 'Idle') { if (self.holdAct) { self.holdAct.stop(); self.holdAct = null; } return true; }
+              var c = self.findClip(K.clips, nm); if (!c) return false; var a = K.mx.clipAction(c); if (self.holdAct && self.holdAct !== a) self.holdAct.stop();
+              a.reset(); a.enabled = true; if (V.once.has(nm)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } else a.setLoop(THREE.LoopRepeat); a.setEffectiveWeight(self.hw || 0); a.play(); self.holdAct = a; return true; } };
+          return V; }, setOutfit: function (o, opt) { self.setOutfit(o, opt); }, outfit: function () { return { outfit: self.outfit, helmet: self.helmet }; } };
     },
     // clip names differ between the old kit (Walk_InPlace, Sit_Down, Stand_Up, Seated_Idle) and the Player Upgrade (Walk, Sit, StandUp, Seated)
     findClip: function (clips, nm) {
@@ -180,8 +188,9 @@
       if (!SC) { J.root.position.set(wp.x, wp.y - 1.6, wp.z); J.root.rotation.y = this.yaw; }
       if (SC) {} else if (this.kit) {                                       // kit avatar: blend idle → walk, stride rate follows speed
         var kw = Math.min(1, this.speed / 1.35), rate = Math.max(.35, Math.min(2.2, this.speed / 1.22)); kw = kw * kw * (3 - 2 * kw);
-        if (this.kit.walk) { this.kit.walk.setEffectiveWeight(kw); this.kit.walk.setEffectiveTimeScale(rate); }
-        if (this.kit.idle) this.kit.idle.setEffectiveWeight(1 - kw); this.kit.mx.update(s);
+        var hw = 0; if (this.holdAct) { var ht = (this.holdLock || this.speed < .5) ? 1 : 0; this.hw = (this.hw || 0) + (ht - (this.hw || 0)) * Math.min(1, s * 10); hw = this.hw; this.holdAct.setEffectiveWeight(hw); if (hw < .02 && !ht && !this.holdLock) { /* walking armed: keep layer ticking at zero weight */ } } else this.hw = 0;
+        if (this.kit.walk) { this.kit.walk.setEffectiveWeight(kw * (1 - hw)); this.kit.walk.setEffectiveTimeScale(rate); }
+        if (this.kit.idle) this.kit.idle.setEffectiveWeight((1 - kw) * (1 - hw)); this.kit.mx.update(s);
         // Two foot contacts per cycle, tied to clip cadence rather than an unrelated timer.
         if (this.speed > .25 && this.kit.walk) { var cycle = this.kit.walk.getClip().duration, prev = Math.floor(this.stepClock); this.stepClock += s * rate * 2 / Math.max(.1, cycle); if (Math.floor(this.stepClock) !== prev && this.speed > .55 && window.WF_SOUND && !this.el.is('vr-mode')) WF_SOUND.step(); } else this.stepClock = 0;
       } else {
