@@ -231,7 +231,7 @@
       add('rect', { x: 0, y: 0, width: 300, height: 600, fill: 'url(#hvgrid)' });
       var ZC = { nexus: 'rgba(160,80,255,.10)', gaming: 'rgba(80,200,255,.08)', detox: 'rgba(120,255,180,.07)', trade_lounge: 'rgba(255,190,80,.08)', dining: 'rgba(255,150,90,.07)' };
       (LY.rooms || []).forEach(function (r) { var b = r.bounds; rect(b[0], b[1], b[2], b[3], { fill: ZC[r.id] || 'rgba(255,255,255,.04)', stroke: 'rgba(210,160,255,.55)', 'stroke-width': 1.4 });
-        var SHORT = { nexus: 'CENTRAL NEXUS', private_suites: '🛏 SUITES', trade_lounge: '🛒 TRADE LOUNGE', lounge_pods: '🛋 LOUNGE PODS', dining: '🍽 DINING HALL', service: '🛡 SECURITY', detox: '⚕ MEDICAL / DETOX', gaming: '🎲 GAMING ARENA', quiet_lounge: '🌙 QUIET LOUNGE' };
+        var SHORT = { nexus: 'CENTRAL NEXUS', private_suites: 'SUITES', trade_lounge: 'TRADE LOUNGE', lounge_pods: 'LOUNGE PODS', dining: 'DINING HALL', service: 'SECURITY', detox: 'MEDICAL / DETOX', gaming: 'GAMING ARENA', quiet_lounge: 'QUIET LOUNGE'};
         var c = P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), side = r.id !== 'nexus', ty = side ? c[1] : c[1] - 112;
         var t = add('text', { x: c[0], y: ty, 'text-anchor': 'middle', fill: '#f2e6ff', 'font-size': side ? 8 : 9, 'font-weight': 800, 'letter-spacing': 0.8, stroke: 'rgba(0,0,0,.6)', 'stroke-width': 2.2, 'paint-order': 'stroke', transform: side ? 'rotate(-90 ' + c[0] + ' ' + ty + ')' : '' }); t.textContent = SHORT[r.id] || r.label.toUpperCase(); });
       (LY.obstacles || []).forEach(function (o) { rect(o.min[0], o.min[1], o.max[0], o.max[1], { fill: 'rgba(230,200,255,.38)' }); });
@@ -239,14 +239,14 @@
       rect(-6, -9, 6, -2.5, { fill: 'rgba(255,80,220,.12)', stroke: 'rgba(255,120,230,.5)', 'stroke-width': 0.8 });                                                                                   // dance floor
       rect(-6.5, 12.6, 6.5, 14.8, { fill: 'rgba(255,170,60,.35)', stroke: '#ffb050', 'stroke-width': 1, rx: 4 });                                                                                     // the Resin Spire bar
       var lab = function (x, z, txt, col) { var q = P(x, z), t = add('text', { x: q[0], y: q[1], 'text-anchor': 'middle', fill: col || '#ffe2b0', 'font-size': 7.5, 'font-weight': 800, stroke: 'rgba(0,0,0,.65)', 'stroke-width': 2.2, 'paint-order': 'stroke' }); t.textContent = txt; };
-      lab(0, -15, '✨ HOLO STAGE', '#e8c8ff'); lab(0, -5.5, '🪩 DANCE FLOOR', '#ffc0f0'); lab(0, 11.8, '🍸 RESIN SPIRE BAR'); lab(4.2, 19.4, '🎯 BOUNTIES', '#ff9a8a'); 
+      lab(0, -15, 'HOLO STAGE', '#e8c8ff'); lab(0, -5.5, 'DANCE FLOOR', '#ffc0f0'); lab(0, 11.8, 'RESIN SPIRE BAR'); lab(4.2, 19.4, 'BOUNTIES', '#ff9a8a'); 
       var al = P(0, 22); add('rect', { x: al[0] - 2, y: al[1] - 16, width: 10, height: 32, rx: 3, fill: 'rgba(120,230,255,.5)', stroke: '#8ff', 'stroke-width': 1 });
       var sh = P(0, 27); add('path', { d: 'M' + (sh[0] + 22) + ' ' + sh[1] + ' C' + (sh[0] + 4) + ' ' + (sh[1] - 16) + ' ' + (sh[0] - 6) + ' ' + (sh[1] - 12) + ' ' + (sh[0] - 6) + ' ' + sh[1] + ' C' + (sh[0] - 6) + ' ' + (sh[1] + 12) + ' ' + (sh[0] + 4) + ' ' + (sh[1] + 16) + ' ' + (sh[0] + 22) + ' ' + sh[1] + ' Z', fill: 'rgba(220,130,70,.45)', stroke: '#ffb070', 'stroke-width': 1 });
       var ts = add('text', { x: sh[0] + 4, y: sh[1] + 30, 'text-anchor': 'middle', fill: '#ffd0a0', 'font-size': 7, 'font-weight': 800 }); ts.textContent = 'AIRLOCK → WAYFARER';
       var live = add('g', {});
-      box.appendChild(el('p', 'sub', '📍 You are aboard the K’Vetar <b>Hiveport</b> · <span style="color:#6ff">▲</span> you · <span style="color:#d8b8ff">●</span> K’Vetar · <span style="color:#ff6a5a">●</span> WANTED · the Wayfarer is docked at the airlock'));
+      box.appendChild(el('p', 'sub', 'You are aboard the K’Vetar <b>Hiveport</b> · <span style="color:#6ff">▲</span> you · <span style="color:#d8b8ff">●</span> K’Vetar · <span style="color:#ff6a5a">●</span> WANTED · the Wayfarer is docked at the airlock'));
       box.appendChild(svg);
-      var back = el('button', 'wide', '🚀 Back to the Wayfarer'); back.style.cssText = 'display:block;margin:8px auto 0;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 13px -apple-system,system-ui,sans-serif';
+      var back = el('button', 'wide', 'Back to the Wayfarer'); back.style.cssText = 'display:block;margin:8px auto 0;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 13px -apple-system,system-ui,sans-serif';
       back.onclick = function () { close(); toast('Undocking…'); setTimeout(function () { location.href = 'minigame.html?from=station'; }, 250); }; box.appendChild(back);
       function drawLive() {
         while (live.firstChild) live.removeChild(live.firstChild);
@@ -265,7 +265,7 @@
   // LOWER DECK MAP (Nov 26 atrium rebuild): the kit's lower rooms in ship coordinates (reference/atrium-kit/layout.json), the lower
   // atrium, the twin stairs and the Engine Room; you on any lower-deck page (or downstairs in the atrium). UPPER / LOWER toggle.
   var LOWER = ['medbay', 'xeno', 'mess', 'maint', 'firefly', 'engine'], LPAGE = { Medbay: 'medbay', Xenobiology: 'xeno', Mess_Hall: 'mess', Maintenance_Storage: 'maint', Firefly_Hangar: 'firefly' };
-  var LNAME = { Medbay: '⚕ MEDBAY', Xenobiology: '🧪 XENOBIOLOGY', Mess_Hall: '🍽 MESS HALL', Maintenance_Storage: '🔧 ARMORY', Firefly_Hangar: '🚀 FIREFLY HANGAR' };
+  var LNAME = { Medbay: 'MEDBAY', Xenobiology: 'XENOBIOLOGY', Mess_Hall: 'MESS HALL', Maintenance_Storage: 'ARMORY', Firefly_Hangar: 'FIREFLY HANGAR'};
   var mapDeck = null;
   function onLower() { if (LOWER.indexOf(PAGE) >= 0 || PAGE === 'core') return true; if (PAGE !== 'corridor') return false; var p = document.getElementById('player'); return !!(p && p.object3D.position.y < -3); }
   function deckTabs() { var row = el('div', 'sub', ''); row.style.cssText = 'display:flex;gap:8px;justify-content:center;margin:0 0 6px';

@@ -3,7 +3,7 @@
 // panel, port wall z −6) or key H anywhere. KEEP THIS CURRENT whenever a feature ships — it is the user's map of the game.
 (function () {
   var S = [
-    ['🏛 The Atrium (new, Nov 26)', [
+    ['The Atrium (new, Nov 26)', [
       'The ship’s main hall is now a split-level ATRIUM: two walkways either side of an opening that looks down onto the lower deck, with a skylight overhead.',
       'Upper deck doors: Command Bridge (bow end) · Holodeck and Captain’s Quarters (port) · Crew Lounge and Media Nexus (starboard) · the Library (aft end).',
       'Walk past either side of the Library door at the aft end onto the walkway that rings the Library, then take either curved staircase down to the lower deck. Shortcut: inside the Library, the two side doors (STAIRS · LOWER DECK, where the book wings used to be) put you at the top of each staircase.',
@@ -14,48 +14,53 @@
       'Ship Log → MAP has ⬆ UPPER DECK / ⬇ LOWER DECK; it opens on the deck you’re on.',
       'Forge’s Engineering console on the port walkway (labelled GUIDE) still opens this manual.'
     ]],
-    ['🤖 Droid crew (V2)', [
+    ['Droid crew (V2)', [
       'Each droid greets you in character. Talk to one for three new topics: Recent duty log (what they’ve actually been doing), Maintenance register (the live fault list) and Personal log.',
       'Talking interrupts their work — they go back to it afterwards (unless you order them back to station). On red alert they drop everything and run home; no chit-chat until it’s over.'
     ]],
-    ['🐾 Crew life (cats + droids)', [
+    ['Crew life (cats + droids)', [
       'Cats get hungry and walk to the bowl at the Lounge feeding station to eat. They curl up and nap beside a droid at its station, and wake when it leaves.',
       'A cat that trusts you (60 %+) sometimes follows you around the room and rubs your legs. Two rested cats play chase — pounces and rolls.',
       'Droids pet the cats in passing (the cat comes right up to the droid’s hand); their bond grows each time.',
       'Red alert: every cat runs to shelter in the Lounge and crouches; droids run to their stations.'
     ]],
-    ['🚀 Firefly cabin', [
+    ['Firefly cabin', [
       'Board through the animated rear hatch. Inside: pilot seats, three lockers, the quarantine alcove, a folding work tray and six live displays (NAV, SYSTEMS, MISSION, QUARANTINE, HATCH, COMMS) showing your real ship data — tap the cabin for the menu.'
     ]],
-    ['🛋 Crew Lounge', [
+    ['Crew Lounge', [
       'Alien aquarium in the port wall: glowing fish, a drifting ray, swaying kelp. Star-fire hearth on the starboard wall. Brass pendants over the table, bar cabinet by the door. Alien TV on the window wall (tap to change channel), Starjack on the coffee table.'
     ]],
-    ['🧭 Getting around', [
+    ['Getting around', [
       'Phone: left glass stick walks, right stick looks. Desktop: WASD / arrows walk, drag (or click to lock the mouse) to look.',
       'Top bar: clock and credits on the left; glowing HUD icons for deck map · Ship Log · Halcyon (brain) · settings (gear). The settings menu holds sound on/off, this manual (the ? row), thumbstick size (S / M / L) and opacity, VR / gyro look, level the view, and 1st / 3rd person.',
       'Doors: walk up and tap the glowing hub button, or just walk through an open one. The coloured half-round rug in front of each door matches its room.',
-      'Ship Log (📋 or J): GOALS · DECK MAP (own button: upper / lower / cutaway, navigation or engineering view, pan and zoom, tap a spot to pin a destination: a route is planned over the walkable floor, via the stairs if it is on the other deck, then GO) · CARGO · SCIENCE · ORDERS.',
+      'Ship Log ( or J): GOALS · DECK MAP (own button: upper / lower / cutaway, navigation or engineering view, pan and zoom, tap a spot to pin a destination: a route is planned over the walkable floor, via the stairs if it is on the other deck, then GO) · CARGO · SCIENCE · ORDERS.',
       'Keys: J log · H this manual · I Halcyon · M mute · V view · Esc closes panels.']],
-    ['💰 Credits, rank & daily goals', [
+    ['Settings: Performance & Cardboard VR', [
+      'Settings (gear) > Performance: Saver drops render resolution to 1x and hides dirt decals and dust. It defaults on for phones; switch to Full for sharper pictures.',
+      'Settings > Cardboard VR: enters VR split view where the browser supports it (Chrome on Android with a Cardboard viewer). iPhone Safari has no WebXR, so it may refuse.',
+      'Settings > Glass effects: Full or Lite. Lite removes blur if the menu looks ghosted.'
+    ]],
+    ['Credits, rank & daily goals', [
       'One wallet for everything. Contracts, goals, repairs, scans, games and bounties pay into it; shops and bets take from it.',
       'Three DAILY GOALS every day (150 cr each, +300 for all three). They reset at local midnight. Rank rises with total credits: Ensign → Lieutenant (600) → Lt Cdr (1,800) → Commander (4,000) → Captain (8,000) → Commodore (15,000).',
       'A ration of 3 cat treats arrives every day.']],
-    ['🤖 The crew', [
+    ['The crew', [
       'Six droids: Aster (navigation), Forge (engineering), Vesper (science), Echo (comms), Sentinel (tactical), Prism (sensors). They sit at their Bridge stations, then walk off to work at consoles around the ship and come back.',
       'Tap a droid within ~2 m to talk: status, destination, crew, their job, your last order, send them back to their station.',
       'They step aside when you walk up to them. You can’t walk through them.',
       'ORDERS (Ship Log, only on the Bridge): Battle stations · Red alert (klaxons + red lights on every deck) · Shore leave (they party in the Lounge and Media Nexus) · Stand down.']],
-    ['🐈 The cats', [
+    ['The cats', [
       'Ember (playful), Nimbus (sleepy), Orbit (observant), Pixel (independent). At least two are always in the Crew Lounge; the others wander the ship.',
       'Tap a cat: Pet · Treat · Laser (look around to steer the red dot) · Feather wand · Catnip (from the Hiveport) · Trick (once trust ≥ 70 %).',
       'Trust (the hearts) grows with petting, treats and play.']],
-    ['🔧 Repairs', [
+    ['Repairs', [
       'Every 5–11 minutes Forge reports a fault somewhere aboard: a sparking conduit, coolant leak or failing power relay in a floor hatch. ⚠ marks it on the deck map.',
       'Walk to it, tap it, and trace the circuit: tap the numbered nodes in order before the bar runs out. +80 cr.']],
-    ['🎮 Holodeck', [
+    ['Holodeck', [
       'SIM LIBRARY on the centre console: TARGET RANGE (tap the drifting orbs — gold 50, violet 10, red −20, combo ×2 after five), QUICK DRAW (wait for DRAW!, tap first; early = foul; best of five), HOLO GOLF (face the flag, hold to charge, release to putt; the console in the middle is solid).',
       'The HOUSE PLANNER terminal on the port wall opens the blueprint planner.']],
-    ['📚 The Library & The Core', [
+    ['The Library & The Core', [
       'The Library is its own room again: the door at the aft end of the upper hall. Painted bookcases, glowing scrolls (tap to read), the glass floor over the brain tank, the dome, and the STAR MAP lectern (tap: the galaxy unfolds under the dome; drag to spin, pinch to zoom).',
       'Vesper\u2019s console opens your Sons of Naphtali website: the live site, or the Reader tab. The two side doors lead down the twin staircases to the lower deck.',
       'THE CORE has its own room too: the aft door on the LOWER deck. A tall green hydrogel chamber holds the brain with eels circling it, over the glowing plasma reactor. Walk the gallery ring; the rail keeps you off the pit.',
@@ -63,25 +68,25 @@
     ['🃏 Crew Lounge', [
       'ALIEN TV: tap the big screen to flip channels: KNN news, Glorpo’s Kitchen, the space-whale nature hour, Cryovale weather, Bioship racing, a Mandible Mints ad, and the Talking Rock.',
       'STARJACK: tap the deck of cards on the brass coffee table. Blackjack against a droid dealer while two more droids play and quip. Starjack (21 in two cards) pays 3:2.']],
-    ['🪑 The helm (Command Bridge)', [
+    ['The helm (Command Bridge)', [
       'The NAVIGATOR is the giant Milky Way hologram at the bow windows (a cyan pulse marks where you are). Tap it, or the captain’s chair, and you sit down first. When you navigate, the galaxy blooms and spins up.',
       'Seated menu: CRUISING (peaceful flight) · HUNTING (combat) · SHIP (inspect the Wayfarer in Ship View) · NAVIGATE (turn to the navigator and open the galactic map) · STAND.',
       'In the galactic map your ship sits at your current system. Planet emojis mark each world, and ✓ marks the ones you’ve visited. Confirm a destination and the ship jumps there.',
       'Keys while seated: N navigate · L cruise · K hunt · X / Esc stand.']],
-    ['🚨 Red alert & light-speed escapes', [
+    ['Red alert & light-speed escapes', [
       'Every 7–13 minutes the ship makes an evasive light-speed jump (pirates on sensors!). Twenty seconds before it, klaxons sound, every deck turns red, and any droid away from the Bridge sprints back to its chair.',
       'You can also call Red alert yourself from the Bridge (Ship Log → ORDERS).']],
-    ['🧠 Halcyon, the ship’s mind', [
+    ['Halcyon, the ship’s mind', [
       'The living brain under the Library is HALCYON, the ship’s AI. Tap the brain, the eye icon in the top bar (any deck), or press I.',
       'Ask for a status report, where everyone is, what to do next, or the next light-speed jump. Or say "take me to the Lounge" and it walks you there. It also searches this manual. The brain flickers while it talks.',
-      'It speaks aloud (🔊 to mute it). Ask it about the eels.']],
-    ['🚀 Flight Mode (the captain’s chair)', [
+      'It speaks aloud ( to mute it). Ask it about the eels.']],
+    ['Flight Mode (the captain’s chair)', [
       'Explore (peaceful — no enemies, but you can still fire the lasers for fun) or Combat. Steer with the stick / WASD. Zoom: pinch, mouse wheel, or Z / X. Leave with the round ✕ (top left) or Esc: the camera swoops back into the ship and you get up from the captain’s chair.',
       'NAV chip: ‹ › pick a destination, WARP to jump there. Fly near the Hiveport → DOCK AT HIVEPORT (F) plays the docking sequence (SKIP to cut it short).',
       'SCAN (G): fly close to a planet you haven’t scanned, or one of today’s three anomalies (glowing rings near random planets). Planets 80 cr once, anomalies 150 cr. Results: Ship Log → SCIENCE, or Vesper’s console in the Library.',
       'Combat: tap an enemy to lock on and fire homing shots. Drones, Strikers, Brutes; every third wave a BIOSHIP carrier boss.',
       'Upgrades from the Hiveport shipwright: engines (+12 % speed each), shields (+1 hull bar), cannons (fire faster), hull paint (also shows in Ship View).']],
-    ['🛰️ The Hiveport', [
+    ['The Hiveport', [
       'Resin Spire bar (tap the bartender) · Job board (contracts) · Airlock home (walk in).',
       'TRADE LOUNGE (west): Chitin & Thrust (ship upgrades + paint), Purr & Plenty (treats, catnip), Odds & Ends (curios for your future quarters).',
       'DANCE FLOOR in front of the hologram stage: step on it → DANCE, tap on the beat. Combos make the crowd cheer.',
@@ -90,7 +95,7 @@
       'FISTFIGHTS: PUNCH when they’re OPEN, BLOCK when they SWING.',
       'BOUNTY BROKER by the airlock: one wanted K’Vetar a day, described by crest and eye colour. Find them in the crowd, talk, take them in. 200 cr.',
       'Talk to any K’Vetar. Their crest colour is their caste: blue civilian, yellow soldier, orange commander, red general, purple matron.']],
-    ['🥚 Easter eggs & secrets', [
+    ['Easter eggs & secrets', [
       'Hole-in-one in Holo Golf gets its own call-out.',
       'Roll a triple in Hive Dice for a 4× payout.',
       'Catnip makes a cat do zoomies.',
@@ -98,7 +103,7 @@
       'Some droids get a little sassy at the card table — try losing to Forge.',
       'The planets’ scan facts each hide one oddity (Selenite hums at 41 Hz at sunrise; Mycelion may be a single organism).',
       'Red alert from the Bridge lights the whole ship.']],
-    ['🛠️ Coming next', [
+    ['Coming next', [
             'More props everywhere, more varied bookshelves.',
       'BELOW DECK down the Library staircases: medbay, quarters, galley, cruiser hangar. Holodeck house builder. Busier space, new alien races, a packed Hiveport, and planet landings on foot.']]
   ];

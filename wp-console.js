@@ -25,7 +25,7 @@
   function shell() {
     if (box) return box; box = document.createElement('div'); box.id = 'wf-wp'; document.body.appendChild(box);
     ['pointerdown', 'touchstart', 'mousedown', 'click', 'wheel', 'keydown'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
-    box.innerHTML = '<div class="bar"><button class="bk" style="display:none">‹ Reader</button><span>📚 SONS OF NAPHTALI</span><button class="tg">Reader</button><a href="https://' + SITE + '" target="_blank" rel="noopener">↗</a><button class="x">✕</button></div><div class="prog"></div><div class="sc"></div>' +
+    box.innerHTML = '<div class="bar"><button class="bk" style="display:none">‹ Reader</button><span>SONS OF NAPHTALI</span><button class="tg">Reader</button><a href="https://' + SITE + '" target="_blank" rel="noopener">↗</a><button class="x">✕</button></div><div class="prog"></div><div class="sc"></div>' +
       '<iframe class="live" src="about:blank" style="position:absolute;inset:46px 0 0 0;width:100%;height:calc(100% - 46px);border:0;background:#fff;display:none" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>';
     box.querySelector('.x').onclick = close; box.querySelector('.bk').onclick = list;
     box.querySelector('.tg').onclick = function () { live(!liveOn); };

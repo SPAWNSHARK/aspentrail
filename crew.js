@@ -456,7 +456,7 @@
       if (tr >= 0.7) opts.push(['trick', (window.WF_I||function(){return ''})('jump') + 'Trick']);
       box.innerHTML = '<h3>' + n.name + ' <small>' + n.personality + '</small><span>' + hearts + '</span></h3><div></div>';
       var row = box.querySelector('div');
-      opts.concat([['x', '✕']]).forEach(function (o) { var b = document.createElement('button'); b.innerHTML = o[1]; if (o[0] === 'x') b.className = 'x';
+      opts.concat([['x', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>']]).forEach(function (o) { var b = document.createElement('button'); b.innerHTML = o[1]; if (o[0] === 'x') b.className = 'x';
         b.addEventListener('click', function (ev) { ev.stopPropagation(); box.style.display = 'none'; if (o[0] !== 'x') self.catDo(n, o[0]); }); row.appendChild(b); });
       box.style.display = 'block';
     },
