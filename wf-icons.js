@@ -50,4 +50,5 @@
  "back": "<path d=\"M19 12H5m6-6-6 6 6 6\"/>",
  "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6m0-10v.1\"/>"
 };
+G.armory="<path d=\"M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z\"/><path d=\"m9 15 6-6m-1.5-.5 2-.5-.5 2z\"/>";
 window.WF_ICONS={glyphs:G,names:Object.keys(G),svg:function(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+G[n]+'</svg>';}};})();

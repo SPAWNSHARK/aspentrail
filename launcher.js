@@ -1,7 +1,7 @@
 /* SS Wayfarer — "Where to?" launcher. Shown once when the app is opened (first page of a session, atrium only, after the loading screen). */
 (function () {
   if (!window.WF_FIRSTOPEN || location.search) return;
-  var ICN = {"bridge.html": "bridge", "holodeck.html": "holodeck", "lounge.html": "lounge", "media.html": "media", "library.html": "library", "quarters.html": "quarters", "firefly.html": "hangar", "medbay.html": "medbay", "xeno.html": "xenobiology", "mess.html": "mess-hall", "maint.html": "engineering", "core.html": "second-brain"};
+  var ICN = {"bridge.html": "bridge", "holodeck.html": "holodeck", "lounge.html": "lounge", "media.html": "media", "library.html": "library", "quarters.html": "quarters", "firefly.html": "hangar", "medbay.html": "medbay", "xeno.html": "xenobiology", "mess.html": "mess-hall", "maint.html": "armory", "core.html": "second-brain"};
   function ico(n){var W=window.WF_ICONS;return W&&W.glyphs[n]?'<i class="ic">'+W.svg(n)+'</i>':'';}
   var T = [['bridge.html', 'COMMAND BRIDGE', 'Upper deck'], ['holodeck.html', 'HOLODECK', 'Upper deck'], ['lounge.html', 'CREW LOUNGE', 'Upper deck'],
     ['media.html', 'MEDIA NEXUS', 'Upper deck'], ['library.html', 'LIBRARY', 'Upper deck'], ['quarters.html', "CAPTAIN'S QUARTERS", 'Upper deck'],

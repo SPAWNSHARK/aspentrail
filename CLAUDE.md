@@ -763,3 +763,4 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 - [x] tests/pages.test.mjs (Nov 29): every local script/css referenced by a page exists; pages carry manifest + app-capable tags. All 3 test files pass (node --test tests/). Stair clips PUSHED fe7ff86.
 - [x] tests/doors.test.mjs (Nov 29): door pages exist + every door name has a sign glyph; found 'ENGINE ROOM' lacked one → mapped to engineering glyph (door.js ?v=20261129fx5). Test files: storage-keys, pages, doors, droid-v2 — all pass. fe22015 PUSHED; this NOT pushed.
 - [x] LOADOUT PANEL GLASS (Nov 29; glass-ui ?v=20261129g11; NOT pushed): #wf-armory-panel added to glass-ui.css panel selector lists; headless screenshot matches the other panels. Tests 13/13 pass; 8844c5f PUSHED.
+- [x] Armory glyph added to wf-icons.js ('armory'), launcher tile for maint.html uses it (?v=20261129fx6; NOT pushed). d7a9e52 PUSHED.
