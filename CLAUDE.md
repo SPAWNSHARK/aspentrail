@@ -777,3 +777,19 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 - [x] UI/PLATFORM BATCH (Nov 29; NOT pushed; menubar/manual/wp-console/crew/life ?v=20261129u1): Glass UX V1 was ALREADY installed (WF_UX embedded in life.js). Emoji removed from manual.js, wp-console.js and Hiveport map labels; crew dialogue ✕ is an SVG. Settings sheet gains 'Performance' (Saver/Full, localStorage 'wf-perf', Saver default on phones: pixel ratio 1, hides WF_REALISM decals) and 'Cardboard VR' (scene.enterVR(); iOS Safari has no WebXR). Manual updated. Old unused ROOMS table in life.js still has emoji.
 
 - [x] HIVEPORT LOADING ART (Nov 29, user's poster; images/loading/hiveport.webp 1284×1712 portrait; loadscreen.js ?v=20261129hp): ROOMIMG 'HIVEPORT' entry, so docking/travel to the Hiveport shows the poster (not the GIF). Not pushed.
+
+## OPEN BACKLOG (user, Nov 29 — the single list to work from next session; done items removed)
+XENOBIOLOGY: still renders grey even with xenolab.js wired (find why shell re-skin misses); giant Venus flytrap, more plants, no grey tiling, space windows, fogged hall windows toward atrium, hydroponics/pods.
+ATRIUM/CORE: lower hall FLOOR black (walls done); stair thruster nacelles look right; Core front entrance touch-up; stair-foot cylinder + stairwell ceiling dressing; more detailed green pilasters; Core gallery polish (rail, conduits, roots, floor, red-brown column); underside of the Core; Core glass preview not real; Library tank see-through to lower deck.
+DOORS: door sign clipping; door clipping; AUDIT all door previews; recapture stale portal photos; black Library stairs door preview; MERGE origin branch claude/dreamy-volta-xd3c2j (fresh room-media/lounge/holodeck photos, keep own room-library.jpg); more room entrance animations.
+MOVEMENT: clipping into railings/geometry; shoe prints wrong (realism decals: heading from camera not movement, no left/right offset).
+HIVEPORT: redesign; more alien races with home planets; much more crowded.
+LIGHTING: reduce floor glare; better ambient shadows. LOADING: more in-between loading screens; far fewer lightspeed encounters.
+SPACE: ice/jungle/cyber-wasteland/lava landings; space defeat/hide; proper shields; more Flight Mode traffic + ship types + ships fighting; Bridge space combat; Wayfarer exterior jaw in Ship View/Flight Mode.
+PLAYER: on-foot combat + ammo + red hit edges; pass-out -> Medbay wake; real weapons; more animations (crouch/jump/interactions); first-person viewmodel; Character Engine V5 migration; Quarters wardrobe -> suit.
+CREW: crew in lower rooms + lower atrium via both staircases; crew on map live layer; cats in Quarters; more droids; repairs in new rooms; lower-deck daily goals; alien cast.
+ROOMS: Mess Hall design; Armory shell; engine.html stale; Medbay/Quarters crew use; Holodeck 3D house builder + saved placements; interactive objects; more props; Firefly hangar floor seams; rebake maps/deck.json if still used.
+AI/STORY: smart Halcyon (parked); story missions; more consoles.
+CONTENT: YouTube Media Nexus + Lounge (needs user's API key); real Obsidian notes in Library scrolls; Obsidian vault as walkable space.
+UI: real performance pass; Cardboard-specific work; keep Captain's Manual current.
+USER RULES: no iPhone/headless caveats in reports; push only when told "push"; reply format 🟠 / ✴ **CLAUDE:** / --- bullets ---.
