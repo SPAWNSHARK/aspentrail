@@ -392,7 +392,7 @@
       'void main(){ vec3 L = normalize(vec3(-.6, .35, -.7)); float d = max(0., dot(normalize(vN), L)); float f = .5 * n(vP.xy * .09 + vP.z * .05) + .3 * n(vP.xz * .22) + .2 * n(vP.yz * .5); vec3 land = mix(vec3(.12, .3, .45), vec3(.55, .5, .35), smoothstep(.45, .65, f)); vec3 col = land * (.04 + d * 1.05); float rim = pow(1. - max(0., dot(normalize(vN), vec3(0., 0., 1.))), 3.); col += vec3(.2, .5, 1.) * rim * (.15 + d * .5); gl_FragColor = vec4(col, 1.); }' }));
     pl.position.set(-150, -25, 120); out.add(pl);
     // nacelles
-    var hullM = new THREE.MeshStandardMaterial({ color: 0x59636d, roughness: 0.4, metalness: 0.85, envMapIntensity: 0.35 }), darkM = new THREE.MeshStandardMaterial({ color: 0x1b2026, roughness: 0.6, metalness: 0.6 }), glowM = new THREE.MeshBasicMaterial({ color: 0xbfeaff, fog: false });
+    var hullM = new THREE.MeshStandardMaterial({ color: 0xb8733f, emissive: 0x3a1c0b, roughness: 0.42, metalness: 0.7, envMapIntensity: 0.6 }), darkM = new THREE.MeshStandardMaterial({ color: 0x6b3c1d, emissive: 0x1e0e05, roughness: 0.5, metalness: 0.7 }), glowM = new THREE.MeshBasicMaterial({ color: 0xbfeaff, fog: false });
     var prof = [[0.0, 0.0], [0.5, 0.9], [1.5, 1.45], [3, 1.62], [10, 1.62], [11, 1.5], [12, 1.62], [13, 1.45], [13.4, 1.3]], pts = prof.map(function (q) { return new THREE.Vector2(q[1], q[0]); });
     var plumeFS = 'varying vec2 vUv; uniform float uT, uA; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n' +
       'void main(){ float s = vUv.y, a = vUv.x; float q = .55 * n(vec2(a * 14., s * 6. - uT * 3.)) + .3 * n(vec2(a * 28., s * 12. - uT * 5.5)) + .15 * n(vec2(a * 50., s * 20. - uT * 9.)); float fall = pow(1. - s, 1.3); float core = pow(1. - s, 2.6); vec3 col = mix(vec3(.1, .3, 1.), vec3(.5, .9, 1.), core) + vec3(1.) * pow(core, 3.) * .8; float al = (q * .9 + .25) * fall * uA; al *= smoothstep(0., .04, s); gl_FragColor = vec4(col * (.6 + q), al); }';
@@ -401,6 +401,7 @@
       var g = new THREE.Group(); g.position.set(sd * 24.5, -1.4, 36 + 12); out.add(g);
       var body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), hullM); body.rotation.x = Math.PI / 2; body.position.z = -13.4; g.add(body); body.userData.v8Skip = true;
       for (var j = 0; j < 7; j++) { var ring = new THREE.Mesh(new THREE.TorusGeometry(1.66, 0.07, 6, 28), darkM); ring.position.z = -11.5 + j * 1.25; g.add(ring); }
+      [-8.5, -3.5].forEach(function (pz) { var wx = Math.sqrt(Math.max(0, SH_R * SH_R - Math.pow(36 + 12 + pz - CZ, 2))), len = 24.5 - wx + 0.2, py = new THREE.Mesh(new THREE.BoxGeometry(len, 0.9, 0.55), hullM); py.position.set(-sd * (len / 2 - 0.2) + 0, 0, pz); g.add(py); });   /* pylons: nacelle body back to the hull wall */
       var strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 8), glowM); strip.position.set(0, 1.64, -6.5); g.add(strip);
       var noz = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.18, 8, 32), glowM); noz.position.z = 0.1; g.add(noz);
       var pm = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1, 24, 1, true), darkM); pm.visible = false; g.add(pm);
