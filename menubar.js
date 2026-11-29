@@ -44,20 +44,20 @@
 
   // HUD line icons (24×24, stroke only) + each one's neon accent — space / digital / VR theme
   var ICONS = {
-    map:    ['#4de3ff', '<path d="M12 21.5s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.3"/>'],
-    log:    ['#8aa4ff', '<rect x="5.5" y="4" width="13" height="17" rx="2.2"/><path d="M9.5 4V2.8h5V4M8.8 9.5h6.4M8.8 13h6.4M8.8 16.5h3.6"/>'],
-    ai:     ['#c58bff', '<path d="M12 5.4v14.2"/><path d="M12 6c-1-1.8-3.8-2.2-5-.6-1.7-.2-3 1.3-2.6 2.9-1.4.9-1.4 3 0 4-.6 1.7.6 3.4 2.3 3.4.5 1.6 2.4 2.4 3.9 1.6"/><path d="M12 6c1-1.8 3.8-2.2 5-.6 1.7-.2 3 1.3 2.6 2.9 1.4.9 1.4 3 0 4 .6 1.7-.6 3.4-2.3 3.4-.5 1.6-2.4 2.4-3.9 1.6"/><path d="M8.2 10.4c1 0 1.9.5 2.1 1.6M15.8 10.4c-1 0-1.9.5-2.1 1.6M8.6 15c.8-.3 1.6 0 2 .7M15.4 15c-.8-.3-1.6 0-2 .7"/>'],
-    manual: ['#6ff0c4', '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.5a2.8 2.8 0 1 1 4 2.5c-1 .5-1.3 1.1-1.3 2.1"/><path d="M12 17.2v.3"/>'],
+    map:    ['#4de3ff', '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'],
+    log:    ['#8aa4ff', '<rect x="6" y="4" width="12" height="17" rx="1.5"/><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4"/>'],
+    ai:     ['#c58bff', '<path d="M12 5c-2-4-7-2-7 2-4 0-4 7-1 8-1 4 4 7 8 4 4 3 9 0 8-4 3-1 3-8-1-8 0-4-5-6-7-2ZM12 5v14M5 7l3 3-2 4M19 7l-3 3 2 4M8 10h4m0 4h6"/>'],
+    manual: ['#6ff0c4', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>'],
     sound:  ['#4de3ff', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/>'],
     mute:   ['#ff6f9a', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.6 9.6l5 4.8M20.6 9.6l-5 4.8"/>'],
-    gear:   ['#b6c6ff', '<circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="7.6" stroke-dasharray="3.3 2.55"/><circle cx="12" cy="12" r="9.6" opacity=".45"/>'],
-    vr:     ['#c58bff', '<path d="M3.2 8.6h17.6v7.3a2.1 2.1 0 0 1-2.1 2.1h-3.5l-1.6-2.4h-3.2l-1.6 2.4H5.3a2.1 2.1 0 0 1-2.1-2.1z"/><path d="M7.2 8.6V7.2M16.8 8.6V7.2"/>'],
+    gear:   ['#b6c6ff', '<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>'],
+    vr:     ['#c58bff', '<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7Z M5 12h2m10 0h2"/>'],
     level:  ['#6ff0c4', '<rect x="3" y="8.6" width="18" height="6.8" rx="3.4"/><circle cx="12" cy="12" r="1.4"/><path d="M8 8.6v6.8M16 8.6v6.8"/>'],
     person: ['#4de3ff', '<circle cx="12" cy="7.8" r="3.3"/><path d="M5.4 20.5c.6-3.7 3.2-5.6 6.6-5.6s6 1.9 6.6 5.6"/>'],
-    stick:  ['#8aa4ff', '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>'],
-    eye:    ['#c58bff', '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>'],
+    stick:  ['#8aa4ff', '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/>'],
+    eye:    ['#c58bff', '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'],
     glass:  ['#b6c6ff', '<path d="M12 3l8 9-8 9-8-9z"/><path d="M4 12h16"/>'],
-    coin:   ['#7fe8ff', '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 8v8M9.4 10.2h4.2a1.6 1.6 0 0 1 0 3.2H9.4"/>']
+    coin:   ['#7fe8ff', '<path d="M12 2 21 7v10l-9 5-9-5V7Z M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3-10v12"/>']
   };
   function ic(n) { var d = ICONS[n] || ICONS.stick; return '<span class="em ic" style="--c:' + d[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + d[1] + '</svg></span>'; }
   function em(e) { return ic(e); }
