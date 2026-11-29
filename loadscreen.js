@@ -21,7 +21,7 @@
     if (FULL[k]) return FULL[k];
     return 'LOADING THE ' + (NAMES[k] || k.toUpperCase()) + '...';
   }
-  var ROOMIMG = [['ARMORY','armory-workshop'],['COMMAND BRIDGE','command-bridge'],['ATRIUM','main-corridor'],['LIBRARY','library'],['CREW LOUNGE','crew-lounge'],['MEDIA NEXUS','media-nexus'],['HOLODECK','holodeck'],
+  var ROOMIMG = [['HIVEPORT','hiveport'],['ARMORY','armory-workshop'],['COMMAND BRIDGE','command-bridge'],['ATRIUM','main-corridor'],['LIBRARY','library'],['CREW LOUNGE','crew-lounge'],['MEDIA NEXUS','media-nexus'],['HOLODECK','holodeck'],
     ["CAPTAIN'S QUARTERS",'captains-quarters'],['ENGINE ROOM','engine-room'],['CORE','engine-room'],['XENOBIOLOGY','xenobiology-lab'],['MEDBAY','medbay'],['MESS HALL','mess-hall'],['HANGAR','hangar']];
   function imgFor(c) { c = String(c || '').toUpperCase(); if (c.indexOf('SS WAYFARER') >= 0) return null; for (var i = 0; i < ROOMIMG.length; i++) if (c.indexOf(ROOMIMG[i][0]) >= 0) return 'images/loading/' + ROOMIMG[i][1] + '.webp'; return null; }   // concept-art room previews (Nov 29); no image = the GIF
   var intro = null;
