@@ -626,11 +626,6 @@
       const wash = new THREE.Mesh(new THREE.CylinderGeometry(10.96, 10.96, 1.3, 128, 1, true), addM(0xff9a40, 0.3, (function () { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(c); }())));
       wash.material.side = THREE.BackSide; wash.position.y = Y0 - 0.8; root.add(wash);
 
-      // the brass crossbar over the glass (kept from the earlier build), now in the ship's bronze
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.14, 0.55), bronze); bar.position.set(0, Y0 + 0.06, -0.25); root.add(bar);
-      [-5.5, -2.0, 2.0, 5.5].forEach(x => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.7), bronze); b.position.set(x, Y0 + 0.13, -0.25); root.add(b); });
-      const barL = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.012, 0.012), amber); barL.position.set(0, Y0 - 0.015, 0.03); root.add(barL);
-
       // light speed beyond the dome
       const hs = window.WAYFARER.hyperspace(scene.object3D, { fwd: 1, arc: [-75, 75], count: MOB ? 900 : 1500, minR: 16, maxR: 190, tunnel: 0.6, width: 0.55, bright: 0.9, seed: 33,
         spill: [{ p: [0, 5.5, 0], i: 1.1 * Math.PI, d: 16, decay: 1.2 }] });   // the dome throws blue light on the deck and shelves
