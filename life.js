@@ -118,7 +118,7 @@
     '#wf-log.bp svg.map{touch-action:none}#wf-log.bp .mc{display:flex;flex-direction:column;gap:5px;margin:4px 0 6px}#wf-log.bp .mr{display:flex;gap:5px}' +
     '#wf-log.bp .mr button{flex:1;padding:7px 4px;border-radius:3px;border:1px solid rgba(127,227,255,.3);background:rgba(127,227,255,.05);color:#cfeeff;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:1.1px}' +
     '#wf-log.bp{position:fixed!important;inset:0!important;top:0!important;bottom:0!important;width:100vw!important;max-width:none!important;height:100vh!important;height:max(var(--wf-h,0px),100lvh)!important;max-height:none!important;margin:0!important;border-radius:0;z-index:100001;display:none;flex-direction:column;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 34px) 10px calc(env(safe-area-inset-bottom,0px) + 8px)}' +
-    '#wf-log.bp .hd{margin-bottom:6px;flex:none}#wf-log.bp .mc{flex:none;margin:4px 0 2px}#wf-log.bp .mtop{margin:4px 0 12px}#wf-log.bp .mr button .ar{width:9px;height:9px;margin-right:7px;vertical-align:-1px}#wf-log.bp svg.map{background-color:#0a1424;background-image:linear-gradient(rgba(127,227,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,227,255,.07) 1px,transparent 1px);background-size:24px 24px}#wf-log.bp .mtop button{padding:5px 6px;font-size:10px;letter-spacing:1.4px}#wf-log.bp .mc .mr.opt{display:none}#wf-log.bp .mc.open .mr.opt{display:flex}#wf-log.bp p.sub{flex:none;margin:2px 0 4px;font-size:9.5px}' +
+    '#wf-log.bp .hd{margin-bottom:6px;flex:none}#wf-log.bp .mc{flex:none;margin:4px 0 2px}#wf-log.bp .mtop{margin:4px 0 12px}#wf-log.bp .mr button .ar{width:9px;height:9px;margin-right:7px;vertical-align:-1px}#wf-log.bp svg.map{background-color:#0a1424;background-image:linear-gradient(rgba(127,227,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,227,255,.07) 1px,transparent 1px);background-size:24px 24px}#wf-log.bp .mtop button{padding:7px 3px;font-size:9px;letter-spacing:.8px;min-height:0!important;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;border-radius:999px}#wf-log.bp .mtop .ti{flex:none}#wf-log.bp .mc .mr.opt{display:none}#wf-log.bp .mc.open .mr.opt{display:flex}#wf-log.bp p.sub{flex:none;margin:2px 0 4px;font-size:9.5px}' +
     '#wf-log.bp svg.map{flex:1 1 auto;min-height:0;height:100%;max-height:none;width:100%}#wf-log.bp .go{flex:none}#wf-log.bp .mr .opt-t{flex:0 0 44px}' +
     '#wf-log.bp .go{display:none;align-items:center;gap:6px;margin:6px 0 2px}#wf-log.bp .go span{flex:1;color:#ffd27a;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.8px}#wf-log.bp .go button{padding:7px 14px;border-radius:3px;border:1px solid rgba(255,210,122,.5);background:rgba(255,210,122,.06);color:#ffd27a;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:1.2px}#wf-log.bp .go button.on{background:rgba(255,210,122,.25);color:#fff;border-color:#ffd27a}' +
     '#wf-log.bp .mr button.on{background:rgba(127,227,255,.2);border-color:#7fe3ff;color:#fff}' +
@@ -343,7 +343,11 @@
     mapCtl = wrap;
     var top = el('div', 'mc mtop', ''), r2 = el('div', 'mr', '');   // NAVIGATION / ENGINEERING live at the TOP (user, Nov 28: rarely used)
     [['nav', 'NAVIGATION'], ['eng', 'ENGINEERING']].forEach(function (q) { var b = el('button', mapMode === q[0] ? 'on' : '', q[1]); b.onclick = function () { mapMode = q[0]; render(); }; r2.appendChild(b); });
-    top.appendChild(r2); if (window.WF_UX) top.appendChild(WF_UX.filterBar(render)); mapTop = top;
+    var IC = { nav: '<path d="M12 3l3 9-3 9-3-9z"/><circle cx="12" cy="12" r="1.2"/>', eng: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2-2z"/>', crew: '<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6"/>', faults: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>' };
+    function ico(k) { return '<svg class="ti" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>'; }
+    Array.prototype.forEach.call(r2.children, function (b, i) { b.innerHTML = ico(i ? 'eng' : 'nav') + b.textContent; });
+    if (window.WF_UX) { var fb = WF_UX.filterBar(render); Array.prototype.slice.call(fb.children).forEach(function (b) { var k = /crew/i.test(b.textContent) ? 'crew' : 'faults'; b.innerHTML = ico(k) + b.textContent.toUpperCase(); r2.appendChild(b); }); }
+    top.appendChild(r2); mapTop = top;
   }
   function hullHW(prof, z) { if (!prof || z < prof[0][0] || z > prof[prof.length - 1][0]) return 0; for (var i = 1; i < prof.length; i++) if (z <= prof[i][0]) { var a = prof[i - 1], b = prof[i], t = (z - a[0]) / (b[0] - a[0] || 1); return a[1] + (b[1] - a[1]) * t; } return 0; }
   function profPoly(prof, pad) { var R = [], L = []; prof.forEach(function (q) { R.push([q[1] + pad, q[0]]); L.unshift([-q[1] - pad, q[0]]); }); return R.concat(L); }
@@ -365,7 +369,7 @@
   }
   var C_HULL = '#c98a52', C_LINE = '#7fe3ff', C_BIO = '#4fbfa8', C_TXT = '#cfeeff', FONT = 'ui-monospace,Menlo,monospace';
   function drawDeck(which) {
-    var M = mapSvg('56 62 488 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
+    var vbW = Math.max(488, Math.min(900, 876 * (window.innerWidth - 24) / Math.max(300, window.innerHeight - 330))), M = mapSvg((300 - vbW / 2).toFixed(1) + ' 62 ' + vbW.toFixed(1) + ' 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
     var IMG = !eng, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py); ENGINEERING uses the vector blueprint
     var ptsS = function (a) { return a.map(function (q) { var p = P(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
     var i0 = P(-30, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261128n', x: i0[0], y: i0[1], width: 60 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });

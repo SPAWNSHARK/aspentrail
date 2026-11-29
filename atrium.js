@@ -337,51 +337,57 @@
     var lp = new THREE.PointLight(0x9fe6b8, 0.5, 7, 1.5); lp.position.set((r - 2.2) * Math.cos((a1 + a2) / 360 * Math.PI), (y0 + y1) / 2, 36 + (r - 2.2) * Math.sin((a1 + a2) / 360 * Math.PI)); root.add(lp);   // coloured spill into the foyer
   }
   function buildShaftWindows(root, mat, a0) {
-    /* Nov 29 (user: forget the stained glass - a giant view of the ship's thrusters on each side, blue fire flowing from their ends): two big windows in the shaft wall,
-       each a live shader of a nacelle + exhaust flame streaming AFT (+Z). dir flips per side so the flame always flows toward the stern. */
-    var end = 180 - a0, WY0 = LOW + 1.2, WY1 = 2.3, WIN = [{ a: 2, b: 44, dir: 1 }, { a: 136, b: 178, dir: -1 }];
-    var FS = 'varying vec2 vUv; uniform float uT, uDir, uAsp;\n' +
-      'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
-      'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n' +
-      'float fbm(vec2 p){ return .5 * n(p) + .25 * n(p * 2.03) + .125 * n(p * 4.1) + .0625 * n(p * 8.3); }\n' +
-      'void main(){ float s = uDir > 0. ? vUv.x : 1. - vUv.x, y = vUv.y, dy = y - .5;\n' +
-      '  vec3 col = vec3(.01, .015, .04) + vec3(.05, .04, .12) * fbm(vec2(s * 5., y * 4.) + 3.);\n' +
-      '  vec2 sp = vec2(s * uAsp, y) * 60.; float st = step(.985, h(floor(sp))) * (.5 + .5 * sin(uT * 2. + h(floor(sp)) * 40.)); col += vec3(.8, .9, 1.) * st;\n' +
-      '  float NE = .40, NW = .19;                                    // nacelle runs s 0.03 .. NE\n' +
-      '  float inB = step(.03, s) * step(s, NE);\n' +
-      '  float bw = NW * (1. - .22 * smoothstep(.2, NE, s));\n' +
-      '  float body = inB * step(abs(dy), bw);\n' +
-      '  float shade = 1. - pow(abs(dy) / bw, 2.) * .7;\n' +
-      '  float rib = .75 + .25 * step(.5, fract(s * 38.));\n' +
-      '  vec3 metal = vec3(.34, .37, .42) * shade * rib + vec3(.5, .55, .65) * pow(max(0., 1. - abs(dy + .08) / (bw * .3)), 3.) * .35;\n' +
-      '  metal += vec3(.1, .45, .8) * smoothstep(.2, .0, abs(dy)) * smoothstep(.12, .0, abs(s - .17)) * .9;\n' +
-      '  col = mix(col, metal, body);\n' +
-      '  float nz = smoothstep(NE - .03, NE, s) * step(s, NE + .02) * step(abs(dy), bw * .8);          // glowing nozzle ring\n' +
-      '  col += vec3(.3, .7, 1.) * nz * 1.6;\n' +
-      '  float fs = max(0., s - NE) / (1. - NE);                          // flame\n' +
-      '  float w = bw * .85 * (1. - .55 * fs) + .02;\n' +
-      '  float q = fbm(vec2(s * 9. - uT * 4.5, y * 14.)) ;\n' +
-      '  float core = smoothstep(w, 0., abs(dy) + (q - .45) * .08) * step(NE, s) * pow(1. - fs, .8);\n' +
-      '  float halo = smoothstep(w * 2.6, 0., abs(dy)) * step(NE, s) * pow(1. - fs, 1.4) * (.5 + .7 * q);\n' +
-      '  col += vec3(.1, .35, 1.) * halo * 1.3 + vec3(.35, .8, 1.) * core * 1.2 + vec3(1.) * pow(core, 3.) * .9;\n' +
-      '  col += vec3(.1, .3, .9) * .25 * smoothstep(.5, 0., abs(dy)) * smoothstep(NE, NE + .1, s) * (1. - fs);\n' +
-      '  gl_FragColor = vec4(col, 1.); }';
-    var VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', k, mats = [];
-    var fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 }), lm = new THREE.MeshBasicMaterial({ color: 0x6fd0ff, fog: false });
-    WIN.forEach(function (w) {
-      var span = w.b - w.a, seg = Math.ceil(span / 2), pos = [], uv = [], idx = [], r = SH_R - 0.03;
-      for (k = 0; k <= seg; k++) { var a = (w.a + span * k / seg) * Math.PI / 180, u = k / seg; pos.push(r * Math.cos(a), WY0, 36 + r * Math.sin(a), r * Math.cos(a), WY1, 36 + r * Math.sin(a)); uv.push(u, 0, u, 1); if (k) { var v = (k - 1) * 2; idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); } }
-      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-      var arcLen = r * span * Math.PI / 180, sm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uDir: { value: w.dir }, uAsp: { value: arcLen / (WY1 - WY0) } }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, fog: false });
-      var m = new THREE.Mesh(g, sm); m.name = 'ShaftArcGlass'; m.userData.v8Skip = true; m.frustumCulled = false; mats.push(sm);
-      m.onBeforeRender = function () { sm.uniforms.uT.value = performance.now() / 1000; }; root.add(m);
-      [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.05, w.a, w.b, 2, 0, 36), y - 0.07, y + 0.07, 1, 'ShaftWinRail').userData.v8Skip = true; });
-      [w.a, w.b].forEach(function (aa) { polyWall(root, fm, arcPts(SH_R - 0.05, aa - 0.9, aa + 0.9, 1, 0, 36), WY0, WY1, 1, 'ShaftWinPier').userData.v8Skip = true; });
-      polyWall(root, lm, arcPts(SH_R - 0.07, w.a, w.b, 2, 0, 36), WY1 + 0.07, WY1 + 0.12, 1, 'ShaftWinLight').userData.v8Skip = true;
+    /* Nov 29 (user: panels read as fake; wanted the WHOLE stairwell as one long space-viewing pane): the shaft wall is open from a0 to end between a sill and a header
+       (thin mullions every 15 deg). Outside it is REAL 3D (parallax): starfield + planet + two nacelles (lathe hulls, ribbed, glowing nozzles) with layered additive plumes
+       streaming aft (+Z). */
+    var end = 180 - a0, WY0 = LOW + 0.9, WY1 = 2.7, CZ = 36, k, A0 = a0 + 1.2, A1 = end - 1.2;
+    var fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 }), lm = new THREE.MeshBasicMaterial({ color: 0x8fdcff, fog: false });
+    polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, CZ), LOW, WY0, 4, 'ShaftArc');
+    polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, CZ), WY1, SH_TOP, 3, 'ShaftArc');
+    [[a0, A0], [A1, end]].forEach(function (q) { polyWall(root, mat, arcPts(SH_R, q[0], q[1], 2, 0, CZ), WY0, WY1, 3, 'ShaftArc'); });
+    [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.04, A0, A1, 2, 0, CZ), y - 0.09, y + 0.09, 1, 'ShaftWinRail').userData.v8Skip = true; });
+    for (var aa = A0; aa <= A1 + 0.1; aa += 15) polyWall(root, fm, arcPts(SH_R - 0.04, aa - 0.35, aa + 0.35, 1, 0, CZ), WY0, WY1, 1, 'ShaftWinPier').userData.v8Skip = true;
+    polyWall(root, lm, arcPts(SH_R - 0.06, A0, A1, 2, 0, CZ), WY0 + 0.1, WY0 + 0.14, 1, 'ShaftWinLight').userData.v8Skip = true;
+    polyWall(root, lm, arcPts(SH_R - 0.06, A0, A1, 2, 0, CZ), WY1 - 0.14, WY1 - 0.1, 1, 'ShaftWinLight').userData.v8Skip = true;
+    var out = new THREE.Group(); out.name = 'ShaftSpace'; out.userData.v8Skip = true; out.userData.noCollide = true; root.add(out);
+    // starfield
+    var n = 1800, p = new Float32Array(n * 3), c = new Float32Array(n * 3), i, s = 7;
+    function R() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    for (i = 0; i < n; i++) { var u = R() * 2 - 1, t = R() * 6.2832, q = Math.sqrt(1 - u * u), r = 320; p[i * 3] = r * q * Math.cos(t); p[i * 3 + 1] = r * u; p[i * 3 + 2] = CZ + r * q * Math.sin(t); var b = 0.4 + R() * 0.6, w = R(); c[i * 3] = b * (w < 0.2 ? 1 : 0.8); c[i * 3 + 1] = b * 0.9; c[i * 3 + 2] = b * (w > 0.7 ? 1 : 0.85); }
+    var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(p, 3)); sg.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    var stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 1.6, vertexColors: true, sizeAttenuation: false, fog: false })); stars.frustumCulled = false; out.add(stars);
+    // nebula glow billboards (big soft sprites)
+    function sprite(col, x, y, z, sc, op) { var cv = document.createElement('canvas'); cv.width = cv.height = 128; var g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(x, y, z); m.scale.set(sc, sc, 1); out.add(m); return m; }
+    sprite('rgba(90,70,200,1)', -160, 60, -60, 260, 0.35); sprite('rgba(40,120,200,1)', 150, -40, 160, 300, 0.3); sprite('rgba(200,90,160,1)', 40, 80, 200, 200, 0.18);
+    // planet
+    var pl = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), new THREE.ShaderMaterial({ uniforms: {}, fog: false, vertexShader: 'varying vec3 vN, vP; void main(){ vN = normalize(mat3(modelMatrix) * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec3 vN, vP; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n' +
+      'void main(){ vec3 L = normalize(vec3(-.6, .35, -.7)); float d = max(0., dot(normalize(vN), L)); float f = .5 * n(vP.xy * .09 + vP.z * .05) + .3 * n(vP.xz * .22) + .2 * n(vP.yz * .5); vec3 land = mix(vec3(.12, .3, .45), vec3(.55, .5, .35), smoothstep(.45, .65, f)); vec3 col = land * (.04 + d * 1.05); float rim = pow(1. - max(0., dot(normalize(vN), vec3(0., 0., 1.))), 3.); col += vec3(.2, .5, 1.) * rim * (.15 + d * .5); gl_FragColor = vec4(col, 1.); }' }));
+    pl.position.set(-150, -25, 120); out.add(pl);
+    // nacelles
+    var hullM = new THREE.MeshStandardMaterial({ color: 0x59636d, roughness: 0.4, metalness: 0.85, envMapIntensity: 0.35 }), darkM = new THREE.MeshStandardMaterial({ color: 0x1b2026, roughness: 0.6, metalness: 0.6 }), glowM = new THREE.MeshBasicMaterial({ color: 0xbfeaff, fog: false });
+    var prof = [[0.0, 0.0], [0.5, 0.9], [1.5, 1.45], [3, 1.62], [10, 1.62], [11, 1.5], [12, 1.62], [13, 1.45], [13.4, 1.3]], pts = prof.map(function (q) { return new THREE.Vector2(q[1], q[0]); });
+    var plumeFS = 'varying vec2 vUv; uniform float uT, uA; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n' +
+      'void main(){ float s = vUv.y, a = vUv.x; float q = .55 * n(vec2(a * 14., s * 6. - uT * 3.)) + .3 * n(vec2(a * 28., s * 12. - uT * 5.5)) + .15 * n(vec2(a * 50., s * 20. - uT * 9.)); float fall = pow(1. - s, 1.3); float core = pow(1. - s, 2.6); vec3 col = mix(vec3(.1, .3, 1.), vec3(.5, .9, 1.), core) + vec3(1.) * pow(core, 3.) * .8; float al = (q * .9 + .25) * fall * uA; al *= smoothstep(0., .04, s); gl_FragColor = vec4(col * (.6 + q), al); }';
+    var plumes = [];
+    [-1, 1].forEach(function (sd, ix) {
+      var g = new THREE.Group(); g.position.set(sd * 24.5, -1.4, 36 + 12); out.add(g);
+      var body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), hullM); body.rotation.x = Math.PI / 2; body.position.z = -13.4; g.add(body); body.userData.v8Skip = true;
+      for (var j = 0; j < 7; j++) { var ring = new THREE.Mesh(new THREE.TorusGeometry(1.66, 0.07, 6, 28), darkM); ring.position.z = -11.5 + j * 1.25; g.add(ring); }
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 8), glowM); strip.position.set(0, 1.64, -6.5); g.add(strip);
+      var noz = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.18, 8, 32), glowM); noz.position.z = 0.1; g.add(noz);
+      var pm = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1, 24, 1, true), darkM); pm.visible = false; g.add(pm);
+      [[1.25, 24, 0.9], [0.9, 30, 0.8], [1.9, 18, 0.35]].forEach(function (L, li) {
+        var geo = new THREE.CylinderGeometry(L[0] * 0.15, L[0], L[1], 20, 1, true); geo.rotateX(Math.PI / 2); geo.translate(0, 0, L[1] / 2);
+        var uv = geo.attributes.uv; for (var z = 0; z < uv.count; z++) uv.setY(z, geo.attributes.position.getZ(z) / L[1]);
+        var m = new THREE.ShaderMaterial({ uniforms: { uT: { value: ix * 3 + li }, uA: { value: L[2] } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: plumeFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+        var pmesh = new THREE.Mesh(geo, m); pmesh.frustumCulled = false; g.add(pmesh); plumes.push({ m: m, off: ix * 3 + li });
+      });
+      var gl = sprite('rgba(120,200,255,1)', g.position.x, g.position.y, g.position.z + 1, 9, 0.8);
+      var lp = new THREE.PointLight(0x6fb8ff, 1.2, 40, 1.5); lp.position.set(g.position.x * 0.5, g.position.y, g.position.z + 6); root.add(lp);
     });
-    polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, 36), LOW, WY0, 4, 'ShaftArc');
-    polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, 36), WY1, SH_TOP, 3, 'ShaftArc');
-    [[a0, WIN[0].a], [WIN[0].b, WIN[1].a], [WIN[1].b, end]].forEach(function (q) { polyWall(root, mat, arcPts(SH_R, q[0], q[1], 2, 0, 36), WY0, WY1, 3, 'ShaftArc'); });
+    var clk = new THREE.Object3D(); clk.onBeforeRender = function () {}; out.add(clk);
+    stars.onBeforeRender = function () { var t = performance.now() / 1000; plumes.forEach(function (q) { q.m.uniforms.uT.value = t + q.off; }); };
   }
   function buildCoreFacade(root) {
     var CZ = 36, R0 = 9.4, R1 = 9.74, TH0 = 0.135, TH1 = 0.40, H = SH_TOP - LOW, k, side;
