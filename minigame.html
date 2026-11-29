@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The copper SS Wayfarer, its teal library dome glowing, cruising above a night-side planet.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="glass-ui.js?v=20261129g9"></script>
+  <script src="glass-ui.js?v=20261129g10"></script>
   <script src="loadscreen.js?v=20261129ls4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -137,7 +137,6 @@
     #hail { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(150px + env(safe-area-inset-bottom,0px)); max-width:min(86vw,520px); padding:8px 14px; border-radius:14px; background:rgba(10,30,20,.55); border:1px solid rgba(120,255,160,.35); color:#bfffd0; font:600 12px -apple-system,system-ui,sans-serif; text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
     #dock { position:absolute; left:50%; transform:translateX(-50%); top:calc(64px + env(safe-area-inset-top,0px)); display:none; padding:10px 22px; border-radius:22px; background:linear-gradient(140deg,rgba(255,200,120,.45),rgba(255,140,60,.3)); border:1px solid rgba(255,210,150,.8); color:#fff; font:700 13px -apple-system,system-ui,sans-serif; letter-spacing:2px; pointer-events:auto; cursor:pointer; box-shadow:0 0 24px rgba(255,160,80,.5); }
     #objective { position:absolute; left:50%; transform:translateX(-50%); top:calc(58px + env(safe-area-inset-top,0px)); max-width:min(90vw,460px); padding:5px 12px; border-radius:12px; background:rgba(20,14,8,.5); border:1px solid rgba(255,190,110,.35); color:#ffd8a8; font:600 11px -apple-system,system-ui,sans-serif; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; pointer-events:none; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
-    #fm-mode{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:600 11px -apple-system,system-ui,sans-serif}
     #scan { position:absolute; left:50%; transform:translateX(-50%); top:calc(108px + env(safe-area-inset-top,0px)); display:none; padding:9px 20px; border-radius:20px; background:linear-gradient(140deg,rgba(80,230,220,.4),rgba(60,120,255,.3)); border:1px solid rgba(140,240,255,.8); color:#fff; font:700 12.5px -apple-system,system-ui,sans-serif; letter-spacing:2px; pointer-events:auto; cursor:pointer; box-shadow:0 0 24px rgba(80,220,255,.45); }
     #zoom-fade { position:fixed; inset:0; z-index:58; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 50%, #ffb060 0%, #5a2a0c 45%, #120804 100%); }
     #exit-x { position:fixed; left:calc(12px + env(safe-area-inset-left,0px)); top:calc(12px + env(safe-area-inset-top,0px)); z-index:40; width:36px; height:36px; border-radius:50%; padding:0;
@@ -149,7 +148,7 @@
     body.explore #score-display, body.explore #lives-display, body.explore #lock { display:none !important; }   /* Fire + reticle stay: shooting for fun in Explore (user, Nov 26) */
     .modes { display:flex; gap:10px; justify-content:center; margin-top:14px; } .modes .btn.sel { background:rgba(255,180,90,.35); border-color:#ffc070; }
     #fm-mid{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:600 11px -apple-system,system-ui,sans-serif}
-    #fm-mode span,#fm-mid span,#fm-fire span{display:none} #fm-midcol{flex-direction:row!important;gap:2px!important} #fm-mode,#fm-mid{padding:5px}
+    #fm-fire span{display:none}
     #fm-bar svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     /* landscape phones: no slab — each pad in its own glass in a bottom corner, small buttons between, centre left clear */
     @media (orientation:landscape) and (max-height:520px){
@@ -160,7 +159,35 @@
       #fm-midcol svg{width:22px!important;height:22px!important}
     }
     @media (max-width:520px){ #hud #ship-name{display:none} #score-display,#lives-display{font-size:10px!important;letter-spacing:2px!important} }
-  </style>
+  
+    /* ── GLASS CONTROLS (user, Nov 29): ✕ top-left, ⚙ settings top-right (sound / mode / ship view), stick + fire as two separate glass pads at the bottom ── */
+    html body :is(#exit-x,#fm-set,#fm-sheet,#fm-stick,#fm-fire,#nav,#scan){color:#fff!important;
+      background:radial-gradient(ellipse at 14% 0%,rgba(var(--glass-a,110,200,230),.26),transparent 72%),rgba(var(--glass-fill,14,18,24),.55)!important;
+      -webkit-backdrop-filter:blur(var(--glass-blur,22px)) saturate(var(--glass-sat,180%))!important;backdrop-filter:blur(var(--glass-blur,22px)) saturate(var(--glass-sat,180%))!important;
+      border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 5px 18px rgba(0,0,0,.28)!important}
+    html.wf-glass-lite body :is(#exit-x,#fm-set,#fm-sheet,#fm-stick,#fm-fire,#nav,#scan){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(16,20,25,.86)!important}
+    #exit-x,#fm-set{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));z-index:40;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    #exit-x{left:calc(12px + env(safe-area-inset-left,0px));font-size:0} #fm-set{right:calc(12px + env(safe-area-inset-right,0px))}
+    #exit-x svg,#fm-set svg,#fm-sheet svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #exit-x:active,#fm-set:active,#fm-set.sel{transform:scale(.94)} body.docking #fm-set,body.docking #fm-sheet{display:none!important}
+    #fm-sheet{position:fixed;z-index:41;top:calc(64px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:min(250px,84vw);box-sizing:border-box;padding:6px;border-radius:22px;display:none;flex-direction:column;gap:2px}
+    #fm-sheet.open{display:flex} #fm-sheet b{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;cursor:pointer;font:600 14px -apple-system,system-ui,sans-serif;color:#fff}
+    #fm-sheet b:active{background:rgba(255,255,255,.14)} #fm-sheet .lb{flex:1} #fm-sheet .st{opacity:.7;font-weight:500;font-size:13px}
+    #nav i{color:#fff!important} #nav{border-radius:22px!important}
+    /* the two pads: no slab, each its own glass circle in a bottom corner */
+    html body #fm-bar{left:0;right:0;transform:none;width:auto;max-width:none;padding:0 calc(20px + env(safe-area-inset-right,0px)) 0 calc(20px + env(safe-area-inset-left,0px));box-sizing:border-box;background:none!important;border:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;align-items:flex-end;bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+    html.touch:not(.standalone) body #fm-bar{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+    html body #fm-stick,html body #fm-fire{pointer-events:auto;width:96px;height:96px}
+    html body #fm-stick i{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5)}
+    #fm-fire svg{width:30px;height:30px}
+    body.warping :is(#scan,#land,#dock,#objective,#pl-chip){display:none!important} body.warping #fm-bar{opacity:.35;transition:opacity .3s} #fm-bar{transition:opacity .4s}
+    html body .overlay .btn{color:#fff!important;border-radius:999px!important;letter-spacing:2px!important;
+      background:radial-gradient(ellipse at 14% 0%,rgba(var(--glass-a,110,200,230),.26),transparent 72%),rgba(var(--glass-fill,14,18,24),.55)!important;
+      -webkit-backdrop-filter:blur(var(--glass-blur,22px)) saturate(var(--glass-sat,180%));backdrop-filter:blur(var(--glass-blur,22px)) saturate(var(--glass-sat,180%));
+      border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 5px 18px rgba(0,0,0,.28)!important}
+    html body .overlay .btn.sel{background:radial-gradient(ellipse at 14% 0%,rgba(var(--glass-a,110,200,230),.5),transparent 78%),rgba(var(--glass-fill,14,18,24),.7)!important;border-color:rgba(255,255,255,.4)!important}
+    html.wf-glass-lite body .overlay .btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(16,20,25,.86)!important}
+</style>
 </head>
 <body>
 
@@ -211,14 +238,17 @@
 
 <div id="warp-flash"></div>
 <div id="zoom-fade"></div>
-<button id="exit-x" aria-label="Back to the ship">✕</button>
+<button id="exit-x" aria-label="Back to the ship"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button id="fm-set" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+<div id="fm-sheet">
+  <b id="fm-r-snd"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span class="lb">Sound</span><span class="st"></span></b>
+  <b id="fm-mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="lb">Flight mode</span><span class="st">Explore</span></b>
+  <b id="fm-r-ship"><svg viewBox="0 0 24 24"><path d="M12 3l3 6h5l-4 5 2 7-6-3-6 3 2-7-4-5h5z"/></svg><span class="lb">Ship view</span><span class="st"></span></b>
+  <b id="fm-r-glass"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="4"/><path d="M8 9h6"/></svg><span class="lb">Glass effects</span><span class="st"></span></b>
+</div>
   <div id="fm-bar">
     <div id="fm-stick"><i><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></i></div>
-    <div id="fm-midcol" style="display:flex;flex-direction:column;gap:14px;align-items:center">
-      <div id="fm-auto" style="display:none !important;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:600 11px -apple-system,system-ui,sans-serif;padding:8px 10px;border-radius:18px"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg><span>Auto-fire</span></div>
-      <div id="fm-mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></div>
-      <div id="fm-mid"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Bridge</span></div>
-    </div>
+    <div id="fm-midcol" style="display:none"><div id="fm-mid"></div><div id="fm-auto"></div></div>
     <div id="fm-fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Fire</span></div>
   </div>
 
@@ -670,14 +700,16 @@ function arriveFromBridge() {
 }
 function startWarp() {
   if (warp || state !== 'playing') return;
+  if (NAV[navIndex].group.position.distanceTo(shipPos) < NAV[navIndex].r * 3.2 + 220) { navIndex = (navIndex + 1) % NAV.length; navLabel(); }   // already there: aim at the next world
   const P = NAV[navIndex], dir = P.group.position.clone().sub(shipPos).normalize();
   shipYaw = Math.atan2(-dir.x, -dir.z); shipPitch = Math.asin(Math.max(-0.9, Math.min(0.9, dir.y)));
   warp = { t: 0, from: shipPos.clone(), to: P.group.position.clone().sub(dir.multiplyScalar(P.r * 3.2 + 60)) };
   enemies.forEach(e => scene.remove(e.mesh)); enemies.length = 0; enemyBolts.forEach(b => scene.remove(b.mesh)); enemyBolts.length = 0;
   announce('WARP — ' + P.name); if (window.WF_SOUND) WF_SOUND.warpRise();
+  document.body.classList.add('warping');
 }
 function updateWarp(dt) {
-  if (!warp) { warpLines.line.material.opacity = 0; return false; }
+  if (!warp) { warpLines.line.material.opacity = 0; if (document.body.classList.contains('warping')) document.body.classList.remove('warping'); return false; }
   warp.t += dt; const T = 3.2, k = Math.min(1, warp.t / T), e = k * k * (3 - 2 * k);
   shipPos.lerpVectors(warp.from, warp.to, e);
   const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(shipPitch, shipYaw, 0, 'YXZ')), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3().crossVectors(fwd, up).normalize(); up.crossVectors(side, fwd);
@@ -688,7 +720,7 @@ function updateWarp(dt) {
   const wf = document.getElementById('warp-flash');
   if (warp.depart) { wf.style.opacity = Math.min(1, warp.t / 1.1); if (warp.t > 1.25 && !warp.gone) { warp.gone = true; document.documentElement.style.background = document.body.style.background = '#dff0ff'; location.href = 'bridge.html?from=flight'; } return true; }
   wf.style.opacity = warp.arrive ? 0 : k > 0.88 ? (1 - k) * 8 : 0;
-  if (k >= 1) { if (!warp.arrive) navIndex = (navIndex + 1) % NAV.length; warp = null; }
+  if (k >= 1) { warp = null; document.body.classList.remove('warping'); }   // stay on the world you flew to (was: jumped the NAV chip to the next one)
   return true;
 }
 
@@ -1025,7 +1057,6 @@ if (navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: st
   fire.addEventListener('pointerdown', e => { fire.classList.add('on'); keys['Space'] = true; if (state === 'title') startGame(); else if (state === 'gameover') restartGame(); else tryShoot(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => fire.addEventListener(n, () => { fire.classList.remove('on'); keys['Space'] = false; }));
   document.getElementById('fm-mid').addEventListener('pointerup', () => { toBridge(); });
-  document.getElementById('fm-mode').addEventListener('pointerup', () => { if (state === 'playing') setMode(mode === 'explore' ? 'combat' : 'explore'); });
   // keep the ship and crosshair in the clear space above the bar: render the scene shifted up by the bar's height
   function frameAboveBar() {
     const land = innerWidth > innerHeight && innerHeight <= 520, r = bar.getBoundingClientRect(), d = TOUCH && r.height && !land ? Math.round(innerHeight - r.top) : 0, ch = document.getElementById('crosshair');
@@ -1099,7 +1130,7 @@ function setMode(m) {
   mode = m; try { localStorage.setItem('wf-mode2', m); } catch (e) {}
   if (window.WF_SOUND && state === 'playing') WF_SOUND.music(m);
   document.body.classList.toggle('explore', m === 'explore');
-  const mb = document.querySelector('#fm-mode span'); if (mb) mb.textContent = m === 'explore' ? 'Combat' : 'Explore';
+  const mb = document.querySelector('#fm-mode .st'); if (mb) mb.textContent = m === 'explore' ? 'Explore' : 'Combat';
   ['combat', 'explore'].forEach(k => { const b = document.getElementById('go-' + k); if (b) b.classList.toggle('sel', k === m); });
   if (state !== 'playing') return;
   if (m === 'explore') { enemies.forEach(e => scene.remove(e.mesh)); enemies.length = 0; enemyBolts.forEach(b => scene.remove(b.mesh)); enemyBolts.length = 0; waveLeft = 0; lockTarget = null; document.getElementById('boss').style.display = 'none'; announce('EXPLORE MODE'); }
@@ -1277,9 +1308,21 @@ function lerp(a, b, t) { return a + (b - a) * t; }
 
 if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge();
 // mute toggle: in the touch bar, or a small glass button bottom-right on desktop (key M everywhere)
-if (window.WF_SOUND) { const mc = document.getElementById('fm-midcol');
-  if (TOUCH && mc) { const b = WF_SOUND.button(mc); b.style.cssText = 'display:flex;align-items:center;justify-content:center;padding:8px'; }
-  else WF_SOUND.button(document.body, 'position:fixed;z-index:20;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(22,22,28,.45);border:1px solid rgba(255,255,255,.24);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)'); }
+(function () {   // top-right settings: sound / flight mode / ship view / glass effects
+  const set = document.getElementById('fm-set'), sheet = document.getElementById('fm-sheet'), snd = document.getElementById('fm-r-snd'), gl = document.getElementById('fm-r-glass');
+  const ON = '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>', OFF = '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/>';
+  function refresh() { const m = window.WF_SOUND && WF_SOUND.muted(); snd.querySelector('svg').innerHTML = m ? OFF : ON; snd.querySelector('.st').textContent = m ? 'Off' : 'On';
+    gl.querySelector('.st').textContent = window.WF_GLASS ? (WF_GLASS.mode() === 'lite' ? 'Lite' : 'Full') : ''; gl.style.display = window.WF_GLASS ? '' : 'none'; }
+  ['pointerdown', 'pointerup', 'click', 'touchstart'].forEach(n => { set.addEventListener(n, e => e.stopPropagation(), { passive: true }); sheet.addEventListener(n, e => e.stopPropagation(), { passive: true }); });
+  set.addEventListener('click', () => { refresh(); sheet.classList.toggle('open'); set.classList.toggle('sel', sheet.classList.contains('open')); });
+  snd.addEventListener('click', () => { if (window.WF_SOUND) WF_SOUND.setMute(!WF_SOUND.muted()); refresh(); });
+  document.getElementById('fm-mode').addEventListener('click', () => { if (state === 'playing') setMode(mode === 'explore' ? 'combat' : 'explore'); });
+  document.getElementById('fm-r-ship').addEventListener('click', () => { location.href = 'hangar.html'; });
+  gl.addEventListener('click', () => { if (window.WF_GLASS) WF_GLASS.setMode(WF_GLASS.mode() === 'lite' ? 'full' : 'lite'); refresh(); });
+  addEventListener('keydown', e => { if (e.code === 'KeyM') setTimeout(refresh, 50); });
+  addEventListener('pointerdown', e => { if (sheet.classList.contains('open') && !(e.target.closest && e.target.closest('#fm-sheet,#fm-set'))) { sheet.classList.remove('open'); set.classList.remove('sel'); } });
+  refresh();
+}());
 (function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 0.05);

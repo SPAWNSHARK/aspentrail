@@ -160,7 +160,7 @@ html #wf-joy i, html #wf-stick i {
 html #wf-joy.on i, html #wf-stick.on i { transform: scale(.92); }
 
 /* interaction prompts / chips in rooms and flight */
-html :is(#land, #dock, #board, .hg-btn, #wf-cabin-chip, #exit-x, #dock-skip, #pl-skip, #fm-fire, #fm-midcol, #fm-bar) {
+html :is(#land, #dock, #board, .hg-btn, #wf-cabin-chip, #exit-x, #dock-skip, #pl-skip, #fm-fire) {
   color: #fff !important;
   background: radial-gradient(ellipse at 14% 0%, rgba(var(--glass-a), .26), transparent 72%), rgba(var(--glass-fill), .55) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) !important;
@@ -187,7 +187,7 @@ html #wf-loadscreen .c > span {
 /* ── phase-2 reduced effects ── */
 html.wf-glass-lite :is(#wf-log:not(.bp), #wf-ai, #wf-manual, #wf-fix, #sj, #kr-panel, #wf-crew-talk, #wf-cat-menu, #wf-crew-toast, #wf-life-toast,
   #pl-panel, #wf-tv-v10-panel, #pl-chip, #cmd-hud, #hail, #objective, #toast, #hg-den, #hg-fight, #sim-menu, #talk, #shop, .panel, #wf-launch .g button, #wf-wp .bar,
-  #wf-joy, #wf-stick, #land, #dock, #board, .hg-btn, #wf-cabin-chip, #exit-x, #dock-skip, #pl-skip, #fm-fire, #fm-midcol, #fm-bar),
+  #wf-joy, #wf-stick, #land, #dock, #board, .hg-btn, #wf-cabin-chip, #exit-x, #dock-skip, #pl-skip, #fm-fire),
 html.wf-glass-lite #wf-log.bp :is(.mtop button, .mr button, .go button, .mapx, .mbar button, .mbar .x),
 html.wf-glass-lite #wf-loadscreen .c > span {
   -webkit-backdrop-filter: none !important;
