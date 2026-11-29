@@ -76,8 +76,8 @@
         var parts = {}; m.traverse(function (o) { var k = o.userData && o.userData.outfit; if (k) parts[k] = o; });
         self2.parts = parts; self2.hasOutfits = !!parts.uniform; self2.setOutfit(self2.outfit, { helmet: self2.helmet });
         var mx = new THREE.AnimationMixer(m), idle = self2.findClip(clips, 'Idle'), walk = self2.findClip(clips, 'Walk_InPlace');
-        var run = THREE.AnimationClip.findByName(clips, 'Run'); self2.kit = { mx: mx, idle: idle && mx.clipAction(idle), walk: walk && mx.clipAction(walk), run: run && mx.clipAction(run), clips: clips, acts: {} };
-        [self2.kit.idle, self2.kit.walk, self2.kit.run].forEach(function (a) { if (a) { a.play(); a.setEffectiveWeight(0); } });
+        var run = THREE.AnimationClip.findByName(clips, 'Run'); self2.kit = { mx: mx, idle: idle && mx.clipAction(idle), walk: walk && mx.clipAction(walk), run: run && mx.clipAction(run), sup: THREE.AnimationClip.findByName(clips, 'StairUp') && mx.clipAction(THREE.AnimationClip.findByName(clips, 'StairUp')), sdn: THREE.AnimationClip.findByName(clips, 'StairDown') && mx.clipAction(THREE.AnimationClip.findByName(clips, 'StairDown')), clips: clips, acts: {} };
+        [self2.kit.idle, self2.kit.walk, self2.kit.run, self2.kit.sup, self2.kit.sdn].forEach(function (a) { if (a) { a.play(); a.setEffectiveWeight(0); } });
         self2.bones = new Map(); m.traverse(function (o) { if (o.isBone) self2.bones.set(o.name, o); });   // ARMORY V1: sockets (hand_R, forearm_L …)
       });
       sc.appendChild(holder);
@@ -174,11 +174,11 @@
         }
         if (SC.cam === 'owned') { this.dist = 0; cam3.position.set(0, 0, 0); return; }
       } else if (this.kit && this.kit.cur) {               // script just ended: back to the idle/walk blend
-        this.kit.mx.stopAllAction(); this.kit.cur = null; [this.kit.idle, this.kit.walk, this.kit.run].forEach(function (a) { if (a) { a.reset(); a.play(); a.setEffectiveWeight(0); } });
+        this.kit.mx.stopAllAction(); this.kit.cur = null; [this.kit.idle, this.kit.walk, this.kit.run, this.kit.sup, this.kit.sdn].forEach(function (a) { if (a) { a.reset(); a.play(); a.setEffectiveWeight(0); } });
       }
       // speed from how far the player actually moved this frame
       if (!this.last) this.last = wp.clone();
-      var dx = wp.x - this.last.x, dz = wp.z - this.last.z, d = Math.hypot(dx, dz); this.last.copy(wp);
+      var dx = wp.x - this.last.x, dz = wp.z - this.last.z, d = Math.hypot(dx, dz), dyv = (wp.y - this.last.y) / Math.max(s, 1e-3); this.vy = (this.vy || 0) + ((Math.abs(dyv) > 3 ? 0 : dyv) - (this.vy || 0)) * (1 - Math.exp(-s * 8)); this.last.copy(wp);
       var sp = d > 1.2 ? 0 : d / Math.max(s, 1e-3); this.speed += (Math.min(sp, 4) - this.speed) * (1 - Math.exp(-s * (sp > this.speed ? 9 : 13)));
       if (sp === 0 && this.speed < .045) this.speed = 0;
       // facing: toward the walk direction when moving, else the way the camera looks
@@ -191,7 +191,11 @@
         var hw = 0; if (this.holdAct) { var ht = (this.holdLock || this.speed < .5) ? 1 : 0; this.hw = (this.hw || 0) + (ht - (this.hw || 0)) * Math.min(1, s * 10); hw = this.hw; this.holdAct.setEffectiveWeight(hw); if (hw < .02 && !ht && !this.holdLock) { /* walking armed: keep layer ticking at zero weight */ } } else this.hw = 0;
         var rw = this.kit.run ? Math.min(1, Math.max(0, (this.speed - 1.9) / 0.6)) : 0; rw = rw * rw * (3 - 2 * rw);
         if (this.kit.run) { this.kit.run.setEffectiveWeight(kw * rw * (1 - hw)); this.kit.run.setEffectiveTimeScale(Math.max(.6, Math.min(1.3, this.speed / 2.6))); }
-        if (this.kit.walk) { this.kit.walk.setEffectiveWeight(kw * (1 - rw) * (1 - hw)); this.kit.walk.setEffectiveTimeScale(rate); }
+        var sw = Math.min(1, Math.max(0, (Math.abs(this.vy || 0) - .3) / .3)) * (this.speed > .4 ? 1 : 0), up = (this.vy || 0) > 0; sw = sw * sw * (3 - 2 * sw); this.sw = (this.sw || 0) + (sw - (this.sw || 0)) * Math.min(1, s * 10);
+        var su = this.kit.sup, sd = this.kit.sdn; if (su) { su.setEffectiveWeight(kw * this.sw * (up ? 1 : 0) * (1 - hw)); su.setEffectiveTimeScale(rate); } if (sd) { sd.setEffectiveWeight(kw * this.sw * (up ? 0 : 1) * (1 - hw)); sd.setEffectiveTimeScale(rate); }
+        var ws = 1 - this.sw;
+        if (this.kit.run) this.kit.run.setEffectiveWeight(kw * rw * ws * (1 - hw));
+        if (this.kit.walk) { this.kit.walk.setEffectiveWeight(kw * (1 - rw) * ws * (1 - hw)); this.kit.walk.setEffectiveTimeScale(rate); }
         if (this.kit.idle) this.kit.idle.setEffectiveWeight((1 - kw) * (1 - hw)); this.kit.mx.update(s);
         // Two foot contacts per cycle, tied to clip cadence rather than an unrelated timer.
         if (this.speed > .25 && this.kit.walk) { var cycle = this.kit.walk.getClip().duration, prev = Math.floor(this.stepClock); this.stepClock += s * rate * 2 / Math.max(.1, cycle); if (Math.floor(this.stepClock) !== prev && this.speed > .55 && window.WF_SOUND && !this.el.is('vr-mode')) WF_SOUND.step(); } else this.stepClock = 0;
