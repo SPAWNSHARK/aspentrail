@@ -182,7 +182,7 @@
       function quad(b, x, y, z, s, w, h) { var v = b.p.length / 3, z0 = z - w / 2, z1 = z + w / 2; b.p.push(x, y - h / 2, z0, x, y - h / 2, z1, x, y + h / 2, z1, x, y + h / 2, z0); b.u.push(0, 0, 1, 0, 1, 1, 0, 1); b.ix.push(v, v + 1, v + 2, v, v + 2, v + 3); }
       [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { for (var z = -19; z <= 21; z += 3) { if (dr(z) || dr(z - 1.2) || dr(z + 1.2) || z > 17.5) continue; quad(buckets[(n++ * 3 + (s > 0 ? 1 : 0) + (y0 ? 2 : 0)) % kinds], s * 4.46, y0 + 1.95, z, s, 1.5, 0.84); quad(buckets[(n++ * 5 + 3) % kinds], s * 4.46, y0 + 2.78, z + 0.0, s, 1.2, 0.4); } }); });
       buckets.forEach(function (b, bi) { if (!b.p.length) return; var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setIndex(b.ix); var m = new THREE.Mesh(g, mats[bi]); m.name = 'HallPanels'; m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; root.add(m); });
-      setInterval(function () { if (document.hidden) return; var t = performance.now(); for (var q = 0; q < kinds; q++) draw(cvs[q], q, t); }, MOB ? 900 : 450);
+      setInterval(function () { if (document.hidden || window.WF_SAVER) return; var t = performance.now(); for (var q = 0; q < kinds; q++) draw(cvs[q], q, t); }, MOB ? 900 : 450);
     })();
     // lower deck hall floor = black too (kit floor meshes), re-applied while the kit streams in
     (function () { var fm = new THREE.MeshStandardMaterial({ color: 0x07090b, roughness: 0.35, metalness: 0.4, envMapIntensity: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), bb = new THREE.Box3(), n = 0;

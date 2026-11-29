@@ -39,6 +39,7 @@
     ['Settings: Performance & Cardboard VR', [
       'Settings (gear) > Performance: Saver drops render resolution to 1x and hides dirt decals and dust. It defaults on for phones; switch to Full for sharper pictures.',
       'Settings > Cardboard VR: enters VR split view where the browser supports it (Chrome on Android with a Cardboard viewer). iPhone Safari has no WebXR, so it may refuse.',
+      'Saver also turns off shadows and pauses the hall screen animation. In VR the thumbsticks hide and EXIT VR appears at the bottom.',
       'Settings > Glass effects: Full or Lite. Lite removes blur if the menu looks ghosted.'
     ]],
     ['Credits, rank & daily goals', [
