@@ -165,7 +165,8 @@
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
     eels(sc);
     // keep the player off the pit: inner rail r 5.8
-    AFRAME.registerComponent('wf-core-clamp', { tick: function () { var pl = document.getElementById('player'); if (!pl || window.WAYFARER.frozen) return; var cam = document.getElementById('cam'), wp = new THREE.Vector3(); cam.object3D.getWorldPosition(wp); var r = Math.hypot(wp.x, wp.z); var RDS = window.WAYFARER.roomDoors || {}, sg = wp.z >= 0 ? 1 : -1, RD = RDS[sg > 0 ? 'core' : 'corenorth']; if (RD && Math.abs(wp.z) > 7.8 && Math.abs(wp.x) < 1.7) RD.open();   /* walk up to an exit and it opens */
+    AFRAME.registerComponent('wf-core-clamp', { tick: function () { try { var cm0 = document.getElementById('cam'), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(); cm0.object3D.getWorldPosition(v0); (window.WAYFARER.signs || []).forEach(function (sg0) { sg0.getWorldPosition(v1); sg0.material.opacity = Math.max(0.06, Math.min(1, 1.3 - v0.distanceTo(v1) / 9)); }); } catch (e0) {}   /* Nov 29 (user: door sign too visible through the Core glass): signs fade with distance on this page */
+      var pl = document.getElementById('player'); if (!pl || window.WAYFARER.frozen) return; var cam = document.getElementById('cam'), wp = new THREE.Vector3(); cam.object3D.getWorldPosition(wp); var r = Math.hypot(wp.x, wp.z); var RDS = window.WAYFARER.roomDoors || {}, sg = wp.z >= 0 ? 1 : -1, RD = RDS[sg > 0 ? 'core' : 'corenorth']; if (RD && Math.abs(wp.z) > 7.8 && Math.abs(wp.x) < 1.7) RD.open();   /* walk up to an exit and it opens */
       if (r < 5.85 && r > 1e-3) { var k = 5.85 / r; pl.object3D.position.x += wp.x * (k - 1); pl.object3D.position.z += wp.z * (k - 1); }
       /* outer limit = the wall (r 10.0), except through the two doorways (|x| < 0.95) where you may walk on to the door's pass line (|z| 11.2) */
       else if (r > 10.0) { if (Math.abs(wp.z) > 9.5 && Math.abs(wp.x) < 0.95) { if (Math.abs(wp.z) > 11.2) pl.object3D.position.z -= sg * (Math.abs(wp.z) - 11.2); } else { var k2 = 10.0 / r; pl.object3D.position.x += wp.x * (k2 - 1); pl.object3D.position.z += wp.z * (k2 - 1); } } } });
@@ -181,9 +182,24 @@
     eel.frustumCulled = eyes.frustumCulled = false; g.add(eel); g.add(eyes);
     var E = []; for (var i = 0; i < NE; i++) E.push({ ph: i * 1.3, sp: 0.22 + (i % 3) * 0.07, dir: i % 2 ? -1 : 1, r: 4.05 + (i % 3) * 0.35, y: [-3.4, -1.2, 1.3, -2.2, 0.2][i], sz: 0.085 + (i % 2) * 0.02 });
     var M = new THREE.Matrix4(), Q = new THREE.Quaternion(), SC = new THREE.Vector3(), UP = new THREE.Vector3(0, 0, 1), P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), V = new THREE.Vector3(), tt = 0;
-    function at(e, T, k, out) { var a = e.ph + (T - k * 0.1) * e.sp * e.dir, w = Math.sin(T * 5 - k * 0.7) * 0.08 * (k / SEG); out.set(Math.cos(a) * (e.r + w), e.y + Math.sin((T - k * 0.1) * 0.5 + e.ph) * 0.9, Math.sin(a) * (e.r + w)); }
+    /* Nov 29 (user: eels should follow the player around somewhat): each eel keeps a head angle e.a that drifts along its own orbit but is pulled toward the player's bearing
+       (the first three strongly, the rest lightly, each with its own offset so they fan out); depth eases toward the player's eye height and the radius toward the glass.
+       The body trails behind the head along the direction it is actually swimming. */
+    E.forEach(function (e, n) { e.a = e.ph; e.v = e.sp * e.dir; e.yc = e.y; e.rc = e.r; e.fw = n < 3 ? 0.9 : 0.35; e.off = (n - 1) * 0.5; });
+    var CAMW = new THREE.Vector3(), lastT = 0;
+    function at(e, T, k, out) { var sg = e.v < 0 ? -1 : 1, a = e.a - sg * k * 0.1 * Math.max(Math.abs(e.v), 0.15), w = Math.sin(T * 5 - k * 0.7) * 0.08 * (k / SEG); out.set(Math.cos(a) * (e.rc + w), e.yc + Math.sin((T - k * 0.1) * 0.5 + e.ph) * 0.9 * (1 - e.fw * 0.6), Math.sin(a) * (e.rc + w)); }
+    function steer(T, dt) {
+      var cam = document.getElementById('cam'), near = false, ei; if (cam && cam.object3D) { cam.object3D.getWorldPosition(CAMW); near = Math.hypot(CAMW.x, CAMW.z) > 4.5 && Math.hypot(CAMW.x, CAMW.z) < 11.5; }
+      for (ei = 0; ei < NE; ei++) { var e = E[ei], base = e.sp * e.dir, vi = base;
+        if (near) { var tgt = Math.atan2(CAMW.z, CAMW.x) + e.off, err = Math.atan2(Math.sin(tgt - e.a), Math.cos(tgt - e.a)); vi = base * (1 - e.fw) + Math.max(-1.3, Math.min(1.3, err * 1.6)) * e.fw;
+          e.yc += ((Math.max(-3.6, Math.min(1.4, CAMW.y + 0.9 - g.position.y)) + (ei - 2) * 0.35) - e.yc) * Math.min(1, dt * 0.6 * e.fw);
+          e.rc += ((4.62 + (ei % 2) * 0.1) - e.rc) * Math.min(1, dt * 0.5 * e.fw); }
+        else { e.yc += (e.y - e.yc) * Math.min(1, dt * 0.3); e.rc += (e.r - e.rc) * Math.min(1, dt * 0.3); }
+        e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
+    }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
       var T = t / 1000, ei, k; if (plasma) plasma.uniforms.t.value = T; var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);
           if (k === 0) for (var s = 0; s < 2; s++) { M.makeTranslation(P0.x + V.z * (s ? 1 : -1) * tp * 0.6, P0.y + tp * 0.4, P0.z - V.x * (s ? 1 : -1) * tp * 0.6); eyes.setMatrixAt(ei * 2 + s, M); } } }

@@ -34,11 +34,11 @@
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
-  <script src="door.js?v=20261129fx5"></script>
-  <script src="hyperspace.js?v=20261127s"></script>
+  <script src="door.js?v=20261129n1"></script>
+  <script src="hyperspace.js?v=20261129n1"></script>
   <script src="shipskin.js?v=20261127s"></script>
   <script src="lcars.js?v=20261127s"></script>
-  <script src="crew.js?v=20261129c3"></script>
+  <script src="crew.js?v=20261129n1"></script>
   <script src="repairs.js?v=20261127s"></script>
   <script>if (/[?&]from=flight/.test(location.search)) document.documentElement.className += ' from-flight'; if (/[?&]from=fly/.test(location.search)) document.documentElement.className += ' from-fly';</script>
   <style>html.from-fly, html.from-fly body { background:#1a0e06; } #fly-fade { position:fixed; inset:0; z-index:59; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 50%, #ffb060 0%, #5a2a0c 45%, #120804 100%); } html.from-fly #fly-fade { opacity:1; }</style>
@@ -265,18 +265,23 @@
 
       // walls: ribs, sconces, plant shelves; nothing over the door (+Z, |x| < 1.7)
       var leg = soft(rrect(0.2, WALL_H - 0.4, 0.05), 0.1, 0.03), sc0 = soft(rrect(0.2, 0.3, 0.04), 0.02, 0.01), scL = soft(rrect(0.13, 0.2, 0.03), 0.035, 0.01), lastRib = -9;
-      var shelfAt = [];
+      var shelfAt = [], ribList = [], ribArcs = [];
       wallRuns.forEach(function (r2) { r2.forEach(function (i2, k2) {
         if (P[i2].z > 6.9 && Math.abs(P[i2].x) < 1.9) return;
         if (Math.abs(arc[i2] - lastRib) < 2.3) return; lastRib = arc[i2];
         var q = P[i2].clone().addScaledVector(Nrm[i2], 0.06), ry = Math.atan2(Nrm[i2].x, Nrm[i2].z), lg = mesh(leg, M.bronze, root, q.x, (WALL_H - 0.4) / 2, q.z); lg.rotation.y = ry;
-        var j2 = r2[Math.min(r2.length - 1, k2 + Math.round(r2.length > 12 ? 9 : 4))]; if (P[j2].z > 6.9 && Math.abs(P[j2].x) < 2.2) return;
+        ribList.push([r2, k2]); ribArcs.push(arc[i2]);
+      }); });
+      ribList.forEach(function (rk) { var r2 = rk[0], k2 = rk[1];
+        var j2 = -1, want = Math.min(r2.length - 1, k2 + Math.round(r2.length > 12 ? 9 : 4)), dd, sg;   /* Nov 29 (user: copper bars sat on top of the display panels): slide the display clear of every rib (>= 1.0 m of arc each side) */
+        for (dd = 0; dd < 8 && j2 < 0; dd++) for (sg = -1; sg <= 1; sg += 2) { var ix = want + dd * sg; if (ix < 0 || ix >= r2.length) continue; var cand = r2[ix], ok = !(P[cand].z > 6.9 && Math.abs(P[cand].x) < 2.2); ribArcs.forEach(function (ra) { if (Math.abs(arc[cand] - ra) < 1.0) ok = false; }); if (ok) { j2 = cand; break; } }
+        if (j2 < 0) return;
         var qs = P[j2].clone().addScaledVector(Nrm[j2], 0.03), ry2 = Math.atan2(Nrm[j2].x, Nrm[j2].z);
         wallDisplays(P[j2], Nrm[j2]);   /* user, Nov 26: no bookshelves on the Bridge — every wall crowded with displays */
         var b1 = mesh(sc0, M.bronze, root, qs.x, 2.55, qs.z); b1.rotation.y = ry2;
         var q2 = P[j2].clone().addScaledVector(Nrm[j2], 0.05), b2 = mesh(scL, M.lamp, root, q2.x, 2.54, q2.z); b2.rotation.y = ry2;
         var gq = P[j2].clone().addScaledVector(Nrm[j2], 0.01), gl = mesh(new THREE.PlaneGeometry(1.2, 1.2), add(dot, 0xff9a3c, 0.4), root, gq.x, 2.55, gq.z); gl.rotation.y = ry2;
-      }); });
+      });
 
       // ── ceiling: dark coffers, the big amber ring, a cove that follows the pick outline ──
       fan(WALL_H, M.ceil, true);

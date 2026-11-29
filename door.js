@@ -240,7 +240,7 @@
     if (o.shallow) { [[0, 1.4, -0.34, 2.0, 2.8, 0.03], [-0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0, 2.78, -0.17, 1.9, 0.03, 0.36]]   /* Nov 28: sized INSIDE the frame (opening ±0.86 x 2.55, frame top 2.9) - the old 2.4 x 3.3 slabs stuck out round it as black rails/posts */.forEach(function (q) {
       var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); b.userData.v8Skip = true; g.add(b); }); }
     var nm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: plate(o.name, 1024, 256), transparent: true, alphaTest: 0.02, fog: false, toneMapped: false }));
-    nm.position.set(0, (DOOR_H + FR_TOP) / 2, 0.16); g.add(nm);
+    nm.position.set(0, (DOOR_H + FR_TOP) / 2, 0.16); g.add(nm); (window.WAYFARER.signs = window.WAYFARER.signs || []).push(nm);
     if (depth > 0.2 && !o.noPockets) {  // free-standing (room) door: threshold, plus pocket housings the leaves slide into
       var th = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, 0.02, depth), R.side); th.position.set(0, 0.01, 0.12 - depth / 2); g.add(th);
       [[-1.1, -1.9], [1.1, 2.2]].forEach(function (q) {
@@ -282,7 +282,7 @@
     tap.addEventListener('loaded', function () { g.add(tap.object3D); });
 
     var D = { g: g, lL: lL, lR: lR, p: 0, target: 0, openAt: 0, flash: 0, face: face, glow: glow, holder: holder, portal: portal, mats: [leafM].concat(R.mats), passed: false, opts: o };
-    D.open = function (silent) { if (D.target === 1) return; D.target = 1; D.openAt = performance.now(); loadImg(); /* WF_INTERACTION_V11 */ if (!silent && o.page && window.WAYFARER.interaction) window.WAYFARER.interaction.prefetch(o.page); if (!silent) { if (window.WF_SOUND) WF_SOUND.door(); else { beep(880, 0.12, 'triangle'); setTimeout(function () { beep(520, 0.2, 'sine'); }, 90); } o.say && o.say('OPENING — ' + o.name); } };
+    D.open = function (silent) { if (D.target === 1) return; D.target = 1; D.openAt = performance.now(); loadImg(); /* WF_INTERACTION_V11 */ if (!silent && o.page && window.WAYFARER.interaction) window.WAYFARER.interaction.prefetch(o.page); if (!silent) { if (window.WF_SOUND) WF_SOUND.door(); else { beep(880, 0.12, 'triangle'); setTimeout(function () { beep(520, 0.2, 'sine'); }, 90); } } };
     D.close = function () { if (D.target === 0) return; D.target = 0; if (window.WF_SOUND) WF_SOUND.door(); else beep(520, 0.12, 'triangle'); };
     D.pass = function () { if (D.passed || !o.onPass) return; D.passed = true; o.onPass(); };
     ent.addEventListener('click', function () {

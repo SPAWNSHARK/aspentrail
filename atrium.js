@@ -67,7 +67,8 @@
     root.updateMatrixWorld(true);
     var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), buckets = {};
     root.traverse(function (o) {
-      if (!o.isMesh) return; var name = (o.material && o.material.name) || 'steel', walk = WALK.test(o.name) || WALK.test(o.parent && o.parent.name || '');
+      if (!o.isMesh) return; if (/Skylight_cross_rib/.test(o.name)) return;   /* Nov 29 (user: remove the horizontal ceiling bars again) */
+      var name = (o.material && o.material.name) || 'steel', walk = WALK.test(o.name) || WALK.test(o.parent && o.parent.name || '');
       if (keep && keep(o)) { (buckets.__keep = buckets.__keep || []).push(o); return; }
       if (/^Ceiling_/.test(o.name)) name = 'steel';
       var key = (walk ? 'walk:' : '') + name, g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
@@ -311,22 +312,19 @@
     var lp = new THREE.PointLight(0x9fe6b8, 0.5, 7, 1.5); lp.position.set((r - 2.2) * Math.cos((a1 + a2) / 360 * Math.PI), (y0 + y1) / 2, 36 + (r - 2.2) * Math.sin((a1 + a2) / 360 * Math.PI)); root.add(lp);   // coloured spill into the foyer
   }
   function buildShaftWindows(root, mat, a0) {
-    var WA = [64, 77, 90, 103, 116], HW = 5.2, WY0 = LOW + 1.0, WY1 = 2.7, k;                        // window centres (deg, arcPts system: 90 = straight behind the foyer), half-width deg, glass y range
-    var cur = a0, end = 180 - a0, tex = gothicGlassTex();
-    var fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 });
-    var lm = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, fog: false });
-    WA.forEach(function (c) {
-      var a1 = c - HW, a2 = c + HW;
-      polyWall(root, mat, arcPts(SH_R, cur, a1, 2, 0, 36), LOW, SH_TOP, 9, 'ShaftArc');              // solid wall up to the window
-      polyWall(root, mat, arcPts(SH_R, a1, a2, 2, 0, 36), LOW, WY0, 2, 'ShaftArc');                   // sill wall
-      polyWall(root, mat, arcPts(SH_R, a1, a2, 2, 0, 36), WY1, SH_TOP, 3, 'ShaftArc');                // wall over the window
-      stainedPane(root, a1, a2, WY0, WY1, tex);
-      [a1, a2].forEach(function (a) { var r = a * Math.PI / 180, p = new THREE.Mesh(new THREE.BoxGeometry(0.16, WY1 - WY0 + 0.3, 0.22), fm); p.position.set((SH_R - 0.08) * Math.cos(r), (WY0 + WY1) / 2, 36 + (SH_R - 0.08) * Math.sin(r)); p.rotation.y = -(r - Math.PI / 2) * -1 + Math.PI; p.rotation.y = Math.PI / 2 - r; p.userData.v8Skip = true; root.add(p); });
-      var chord = 2 * SH_R * Math.sin(HW * Math.PI / 180), mid = c * Math.PI / 180;
-      [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.05, a1, a2, 2, 0, 36), y - 0.06, y + 0.06, 1, 'ShaftWinRail').userData.v8Skip = true; });
-      polyWall(root, lm, arcPts(SH_R - 0.07, a1, a2, 2, 0, 36), WY1 - 0.2, WY1 - 0.14, 1, 'ShaftWinLight').userData.v8Skip = true;   // pale light line under the head
-    });
-    polyWall(root, mat, arcPts(SH_R, cur = WA[WA.length - 1] + HW, end, 2, 0, 36), LOW, SH_TOP, 9, 'ShaftArc');
+    /* Nov 29 (user: windows should cover the ENTIRE shaft wall, even beside the stairs): ONE continuous glass band from the mouth round to the other mouth;
+       the gothic tracery texture repeats once per window and carries its own stone piers, so it is a single mesh (was 5 windows x 8 meshes). */
+    var end = 180 - a0, span = end - a0, nW = Math.round(span / 15.5), WY0 = LOW + 1.0, WY1 = 2.7, tex = gothicGlassTex(), k;
+    tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(nW, 1);
+    var lm = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, fog: false }), fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 });
+    var seg = Math.ceil(span / 2), pos = [], uv = [], idx = [], r = SH_R - 0.03;
+    for (k = 0; k <= seg; k++) { var a = (a0 + span * k / seg) * Math.PI / 180, u = k / seg; pos.push(r * Math.cos(a), WY0, 36 + r * Math.sin(a), r * Math.cos(a), WY1, 36 + r * Math.sin(a)); uv.push(u, 0, u, 1); if (k) { var v = (k - 1) * 2; idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); } }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, color: 0x8c8c8c, side: THREE.DoubleSide, fog: false })); m.name = 'ShaftArcGlass'; m.userData.v8Skip = true; root.add(m);
+    polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, 36), LOW, WY0, 4, 'ShaftArc');
+    polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, 36), WY1, SH_TOP, 3, 'ShaftArc');
+    [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.05, a0, end, 2, 0, 36), y - 0.06, y + 0.06, 1, 'ShaftWinRail').userData.v8Skip = true; });
+    polyWall(root, lm, arcPts(SH_R - 0.07, a0, end, 2, 0, 36), WY1 - 0.2, WY1 - 0.14, 1, 'ShaftWinLight').userData.v8Skip = true;
   }
   function buildCoreFacade(root) {
     var CZ = 36, R0 = 9.4, R1 = 9.74, TH0 = 0.135, TH1 = 0.40, H = SH_TOP - LOW, k, side;
@@ -543,7 +541,7 @@
       var now=Date.now(),w=null;
       try{w=JSON.parse(localStorage.getItem('wf-warp')||'null');}catch(e){}
       if(!w){w={until:0,next:now+(4+Math.random()*8)*60000};try{localStorage.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
-      if(now>w.next){w={until:now+75000,next:now+(7+Math.random()*6)*60000,at:now};try{localStorage.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
+      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if(now>w.next&&now>gr){w={until:now+75000,next:now+(7+Math.random()*6)*60000,at:now};try{localStorage.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
       return now<w.until?1:0;
     }
     current=target=scheduled(); uniforms.warp.value=current;
