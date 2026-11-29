@@ -793,3 +793,5 @@ AI/STORY: smart Halcyon (parked); story missions; more consoles.
 CONTENT: YouTube Media Nexus + Lounge (needs user's API key); real Obsidian notes in Library scrolls; Obsidian vault as walkable space.
 UI: real performance pass; Cardboard-specific work; keep Captain's Manual current.
 USER RULES: no iPhone/headless caveats in reports; push only when told "push"; reply format 🟠 / ✴ **CLAUDE:** / --- bullets ---.
+
+- [x] MAP CLOSE RESTORES MENU BAR (Nov 29, user: menu disappeared after exiting the map; life.js ?v=20261129l11): close() calls restoreBar() (scroll to 0, re-assert #wf-btns display/opacity/top, resize at 0/120/500 ms); open() scrolls to 0. Headless lounge open/close kept the bar, so suspected iOS viewport shift; unverified on device.

@@ -135,10 +135,11 @@
 
     if (!box) { box = el('div'); box.id = 'wf-log'; document.body.appendChild(box);
       ['pointerdown', 'touchstart', 'mousedown', 'click', 'wheel'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); }); }
-    box.style.display = tab === 'map' ? 'flex' : 'block'; document.body.classList.add('reading'); render();
+    box.style.display = tab === 'map' ? 'flex' : 'block'; document.body.classList.add('reading'); try { window.scrollTo(0, 0); } catch (e) {} render();
     var b = document.querySelector('#wf-btns .wf-logbtn'); if (b) b.classList.remove('new');
   }
-  function close() { if (box) box.style.display = 'none'; if (!document.querySelector('.panel[style*="block"]')) document.body.classList.remove('reading'); }
+  function close() { if (box) box.style.display = 'none'; if (!document.querySelector('.panel[style*="block"]')) document.body.classList.remove('reading'); restoreBar(); }
+  function restoreBar() { var fix = function () { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; var b = document.getElementById('wf-btns'); if (b) { b.style.display = 'flex'; b.style.opacity = '1'; b.style.visibility = 'visible'; b.style.transform = 'none'; b.style.top = '0px'; } window.dispatchEvent(new Event('resize')); } catch (e) {} }; fix(); setTimeout(fix, 120); setTimeout(fix, 500); }
   function isOpen() { return box && box.style.display !== 'none' && box.style.display !== ''; }
   function refresh() { if (isOpen()) render(); }
   function render() {
