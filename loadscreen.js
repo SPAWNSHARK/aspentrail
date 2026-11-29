@@ -106,8 +106,13 @@
   if (typeof rec === 'number') rec = { t: rec };
   var opened = false; try { opened = !!sessionStorage.getItem('wf-opened'); sessionStorage.setItem('wf-opened', '1'); } catch (e) { opened = true; }
   var sameRef = false; try { sameRef = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-  var fresh = !opened || !sameRef;                 // every app launch: new session, or no in-app referrer (Home Screen launch / typed URL); in-app navigation keeps a same-origin referrer
+  var forced = false; try { forced = sessionStorage.getItem('wf-force-fresh') === '1'; sessionStorage.removeItem('wf-force-fresh'); } catch (e) {}
+  var fresh = !opened || !sameRef || forced;                 // every app launch: new session, or no in-app referrer (Home Screen launch / typed URL); in-app navigation keeps a same-origin referrer
   window.WF_FIRSTOPEN = fresh;
+  /* Nov 29 (user: the game should start in the Captain's Quarters): a fresh launch of the bare atrium page goes to quarters.html instead; the intro + loading screen play there */
+  if (fresh && !forced && !location.search && !location.hash && /(^|\/)(index\.html)?$/.test(location.pathname) && !(function () { try { return sessionStorage.getItem('wf-goto'); } catch (e) { return null; } })()) {
+    try { sessionStorage.setItem('wf-force-fresh', '1'); } catch (e) {} location.replace('quarters.html'); return;
+  }
   var viaTravel = !!(rec && rec.t && Date.now() - rec.t < 60000);
   if (viaTravel || fresh) {                      // travel arrival, or the app/tab was just opened (first page of the session)
     var hadGoto = false; try { hadGoto = !!sessionStorage.getItem('wf-goto'); } catch (e) {}

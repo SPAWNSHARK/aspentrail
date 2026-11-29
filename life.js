@@ -522,10 +522,11 @@
   function mapTravel(d) {
     var gs = d.gs, R = d.room; close();
     var LS = window.WF_LOADSCREEN;   // loadscreen.js: SS Wayfarer GIF covers every map teleport
+    var inStairs = d.id === 'corridor' && gs && Math.hypot(gs.x, gs.z - WF_SPEC.shaft.cz) > WF_SPEC.stairs.ri - 0.1 && Math.hypot(gs.x, gs.z - WF_SPEC.shaft.cz) < WF_SPEC.stairs.ro + 0.1 && Math.atan2(Math.abs(gs.x), gs.z - WF_SPEC.shaft.cz) > WF_SPEC.stairs.t0 - 0.05 && Math.atan2(Math.abs(gs.x), gs.z - WF_SPEC.shaft.cz) < WF_SPEC.stairs.t1 + 0.3, CAP = inStairs ? 'LOADING THE STAIRWELL...' : null;   // Nov 29: stair taps get their own caption
     if (!d.lp) { if (LS) LS.leave(R.page); else toast('Heading to the ' + d.name + '…'); setTimeout(function () { location.href = R.page; }, LS ? 400 : 250); return; }
     if (PAGE === gs.page) { gs.t = Date.now(); if (!LS) { if (!gotoNow(gs)) toast('Nothing to stand on there'); return; }
-      LS.show(2500, false, PAGE === 'corridor' ? 'index.html' : R.page); setTimeout(function () { if (!gotoNow(gs)) { toast('Nothing to stand on there'); LS.hide(); return; } LS.ready(); }, 450); return; }
-    gs.t = Date.now(); if (LS) LS.leave(d.id === 'corridor' ? 'index.html' : R.page); else toast('Heading to that spot in the ' + d.name + '…'); try { sessionStorage.setItem('wf-goto', JSON.stringify(gs)); } catch (e) {} setTimeout(function () { location.href = d.id === 'corridor' ? 'index.html' : R.page; }, LS ? 400 : 250);
+      LS.show(2500, false, CAP || (PAGE === 'corridor' ? 'index.html' : R.page)); setTimeout(function () { if (!gotoNow(gs)) { toast('Nothing to stand on there'); LS.hide(); return; } LS.ready(); }, 450); return; }
+    gs.t = Date.now(); if (LS) LS.leave(CAP || (d.id === 'corridor' ? 'index.html' : R.page)); else toast('Heading to that spot in the ' + d.name + '…'); try { sessionStorage.setItem('wf-goto', JSON.stringify(gs)); } catch (e) {} setTimeout(function () { location.href = d.id === 'corridor' ? 'index.html' : R.page; }, LS ? 400 : 250);
   }
   // tap = pick a destination (pin + route + GO); GO (or tapping the pin again) travels
   function mapClick(svg, ev, id, lowerDeck) {
