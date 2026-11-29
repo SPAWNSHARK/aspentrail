@@ -63,8 +63,8 @@
       sc.object3D.add(this.J.root);
       // the user's EXPLORER suit (models/player/explorer.glb, skinned, Idle + Walk_InPlace) replaces the procedural figure once
       // it loads; walk/idle blend by real speed. Model forward = +Z, ours = −Z → turned 180°. Falls back to the procedural body.
-      var self2 = this, holder = document.createElement('a-entity'); holder.setAttribute('gltf-model', 'models/player/explorer_mk2.glb?v=2');
-      holder.addEventListener('model-error', function () { if (!holder._wfFallback) { holder._wfFallback = true; holder.setAttribute('gltf-model', 'models/player/explorer_command.glb?v=1'); } });   // + Sit_Down, Stand_Up, Seated_Idle (navigation kit)
+      var self2 = this, holder = document.createElement('a-entity'); holder.setAttribute('gltf-model', 'models/player/wayfarer-player.glb?v=1');   // PLAYER UPGRADE V1 (3 outfits); falls back to Mk II, then the command explorer
+      holder.addEventListener('model-error', function () { holder._wfFb = (holder._wfFb || 0) + 1; if (holder._wfFb === 1) holder.setAttribute('gltf-model', 'models/player/explorer_mk2.glb?v=2'); else if (holder._wfFb === 2) holder.setAttribute('gltf-model', 'models/player/explorer_command.glb?v=1'); });   // + Sit_Down, Stand_Up, Seated_Idle (navigation kit)
       holder.addEventListener('model-loaded', function () {
         var m = holder.getObject3D('mesh'); if (!m) return; var clips = m.animations || [];
         // Warm ship lighting can leave metallic armor black: reuse the room reflection map if available.
@@ -72,11 +72,16 @@
         if (env) m.traverse(function (o) { if (!o.isMesh) return; [].concat(o.material || []).forEach(function (mat) { if (mat.isMeshStandardMaterial && mat.metalness > .35 && !mat.envMap) { mat.envMap = env; mat.envMapIntensity = .85; mat.needsUpdate = true; } }); });
         var box = new THREE.Group(); box.rotation.y = Math.PI; box.add(m); m.traverse(function (o) { if (o.isMesh) o.frustumCulled = false; });
         self2.J.hips.visible = false; self2.J.root.add(box);
-        var mx = new THREE.AnimationMixer(m), idle = THREE.AnimationClip.findByName(clips, 'Idle'), walk = THREE.AnimationClip.findByName(clips, 'Walk_InPlace');
+        // outfit parts (Player Upgrade V1): one shared skin, alternative skins toggled by userData.outfit
+        var parts = {}; m.traverse(function (o) { var k = o.userData && o.userData.outfit; if (k) parts[k] = o; });
+        self2.parts = parts; self2.hasOutfits = !!parts.uniform; self2.setOutfit(self2.outfit, { helmet: self2.helmet });
+        var mx = new THREE.AnimationMixer(m), idle = self2.findClip(clips, 'Idle'), walk = self2.findClip(clips, 'Walk_InPlace');
         self2.kit = { mx: mx, idle: idle && mx.clipAction(idle), walk: walk && mx.clipAction(walk), clips: clips, acts: {} };
         [self2.kit.idle, self2.kit.walk].forEach(function (a) { if (a) { a.play(); a.setEffectiveWeight(0); } });
       });
       sc.appendChild(holder);
+      try { this.outfit = localStorage.getItem('wayfarer.player.outfit') || 'uniform'; this.helmet = localStorage.getItem('wayfarer.player.helmet') === '1'; } catch (e) { this.outfit = 'uniform'; }
+      if (['uniform', 'explorer', 'eva'].indexOf(this.outfit) < 0) this.outfit = 'uniform';
       this.phase = 0; this.speed = 0; this.yaw = 0; this.stepClock = 0; this._camProbeAt = -1; this._camScanAt = -1; this.last = null; this.hidden = false; this.dist = 0;
       var v = 'first'; try { v = localStorage.getItem('wf-view') || 'first'; } catch (e) {} this.view = v;
       // the toggle: in the touch button row if there is one, else its own small glass button
@@ -100,7 +105,21 @@
         // 'owned' = the caller writes the camera entity's world pose itself (cinematics): no 3rd-person lens offset.
         // 'free' = the caller places the camera entity (e.g. at the eye anchor) and the normal 1st/3rd view rules apply.
         script: function (st) { self.scripted = st || null; },
-        ready: function () { return !!self.kit; } };
+        ready: function () { return !!self.kit; }, setOutfit: function (o, opt) { self.setOutfit(o, opt); }, outfit: function () { return { outfit: self.outfit, helmet: self.helmet }; } };
+    },
+    // clip names differ between the old kit (Walk_InPlace, Sit_Down, Stand_Up, Seated_Idle) and the Player Upgrade (Walk, Sit, StandUp, Seated)
+    findClip: function (clips, nm) {
+      var ALT = { Walk_InPlace: ['Walk'], Sit_Down: ['Sit'], Stand_Up: ['StandUp'], Seated_Idle: ['Seated'] }, c = THREE.AnimationClip.findByName(clips, nm);
+      if (!c && ALT[nm]) for (var i = 0; i < ALT[nm].length && !c; i++) c = THREE.AnimationClip.findByName(clips, ALT[nm][i]);
+      return c;
+    },
+    // outfit: 'uniform' | 'explorer' (optional helmet) | 'eva' (helmet always). Stored in 'wayfarer.player.outfit'.
+    setOutfit: function (o, opt) {
+      if (['uniform', 'explorer', 'eva'].indexOf(o) < 0) o = 'uniform';
+      this.outfit = o; this.helmet = o === 'eva' || (o === 'explorer' && !!(opt && opt.helmet));
+      try { localStorage.setItem('wayfarer.player.outfit', o); localStorage.setItem('wayfarer.player.helmet', this.helmet ? '1' : '0'); } catch (e) {}
+      var P = this.parts; if (!P) return;
+      for (var k in P) P[k].visible = k === o || (k === 'face' && !this.helmet) || (k === o + '_helmet' && this.helmet);
     },
     toggle: function () { this.view = this.view === 'third' ? 'first' : 'third'; try { localStorage.setItem('wf-view', this.view); } catch (e) {} this.apply(); },
     apply: function () { if (this.btn) this.btn.classList.toggle('sel', this.view === 'third'); },
@@ -142,7 +161,7 @@
         J.root.visible = !!SC.show || (third && SC.cam !== 'owned');
         if (this.kit) {
           var K = this.kit, nm = SC.clip || 'Idle';
-          if (K.cur !== nm) { K.mx.stopAllAction(); var c = THREE.AnimationClip.findByName(K.clips, nm); K.act = c ? K.mx.clipAction(c) : null; if (K.act) { K.act.reset(); K.act.setLoop(THREE.LoopRepeat); K.act.setEffectiveWeight(1); K.act.play(); } K.cur = nm; }
+          if (K.cur !== nm) { K.mx.stopAllAction(); var c = this.findClip(K.clips, nm); K.act = c ? K.mx.clipAction(c) : null; if (K.act) { K.act.reset(); K.act.setLoop(THREE.LoopRepeat); K.act.setEffectiveWeight(1); K.act.play(); } K.cur = nm; }
           if (K.act) { var D = K.act.getClip().duration; K.act.time = nm === 'Walk_InPlace' || nm === 'Seated_Idle' || nm === 'Idle' ? (SC.time || 0) % D : Math.min(SC.time || 0, D - 0.0001); K.mx.update(0); }
         }
         if (SC.cam === 'owned') { this.dist = 0; cam3.position.set(0, 0, 0); return; }
