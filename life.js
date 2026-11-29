@@ -343,7 +343,7 @@
     mapCtl = wrap;
     var top = el('div', 'mc mtop', ''), r2 = el('div', 'mr', '');   // NAVIGATION / ENGINEERING live at the TOP (user, Nov 28: rarely used)
     [['nav', 'NAVIGATION'], ['eng', 'ENGINEERING']].forEach(function (q) { var b = el('button', mapMode === q[0] ? 'on' : '', q[1]); b.onclick = function () { mapMode = q[0]; render(); }; r2.appendChild(b); });
-    top.appendChild(r2); mapTop = top;
+    top.appendChild(r2); if (window.WF_UX) top.appendChild(WF_UX.filterBar(render)); mapTop = top;
   }
   function hullHW(prof, z) { if (!prof || z < prof[0][0] || z > prof[prof.length - 1][0]) return 0; for (var i = 1; i < prof.length; i++) if (z <= prof[i][0]) { var a = prof[i - 1], b = prof[i], t = (z - a[0]) / (b[0] - a[0] || 1); return a[1] + (b[1] - a[1]) * t; } return 0; }
   function profPoly(prof, pad) { var R = [], L = []; prof.forEach(function (q) { R.push([q[1] + pad, q[0]]); L.unshift([-q[1] - pad, q[0]]); }); return R.concat(L); }
@@ -437,7 +437,7 @@
         if (lg.stair) { var sp = P(lg.stair[0], lg.stair[1]); add('circle', { cx: sp[0], cy: sp[1], r: 5, fill: 'none', stroke: '#ffd27a', 'stroke-width': 1.6 }, rt); var tt = add('text', { x: sp[0] + 8, y: sp[1] + 3, fill: '#ffd27a', 'font-size': 7, 'font-weight': 700, 'font-family': FONT, stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke' }, rt); tt.textContent = lg.up ? 'STAIRS UP' : 'STAIRS DOWN'; } });
       if (dest.deck === which) { var dp = P(dest.s[0], dest.s[1]); add('circle', { cx: dp[0], cy: dp[1], r: 11, fill: 'rgba(255,210,122,.12)', stroke: '#ffd27a', 'stroke-width': 1 }, rt); add('circle', { cx: dp[0], cy: dp[1], r: 3.2, fill: '#ffd27a', stroke: '#0a1424', 'stroke-width': 1 }, rt); add('path', { d: 'M' + (dp[0] - 15) + ' ' + dp[1] + 'H' + (dp[0] - 7) + 'M' + (dp[0] + 7) + ' ' + dp[1] + 'H' + (dp[0] + 15) + 'M' + dp[0] + ' ' + (dp[1] - 15) + 'V' + (dp[1] - 7) + 'M' + dp[0] + ' ' + (dp[1] + 7) + 'V' + (dp[1] + 15), stroke: '#ffd27a', 'stroke-width': 1.2 }, rt); }
       info.textContent = dest.name.toUpperCase() + ' · ' + (rp ? Math.round(rp.len) + ' m' + (rp.legs.length > 1 ? ' · via stairs' : '') + ' · ~' + Math.max(1, Math.round(rp.len / 1.4)) + ' s' : (youShip() ? 'NO ROUTE' : 'ROUTE UNAVAILABLE HERE'));
-      go.onclick = function () { mapTravel(dest); }; clr.onclick = function () { dest = mapDest = null; drawRoute(); }; goBar.appendChild(info); goBar.appendChild(go); goBar.appendChild(clr);
+      go.onclick = function () { mapTravel(dest); }; clr.onclick = function () { dest = mapDest = null; drawRoute(); }; if (window.WF_UX) { var card = WF_UX.mapCard(dest); if (card) goBar.appendChild(card); } goBar.appendChild(info); goBar.appendChild(go); goBar.appendChild(clr);
     }
     svg._setDest = function (d) { if (dest && Math.hypot(dest.s[0] - d.s[0], dest.s[1] - d.s[1]) < 1.6) return mapTravel(d); dest = mapDest = d; drawRoute(); };
     drawRoute(); var routeT = setInterval(function () { if (!svg.isConnected) clearInterval(routeT); else if (dest && you2key() !== lastKey) { lastKey = you2key(); drawRoute(); } }, 1500), lastKey = you2key();
@@ -449,11 +449,11 @@
         var NAMES = { nav: 'Aster', eng: 'Forge', sci: 'Vesper', com: 'Echo', tac: 'Sentinel', sen: 'Prism', ember: 'Ember', nimbus: 'Nimbus', orbit: 'Orbit', pixel: 'Pixel' };
         var list = eng2 ? Array.from(eng2.npcs.values()).map(function (n) { return { id: n.id, node: n.node, x: n.pos.x, y: n.pos.y, z: n.pos.z, cat: n.kind === 'cat' }; })
                         : ((snap && snap.npcs) || []).map(function (n) { return { id: n.id, node: n.node, x: n.pos && n.pos.x, z: n.pos && n.pos.z, cat: /ember|nimbus|orbit|pixel/.test(n.id) }; });
-        list.forEach(function (n) { var nd = L && L.nodes[n.node], room = nd ? nd.room : null, xf = room && XF[room]; if (!xf) return; var ny = n.y != null ? n.y : (nd && nd.y != null ? nd.y : (n.pos && n.pos.y != null ? n.pos.y : 0)); if ((LOWER.indexOf(room) >= 0 || room === 'core' || ny < -3) !== lower) return; var off = OFFR[room] || 0, lx = n.x != null ? n.x - off * 100 : nd.lx, lz = n.z != null ? n.z : nd.lz, s = xf.to(lx, lz), p = P(s[0], s[1]), col = n.cat ? '#ffb0e0' : '#7fd8ff';
+        if (!window.WF_UX || WF_UX.visible('crew')) list.forEach(function (n) { var nd = L && L.nodes[n.node], room = nd ? nd.room : null, xf = room && XF[room]; if (!xf) return; var ny = n.y != null ? n.y : (nd && nd.y != null ? nd.y : (n.pos && n.pos.y != null ? n.pos.y : 0)); if ((LOWER.indexOf(room) >= 0 || room === 'core' || ny < -3) !== lower) return; var off = OFFR[room] || 0, lx = n.x != null ? n.x - off * 100 : nd.lx, lz = n.z != null ? n.z : nd.lz, s = xf.to(lx, lz), p = P(s[0], s[1]), col = n.cat ? '#ffb0e0' : '#7fd8ff';
           add('circle', { cx: p[0], cy: p[1], r: n.cat ? 3.4 : 4.4, fill: col, stroke: '#0a1424', 'stroke-width': 1 }, live);
           var t = add('text', { x: p[0] + 6, y: p[1] + 3, fill: col, 'font-size': 6.8, 'font-weight': 700, 'font-family': FONT, stroke: '#0a1424', 'stroke-width': 2, 'paint-order': 'stroke' }, live); t.textContent = NAMES[n.id]; (where[room] = where[room] || []).push(NAMES[n.id]); });
       }
-      load('wf-faults', []).forEach(function (f) { var xf = XF[f.room]; if (!xf || lower !== (LOWER.indexOf(f.room) >= 0)) return; var s = xf.to(f.x, f.z), p = P(s[0], s[1]), o = (Date.now() / 400 | 0) % 2 ? 1 : .45; add('path', { d: 'M' + p[0] + ' ' + (p[1] - 8) + 'L' + (p[0] + 7) + ' ' + (p[1] + 5) + 'H' + (p[0] - 7) + 'Z', fill: 'none', stroke: '#ff6b5a', 'stroke-width': 1.3, opacity: o }, live); });
+      if (!window.WF_UX || WF_UX.visible('faults')) load('wf-faults', []).forEach(function (f) { var xf = XF[f.room]; if (!xf || lower !== (LOWER.indexOf(f.room) >= 0)) return; var s = xf.to(f.x, f.z), p = P(s[0], s[1]), o = (Date.now() / 400 | 0) % 2 ? 1 : .45; add('path', { d: 'M' + p[0] + ' ' + (p[1] - 8) + 'L' + (p[0] + 7) + ' ' + (p[1] + 5) + 'H' + (p[0] - 7) + 'Z', fill: 'none', stroke: '#ff6b5a', 'stroke-width': 1.3, opacity: o }, live); });
       if (sc2 && sc2.camera && onLower() === lower) {      // YOU
         var cp = new AFRAME.THREE.Vector3(), cd = new AFRAME.THREE.Vector3(), xf2 = XF[PAGE]; sc2.camera.getWorldPosition(cp); sc2.camera.getWorldDirection(cd);
         if (xf2) { var s0 = xf2.to(cp.x, cp.z), s1 = xf2.to(cp.x + cd.x, cp.z + cd.z), p0 = P(s0[0], s0[1]), p1 = P(s1[0], s1[1]), ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI + 90;
@@ -563,6 +563,86 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   window.WF_LIFE = { credits: credits, add: add, spend: spend, give: give, take: take, count: count, inv: inv, ITEMS: ITEMS, event: event, goals: goals, open: open, close: close, toast: toast, page: PAGE,
+    openRoomMap: function(id) {
+      if (PAGE === 'hiveport') { toast('Ship map available aboard the Wayfarer.'); return; }
+      var r = RMS.filter(function(q){return q.id === id;})[0];
+      if (id === 'corridor') { mapDest = null; open('map'); return; }
+      if (!r) return;
+      mapDeck = r.deck; mapDest = null; open('map');
+      var seq = mapTok;
+      mapData(function(){
+        if (seq !== mapTok || !box || tab !== 'map' || box.style.display === 'none') return;
+        var R = LAYOUT && LAYOUT.rooms[r.k], xf = XF[id]; if (!R || !xf) return;
+        var c = R.center ? [R.center[0], R.center[2]] : R.polygon.reduce(function(a,p){return [a[0]+p[0]/R.polygon.length,a[1]+p[1]/R.polygon.length];},[0,0]);
+        var lp = xf.from(c[0],c[1]);
+        mapDest = {id:id,room:r,name:r.name.toLowerCase(),lp:lp,s:c,deck:r.deck,gs:{page:id,x:lp[0],z:lp[1],y:0}};
+        render();
+      });
+    },
     listeners: [], on: function (f) { this.listeners.push(f); }, addGoals: function (feature, list) { REG[feature] = true; list.forEach(function (g) { g.need = feature; if (!POOL.some(function (q) { return q.id === g.id; })) POOL.push(g); }); },
     addItems: function (o) { for (var k in o) ITEMS[k] = o[k]; }, addTab: function (id, label, render) { EXTRA.push({ id: id, label: label, render: render }); } };
 }());
+
+/* Wayfarer UX V1: additive enhancement to life.js; no independent navigation engine. */
+(function () {
+  'use strict';
+  if(window.WF_UX || !window.WF_LIFE) return;
+  const life=window.WF_LIFE;
+  const rooms=[
+    ['corridor','Atrium','upper','index.html','main-corridor','Central passage and stair access.'],
+    ['bridge','Command Bridge','upper','bridge.html','command-bridge','Navigation and command systems.'],
+    ['quarters',"Captain’s Quarters",'upper','quarters.html','captains-quarters','Rest, trophies and personal log.'],
+    ['holodeck','Holodeck','upper','holodeck.html','holodeck','Simulation and games.'],
+    ['lounge','Crew Lounge','upper','lounge.html','crew-lounge','Cats, crew and recreation.'],
+    ['media','Media Nexus','upper','media.html','media-nexus','Entertainment and media.'],
+    ['library','Library','upper','library.html','library','Archives and Halcyon.'],
+    ['medbay','Medbay','lower','medbay.html','medbay','Medical care and records.'],
+    ['xeno','Xenobiology','lower','xeno.html','xenobiology-lab','Specimens and discoveries.'],
+    ['mess','Mess Hall','lower','mess.html','mess-hall','Galley and refreshments.'],
+    ['maint','Maintenance & Storage','lower','maint.html',null,'Diagnostics and spare parts.'],
+    ['firefly','Firefly Hangar','lower','firefly.html','hangar','Mission cruiser access.'],
+    ['core','Engine Room','lower','core.html','engine-room','Halcyon power core.'],
+    ['hiveport','Hive Port','offship','station.html',null,'K’Vetar station; use flight navigation.']
+  ].map(([id,name,deck,page,img,desc])=>({id,name,deck,page,img,desc}));
+  function read(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+  function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  const get=id=>rooms.find(r=>r.id===(id==='engine'?'core':id));
+  function armory(){return document.documentElement.dataset.wfArmory==='true'||window.WF_UX_ARMORY===true;}
+  function room(id){let r=get(id);if(!r)return null;return r.id==='maint'&&armory()?{...r,name:'Armory & Workshop',img:'armory-workshop',desc:'Equipment, diagnostics and spare parts.'}:r;}
+  const deckLabel=r=>r.deck==='offship'?'Off ship':r.id==='corridor'?'Both decks':r.deck==='upper'?'Upper deck':'Lower deck';
+  const E=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+  function button(label,fn,cls){const b=E('button',cls,label);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn(b);});return b;}
+  let prefs=Object.assign({crew:true,faults:true,compact:false},read('wf-ux-prefs-v1',{}));
+  let saved=read('wf-ux-favorites-v1',[]);let favorites=new Set(Array.isArray(saved)?saved:[]);
+  let feed=read('wf-ux-activity-v1',[]);if(!Array.isArray(feed))feed=[];
+  let pane='directory',query='',filter='all';
+  function savePrefs(){write('wf-ux-prefs-v1',prefs);document.documentElement.classList.toggle('wfux-compact',!!prefs.compact);}
+  function favorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);write('wf-ux-favorites-v1',[...favorites]);}
+  function star(r,cb){let b=button(favorites.has(r.id)?'★':'☆',()=>{favorite(r.id);b.textContent=favorites.has(r.id)?'★':'☆';b.setAttribute('aria-pressed',String(favorites.has(r.id)));if(cb)cb();},'wfux-star');b.setAttribute('aria-label','Favorite '+r.name);b.setAttribute('aria-pressed',String(favorites.has(r.id)));return b;}
+  function image(r){const wrap=E('div','wfux-thumb');if(!r.img){wrap.append(E('span','', 'WF'));return wrap;}const im=E('img');im.alt='';im.loading='lazy';im.decoding='async';im.src='images/loading/'+r.img+'.webp';im.addEventListener('error',()=>{im.remove();wrap.append(E('span','','WF'));},{once:true});wrap.append(im);return wrap;}
+  function mapCard(d){let r=room(d.id);if(!r)return null;const c=E('div','wfux-mapcard'),txt=E('div','wfux-cardtext');txt.append(E('strong','',r.name),E('small','',deckLabel(r)+' · '+r.desc));c.append(image(r),txt,star(r));return c;}
+  function filterBar(redraw){const wrap=E('div','wfux-filters');[['crew','Crew'],['faults','Faults']].forEach(([k,label])=>{const b=button(label,()=>{prefs[k]=!prefs[k];savePrefs();redraw();},prefs[k]?'on':'');b.setAttribute('aria-pressed',String(prefs[k]));wrap.append(b);});return wrap;}
+  function eventLabel(s){const names={pet:'Cat petted',treat:'Cat given a treat',talk:'Crew conversation',dock:'Docked at Hive Port',contract:'Contract completed',fix:'Maintenance fault resolved',order:'Crew order issued',scan:'Scan completed',cook:'Galley used',sleep:'Captain rested',log:'Captain’s log saved',medbay:'Medical check-up',reactor:'Drive spool requested',buy:'Purchase completed',xeno:'Xenobiology accessed',maint:'Maintenance accessed'};if(s.startsWith('room:')){const r=room(s.slice(5));return r?'Entered '+r.name:null;}if(s.startsWith('visit:'))return 'Destination visited: '+s.slice(6).replace(/[-_]/g,' ');if(s.startsWith('win:'))return 'Simulation won';return names[s]||null;}
+  function record(s){if(typeof s!=='string')return;const label=eventLabel(s);if(!label)return;const t=Date.now();if(feed[0]&&feed[0].event===s&&t-feed[0].at<10000)return;feed.unshift({event:s,label,at:t});feed=feed.slice(0,80);write('wf-ux-activity-v1',feed);badge();}
+  function unread(){const seen=Number(read('wf-ux-seen-v1',0));return feed.filter(e=>e.at>seen).length;}
+  function badge(){const b=document.querySelector('.wf-ux-hubrow .st');if(b)b.textContent=unread()?`${unread()} new`:' ';}
+  function heading(parent,s){parent.append(E('h3','wfux-heading',s));}
+  function hub(parent,el,refresh){const root=E('section','wfux-root');parent.append(root);const intro=E('div','wfux-intro');intro.append(E('div','wfux-kicker','SS WAYFARER / CAPTAIN’S CONSOLE'),E('h2','','Ship hub'));root.append(intro);
+    const tabs=E('div','wfux-tabs');[['directory','Directory'],['activity','Activity'],['captain','Captain']].forEach(([k,l])=>{const b=button(l,()=>{pane=k;refresh();},pane===k?'on':'');b.setAttribute('aria-pressed',String(pane===k));tabs.append(b);});root.append(tabs);
+    if(pane==='directory'){
+      const search=E('input','wfux-search');search.type='search';search.placeholder='Find a room…';search.setAttribute('aria-label','Search destinations');search.value=query;root.append(search);
+      const filters=E('div','wfux-tabs');root.append(filters);const results=E('div','wfux-results');root.append(results);
+      function draw(){results.replaceChildren();filters.replaceChildren();[['all','All'],['upper','Upper'],['lower','Lower'],['saved','Saved']].forEach(([id,label])=>{const b=button(label,()=>{filter=id;draw();},filter===id?'on':'');b.setAttribute('aria-pressed',String(filter===id));filters.append(b);});let q=query.trim().toLowerCase();let list=rooms.map(r=>room(r.id)).filter(r=>(filter==='all'||filter==='saved'&&favorites.has(r.id)||filter===r.deck||r.id==='corridor'&&filter==='lower')&&(!q||(r.name+' '+r.desc+' '+r.id).toLowerCase().includes(q)));if(!list.length)results.append(E('p','wfux-muted',filter==='saved'?'No saved destinations yet. Tap a star to save one.':'No matching destinations.'));list.forEach(r=>{const c=E('article','wfux-destination'),t=E('div','wfux-cardtext');t.append(E('strong','',r.name),E('small','',deckLabel(r)),E('p','',r.desc));const a=E('div','wfux-actions');a.append(star(r,filter==='saved'?draw:null));if(r.deck!=='offship')a.append(button('Map',()=>life.openRoomMap?life.openRoomMap(r.id):life.open('map')));else a.append(E('small','','Travel via Flight Mode'));c.append(image(r),t,a);results.append(c);});}search.addEventListener('input',()=>{query=search.value;draw();});draw();
+    }else if(pane==='activity'){
+      write('wf-ux-seen-v1',Date.now());badge();const faults=read('wf-faults',[]);heading(root,'Ship status');root.append(E('p','wfux-status',Array.isArray(faults)&&faults.length?faults.length+' open maintenance fault(s)':'No open maintenance faults recorded'));if(Array.isArray(faults))faults.slice(0,6).forEach(f=>root.append(E('p','wfux-muted',String(f.kind||'Fault')+' · '+(room(f.room)?.name||String(f.room||'Unknown location')))));heading(root,'Recent activity');if(!feed.length)root.append(E('p','wfux-muted','New activity will appear as you explore.'));feed.slice(0,30).forEach(e=>{const row=E('div','wfux-event');row.append(E('strong','',e.label),E('small','',new Date(e.at).toLocaleString()));root.append(row);});
+    }else{
+      heading(root,'Captain’s dossier');const a=window.WAYFARER?.avatar,o=a?.outfit?.(),rank=window.WF_MISSIONS?.rank?.(life.credits());const stats=[['Credits',life.credits().toLocaleString()],['Rank',typeof rank==='string'?rank:rank?.name||'Not available'],['Location',room(life.page)?.name||'In transit'],['Outfit',o?.outfit||'Not available'],['View',a?.view?.()||'Not available']];stats.forEach(([k,v])=>{const row=E('div','wfux-stat');row.append(E('span','',k),E('strong','',String(v)));root.append(row);});heading(root,'Quick actions');const actions=E('div','wfux-tabs');[['Goals','goals'],['Cargo','cargo'],['Science','disc']].forEach(([l,k])=>actions.append(button(l,()=>life.open(k))));root.append(actions);heading(root,'Interface');const c=button(prefs.compact?'Compact cards: on':'Compact cards: off',()=>{prefs.compact=!prefs.compact;savePrefs();refresh();});root.append(c);root.append(E('p','wfux-muted','Outfit, sound, glass effects and camera controls remain in the existing Settings menu.'));
+    }
+  }
+  const css=E('style');css.textContent=`.wfux-root,.wfux-mapcard,.wfux-filters{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#f1f7ff}.wfux-root{display:grid;gap:12px;padding:5px 0 12px}.wfux-intro h2{font-size:25px;margin:3px 0 0;letter-spacing:-.5px}.wfux-kicker{font-size:10px;letter-spacing:1.7px;color:#9bc9df}.wfux-tabs,.wfux-filters{display:flex;gap:6px;flex-wrap:wrap}.wfux-root button,.wfux-mapcard button,.wfux-filters button{min-height:40px;border:1px solid #ffffff30;border-radius:14px;padding:8px 12px;background:#ffffff0d;color:#e9f5ff;font:600 13px system-ui;cursor:pointer}.wfux-root button.on,.wfux-filters button.on{background:#78b9d62e;border-color:#8fdaef80}.wfux-root button:focus-visible,.wfux-mapcard button:focus-visible,.wfux-search:focus-visible{outline:2px solid #80e1ff;outline-offset:2px}.wfux-search{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #ffffff35;border-radius:14px;background:#07101980;padding:10px 12px;color:white;font-size:16px}.wfux-results{display:grid;gap:8px}.wfux-destination,.wfux-mapcard{display:flex;gap:10px;align-items:center;min-width:0;border:1px solid #ffffff22;border-radius:16px;background:#101d2d80;padding:8px}.wfux-mapcard{flex:1 1 100%;box-sizing:border-box;min-height:60px;padding:6px}.wfux-thumb{width:86px;aspect-ratio:16/10;flex:none;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,#284451,#152131);display:grid;place-items:center;color:#92c9df;font-size:11px;letter-spacing:3px}.wfux-thumb img{width:100%;height:100%;object-fit:cover}.wfux-cardtext{flex:1;min-width:0;display:grid;gap:3px}.wfux-cardtext strong{font-size:14px;color:#f5faff}.wfux-cardtext small,.wfux-cardtext p,.wfux-muted,.wfux-event small,.wfux-actions small{font-size:12px;line-height:1.35;color:#a9c5d3;margin:0}.wfux-actions{display:flex;flex-direction:column;gap:4px}.wfux-star{min-width:40px;color:#ffce86!important;font-size:20px!important;padding:5px!important}.wfux-heading{margin:5px 0 0;font-size:15px;color:#e2eef8}.wfux-status{margin:0;color:#e6d0ab;font-size:14px}.wfux-event,.wfux-stat{display:flex;justify-content:space-between;gap:10px;padding:10px 3px;border-bottom:1px solid #ffffff18;font-size:13px;align-items:baseline}.wfux-event{flex-direction:column;gap:3px}.wfux-compact .wfux-destination .wfux-thumb{width:52px}.wfux-compact .wfux-destination p{display:none}#wf-log .go:has(.wfux-mapcard){flex-wrap:wrap}#wf-log .wfux-mapcard small{white-space:normal}#wf-log:not(.bp) .tabs{overflow-x:auto;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr)}@media(max-height:540px){.wfux-mapcard .wfux-thumb{width:56px}.wfux-mapcard small{display:none}}@media(max-width:360px){.wfux-destination .wfux-thumb{width:58px}}`;document.head.append(css);
+  window.WF_UX={mapCard,filterBar,visible:k=>prefs[k]!==false,open:()=>life.open('uxhub'),badge,room};
+  life.addTab('uxhub','HUB',hub);life.on(record);savePrefs();
+  // Existing page entry event is emitted by life.js boot; if this script loads late, capture current room once.
+  if(document.readyState!=='loading'&&life.page!=='other'&&life.page!=='flight')record('room:'+life.page);
+}());
+

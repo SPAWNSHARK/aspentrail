@@ -89,6 +89,14 @@
     if (!row.querySelector('.wf-mapbtn') && window.WF_LIFE) { var mp = mk('Deck map', 'map', function () { WF_LIFE.open('map'); }); mp.classList.add('wf-mapbtn'); row.appendChild(mp); }
     if (!set.querySelector('.wf-manrow') && window.WF_MANUAL) { var mn = document.createElement('b'); mn.className = 'wf-manrow'; mn.innerHTML = em('manual') + '<span class="lb">Captain\u2019s Manual</span><span class="st"></span>';
       mn.addEventListener('click', function (e) { e.stopPropagation(); set.classList.remove('open'); gear.classList.remove('open'); WF_MANUAL.open(); }); set.insertBefore(mn, set.children[1] || null); }
+    // WF UX: reuse existing Settings entry and Ship Log panel, no extra HUD button.
+    if (!set.querySelector('.wf-ux-hubrow') && window.WF_UX) {
+      var hub = document.createElement('b'); hub.className = 'wf-ux-hubrow'; hub.setAttribute('role','button'); hub.tabIndex=0;
+      hub.innerHTML = em('log') + '<span class="lb">Ship Hub</span><span class="st"></span>';
+      function openHub(e) { e.stopPropagation(); set.classList.remove('open'); gear.classList.remove('open'); WF_UX.open(); }
+      hub.addEventListener('click',openHub); hub.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openHub(e);}});
+      set.insertBefore(hub,set.children[1]||null); WF_UX.badge();
+    }
     // re-dress the existing ones
     var log = row.querySelector('.wf-logbtn'); if (log && !log.querySelector('.em')) { log.innerHTML = em('log') + '<i></i>'; }
     var ai = row.querySelector('.wf-aibtn'); if (ai && !ai.querySelector('.em')) ai.innerHTML = em('ai');
