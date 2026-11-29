@@ -117,17 +117,18 @@
     var S = JOBS.models.ship && JOBS.models.ship.scene; if (!S) return;
     if (on && !JOBS.aboard && !JOBS.walkIn) {
       JOBS.walkIn = { t: -1, shell: false }; window.WAYFARER.frozen = true; JOBS.savedBounds = window.WAYFARER.bounds;
-      placeEye(new THREE.Vector3(0, 1.6, -30.2), 0);
+      placeEye(new THREE.Vector3(0, 1.6, -30.2), 0); if (JOBS.ramp) { JOBS.ramp.visible = true; JOBS.ramp.scale.z = 0.01; } speak('Boarding ramp extending.');
       return cabinRuntime(function (C) { var go = function () { JOBS.walkIn.t = 0; JOBS.cabinC = C; };
         if (!C) return go(); L() && L().toast('Boarding hatch opening…'); if (window.WF_SOUND) WF_SOUND.droid('servo', 0, 0.5);
         C.set('Boarding_Hatch', true).then(go).catch(go); }); }
     if (on) return;
-    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.frozen = false; cabinMode(false); window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
+    JOBS.aboard = false; JOBS.walkIn = null; window.WAYFARER.frozen = false; if (JOBS.ramp) { JOBS.ramp.visible = false; JOBS.ramp.userData.light.intensity = 0; } cabinMode(false); window.WAYFARER.bounds = JOBS.savedBounds || window.WAYFARER.bounds; chip(false); shell(true);
     placeEye(new THREE.Vector3(0, 1.6, -31.0), Math.PI);
   }
   function boardTick(dt) {
     var w = JOBS.walkIn; if (!w || w.t < 0) return; w.t += Math.min(dt, 50) / 1000; var D = 3.4, u = Math.min(1, w.t / D), e = u * u * (3 - 2 * u),
-      z = -30.2 + (-34.9 + 30.2) * e, step = Math.min(1, Math.max(0, (-z - 32.6) / 1.0)), y = FLOOR_IN * step + EYE_IN + Math.sin(w.t * 7.5) * 0.018 * (1 - u * 0.6);
+      z = -30.2 + (-34.9 + 30.2) * e, step = Math.min(1, Math.max(0, (-z - 30.85) / 2.25)), y = FLOOR_IN * step + EYE_IN + Math.sin(w.t * 7.5) * 0.018 * (1 - u * 0.6);
+    if (JOBS.ramp) { var ru = Math.min(1, w.t / 1.1); JOBS.ramp.scale.z = Math.max(0.01, ru * ru * (3 - 2 * ru)); JOBS.ramp.userData.light.intensity = 3 * Math.min(1, w.t / 0.8) * (w.shell ? Math.max(0, 1 - (w.t - D * 0.8) / 0.7) : 1); }
     var cam = document.getElementById('cam'), rig = document.getElementById('player'); cam.object3D.position.set(0, 1.6, z); rig.object3D.position.y = y - 1.6;
     if (!w.shell && z < -33.5) { w.shell = true; shell(false); }
     if (u >= 1) { JOBS.walkIn = null; JOBS.aboard = true; rig.object3D.position.y = FLOOR_IN + EYE_IN - 1.6; window.WAYFARER.bounds = CAB; window.WAYFARER.frozen = false; cabinMode(true);
@@ -297,7 +298,7 @@
     var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w, h); t.colorSpace = THREE.SRGBColorSpace; return t; }
   function glowTex(rgb) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
   function buildHangarDetail(g, X, Z0, Z1, H) {
-    var HG = JOBS.hang = { chase: [], beacons: [], ringMats: [], crane: null }, PZ = -36.2, zc = (Z0 + Z1) / 2, L = Z0 - Z1;
+    buildRamp(g); var HG = JOBS.hang = { chase: [], beacons: [], ringMats: [], crane: null }, PZ = -36.2, zc = (Z0 + Z1) / 2, L = Z0 - Z1;
     function box(w, h, d, m, x, y, z, name) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.name = name; b.userData.v8Skip = true; g.add(b); return b; }
     var steel = new THREE.MeshStandardMaterial({ color: 0x3a424b, roughness: 0.55, metalness: 0.65 }), dark = new THREE.MeshStandardMaterial({ color: 0x1c2127, roughness: 0.6, metalness: 0.5 });
     var haz = new THREE.MeshStandardMaterial({ map: stripeTex('#f0b020', '#14171b', 6, 1), roughness: 0.7, metalness: 0.2 });
@@ -333,8 +334,30 @@
       var beam = new THREE.Group(); beam.add(cone); cone.rotation.z = Math.PI / 2; cone.position.x = 1.6; gr.add(beam); gr.userData.noCollide = true; gr.traverse(function (o) { o.userData.noCollide = true; o.userData.v8Skip = true; });
       g.add(gr); HG.beacons.push({ g: gr, beam: beam, bulb: bulb, cone: cone, ph: b[0] + b[1] }); });
   }
+
+  // FIREFLY EXTERIOR LIVE PARTS + BOARDING RAMP (Nov 28, user: "Firefly boarding + hull"): nav lights (red port / green starboard / white tail strobe),
+  // pulsing engine-fan glow on the aft face, a warm hatch light, and a real boarding ramp that extends from the hatch sill to the deck while you board.
+  function shipLive(sh) {
+    var HG = JOBS.hang; if (!HG || HG.shipDone) return; HG.shipDone = true; HG.nav = [];
+    function loc(x, y, z) { return sh.worldToLocal(new THREE.Vector3(x, y, z)); }
+    function spr(rgb, x, y, z, size) { var m = new THREE.SpriteMaterial({ map: glowTex(rgb), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.9 }); var q = new THREE.Sprite(m); q.position.copy(loc(x, y, z)); var k = 1 / Math.max(0.01, sh.scale.x); q.scale.set(size * k, size * k, 1); q.userData.noCollide = true; sh.add(q); return { s: q, m: m, k: k }; }
+    var bb = new THREE.Box3().setFromObject(sh), cy = 1.9;
+    HG.nav.push({ t: 'steady', o: spr('255,40,30', bb.min.x + 0.05, cy, -37.2, 0.55) }, { t: 'steady', o: spr('40,255,90', bb.max.x - 0.05, cy, -37.2, 0.55) });
+    HG.nav.push({ t: 'strobe', o: spr('255,255,255', 0, bb.max.y - 0.05, -34.2, 0.9) });
+    HG.nav.push({ t: 'fan', o: spr('120,210,255', -2.05, 1.75, -32.9, 2.1) }, { t: 'fan', o: spr('120,210,255', 2.05, 1.75, -32.9, 2.1) });
+  }
+  function buildRamp(g) {
+    if (JOBS.ramp) return JOBS.ramp;
+    var HZ = -33.1, HY = 1.28, W = 1.2, grp = new THREE.Group(); grp.name = 'BoardRamp'; grp.position.set(0, HY, HZ); var ang = Math.atan2(HY, 2.3), len = Math.hypot(HY, 2.3);
+    var arm = new THREE.Group(); arm.rotation.x = ang; grp.add(arm);
+    var plank = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, len), new THREE.MeshStandardMaterial({ map: stripeTex('#b9c2cc', '#2a3038', 1, 1.2), roughness: 0.6, metalness: 0.5 })); plank.position.z = len / 2; plank.userData.v8Skip = true; plank.userData.noCollide = true; arm.add(plank);
+    [-1, 1].forEach(function (sd) { var e = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, len), new THREE.MeshBasicMaterial({ color: 0x7fd8ff, fog: false })); e.position.set(sd * (W / 2), 0.04, len / 2); e.userData.noCollide = true; e.userData.v8Skip = true; arm.add(e); });
+    var l = new THREE.PointLight(0xffd29a, 0, 8, 1.6); l.position.set(0, 0.4, 0.2); grp.add(l); grp.userData.light = l; grp.userData.noCollide = true; grp.visible = false; grp.scale.z = 0.01; g.add(grp); JOBS.ramp = grp; return grp;
+  }
   JOBS.hangTick = function (t, dt, alert) {
     var HG = this.hang; if (!HG) return; var s = t / 1000, k = 0.5 + 0.5 * Math.sin(s * 2.4);
+    if (!HG.shipDone && this.models.ship && this.models.ship.scene) { try { shipLive(this.models.ship.scene); } catch (e) { console.warn('shipLive', e); } }
+    if (HG.nav) HG.nav.forEach(function (n) { var m = n.o.m; if (n.t === 'strobe') m.opacity = (s % 1.4) < 0.12 ? 1 : 0.05; else if (n.t === 'fan') { var a = alert ? 1 : 0.45 + 0.25 * Math.sin(s * 3); m.opacity = a; var sc = (1 + 0.1 * Math.sin(s * 5)) * 2.1 * n.o.k; n.o.s.scale.set(sc, sc, 1); } else m.opacity = 0.65 + 0.35 * Math.sin(s * 2 + n.o.s.position.x); });
     HG.ringMats.forEach(function (m, i) { m.opacity = alert ? 0.5 + 0.5 * Math.abs(Math.sin(s * 6)) : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(s * 2 - i * 1.3)); if (alert) m.color.setHex(0xffb040); });
     HG.chase.forEach(function (c) { var ph = (s * (alert ? 5 : 2.2) - c.i * 0.45) % 3; c.m.opacity = ph < 0 ? 0.15 : Math.max(0.12, 1 - ph * 0.9); if (alert) c.m.color.setHex(0xffb040); });
     HG.beacons.forEach(function (b) { b.beam.rotation.y = s * (alert ? 7 : 2.2) + b.ph; var c = alert ? 0xff3a2a : 0xffa030; b.bulb.material.color.setHex(c); });
