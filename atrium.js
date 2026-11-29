@@ -135,6 +135,31 @@
     [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { SEGS.forEach(function (sg) { var len = sg[1] - sg[0], zm = (sg[0] + sg[1]) / 2;
       var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, len), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? 3.05 : HL - 0.15), zm); root.add(strip);
       var sill = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), M.bronze); sill.position.set(s * 4.54, y0 + 0.9, zm); root.add(sill); }); }); });
+
+    /* Nov 29 (user: floors and walls need more detail): kick plates, vertical seam ribs with light slits, vent grilles, wall-mounted conduit, floor lane inlays, cross seams and deck chevrons - all instanced / merged-cheap, decoration only */
+    (function () {
+      var dm = new THREE.MeshStandardMaterial({ color: 0x2b3138, metalness: 0.7, roughness: 0.45 }), pm = new THREE.MeshStandardMaterial({ color: 0x59626b, metalness: 0.8, roughness: 0.4 }), lm = new THREE.MeshBasicMaterial({ color: 0x8fc7dc, fog: false });
+      var gc = document.createElement('canvas'); gc.width = 64; gc.height = 64; var gx = gc.getContext('2d'); gx.fillStyle = '#12161a'; gx.fillRect(0, 0, 64, 64); gx.fillStyle = '#39424a'; for (var i = 4; i < 64; i += 7) gx.fillRect(4, i, 56, 3);
+      var gt = new THREE.CanvasTexture(gc), gm = new THREE.MeshStandardMaterial({ map: gt, metalness: 0.5, roughness: 0.6 });
+      var door = function (z) { return Math.abs(z + 14) < 2.4 || Math.abs(z - 9) < 2.4; }, ribs = [], vents = [], cz;
+      for (cz = -20.5; cz <= 21; cz += 3) if (!door(cz)) ribs.push(cz);
+      for (cz = -19; cz <= 20; cz += 6) if (!door(cz)) vents.push(cz);
+      var kg = new THREE.BoxGeometry(0.05, 0.22, 1), rg = new THREE.BoxGeometry(0.07, 2.6, 0.12), sg2 = new THREE.BoxGeometry(0.03, 2.2, 0.025), vg = new THREE.BoxGeometry(0.04, 0.5, 0.9), cg = new THREE.CylinderGeometry(0.035, 0.035, 1, 8), fg = new THREE.BoxGeometry(0.03, 0.012, 1), xg = new THREE.BoxGeometry(1, 0.012, 0.03);
+      var nrib = ribs.length * 4, kI = new THREE.InstancedMesh(kg, dm, 4 * 3), rI = new THREE.InstancedMesh(rg, pm, nrib), sI = new THREE.InstancedMesh(sg2, lm, nrib), vI = new THREE.InstancedMesh(vg, gm, vents.length * 4), cI = new THREE.InstancedMesh(cg, pm, 4), fI = new THREE.InstancedMesh(fg, lm, 4 * 2), xI = new THREE.InstancedMesh(xg, lm, 12 * 2);
+      var o = new THREE.Object3D(), ki = 0, ri = 0, vi = 0, ci = 0, fi = 0, xi = 0, put = function (im, i, x, y, zz, sx, sy, sz, rx) { o.position.set(x, y, zz); o.scale.set(sx, sy, sz); o.rotation.set(rx || 0, 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
+      [0, LOW].forEach(function (y0) {
+        var fy = y0 + 0.014;
+        [-1, 1].forEach(function (s) {
+          SEGS.forEach(function (sg) { put(kI, ki++, s * 4.53, y0 + 0.12, (sg[0] + sg[1]) / 2, 1, 1, sg[1] - sg[0]); });
+          ribs.forEach(function (z) { put(rI, ri, s * 4.52, y0 + 1.65, z, 1, 1, 1); put(sI, ri, s * 4.485, y0 + 1.65, z, 1, 1, 1); ri++; });
+          vents.forEach(function (z) { put(vI, vi++, s * 4.52, y0 + 1.25, z + 1.5, 1, 1, 1); });
+          put(cI, ci++, s * 4.5, y0 + 2.55, 0.9, 1, 37, 1, Math.PI / 2);
+          put(fI, fi++, s * 3.0, fy, 0.9, 1, 1, 34);
+        });
+        for (cz = -20; cz <= 21; cz += 4) if (xi < 22) put(xI, xi++, 0, fy, cz, 8.4, 1, 1);
+      });
+      [[kI, ki], [rI, ri], [sI, ri], [vI, vi], [cI, ci], [fI, fi], [xI, xi]].forEach(function (q) { var im = q[0]; im.count = Math.min(q[1], im.instanceMatrix.count); im.userData.v8Skip = true; im.userData.noCollide = true; im.name = 'HallDetail'; im.frustumCulled = false; im.instanceMatrix.needsUpdate = true; root.add(im); });
+    })();
   }
 
 
@@ -312,19 +337,51 @@
     var lp = new THREE.PointLight(0x9fe6b8, 0.5, 7, 1.5); lp.position.set((r - 2.2) * Math.cos((a1 + a2) / 360 * Math.PI), (y0 + y1) / 2, 36 + (r - 2.2) * Math.sin((a1 + a2) / 360 * Math.PI)); root.add(lp);   // coloured spill into the foyer
   }
   function buildShaftWindows(root, mat, a0) {
-    /* Nov 29 (user: windows should cover the ENTIRE shaft wall, even beside the stairs): ONE continuous glass band from the mouth round to the other mouth;
-       the gothic tracery texture repeats once per window and carries its own stone piers, so it is a single mesh (was 5 windows x 8 meshes). */
-    var end = 180 - a0, span = end - a0, nW = Math.round(span / 15.5), WY0 = LOW + 1.0, WY1 = 2.7, tex = gothicGlassTex(), k;
-    tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(nW, 1);
-    var lm = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, fog: false }), fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 });
-    var seg = Math.ceil(span / 2), pos = [], uv = [], idx = [], r = SH_R - 0.03;
-    for (k = 0; k <= seg; k++) { var a = (a0 + span * k / seg) * Math.PI / 180, u = k / seg; pos.push(r * Math.cos(a), WY0, 36 + r * Math.sin(a), r * Math.cos(a), WY1, 36 + r * Math.sin(a)); uv.push(u, 0, u, 1); if (k) { var v = (k - 1) * 2; idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); } }
-    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, color: 0x8c8c8c, side: THREE.DoubleSide, fog: false })); m.name = 'ShaftArcGlass'; m.userData.v8Skip = true; root.add(m);
+    /* Nov 29 (user: forget the stained glass - a giant view of the ship's thrusters on each side, blue fire flowing from their ends): two big windows in the shaft wall,
+       each a live shader of a nacelle + exhaust flame streaming AFT (+Z). dir flips per side so the flame always flows toward the stern. */
+    var end = 180 - a0, WY0 = LOW + 1.2, WY1 = 2.3, WIN = [{ a: 2, b: 44, dir: 1 }, { a: 136, b: 178, dir: -1 }];
+    var FS = 'varying vec2 vUv; uniform float uT, uDir, uAsp;\n' +
+      'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
+      'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n' +
+      'float fbm(vec2 p){ return .5 * n(p) + .25 * n(p * 2.03) + .125 * n(p * 4.1) + .0625 * n(p * 8.3); }\n' +
+      'void main(){ float s = uDir > 0. ? vUv.x : 1. - vUv.x, y = vUv.y, dy = y - .5;\n' +
+      '  vec3 col = vec3(.01, .015, .04) + vec3(.05, .04, .12) * fbm(vec2(s * 5., y * 4.) + 3.);\n' +
+      '  vec2 sp = vec2(s * uAsp, y) * 60.; float st = step(.985, h(floor(sp))) * (.5 + .5 * sin(uT * 2. + h(floor(sp)) * 40.)); col += vec3(.8, .9, 1.) * st;\n' +
+      '  float NE = .40, NW = .19;                                    // nacelle runs s 0.03 .. NE\n' +
+      '  float inB = step(.03, s) * step(s, NE);\n' +
+      '  float bw = NW * (1. - .22 * smoothstep(.2, NE, s));\n' +
+      '  float body = inB * step(abs(dy), bw);\n' +
+      '  float shade = 1. - pow(abs(dy) / bw, 2.) * .7;\n' +
+      '  float rib = .75 + .25 * step(.5, fract(s * 38.));\n' +
+      '  vec3 metal = vec3(.34, .37, .42) * shade * rib + vec3(.5, .55, .65) * pow(max(0., 1. - abs(dy + .08) / (bw * .3)), 3.) * .35;\n' +
+      '  metal += vec3(.1, .45, .8) * smoothstep(.2, .0, abs(dy)) * smoothstep(.12, .0, abs(s - .17)) * .9;\n' +
+      '  col = mix(col, metal, body);\n' +
+      '  float nz = smoothstep(NE - .03, NE, s) * step(s, NE + .02) * step(abs(dy), bw * .8);          // glowing nozzle ring\n' +
+      '  col += vec3(.3, .7, 1.) * nz * 1.6;\n' +
+      '  float fs = max(0., s - NE) / (1. - NE);                          // flame\n' +
+      '  float w = bw * .85 * (1. - .55 * fs) + .02;\n' +
+      '  float q = fbm(vec2(s * 9. - uT * 4.5, y * 14.)) ;\n' +
+      '  float core = smoothstep(w, 0., abs(dy) + (q - .45) * .08) * step(NE, s) * pow(1. - fs, .8);\n' +
+      '  float halo = smoothstep(w * 2.6, 0., abs(dy)) * step(NE, s) * pow(1. - fs, 1.4) * (.5 + .7 * q);\n' +
+      '  col += vec3(.1, .35, 1.) * halo * 1.3 + vec3(.35, .8, 1.) * core * 1.2 + vec3(1.) * pow(core, 3.) * .9;\n' +
+      '  col += vec3(.1, .3, .9) * .25 * smoothstep(.5, 0., abs(dy)) * smoothstep(NE, NE + .1, s) * (1. - fs);\n' +
+      '  gl_FragColor = vec4(col, 1.); }';
+    var VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', k, mats = [];
+    var fm = new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.3 }), lm = new THREE.MeshBasicMaterial({ color: 0x6fd0ff, fog: false });
+    WIN.forEach(function (w) {
+      var span = w.b - w.a, seg = Math.ceil(span / 2), pos = [], uv = [], idx = [], r = SH_R - 0.03;
+      for (k = 0; k <= seg; k++) { var a = (w.a + span * k / seg) * Math.PI / 180, u = k / seg; pos.push(r * Math.cos(a), WY0, 36 + r * Math.sin(a), r * Math.cos(a), WY1, 36 + r * Math.sin(a)); uv.push(u, 0, u, 1); if (k) { var v = (k - 1) * 2; idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); } }
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      var arcLen = r * span * Math.PI / 180, sm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uDir: { value: w.dir }, uAsp: { value: arcLen / (WY1 - WY0) } }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, fog: false });
+      var m = new THREE.Mesh(g, sm); m.name = 'ShaftArcGlass'; m.userData.v8Skip = true; m.frustumCulled = false; mats.push(sm);
+      m.onBeforeRender = function () { sm.uniforms.uT.value = performance.now() / 1000; }; root.add(m);
+      [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.05, w.a, w.b, 2, 0, 36), y - 0.07, y + 0.07, 1, 'ShaftWinRail').userData.v8Skip = true; });
+      [w.a, w.b].forEach(function (aa) { polyWall(root, fm, arcPts(SH_R - 0.05, aa - 0.9, aa + 0.9, 1, 0, 36), WY0, WY1, 1, 'ShaftWinPier').userData.v8Skip = true; });
+      polyWall(root, lm, arcPts(SH_R - 0.07, w.a, w.b, 2, 0, 36), WY1 + 0.07, WY1 + 0.12, 1, 'ShaftWinLight').userData.v8Skip = true;
+    });
     polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, 36), LOW, WY0, 4, 'ShaftArc');
     polyWall(root, mat, arcPts(SH_R, a0, end, 2, 0, 36), WY1, SH_TOP, 3, 'ShaftArc');
-    [WY0, WY1].forEach(function (y) { polyWall(root, fm, arcPts(SH_R - 0.05, a0, end, 2, 0, 36), y - 0.06, y + 0.06, 1, 'ShaftWinRail').userData.v8Skip = true; });
-    polyWall(root, lm, arcPts(SH_R - 0.07, a0, end, 2, 0, 36), WY1 - 0.2, WY1 - 0.14, 1, 'ShaftWinLight').userData.v8Skip = true;
+    [[a0, WIN[0].a], [WIN[0].b, WIN[1].a], [WIN[1].b, end]].forEach(function (q) { polyWall(root, mat, arcPts(SH_R, q[0], q[1], 2, 0, 36), WY0, WY1, 3, 'ShaftArc'); });
   }
   function buildCoreFacade(root) {
     var CZ = 36, R0 = 9.4, R1 = 9.74, TH0 = 0.135, TH1 = 0.40, H = SH_TOP - LOW, k, side;

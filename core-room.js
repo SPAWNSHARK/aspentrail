@@ -70,12 +70,12 @@
     // Nov 28 (user: "make this whole room feel like a biotech monitoring room"; friendly, NOT Borg/Yuuzhan Vong/Collectors): smooth graphite wall,
     // grown-tissue ribbed pilasters, two tiers of live monitor panels (canvas), glowing organic interface pods on a ledge
     var wallM = mat(0x1e272b, 0.3, 0.7); wallM.userData.v8Skip = true;
-    [0.118, Math.PI + 0.118].forEach(function (t0) { var wall = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH, 48, 1, true, t0, Math.PI - 0.236), wallM); wall.userData.v8Skip = true; wall.position.y = WH / 2; g.add(wall); });   // Nov 28: two arcs, doorways at +Z (stairs) and -Z (lower hall)
-    [[0.12, teal], [1.12, teal], [9.1, white]].forEach(function (q) { [0.118, Math.PI + 0.118].forEach(function (t0) { var b = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.04, WR - 0.04, 0.07, 48, 1, true, t0, Math.PI - 0.236), q[1]); b.position.y = q[0]; g.add(b); }); });
+    [0.108, Math.PI + 0.108].forEach(function (t0) { var wall = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH, 48, 1, true, t0, Math.PI - 0.216), wallM); wall.userData.v8Skip = true; wall.position.y = WH / 2; g.add(wall); });   // Nov 28: two arcs, doorways at +Z (stairs) and -Z (lower hall)
+    [[0.12, teal], [1.12, teal], [9.1, white]].forEach(function (q) { [0.108, Math.PI + 0.108].forEach(function (t0) { var b = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.04, WR - 0.04, 0.07, 48, 1, true, t0, Math.PI - 0.216), q[1]); b.position.y = q[0]; g.add(b); }); });
     (function () {
       var NB = 22, TH0 = 0.3, SPAN = Math.PI * 2 - 0.6, DT = SPAN / NB, R = WR - 0.06, k, i;
       // ledge round the wall
-      [-Math.PI / 2 + 0.118, Math.PI / 2 + 0.118].forEach(function (a0) { var led = new THREE.Mesh(new THREE.RingGeometry(WR - 0.7, WR - 0.1, 48, 1, a0, Math.PI - 0.236), steel.clone()); led.material.side = THREE.DoubleSide; led.userData.v8Skip = true; led.rotation.x = -Math.PI / 2; led.position.y = 1.05; /* Nov 28: floating slab removed (user) */ });   // Nov 28: was a CLOSED cylinder = a full disc over the floor + pit (user: 'no need to cover the bottom layer'); now a 0.6 m ledge ring
+      [-Math.PI / 2 + 0.108, Math.PI / 2 + 0.108].forEach(function (a0) { var led = new THREE.Mesh(new THREE.RingGeometry(WR - 0.7, WR - 0.1, 48, 1, a0, Math.PI - 0.216), steel.clone()); led.material.side = THREE.DoubleSide; led.userData.v8Skip = true; led.rotation.x = -Math.PI / 2; led.position.y = 1.05; /* Nov 28: floating slab removed (user) */ });   // Nov 28: was a CLOSED cylinder = a full disc over the floor + pit (user: 'no need to cover the bottom layer'); now a 0.6 m ledge ring
       // ribbed pilasters (one InstancedMesh): lathe profile with soft ribs, grown-tissue material (shares the heartbeat pulse)
       var pr = []; for (k = 0; k <= 40; k++) { var yy = k / 40 * WH, rr = 0.2 + 0.05 * Math.sin(k * 1.6) + (k < 3 ? 0.08 * (3 - k) : 0) + (k > 37 ? 0.07 * (k - 37) : 0); pr.push(new THREE.Vector2(rr, yy - WH / 2)); }
       var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), bio, NB + 1), M = new THREE.Matrix4();
@@ -137,11 +137,11 @@
       var fgeo = new THREE.RingGeometry(CR + 0.6, WR, seg, 6), fuv = fgeo.attributes.uv, fi; for (fi = 0; fi < fuv.count; fi++) fuv.setXY(fi, (fi % (seg + 1)) / seg * 36, Math.floor(fi / (seg + 1)) / 6 * 2);   // Nov 28: polar plates (36 round x 2 rows) so the seams run radial + concentric like the room
       var fmat = fm2.clone(); fmat.color.set(0x8a9299); fmat.side = THREE.DoubleSide; fmat.needsUpdate = true;
       var fl = new THREE.Mesh(fgeo, fmat); fl.userData.v8Skip = true; fl.rotation.x = Math.PI / 2; fl.position.y = WH; g.add(fl);   // solid Library floor underside round it
-      [0, Math.PI].forEach(function (t) { var lt = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH - 2.9, 16, 1, true, t - 0.124, 0.248), wallM); lt.userData.v8Skip = true; lt.position.y = 2.9 + (WH - 2.9) / 2; g.add(lt);
+      [0, Math.PI].forEach(function (t) { var lt = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH - 2.9, 16, 1, true, t - 0.108, 0.216), wallM); lt.userData.v8Skip = true; lt.position.y = 2.9 + (WH - 2.9) / 2; g.add(lt);
         /* Nov 28 (user: gaps all over): close the doorway reveal — jambs, soffit and a back plate in front of the door so no void shows round the frame */
         var jm = wallM.clone(); jm.side = THREE.DoubleSide; jm.userData.v8Skip = true; var sg2 = Math.cos(t) > 0 ? 1 : -1;
-        [-1.22, 1.22].forEach(function (jx) { var j = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 3.3), jm); j.rotation.y = Math.PI / 2; j.position.set(jx, 1.65, sg2 * 10.55); j.userData.v8Skip = true; g.add(j); });
-        var sf = new THREE.Mesh(new THREE.PlaneGeometry(2.44, 1.0), jm); sf.rotation.x = Math.PI / 2; sf.position.set(0, 3.3, sg2 * 10.55); sf.userData.v8Skip = true; g.add(sf); });   // lintels over both doorways
+        [-1.08, 1.08].forEach(function (jx) { var j = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.9), jm); j.rotation.y = Math.PI / 2; j.position.set(jx, 1.45, sg2 * 10.55); j.userData.v8Skip = true; g.add(j); });
+        var sf = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.0), jm); sf.rotation.x = Math.PI / 2; sf.position.set(0, 2.9, sg2 * 10.55); sf.userData.v8Skip = true; g.add(sf); });   // lintels over both doorways
       var k; for (k = 0; k < 12; k++) { var a = k / 12 * Math.PI * 2, sp = new THREE.Mesh(new THREE.BoxGeometry(WR - CR - 0.6, 0.08, 0.14), steel); sp.position.set(Math.cos(a) * (CR + 0.6 + WR) / 2, WH, Math.sin(a) * (CR + 0.6 + WR) / 2); sp.rotation.y = -a; g.add(sp); }
       ring(WR - 0.1, WH, 0.1, steel);
       var UH = 5.4, UY = WH + 0.15;                               // the Library above: shelved wall, dome, lamps

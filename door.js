@@ -328,7 +328,7 @@
       var fromCorr = false;
       try { var nav = performance.getEntriesByType('navigation')[0]; fromCorr = (!nav || nav.type === 'navigate') && /index\.html$|\/aspentrail\/?$|\/$/.test((document.referrer || '').split('?')[0].split('#')[0]) && document.referrer.indexOf(location.host) >= 0; } catch (e) {}
       var D = create({ sc: sc, frame: P.room, name: '← ATRIUM', tint: 0xffd090, depth: 0.45, other: P.corr, space: P.corrSpace || CORRIDOR, img: 'images/portals/corr-' + id + '.jpg',
-        page: 'index.html?fromRoom=' + encodeURIComponent(id), /* WF_INTERACTION_V11 */ autoPass: true, onPass: go, startOpen: fromCorr, holdMs: fromCorr ? 900 : 8000, say: opts.say });
+        page: 'index.html?fromRoom=' + encodeURIComponent(id), /* WF_INTERACTION_V11 */ autoPass: true, onPass: go, startOpen: fromCorr, holdMs: fromCorr ? 900 : 8000, say: opts.say, noRecess: opts.noRecess });
       window.WAYFARER.roomDoor = D; (window.WAYFARER.roomDoors = window.WAYFARER.roomDoors || {})[id] = D;
       var cam = sc.camera, wp = new THREE.Vector3();
       AFRAME.registerComponent('wf-door-tick-' + id, { tick: function (t, dt) { if (!sc.camera) return; /* the player, not the 3rd-person lens */ (sc.camera.el ? sc.camera.el.object3D : sc.camera).getWorldPosition(wp); D.update(dt, wp); } });

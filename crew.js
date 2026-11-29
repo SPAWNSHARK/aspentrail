@@ -49,7 +49,7 @@
     gate('c_bd', 0, -1); gate('c_ld', 0, 1); gate('c_hd', -1, 0); gate('c_lo', 1, 0); gate('c_me', 1, 0);
     N('c_x1', 'corridor', 3.4, -6); N('c_x2', 'corridor', -3.4, 5); N('c_x3', 'corridor', 3.4, 15); N('c_x4', 'corridor', -3.4, -9);
     E('c_s3', 'c_x1'); E('c_p4', 'c_x2'); E('c_s5', 'c_x3'); E('c_hd', 'c_x4');
-    spot('c_x1', 'explore'); spot('c_x2', 'rest'); spot('c_x3', 'explore'); spot('c_x4', 'explore');
+    spot('c_x1', 'explore'); spot('c_x2', 'rest'); spot('c_x3', 'explore'); spot('c_x4', 'explore'); spot('c_p3','explore'); spot('c_s3','explore'); spot('c_p5','explore'); spot('c_s5','explore'); spot('c_p1','explore'); spot('c_s1','explore');
 
     // BRIDGE — ring round the dais (r 2.05), the six home chairs (kit arrangement ×1.45, same as bridge.html buildStations)
     N('b_door', 'bridge', 0, 7.0); N('b_back', 'bridge', 0, 4.6); gate('b_door', 0, 1);
@@ -140,13 +140,13 @@
       });
       var fc = SP.pt(1, 12.7, 0);
       N('fy_c', 'corridor', fc[0], fc[1], LOWY); N('fy_d', 'corridor', 0, SP.doors.core.z + 1.4, LOWY); E('fy_c', 'fy_d'); gate('fy_d', 0, -1);
-      spot('fy_c', 'explore');
+      
       // Core room (core.html page-local, ring r 8 round the pit), south door = stair foyer, north door = lower hall tunnel
       N('co_s', 'core', 0, 9.3); N('co_n', 'core', 0, -9.3); gate('co_s', 0, 1); gate('co_n', 0, -1);
       var cr = [];
       for (var k = 0; k < 12; k++) { var ca = k / 12 * Math.PI * 2; N('co_r' + k, 'core', Math.sin(ca) * 8, Math.cos(ca) * 8); cr.push('co_r' + k); }
       chain(cr.concat(['co_r0'])); E('co_s', 'co_r0'); E('co_n', 'co_r6');
-      spot('co_r3', 'explore'); spot('co_r9', 'explore'); spot('co_r4', 'rest');
+      
       E('fy_d', 'co_s', 'core');
       // lower hall + the tunnel to the Core north door (ship coords, atrium lower deck)
       N('lh_t', 'corridor', 0, SP.doors.corenorth.z - 1.0, LOWY); gate('lh_t', 0, 1);
@@ -154,7 +154,7 @@
       N('lh_bw', 'corridor', -2.6, 6, LOWY); N('lh_be', 'corridor', 2.6, 6, LOWY);
       chain(['lh_t', 'lh_a', 'lh_b', 'lh_c', 'lh_d']); E('lh_b', 'lh_bw'); E('lh_b', 'lh_be');
       E('lh_t', 'co_n', 'corenorth');
-      spot('lh_bw', 'rest'); spot('lh_be', 'explore'); spot('lh_c', 'explore'); spot('lh_d', 'explore');
+      
     }
     // doorways (corridor door node ⇄ room door node)
     E('c_bd', 'b_door', 'bridge'); E('c_ld', 'li_door', 'library'); E('c_hd', 'h_door', 'holodeck'); E('c_lo', 'l_door', 'lounge'); E('c_me', 'm_door', 'media');
