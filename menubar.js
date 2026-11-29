@@ -27,6 +27,7 @@
     '#wf-set{position:fixed!important;right:calc(12px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:70;display:none;min-width:236px;padding:8px;border-radius:24px}' +
     '#wf-set.open{display:block}#wf-set b{display:flex!important;align-items:center;gap:12px;width:auto!important;height:auto!important;padding:8px 10px!important;border-radius:12px!important;cursor:pointer;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}' +
     '#wf-set b svg.raw{display:none!important}#wf-set b .lb{flex:1}#wf-set b .st{color:rgba(255,255,255,.7);font-size:12px}#wf-set b:active,#wf-set b.on{background:rgba(255,255,255,.12)!important}' +
+    '#wf-btns > [aria-label="Settings"]{order:9!important}' +
     '#wf-set b + b{border-top:1px solid rgba(255,255,255,.16)!important;border-radius:0!important}#wf-set b:first-of-type{border-radius:12px 12px 0 0!important}#wf-set b:last-of-type{border-radius:0 0 12px 12px!important}' +
     '#wf-btns > b.on,#wf-btns > b.sel,#wf-btns > b.active,#wf-btns > b[aria-pressed="true"]{background:radial-gradient(120% 120% at 30% 20%,rgba(143,224,168,.55),rgba(44,90,64,.75))!important;border-color:#8fe0a8!important;box-shadow:0 0 12px rgba(143,224,168,.55),inset 0 1px 0 rgba(255,255,255,.3)!important}' +
     'body.wf-vr #wf-btns,body.wf-vr #wf-btns *{display:revert!important;opacity:1!important;visibility:visible!important}#wf-btns{z-index:2147483000!important}' +
