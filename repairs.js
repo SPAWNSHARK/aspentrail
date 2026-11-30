@@ -8,11 +8,11 @@
   if (!window.AFRAME || /[?&]capture/.test(location.search)) return;
   var THREE = AFRAME.THREE, W = window.WAYFARER = window.WAYFARER || {};
   var FILE = (location.pathname.split('/').pop() || 'index.html');
-  var PAGE = { '': 'corridor', 'index.html': 'corridor', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media', 'library.html': 'library' }[FILE];
+  var PAGE = { '': 'corridor', 'index.html': 'corridor', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media', 'library.html': 'library', 'core.html': 'core', 'xeno.html': 'xeno', 'medbay.html': 'medbay', 'mess.html': 'mess', 'maint.html': 'maint', 'firefly.html': 'firefly', 'quarters.html': 'quarters' }[FILE];
   if (!PAGE) return;
-  var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5 };
+  var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6, xeno: 7, medbay: 8, mess: 9, maint: 10, firefly: 11, quarters: 12 };
   var KINDS = { spark: { name: 'sparking conduit', col: 0xffa040 }, coolant: { name: 'coolant leak', col: 0x40e8d8 }, relay: { name: 'failing power relay', col: 0xb070ff } };
-  var NAMES = { corridor: 'the atrium', bridge: 'the Bridge', holodeck: 'the Holodeck', lounge: 'the Crew Lounge', media: 'the Media Nexus', library: 'the Library' };
+  var NAMES = { corridor: 'the atrium', bridge: 'the Bridge', holodeck: 'the Holodeck', lounge: 'the Crew Lounge', media: 'the Media Nexus', library: 'the Library', core: 'the Core', xeno: 'Xenobiology', medbay: 'the Medbay', mess: 'the Mess Hall', maint: 'the Armory and Workshop', firefly: 'the Firefly Hangar', quarters: "the Captain's Quarters" };
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function faults() { return load('wf-faults', []).filter(function (f) { return !(f.room === 'corridor' && (Math.abs(f.x) < 2.3 || Math.abs(f.z) > 22)); }); }   /* old-corridor faults would float over the atrium opening */
@@ -22,6 +22,7 @@
     var L = W.crewLayout; if (!L) return null;
     var list = faults(); if (list.length >= 3) return null;
     var cand = Object.keys(L.nodes).filter(function (id) { return !/_seat|_work|_door|_out|_visit|^c_(bd|ld|hd|lo|me)$|^c_b$|^c_l$/.test(id) && !list.some(function (f) { return f.node === id; }); });
+    cand = cand.filter(function (id) { var y = L.nodes[id].y; return !(y != null && y < -0.5); });   /* hatches sit on page floors: no stairs or lower-hall nodes */
     var id = cand[Math.floor(Math.random() * cand.length)], nd = L.nodes[id], kinds = Object.keys(KINDS), k = kinds[Math.floor(Math.random() * kinds.length)];
     var a = Math.random() * Math.PI * 2, f = { id: 'f' + Date.now(), node: id, room: nd.room, x: nd.lx + Math.cos(a) * 0.45, z: nd.lz + Math.sin(a) * 0.45, kind: k, born: Date.now() };
     if (nd.room === 'corridor') f.x = (nd.lx < 0 ? -1 : 1) * Math.max(2.5, Math.min(4.1, Math.abs(f.x)));   /* atrium walkways, never the opening */
