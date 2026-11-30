@@ -12,6 +12,14 @@
   var L = function () { return window.WF_LIFE; };
   function speak(t, v) { if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(t, v || 'intercom'); }
   var R_OUT = 120, PAD = { x: 0, z: -22 };
+  var WORLDS = {
+    varkesh: { name: 'Varkesh Outpost', dest: 'VARKESH', glass: 'desert glass', Glass: 'Desert glass', shard: 0x7fe8e0, shardRgb: '120,240,230', fog: 0xd8995f, hemi: [0xffe0b8, 0x7a4a2a], sunC: 0xffd8a0, sea: null,
+      terr: [0xd9a066, 0xb4572b, 0xf0c78e, 0x8a4a2a], sky: ['0.96,0.66,0.40', '0.82,0.42,0.30', '0.16,0.14,0.34'], sunDir: [-0.5, 0.42, -0.75] },
+    auralis: { name: 'Auralis Shoreline', dest: 'AURALIS', glass: 'sea glass', Glass: 'Sea glass', shard: 0xffe9a8, shardRgb: '255,225,150', fog: 0x9fd6e8, hemi: [0xe6f6ff, 0x3a6a5a], sunC: 0xfff2d0, sea: 0x2f8fb8,
+      terr: [0xe8dcae, 0x4f9a6a, 0xf6f0cf, 0x6d8a78], sky: ['0.74,0.90,0.96', '0.40,0.72,0.92', '0.10,0.24,0.58'], sunDir: [-0.45, 0.62, -0.7] }
+  };
+  var WK = (location.search.match(/world=([a-z0-9_-]+)/i) || [])[1]; WK = WK && WORLDS[WK.toLowerCase()] ? WK.toLowerCase() : 'varkesh'; var W = WORLDS[WK];
+  function hex(n) { return '#' + n.toString(16).padStart(6, '0'); }
 
   // ───────── terrain ─────────
   function sstep(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
@@ -22,15 +30,16 @@
   }
   function buildTerrain(root) {
     var S = 520, N = PHONE ? 110 : 150, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2);
-    var p = g.attributes.position, col = new Float32Array(p.count * 3), c1 = new THREE.Color(0xd9a066), c2 = new THREE.Color(0xb4572b), c3 = new THREE.Color(0xf0c78e), c = new THREE.Color();
+    var p = g.attributes.position, col = new Float32Array(p.count * 3), c1 = new THREE.Color(W.terr[0]), c2 = new THREE.Color(W.terr[1]), c3 = new THREE.Color(W.terr[2]), c = new THREE.Color();
     for (var i = 0; i < p.count; i++) { var x = p.getX(i), z = p.getZ(i), h = hAt(x, z); p.setY(i, h);
       var n = 0.5 + 0.5 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2) * Math.cos(z * 0.27); c.copy(c1).lerp(c2, Math.min(1, Math.max(0, (h + 2) / 14) * 0.6 + n * 0.25)).lerp(c3, Math.max(0, 0.4 - Math.abs(h) * 0.05) * (1 - n) * 0.6);
       if (Math.hypot(x, z) < 34) c.lerp(new THREE.Color(0xc99560), 0.4);
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })); m.name = 'Terrain'; m.userData.noCollide = true; m.userData.v8Skip = true; root.add(m);
+    if (W.sea) { var sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: W.sea, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -2.2; sea.name = 'Sea'; sea.userData.noCollide = true; sea.userData.v8Skip = true; root.add(sea); }
     // scattered rocks
-    var rg = new THREE.DodecahedronGeometry(1, 0), rm = new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 1, flatShading: true }), K = PHONE ? 60 : 110, im = new THREE.InstancedMesh(rg, rm, K), d = new THREE.Object3D(), s = 12345;
+    var rg = new THREE.DodecahedronGeometry(1, 0), rm = new THREE.MeshStandardMaterial({ color: W.terr[3], roughness: 1, flatShading: true }), K = PHONE ? 60 : 110, im = new THREE.InstancedMesh(rg, rm, K), d = new THREE.Object3D(), s = 12345;
     function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
     for (var k = 0; k < K; k++) { var a = rnd() * 6.283, r = 40 + rnd() * 190, x = Math.cos(a) * r, z = Math.sin(a) * r, sc = 0.5 + rnd() * 2.4; d.position.set(x, hAt(x, z) + sc * 0.3, z); d.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); d.scale.set(sc, sc * (0.5 + rnd() * 0.6), sc * (0.8 + rnd() * 0.5)); d.updateMatrix(); im.setMatrixAt(k, d.matrix); }
     im.name = 'Rocks'; im.userData.noCollide = true; im.userData.v8Skip = true; root.add(im);
@@ -38,7 +47,7 @@
   function buildSky(root, sunDir) {
     var m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir.clone().normalize() } },
       vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 v; uniform vec3 sun; void main(){ float h = clamp(v.y, -0.2, 1.0); vec3 hor = vec3(0.96,0.66,0.40), mid = vec3(0.82,0.42,0.30), top = vec3(0.16,0.14,0.34);' +
+      fragmentShader: 'varying vec3 v; uniform vec3 sun; void main(){ float h = clamp(v.y, -0.2, 1.0); vec3 hor = vec3(' + W.sky[0] + '), mid = vec3(' + W.sky[1] + '), top = vec3(' + W.sky[2] + ');' +
         'vec3 c = mix(hor, mid, smoothstep(0.0,0.25,h)); c = mix(c, top, smoothstep(0.2,0.9,h)); float s = max(dot(normalize(v), sun), 0.0); c += vec3(1.0,0.82,0.55) * (pow(s, 24.0) * 0.55 + pow(s, 400.0) * 1.6);' +
         'if (v.y < 0.0) c = hor * 0.9; vec3 q = floor(v * 140.0); float st = fract(sin(dot(q, vec3(12.9,78.2,37.7))) * 43758.5); c += vec3(step(0.9985, st)) * smoothstep(0.35, 0.8, h) * 0.8; gl_FragColor = vec4(c,1.0); }' });
     var dome = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 16), m); dome.name = 'Sky'; dome.userData.noCollide = true; dome.userData.v8Skip = true; dome.renderOrder = -10; root.add(dome);
@@ -102,7 +111,7 @@
     panel.style.display = 'block'; S.panelOpen = true; window.WAYFARER.frozen = true; }
   function closePanel() { panel.style.display = 'none'; S.panelOpen = false; if (!S.cut) window.WAYFARER.frozen = false; }
   function glassCount() { return load('wf-glass-count', 0); }
-  function glassHud() { var n = glassCount(), e = $('pl-glass'); e.style.display = n ? 'block' : 'none'; e.textContent = '◆ Desert glass × ' + n; }
+  function glassHud() { var n = glassCount(), e = $('pl-glass'); e.style.display = n ? 'block' : 'none'; e.textContent = '◆ ' + W.Glass + ' × ' + n; }
 
   var TRADERS = [
     { id: 'khorath', stall: 0, name: 'KHORATH · DUNE MERCHANT', line: 'Fresh from the caravans. Water, salted fish for your cats, and a little something to make them bounce off the walls.',
@@ -110,18 +119,26 @@
     { id: 'velari', stall: 1, name: 'VELARI · STAR-READER', line: 'The dunes keep old maps. This one was inked by a hand that never saw this sky, and still got it right. I will part with it for the right price.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'morren', stall: 2, name: 'MORREN · GLASS BROKER', line: 'Desert glass sings when the wind hits it right. Bring me the shards you find out on the dunes. Forty a piece, no haggling.',
-      deal: function () { var n = glassCount(); return n ? [['Sell all desert glass (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, 'desert glass'); L().event('trade'); } glassHud(); }]] : [['(You have no desert glass yet)', function () { return false; }]]; } }
+      deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, 'desert glass'); L().event('trade'); } glassHud(); }]] : [['(You have no desert glass yet)', function () { return false; }]]; } }
+  ];
+  var TRADERS_AU = [
+    { id: 'velari', stall: 0, name: 'VELARI · KELP WEAVER', line: 'The shallows grow the softest kelp in the arm. Cats go quiet over it. Take some treats and a little catnip, Captain.',
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+    { id: 'velari', stall: 1, name: 'VELARI · TIDE-SINGER', line: 'We sing the moons up over the water. You came from the stars, so sing me one thing you saw. I will pay you in charts.',
+      deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
+    { id: 'thalassari', stall: 2, name: 'THALASSARI · PEARL BROKER', line: 'Sea glass, polished by Auralis tides. My cousins on Thalassa pay double. I pay forty a piece, because I am generous.',
+      deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no ' + W.glass + ' yet)', function () { return false; }]]; } }
   ];
   function talk(t) { openPanel(t.name, t.line, t.deal()); if (window.WF_SOUND) WF_SOUND.alien && WF_SOUND.alien('query'); speak(t.line.split('.')[0] + '.', 'kvetar'); }
 
   AFRAME.registerComponent('wf-planet', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
     build: function (sc) {
-      var self = this, scene = sc.object3D, root = new THREE.Group(); root.name = 'VarkeshRoot'; scene.add(root); this.root = root; window.WF_PLANET = { S: S, hAt: hAt };
-      var sunDir = new THREE.Vector3(-0.5, 0.42, -0.75);
-      scene.fog = new THREE.FogExp2(0xd8995f, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(0xd8995f);
+      var self = this, scene = sc.object3D, root = new THREE.Group(); root.name = WK + 'Root'; scene.add(root); this.root = root; window.WF_PLANET = { S: S, hAt: hAt };
+      var sunDir = new THREE.Vector3(W.sunDir[0], W.sunDir[1], W.sunDir[2]);
+      scene.fog = new THREE.FogExp2(W.fog, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(W.fog);
       buildSky(root, sunDir); buildTerrain(root);
-      var hemi = new THREE.HemisphereLight(0xffe0b8, 0x7a4a2a, 0.95); root.add(hemi); var sun = new THREE.DirectionalLight(0xffd8a0, 2.1); sun.position.copy(sunDir).multiplyScalar(100); root.add(sun);
+      var hemi = new THREE.HemisphereLight(W.hemi[0], W.hemi[1], 0.95); root.add(hemi); var sun = new THREE.DirectionalLight(W.sunC, 2.1); sun.position.copy(sunDir).multiplyScalar(100); root.add(sun);
       buildOutpost(root, S);
       this.dustInit(root); this.placeGlass(root); this.loadShip(root, sc); this.loadTraders(root);
       // movement bounds + start state
@@ -134,7 +151,7 @@
       cam.object3D.position.set(15, 1.6, -8); S.rig.object3D.position.y = hAt(15, -8); this.aim(cam, new THREE.Vector3(PAD.x, 30, PAD.z));
       var f = $('wf-fade'); setTimeout(function () { f.style.opacity = 0; if (window.WF_LOADSCREEN) WF_LOADSCREEN.ready(); }, 400);
       if (window.WF_SOUND) { WF_SOUND.warp && WF_SOUND.warp(0.3); }
-      speak('Atmospheric entry complete. Touching down at Varkesh Outpost.');
+      speak('Atmospheric entry complete. Touching down at ' + W.name + '.');
     },
     aim: function (cam, target) {
       var lc = cam.components['look-controls']; if (!lc) return; var p = cam.object3D.position, rig = S.rig.object3D.position, dx = target.x - p.x, dz = target.z - p.z, dy = target.y - (p.y + rig.y);
@@ -144,9 +161,9 @@
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); var pt = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, color: 0xf2c690, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true })); pt.frustumCulled = false; pt.userData.noCollide = true; root.add(pt); S.dust = pt; },
     placeGlass: function (root) {
       var got = load('wf-glass-day', null), today = new Date().toDateString(); if (!got || got.d !== today) { got = { d: today, taken: [] }; save('wf-glass-day', got); }
-      var s = 777, rnd = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, mat = new THREE.MeshBasicMaterial({ color: 0x7fe8e0, fog: false }), gm = new THREE.OctahedronGeometry(0.28, 0);
+      var s = 777, rnd = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, mat = new THREE.MeshBasicMaterial({ color: W.shard, fog: false }), gm = new THREE.OctahedronGeometry(0.28, 0);
       for (var i = 0; i < 8; i++) { var a = rnd() * 6.283, r = 45 + rnd() * 62, x = Math.cos(a) * r, z = Math.sin(a) * r, m = new THREE.Mesh(gm, mat); m.scale.set(1, 1.8, 1); m.position.set(x, hAt(x, z) + 0.55, z); m.userData.noCollide = true; m.userData.v8Skip = true; m.userData.idx = i;
-        var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex('120,240,230'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); gl.scale.set(2.4, 2.4, 1); m.add(gl); if (got.taken.indexOf(i) >= 0) m.visible = false; root.add(m); S.glass.push(m); }
+        var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex(W.shardRgb), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); gl.scale.set(2.4, 2.4, 1); m.add(gl); if (got.taken.indexOf(i) >= 0) m.visible = false; root.add(m); S.glass.push(m); }
     },
     loadShip: function (root, sc) {
       var loader = new THREE.GLTFLoader(); loader.load('models/atrium/Firefly_WF01_Mobile.glb?v=1', function (g) {
@@ -160,7 +177,7 @@
       }, null, function (e) { console.warn('planet: ship failed', e); });
     },
     loadTraders: function (root) {
-      var loader = new THREE.GLTFLoader(), list = TRADERS.slice(0, PHONE ? 3 : 3);
+      var loader = new THREE.GLTFLoader(), list = (WK === 'auralis' ? TRADERS_AU : TRADERS).slice(0, 3);
       list.forEach(function (T) {
         loader.load('hiveport/species/' + T.id + '_v2_01.glb', function (g) {
           var m = g.scene, st = S.stalls[T.stall], sx = st.x + Math.sin(st.ry) * -1.4, sz = st.z - Math.cos(st.ry) * 1.4;
@@ -182,7 +199,7 @@
         var r = canvas.getBoundingClientRect(); v.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v, sc.camera); var cp = sc.camera.getWorldPosition(new THREE.Vector3());
         // glass shards first (generous radius), then NPCs / the ship
         var best = null, bd = 1e9; S.glass.forEach(function (m) { if (!m.visible) return; var d = m.getWorldPosition(new THREE.Vector3()).distanceTo(cp); if (d < 7 && ray.ray.distanceToPoint(m.position) < 1.4 && d < bd) { bd = d; best = m; } });
-        if (best) { best.visible = false; var got = load('wf-glass-day', { d: '', taken: [] }); got.taken.push(best.userData.idx); save('wf-glass-day', got); save('wf-glass-count', glassCount() + 1); glassHud(); L() && L().toast('+1 desert glass'); L() && L().event('glass'); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('affirm', 0, 0.4); return; }
+        if (best) { best.visible = false; var got = load('wf-glass-day', { d: '', taken: [] }); got.taken.push(best.userData.idx); save('wf-glass-day', got); save('wf-glass-count', glassCount() + 1); glassHud(); L() && L().toast('+1 ' + W.glass); L() && L().event('glass'); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('affirm', 0, 0.4); return; }
         var hits = []; (S.tapTargets || []).forEach(function (t) { var h = ray.intersectObject(t.obj, true); if (h.length) hits.push({ d: h[0].distance, t: t }); }); hits.sort(function (a, b) { return a.d - b.d; });
         if (hits.length) { var h0 = hits[0]; var tp = h0.t.obj.getWorldPosition(new THREE.Vector3()); if (tp.distanceTo(cp) > 16) { L() && L().toast('Too far away. Walk closer.'); return; } h0.t.fn(); }
       });
@@ -214,7 +231,7 @@
       if (C.t > C.len * 0.93 && !C.dust) { C.dust = true; this.puff(); if (window.WF_SOUND) WF_SOUND.droid && WF_SOUND.droid('servo', 0, 0.6); }
       if (C.t >= C.len) { S.cut = null; $('pl-skip').style.display = 'none'; sh.position.y = gy; sh.rotation.set(0, 0, 0); if (S.plume) S.plume.material.opacity = 0; if (S.gearAct) { S.gearAct.reset().play(); S.gearAct.time = S.gearAct.getClip().duration; }
         cam.object3D.position.set(0, 1.6, PAD.z + 12.5); S.rig.object3D.position.y = hAt(0, PAD.z + 12.5); var lc = cam.components['look-controls']; if (lc) { lc.yawObject.rotation.y = Math.PI * 0.0 + Math.PI; lc.pitchObject.rotation.x = 0; }
-        window.WAYFARER.frozen = false; L() && L().toast('Varkesh Outpost — tap the traders, collect the glowing desert glass out on the dunes.'); L() && L().event('landing'); }
+        window.WAYFARER.frozen = false; L() && L().toast(W.name + ' — tap the traders, collect the glowing ' + W.glass + ' out on the shore.'); L() && L().event('landing'); }
     },
     puff: function () {
       var root = this.root, items = [];
@@ -226,7 +243,7 @@
 
   function shipPrompt() {
     if (S.cut) return;
-    openPanel('FIREFLY WF-01', 'Fuelled and ready on the pad. Lift off and return to orbit around Varkesh?', [['Take off', function () { takeOff(); return false; }]]);
+    openPanel('FIREFLY WF-01', 'Fuelled and ready on the pad. Lift off and return to orbit around ' + W.dest.charAt(0) + W.dest.slice(1).toLowerCase() + '?', [['Take off', function () { takeOff(); return false; }]]);
   }
   function takeOff() {
     closePanel(); window.WAYFARER.frozen = true; chip.style.display = 'none'; speak('Pad clear. Lifting off. Good hunting, Captain.'); L() && L().event('takeoff');
@@ -236,6 +253,6 @@
       if (S.cam) window.WF_PLANET.S.cam && (function () { var cam = S.cam, lc = cam.components['look-controls'], p = cam.object3D.position, dx = PAD.x - p.x, dz = PAD.z - p.z, dy = sh.position.y + 1 - 1.6; if (lc) { lc.yawObject.rotation.y += (Math.atan2(-dx, -dz) - lc.yawObject.rotation.y) * 0.1; lc.pitchObject.rotation.x += (Math.atan2(dy, Math.hypot(dx, dz)) - lc.pitchObject.rotation.x) * 0.1; } })();
       if (u < 1) return requestAnimationFrame(lift);
       f.style.background = '#fff4e0'; f.style.transition = 'opacity .5s'; f.style.opacity = 1; try { sessionStorage.removeItem('wf-loadscreen'); } catch (e) {}
-      setTimeout(function () { location.href = 'minigame.html?ship=firefly&dest=VARKESH'; }, 550); })();
+      setTimeout(function () { location.href = 'minigame.html?ship=firefly&dest=' + W.dest; }, 550); })();
   }
 })();

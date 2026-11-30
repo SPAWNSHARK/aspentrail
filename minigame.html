@@ -667,10 +667,11 @@ function finishScan() {
 document.getElementById('scan').addEventListener('click', e => { e.stopPropagation(); startScan(); });
 ['pointerdown', 'touchstart'].forEach(n => document.getElementById('scan').addEventListener(n, e => e.stopPropagation()));
 addEventListener('keydown', e => { if (e.code === 'KeyG') startScan(); });
-function landPlanet() { return planets.find(p => p.name === 'VARKESH'); }
-function updateLand() { const P = landPlanet(), el = document.getElementById('land'); if (!P) return; const d = shipPos.distanceTo(P.group.position); el.style.display = (state === 'playing' && !warp && !dockSeq && d < P.r * 1.9 + 40) ? 'block' : 'none'; }
+const LANDABLE = ['VARKESH', 'AURALIS'];
+function landPlanet() { let best = null, bd = 1e18; for (const n of LANDABLE) { const P = planets.find(p => p.name === n); if (!P) continue; const d = shipPos.distanceTo(P.group.position); if (d < bd) { bd = d; best = P; } } return best; }
+function updateLand() { const P = landPlanet(), el = document.getElementById('land'); if (!P) return; const d = shipPos.distanceTo(P.group.position); const on = state === 'playing' && !warp && !dockSeq && d < P.r * 1.9 + 40; el.style.display = on ? 'block' : 'none'; if (on) el.textContent = 'LAND ON ' + P.name; }
 function landNow() { const wf = document.getElementById('warp-flash'); wf.style.transition = 'opacity .7s ease-in'; wf.style.opacity = 1;
-  setTimeout(() => { document.documentElement.style.background = document.body.style.background = '#dff0ff'; try { sessionStorage.removeItem('wf-loadscreen'); } catch (e) {} location.href = 'planet.html?world=varkesh'; }, 750); }
+  setTimeout(() => { document.documentElement.style.background = document.body.style.background = '#dff0ff'; try { sessionStorage.removeItem('wf-loadscreen'); } catch (e) {} location.href = 'planet.html?world=' + (landPlanet() ? landPlanet().name.toLowerCase() : 'varkesh'); }, 750); }
 document.getElementById('land').addEventListener('click', e => { e.stopPropagation(); landNow(); });
 ['pointerdown', 'touchstart'].forEach(n => document.getElementById('land').addEventListener(n, e => e.stopPropagation()));
 function updateDock() { const near = state === 'playing' && !warp && !dockSeq && shipPos.distanceTo(STATION.group.position) < 170; document.getElementById('dock').style.display = near ? 'block' : 'none'; }
