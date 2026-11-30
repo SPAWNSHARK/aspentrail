@@ -25,6 +25,8 @@
       terr: [0x2a2420, 0x7a2a12, 0xa0502a, 0x1c1614], sky: ['1.0,0.45,0.15', '0.55,0.18,0.10', '0.08,0.04,0.06'], sunDir: [-0.3, 0.28, -0.85] },
     ferrum_prime: { name: 'Ferrum Prime Foundry Deck', dest: 'FERRUM PRIME', glass: 'alloy ingots', Glass: 'Alloy ingots', shard: 0xc8d8ff, shardRgb: '190,210,255', fog: 0x6a7480, hemi: [0xdce6f4, 0x2a3038], sunC: 0xfff0e0, sea: null,
       terr: [0x6a7078, 0x3a4048, 0x9aa2ac, 0x4a5058], sky: ['0.75,0.80,0.88', '0.35,0.45,0.62', '0.06,0.09,0.20'], sunDir: [-0.45, 0.5, -0.7] },
+    cryovale: { name: 'Cryovale Glacier Camp', dest: 'CRYOVALE', glass: 'ice-prism', Glass: 'Ice-prisms', shard: 0xb8f0ff, shardRgb: '170,235,255', fog: 0xbcd8ea, hemi: [0xe6f4ff, 0x4a6a88], sunC: 0xe8f4ff, sea: null,
+      terr: [0xe8f2fa, 0x9cc4e0, 0xffffff, 0x6e94b8], sky: ['0.72,0.86,0.96', '0.40,0.62,0.88', '0.06,0.12,0.34'], sunDir: [-0.4, 0.22, -0.85] },
     auralis: { name: 'Auralis Shoreline', dest: 'AURALIS', glass: 'sea glass', Glass: 'Sea glass', shard: 0xffe9a8, shardRgb: '255,225,150', fog: 0x9fd6e8, hemi: [0xe6f6ff, 0x3a6a5a], sunC: 0xfff2d0, sea: 0x2f8fb8,
       terr: [0xe8dcae, 0x4f9a6a, 0xf6f0cf, 0x6d8a78], sky: ['0.74,0.90,0.96', '0.40,0.72,0.92', '0.10,0.24,0.58'], sunDir: [-0.45, 0.62, -0.7] }
   };
@@ -139,6 +141,12 @@
       for (i = 0; i < 20 * K; i++) { p = spot(38, 112); var ah = 6 + rnd() * 14, spr = new THREE.Mesh(new THREE.ConeGeometry(1.4 + rnd() * 1.5, ah, 6), as); spr.position.y = ah / 2 - 0.5; var tip = new THREE.Mesh(new THREE.SphereGeometry(0.3, 6, 4), em); tip.position.y = ah - 0.6; var gq = new THREE.Group(); gq.add(spr); gq.add(tip); put(gq, p[0], p[1]); }
       var K2 = PHONE ? 120 : 260, ep = new Float32Array(K2 * 3), eg = new THREE.BufferGeometry(); for (i = 0; i < K2; i++) { ep[i * 3] = (Math.random() - 0.5) * 90; ep[i * 3 + 1] = Math.random() * 14; ep[i * 3 + 2] = (Math.random() - 0.5) * 90; } eg.setAttribute('position', new THREE.BufferAttribute(ep, 3));
       var emb = new THREE.Points(eg, new THREE.PointsMaterial({ size: 0.22, color: 0xffa040, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); emb.frustumCulled = false; emb.userData.noCollide = true; g.add(emb); S.embers = { pts: emb, pos: ep };
+    } else if (WK === 'cryovale') {
+      var ice = new THREE.MeshStandardMaterial({ color: 0xcfeaff, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.88, emissive: 0x3a7aa8, emissiveIntensity: 0.35 }), snow = mat(0xf4f8fc);
+      for (i = 0; i < 24 * K; i++) { p = spot(36, 112); var ih = 4 + rnd() * 12, cg = new THREE.Group(); for (var q = 0; q < 3; q++) { var sh2 = ih * (0.5 + rnd() * 0.5), cr2 = new THREE.Mesh(new THREE.ConeGeometry(0.7 + rnd() * 1.1, sh2, 5), ice); cr2.position.set((rnd() - 0.5) * 2.4, sh2 / 2, (rnd() - 0.5) * 2.4); cr2.rotation.z = (rnd() - 0.5) * 0.4; cg.add(cr2); } put(cg, p[0], p[1]); }
+      for (i = 0; i < 16 * K; i++) { p = spot(30, 105); var dr = new THREE.Mesh(new THREE.SphereGeometry(2 + rnd() * 3, 10, 6, 0, 6.283, 0, 1.4), snow); dr.scale.y = 0.5; put(dr, p[0], p[1], hAt(p[0], p[1]) - 0.3); }
+      var KS = PHONE ? 160 : 340, sp3 = new Float32Array(KS * 3), sg3 = new THREE.BufferGeometry(); for (i = 0; i < KS; i++) { sp3[i * 3] = (Math.random() - 0.5) * 90; sp3[i * 3 + 1] = Math.random() * 16; sp3[i * 3 + 2] = (Math.random() - 0.5) * 90; } sg3.setAttribute('position', new THREE.BufferAttribute(sp3, 3));
+      var snw = new THREE.Points(sg3, new THREE.PointsMaterial({ size: 0.2, color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); snw.frustumCulled = false; snw.userData.noCollide = true; g.add(snw); S.snow = { pts: snw, pos: sp3 };
     } else if (WK === 'ferrum_prime') {
       var st2 = mat(0x59606a), dk = mat(0x2e3238), lt = new THREE.MeshBasicMaterial({ color: 0xffb060, fog: false });
       for (i = 0; i < 12 * K; i++) { p = spot(38, 110); var sh = 8 + rnd() * 14, sg = new THREE.Group(), stk = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, sh, 10), st2); stk.position.y = sh / 2; sg.add(stk); var rim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.4, 10), lt); rim.position.y = sh; sg.add(rim); put(sg, p[0], p[1]); }
@@ -154,6 +162,7 @@
     thalassa: [{ name: 'Reef gull', note: 'Circles the rafts waiting for someone to drop a fish.', c: 0xf8f8ff, e: 0xffd060, n: 9, mode: 'fly', sz: 0.6, v: 0.5 }],
     mycelion: [{ name: 'Spore drifter', note: 'A glowing seed-ball. It follows the network.', c: 0x6af0a0, e: 0xa8ffc8, n: 14, mode: 'hover', sz: 0.4, v: 0.9 }],
     pyraxis: [{ name: 'Ash strider', note: 'Tall legs keep it off the hot crust.', c: 0x4a3830, e: 0xff9a30, n: 7, mode: 'walk', sz: 0.8, v: 2.8, tall: true }],
+    cryovale: [{ name: 'Snow hare', note: 'Pale as the drifts. You only see it when it moves.', c: 0xf2f6fa, e: 0x88c8f0, n: 10, mode: 'walk', sz: 0.45, v: 4.6 }, { name: 'Aurora ray', note: 'It glides above the ice in slow green ribbons.', c: 0x8affd0, e: 0xc8fff0, n: 5, mode: 'fly', sz: 0.8, v: 0.3 }],
     ferrum_prime: [{ name: 'Scrap drone', note: 'A foundry cleaner that never got switched off.', c: 0x7a828c, e: 0xffb060, n: 8, mode: 'hover', sz: 0.45, v: 1.4 }]
   };
   function buildWildlife(root) {
@@ -273,6 +282,14 @@
     { id: 'serva-7', stall: 2, name: 'SERVA-7 · INGOT TALLY', line: 'Alloy ingots, forty each. I weigh them twice. I enjoy it.',
       deal: function () { return (function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no ' + W.glass + ' yet)', function () { return false; }]]; })(); } }
   ];
+  var TRADERS_CR = [
+    { id: 'khorath', stall: 0, name: 'KHORATH · CAMP COOK', line: 'Hot broth for the drillers, scraps for the cats. Warmth costs. Forty credits for five treats.',
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+    { id: 'khorath', stall: 1, name: 'KHORATH · CORE SURVEYOR', line: 'We drill the ice for what lies under it. The ocean down there is warm. This chart shows where. One fifty.',
+      deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
+    { id: 'khorath', stall: 2, name: 'KHORATH · PRISM BUYER', line: 'Ice-prisms split the light seven ways. Collectors pay. I pay forty each.',
+      deal: function () { return (function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no ' + W.glass + ' yet)', function () { return false; }]]; })(); } }
+  ];
   function talk(t) { openPanel(t.name, t.line, t.deal()); if (window.WF_SOUND) WF_SOUND.alien && WF_SOUND.alien('query'); speak(t.line.split('.')[0] + '.', 'kvetar'); }
 
   AFRAME.registerComponent('wf-planet', {
@@ -321,7 +338,7 @@
       }, null, function (e) { console.warn('planet: ship failed', e); });
     },
     loadTraders: function (root) {
-      var loader = new THREE.GLTFLoader(), list = ({ auralis: TRADERS_AU, kharon_fracture: TRADERS_KH, thalassa: TRADERS_TH, mycelion: TRADERS_MY, pyraxis: TRADERS_PY, ferrum_prime: TRADERS_FP }[WK] || TRADERS).slice(0, 3);
+      var loader = new THREE.GLTFLoader(), list = ({ auralis: TRADERS_AU, kharon_fracture: TRADERS_KH, thalassa: TRADERS_TH, mycelion: TRADERS_MY, pyraxis: TRADERS_PY, ferrum_prime: TRADERS_FP, cryovale: TRADERS_CR }[WK] || TRADERS).slice(0, 3);
       list.forEach(function (T) {
         loader.load('hiveport/species/' + T.id + '_v2_01.glb', function (g) {
           var m = g.scene, st = S.stalls[T.stall], sx = st.x + Math.sin(st.ry) * -1.4, sz = st.z - Math.cos(st.ry) * 1.4;
@@ -357,6 +374,7 @@
       S.glass.forEach(function (m, i) { if (m.visible) { m.rotation.y = time * 1.2 + i; m.position.y += Math.sin(time * 2 + i) * 0.0015; } });
       var cp = cam.object3D.position; var rig = S.rig.object3D.position;
       if (S.dust) { var d = S.dustPos; for (var i = 0; i < d.length; i += 3) { d[i] += (3.2 + Math.sin(i) * 0.6) * s; d[i + 1] += Math.sin(time + i) * 0.1 * s; if (d[i] > 40) d[i] -= 80; } S.dust.position.set(Math.round(cp.x), 0, Math.round(cp.z)); S.dust.geometry.attributes.position.needsUpdate = true; }
+      if (S.snow) { var sp4 = S.snow.pos, cs = S.cam.object3D.position; for (var q2 = 0; q2 < sp4.length; q2 += 3) { sp4[q2 + 1] -= (0.9 + (q2 % 5) * 0.1) * s; sp4[q2] += Math.sin(q2 + sp4[q2 + 1]) * 0.01; if (sp4[q2 + 1] < 0) sp4[q2 + 1] = 16; } S.snow.pts.geometry.attributes.position.needsUpdate = true; S.snow.pts.position.set(Math.round(cs.x), 0, Math.round(cs.z)); }
       if (S.embers) { var ep = S.embers.pos, cq = S.cam.object3D.position; for (var q = 0; q < ep.length; q += 3) { ep[q + 1] += (1.4 + (q % 7) * 0.12) * s; if (ep[q + 1] > 14) ep[q + 1] = 0; } S.embers.pts.geometry.attributes.position.needsUpdate = true; S.embers.pts.position.set(Math.round(cq.x), 0, Math.round(cq.z)); }
       tickWildlife(s, time, S.cam.object3D.position);
       S.npcs.forEach(function (n) { n.mix.update(s); });
