@@ -16,11 +16,11 @@
 (function () {
   if (!window.AFRAME) return;
   var FILE = (location.pathname.split('/').pop() || 'index.html').replace(/\?.*$/, '');
-  var PAGE = { '': 'corridor', 'index.html': 'corridor', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media', 'library.html': 'library', 'core.html': 'core' }[FILE];
+  var PAGE = { '': 'corridor', 'index.html': 'corridor', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media', 'library.html': 'library', 'core.html': 'core', 'xeno.html': 'xeno', 'medbay.html': 'medbay', 'mess.html': 'mess', 'maint.html': 'maint', 'firefly.html': 'firefly', 'quarters.html': 'quarters' }[FILE];
   if (!PAGE) return;
   var CAPTURE = /[?&]capture/.test(location.search);                   // portal photo captures: the consoles, but never the crew
   var THREE = AFRAME.THREE, W = window.WAYFARER = window.WAYFARER || {};
-  var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6 };
+  var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6, xeno: 7, medbay: 8, mess: 9, maint: 10, firefly: 11, quarters: 12 };
   var KEY = 'wf-crew', VER = 2;
 
   // ───────────────────────── the ship graph (room-local metres; +x starboard on room pages, corridor = world) ─────────────────────────
@@ -150,12 +150,33 @@
       E('fy_d', 'co_s', 'core');
       // lower hall + the tunnel to the Core north door (ship coords, atrium lower deck)
       N('lh_t', 'corridor', 0, SP.doors.corenorth.z - 1.0, LOWY); gate('lh_t', 0, 1);
-      N('lh_a', 'corridor', 0, 20, LOWY); N('lh_b', 'corridor', 0, 6, LOWY); N('lh_c', 'corridor', 0, -8, LOWY); N('lh_d', 'corridor', 0, -18, LOWY);
-      N('lh_bw', 'corridor', -2.6, 6, LOWY); N('lh_be', 'corridor', 2.6, 6, LOWY);
-      chain(['lh_t', 'lh_a', 'lh_b', 'lh_c', 'lh_d']); E('lh_b', 'lh_bw'); E('lh_b', 'lh_be');
-      E('lh_t', 'co_n', 'corenorth');
+      N('lh_a', 'corridor', 0, 20, LOWY); N('lh_d', 'corridor', 0, -18, LOWY);
+      E('lh_t', 'lh_a'); E('lh_t', 'co_n', 'corenorth');
+      // (Nov 30) the garden bed fills the middle of the hall (x ±1.7, z −14…15): crew use two side lanes (x ∓3.2) instead of the old centre line
+      var hw = [], he = [], zs = [-19, -14, -8, -2, 4, 9, 14, 19];
+      zs.forEach(function (z) { N('lw' + z, 'corridor', -3.2, z, LOWY); N('le' + z, 'corridor', 3.2, z, LOWY); hw.push('lw' + z); he.push('le' + z); });
+      chain(hw); chain(he); E('lh_d', 'lw-19'); E('lh_d', 'le-19'); E('lh_a', 'lw19'); E('lh_a', 'le19');
+      // door approach nodes on the lanes + the five lower rooms (kit pages use ship coordinates; medbay / quarters their pack-local origin, entrance +Z)
+      var LD = [['medbay', 'lw-14', -1, 8, 0, 2.6, [[-2, 0], [2, 0], [0, -2]]], ['xeno', 'lw9', -1, 7, -6.2, 9, [[-8.5, 9], [-8.5, 15], [-9, 20], [-8.5, 3]]],
+                ['mess', 'le-14', 1, 9, 6.2, -14, [[8.5, -14], [8.5, -19], [9, -8], [8.5, -4]]], ['maint', 'le9', 1, 10, 6.2, 9, [[8.5, 9], [8.5, 15], [9, 20], [8.5, 3]]]];
+      LD.forEach(function (r) {
+        var id = r[0], hn = r[1], sx = r[2], rg = id === 'medbay' ? [0, 1] : [-sx, 0], dn = id + '_door';
+        gate(hn, sx, 0); N(dn, id, id === 'medbay' ? 0 : r[4], id === 'medbay' ? 2.6 : r[5]); gate(dn, rg[0], rg[1]); E(hn, dn, id);
+        var prev = dn; r[6].forEach(function (p, i) { N(id + '_' + i, id, p[0], p[1]); E(prev, id + '_' + i); prev = id + '_' + i; });
+        E(id + '_0', id + '_' + (r[6].length - 1)); spot(id + '_' + (r[6].length - 1), 'explore'); spot(id + '_1', 'rest');
+      });
+      // Firefly hangar (door z −24 at the bow end of the hall)
+      N('lh_ff', 'corridor', 0, -22.5, LOWY); gate('lh_ff', 0, -1); E('lh_d', 'lh_ff'); N('firefly_door', 'firefly', 0, -26.2); gate('firefly_door', 0, 1); E('lh_ff', 'firefly_door', 'firefly');
+      N('firefly_0', 'firefly', -5, -29); N('firefly_1', 'firefly', 5, -29); N('firefly_2', 'firefly', -5, -41); N('firefly_3', 'firefly', 5, -41);
+      E('firefly_door', 'firefly_0'); E('firefly_door', 'firefly_1'); E('firefly_0', 'firefly_2'); E('firefly_1', 'firefly_3'); E('firefly_2', 'firefly_3');
+      spot('firefly_2', 'explore'); spot('firefly_3', 'explore');
       
     }
+    // Captain's Quarters (upper deck, port, door (−4.6, 9) → pack-local origin, entrance +Z) — a cats' room
+    N('c_qd', 'corridor', -3.5, 9); gate('c_qd', -1, 0); E('c_p4', 'c_qd');
+    N('quarters_door', 'quarters', 0, 3.0); gate('quarters_door', 0, 1); E('c_qd', 'quarters_door', 'quarters');
+    N('quarters_0', 'quarters', -2.2, 0.6); N('quarters_1', 'quarters', 2.2, 0.6); N('quarters_2', 'quarters', 0, -1.8);
+    E('quarters_door', 'quarters_0'); E('quarters_door', 'quarters_1'); E('quarters_0', 'quarters_2'); E('quarters_1', 'quarters_2'); spot('quarters_2', 'rest'); spot('quarters_0', 'rest'); spot('quarters_1', 'explore');
     // doorways (corridor door node ⇄ room door node)
     E('c_bd', 'b_door', 'bridge'); E('c_ld', 'li_door', 'library'); E('c_hd', 'h_door', 'holodeck'); E('c_lo', 'l_door', 'lounge'); E('c_me', 'm_door', 'media');
 

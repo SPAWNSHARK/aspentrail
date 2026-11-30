@@ -193,7 +193,7 @@
     corridor: { c: [300, 500], m: function (x, z) { return [x * 12, (z - 0.9) * 10.5]; }, page: 'index.html', name: 'ATRIUM', em: '🚪' },
     quarters: { c: [300, 500], m: function (x, z) { return [x * 12, (z - 0.9) * 10.5]; }, page: 'quarters.html', name: "CAPTAIN'S QTRS", em: '🎖', nolabel: true }   /* ship coords, like the atrium */
   };
-  var OFFR = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6 };
+  var OFFR = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6, xeno: 7, medbay: 8, mess: 9, maint: 10, firefly: 11, quarters: 12 };
   function mapPt(room, lx, lz) { var R = ROOMS[room], q = R.m(lx, lz), k = (room === 'corridor' || room === 'quarters') ? KC : SR; return [R.c[0] + q[0] * k, R.c[1] + q[1] * k]; }
   // TAP-TO-TRAVEL (user, Nov 28): a tap on the deck map is turned back into the room's own metres (inverse of ROOMS[id].m) and you are put on that exact spot.
   var INV = {   // map-px offset from the room centre (already divided by px/m) -> room-local [x, z]
