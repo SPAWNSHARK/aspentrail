@@ -157,7 +157,7 @@
       zs.forEach(function (z) { N('lw' + z, 'corridor', -3.2, z, LOWY); N('le' + z, 'corridor', 3.2, z, LOWY); hw.push('lw' + z); he.push('le' + z); });
       chain(hw); chain(he); E('lh_d', 'lw-19'); E('lh_d', 'le-19'); E('lh_a', 'lw19'); E('lh_a', 'le19');
       // door approach nodes on the lanes + the five lower rooms (kit pages use ship coordinates; medbay / quarters their pack-local origin, entrance +Z)
-      var LD = [['medbay', 'lw-14', -1, 8, 0, 2.6, [[-2, 0], [2, 0], [0, -2]]], ['xeno', 'lw9', -1, 7, -6.2, 9, [[-8.5, 9], [-8.5, 15], [-9, 20], [-8.5, 3]]],
+      var LD = [['medbay', 'lw-14', -1, 8, 0, 2.6, [[-2, 0], [2, 0], [0, -2]]], ['xeno', 'lw9', -1, 7, -6.0, 8.2, [[-9.3, 8.2], [-9.4, 4.6]]],
                 ['mess', 'le-14', 1, 9, 6.2, -14, [[8.5, -14], [8.5, -19], [9, -8], [8.5, -4]]], ['maint', 'le9', 1, 10, 6.2, 9, [[8.5, 9], [8.5, 15], [9, 20], [8.5, 3]]]];
       LD.forEach(function (r) {
         var id = r[0], hn = r[1], sx = r[2], rg = id === 'medbay' ? [0, 1] : [-sx, 0], dn = id + '_door';
@@ -165,6 +165,9 @@
         var prev = dn; r[6].forEach(function (p, i) { N(id + '_' + i, id, p[0], p[1]); E(prev, id + '_' + i); prev = id + '_' + i; });
         E(id + '_0', id + '_' + (r[6].length - 1)); spot(id + '_' + (r[6].length - 1), 'explore'); spot(id + '_1', 'rest');
       });
+      // Xenobiology: benches/pods leave a centre aisle (x ≈ −9) with jogs round the planters — waypoints checked against the scanned solids
+      N('xeno_2', 'xeno', -9, 11.4); N('xeno_3', 'xeno', -7.2, 11.4); N('xeno_4', 'xeno', -7.2, 14.4); N('xeno_5', 'xeno', -9.4, 14.4); N('xeno_6', 'xeno', -9.4, 18.6);
+      chain(['xeno_0', 'xeno_2', 'xeno_3', 'xeno_4', 'xeno_5', 'xeno_6']); spot('xeno_6', 'explore'); spot('xeno_3', 'rest');
       // Firefly hangar (door z −24 at the bow end of the hall)
       N('lh_ff', 'corridor', 0, -22.5, LOWY); gate('lh_ff', 0, -1); E('lh_d', 'lh_ff'); N('firefly_door', 'firefly', 0, -26.2); gate('firefly_door', 0, 1); E('lh_ff', 'firefly_door', 'firefly');
       N('firefly_0', 'firefly', -5, -29); N('firefly_1', 'firefly', 5, -29); N('firefly_2', 'firefly', -5, -41); N('firefly_3', 'firefly', 5, -41);
