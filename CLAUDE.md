@@ -800,3 +800,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push"; r
 
 - [x] LOWER HALL FLOOR CHECK (Nov 30): headless renders of the lower hall (z -4, 18) and stair foyer (z 46) show a lit grey-blue floor, no black. Earlier light-neutralise + flrM fixes cured it; backlog item closed.
 - [x] XENO FLOOR GLARE (Nov 30; xenolab.js ?v=20261130x4): shell material roughness .92 / metalness 0 / env .1; the three lab point lights halved (3/2.4/2.4) and kit lights ×0.55 — floor now mid green instead of blown-out mint. Flytrap still blocky; fogged atrium windows not built.
+
+- [x] XENO FLYTRAP REDESIGN (Nov 30; xenolab.js ?v=20261130x5): jaw lobes flatter (scale .8/1.05/.34), lighter green outer, bright pink-red emissive interior, 22 longer curved teeth per lobe, thinner stalk, jaws rest open ~.85 rad (snap shut when you come within 3.2 m). Reads as an open Venus flytrap with an eye from across the room. Fogged atrium windows still not built.

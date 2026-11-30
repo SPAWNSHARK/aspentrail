@@ -132,15 +132,15 @@
     // small traps on the stalks
     // main stalk to the head
     var head = new THREE.Group(); head.position.set(0, 2.2, 0); grp.add(head);
-    var mainC = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .6, 0), new THREE.Vector3(.1, 1.1, 0), new THREE.Vector3(-.05, 1.7, 0), new THREE.Vector3(0, 2.2, 0)]); add(grp, new THREE.TubeGeometry(mainC, 18, .11, 8), stalkM, 0, 0, 0);
+    var mainC = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .6, 0), new THREE.Vector3(.1, 1.1, 0), new THREE.Vector3(-.05, 1.7, 0), new THREE.Vector3(0, 2.2, 0)]); add(grp, new THREE.TubeGeometry(mainC, 18, .08, 8), stalkM, 0, 0, 0);
     var tilt = new THREE.Group(); head.add(tilt); tilt.rotation.x = 1.1;
-    var outer = M(0x59c14a, { e: 0x103a10, ei: .7, r: .45 }), inner = new THREE.MeshStandardMaterial({ color: 0xc02848, emissive: 0x7a0a2a, emissiveIntensity: 1.1, roughness: .35, side: THREE.BackSide }), tooth = M(0xd8f0a0, { e: 0x3a5a10, ei: .6, r: .4 });
-    var shellG = new THREE.SphereGeometry(1, 24, 16, 0, Math.PI), jaws = [];
+    var outer = M(0x7ad65a, { e: 0x24602a, ei: .8, r: .55 }), inner = new THREE.MeshStandardMaterial({ color: 0xff4a6a, emissive: 0xc01838, emissiveIntensity: 1.5, roughness: .35, side: THREE.BackSide }), tooth = M(0xd8f0a0, { e: 0x3a5a10, ei: .6, r: .4 });
+    var shellG = new THREE.SphereGeometry(1, 32, 20, 0, Math.PI), jaws = [];
     [1, -1].forEach(function (sg) {
-      var piv = new THREE.Group(); tilt.add(piv); var lobe = new THREE.Group(); piv.add(lobe); lobe.scale.set(.85, 1, .62 * sg); lobe.position.y = 0;
+      var piv = new THREE.Group(); tilt.add(piv); var lobe = new THREE.Group(); piv.add(lobe); lobe.scale.set(.8, 1.05, .34 * sg); lobe.position.y = 0;
       var sh = new THREE.Mesh(shellG, outer); sh.position.y = 1; sh.userData.v8Skip = true; lobe.add(sh); var si = new THREE.Mesh(shellG, inner); si.position.y = 1; si.scale.setScalar(.985); si.userData.v8Skip = true; lobe.add(si);
       for (var k = 0; k < 4; k++) { var vein = new THREE.Mesh(new THREE.TorusGeometry(1.002, .012, 5, 30, Math.PI), M(0x2f8a2a, { r: .5 })); vein.position.y = 1; vein.rotation.set(0, Math.PI / 2 - (k - 1.5) * .35, 0); vein.userData.v8Skip = true; lobe.add(vein); }
-      var tg = new THREE.ConeGeometry(.05, .42, 6), nT = 17; for (k = 0; k < nT; k++) { var tt = (k + .5) / nT * Math.PI, tx = Math.cos(tt) * .85, ty = 1 + Math.sin(tt) * 1, tc = new THREE.Mesh(tg, tooth); tc.position.set(tx * 1, ty, 0); tc.rotation.set(sg * -Math.PI / 2 * -1, 0, 0); tc.rotation.x = -sg * Math.PI / 2 * (-1); tc.scale.z = 1; tc.rotation.z = -(tt - Math.PI / 2) * .2; tc.userData.v8Skip = true; piv.add(tc); tc.position.z = 0; tc.position.y = ty; tc.position.x = tx; tc.position.multiplyScalar(1); tc.rotation.set(sg * Math.PI / 2, 0, -(tt - Math.PI / 2) * .15); }
+      var tg = new THREE.ConeGeometry(.045, .62, 6); tg.translate(0, .31, 0); var nT = 22; for (k = 0; k < nT; k++) { var tt = (k + .5) / nT * Math.PI, tc = new THREE.Mesh(tg, tooth); tc.position.set(Math.cos(tt) * .98, 1 + Math.sin(tt) * 1.0, 0); tc.rotation.set(-sg * Math.PI / 2, 0, 0); tc.rotation.z = -(tt - Math.PI / 2) * .35; tc.scale.set(1, .8 + .4 * Math.sin(tt), 1); tc.userData.v8Skip = true; lobe.add(tc); }
       jaws.push(piv); });
     var eye = new THREE.Mesh(new THREE.SphereGeometry(.2, 14, 12), M(0xfff0c0, { e: 0xffd36a, ei: .9, r: .3 })); eye.position.set(0, .95, 0); eye.userData.v8Skip = true; tilt.add(eye);
     var pupil = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8), new THREE.MeshBasicMaterial({ color: 0x050505, fog: false })); pupil.userData.v8Skip = true; eye.add(pupil);
@@ -160,7 +160,7 @@
     var dx = cp.x - hp.x, dz = cp.z - hp.z, dist = Math.hypot(dx, dz), want = Math.atan2(dx, dz), d = Math.atan2(Math.sin(want - trap.yaw), Math.cos(want - trap.yaw)); trap.yaw += d * Math.min(1, dt * 1.6); trap.head.rotation.y = trap.yaw - trap.grp.rotation.y;
     var py = Math.atan2(cp.y - hp.y, dist); trap.tilt.rotation.x = 1.25 - Math.max(-.3, Math.min(.5, py * .6));
     trap.snap -= dt; if (dist < 3.2 && trap.snap < -4 && Math.random() < dt * .6) trap.snap = .5;
-    var tgt = trap.snap > 0 ? .06 : (.5 + .12 * Math.sin(t * .0013) + (dist < 7 ? .12 : 0)); trap.open += (tgt - trap.open) * Math.min(1, dt * (trap.snap > 0 ? 14 : 2.2));
+    var tgt = trap.snap > 0 ? .06 : (.85 + .12 * Math.sin(t * .0013) + (dist < 7 ? .15 : 0)); trap.open += (tgt - trap.open) * Math.min(1, dt * (trap.snap > 0 ? 14 : 2.2));
     trap.jaws[0].rotation.x = trap.open; trap.jaws[1].rotation.x = -trap.open;
     var wp = new THREE.Vector3(); trap.eye.getWorldPosition(wp); var lp = trap.eye.worldToLocal(cp.clone()).normalize(); trap.pupil.position.copy(lp).multiplyScalar(.17);
   }
