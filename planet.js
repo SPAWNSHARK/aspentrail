@@ -15,6 +15,8 @@
   var WORLDS = {
     varkesh: { name: 'Varkesh Outpost', dest: 'VARKESH', glass: 'desert glass', Glass: 'Desert glass', shard: 0x7fe8e0, shardRgb: '120,240,230', fog: 0xd8995f, hemi: [0xffe0b8, 0x7a4a2a], sunC: 0xffd8a0, sea: null,
       terr: [0xd9a066, 0xb4572b, 0xf0c78e, 0x8a4a2a], sky: ['0.96,0.66,0.40', '0.82,0.42,0.30', '0.16,0.14,0.34'], sunDir: [-0.5, 0.42, -0.75] },
+    kharon_fracture: { name: 'Kharon Fracture Rim', dest: 'KHARON FRACTURE', glass: 'rift-iron', Glass: 'Rift-iron', shard: 0xff8a3a, shardRgb: '255,130,50', fog: 0x4a2a24, hemi: [0xffb890, 0x2a1612], sunC: 0xffa070, sea: 0xff5a1a, seaEmit: 0xff3a08,
+      terr: [0x3a3330, 0x6a2a1a, 0x8a6a58, 0x2a2420], sky: ['0.85,0.35,0.15', '0.42,0.16,0.12', '0.06,0.04,0.09'], sunDir: [-0.35, 0.3, -0.8] },
     auralis: { name: 'Auralis Shoreline', dest: 'AURALIS', glass: 'sea glass', Glass: 'Sea glass', shard: 0xffe9a8, shardRgb: '255,225,150', fog: 0x9fd6e8, hemi: [0xe6f6ff, 0x3a6a5a], sunC: 0xfff2d0, sea: 0x2f8fb8,
       terr: [0xe8dcae, 0x4f9a6a, 0xf6f0cf, 0x6d8a78], sky: ['0.74,0.90,0.96', '0.40,0.72,0.92', '0.10,0.24,0.58'], sunDir: [-0.45, 0.62, -0.7] }
   };
@@ -37,7 +39,7 @@
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })); m.name = 'Terrain'; m.userData.noCollide = true; m.userData.v8Skip = true; root.add(m);
-    if (W.sea) { var sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: W.sea, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -2.2; sea.name = 'Sea'; sea.userData.noCollide = true; sea.userData.v8Skip = true; root.add(sea); }
+    if (W.sea) { var sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: W.sea, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88, emissive: W.seaEmit || 0x000000, emissiveIntensity: 0.9 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -2.2; sea.name = 'Sea'; sea.userData.noCollide = true; sea.userData.v8Skip = true; root.add(sea); }
     // scattered rocks
     var rg = new THREE.DodecahedronGeometry(1, 0), rm = new THREE.MeshStandardMaterial({ color: W.terr[3], roughness: 1, flatShading: true }), K = PHONE ? 60 : 110, im = new THREE.InstancedMesh(rg, rm, K), d = new THREE.Object3D(), s = 12345;
     function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
@@ -129,6 +131,14 @@
     { id: 'thalassari', stall: 2, name: 'THALASSARI · PEARL BROKER', line: 'Sea glass, polished by Auralis tides. My cousins on Thalassa pay double. I pay forty a piece, because I am generous.',
       deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no ' + W.glass + ' yet)', function () { return false; }]]; } }
   ];
+  var TRADERS_KH = [
+    { id: 'khorath', stall: 0, name: 'KHORATH · RIFT FOREMAN', line: 'The rim holds. The rift below it does not. I keep the crews honest and the ore weighed. Take a chart of the deep shafts, Captain.',
+      deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
+    { id: 'serva-7', stall: 1, name: 'SERVA-7 · FOUNDRY COURIER', line: 'I carry ore to the Hiveport and treats back for the cats. Statistically the cats are more grateful than the ore.',
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+    { id: 'khorath', stall: 2, name: 'KHORATH · IRON WEIGHER', line: 'Rift-iron glows when the planet shifts. Pick the shards from the rim and bring them here. Forty a piece, weighed true.',
+      deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no ' + W.glass + ' yet)', function () { return false; }]]; } }
+  ];
   function talk(t) { openPanel(t.name, t.line, t.deal()); if (window.WF_SOUND) WF_SOUND.alien && WF_SOUND.alien('query'); speak(t.line.split('.')[0] + '.', 'kvetar'); }
 
   AFRAME.registerComponent('wf-planet', {
@@ -177,7 +187,7 @@
       }, null, function (e) { console.warn('planet: ship failed', e); });
     },
     loadTraders: function (root) {
-      var loader = new THREE.GLTFLoader(), list = (WK === 'auralis' ? TRADERS_AU : TRADERS).slice(0, 3);
+      var loader = new THREE.GLTFLoader(), list = (WK === 'auralis' ? TRADERS_AU : WK === 'kharon_fracture' ? TRADERS_KH : TRADERS).slice(0, 3);
       list.forEach(function (T) {
         loader.load('hiveport/species/' + T.id + '_v2_01.glb', function (g) {
           var m = g.scene, st = S.stalls[T.stall], sx = st.x + Math.sin(st.ry) * -1.4, sz = st.z - Math.cos(st.ry) * 1.4;
@@ -253,6 +263,6 @@
       if (S.cam) window.WF_PLANET.S.cam && (function () { var cam = S.cam, lc = cam.components['look-controls'], p = cam.object3D.position, dx = PAD.x - p.x, dz = PAD.z - p.z, dy = sh.position.y + 1 - 1.6; if (lc) { lc.yawObject.rotation.y += (Math.atan2(-dx, -dz) - lc.yawObject.rotation.y) * 0.1; lc.pitchObject.rotation.x += (Math.atan2(dy, Math.hypot(dx, dz)) - lc.pitchObject.rotation.x) * 0.1; } })();
       if (u < 1) return requestAnimationFrame(lift);
       f.style.background = '#fff4e0'; f.style.transition = 'opacity .5s'; f.style.opacity = 1; try { sessionStorage.removeItem('wf-loadscreen'); } catch (e) {}
-      setTimeout(function () { location.href = 'minigame.html?ship=firefly&dest=' + W.dest; }, 550); })();
+      setTimeout(function () { location.href = 'minigame.html?ship=firefly&dest=' + encodeURIComponent(W.dest); }, 550); })();
   }
 })();
