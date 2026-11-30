@@ -203,7 +203,7 @@
     window.WF_XENOLAB = { group: G, trap: trap };
   }
   AFRAME.registerComponent('wf-xenolab', {
-    init: function () { var sc = this.el.sceneEl, n = 0, iv = setInterval(function () { if (++n > 80) clearInterval(iv); if (sc.camera && bigMeshes(sc).length > 2) { clearInterval(iv); build(sc); } }, 300); },
+    init: function () { var sc = this.el.sceneEl, n = 0, iv = setInterval(function () { if (++n > 300) clearInterval(iv); if (sc.camera && bigMeshes(sc).length > 2) { clearInterval(iv); build(sc); } }, 300); },
     tick: function (t, dt) { if (!G) return; var s = (t || performance.now()) / 1000; if (((s * 5) | 0) !== this._b) { this._b = (s * 5) | 0; blink(s); } tickTrap(t, Math.min(.1, (dt || 16) / 1000)); }
   });
 }());

@@ -779,7 +779,7 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 - [x] HIVEPORT LOADING ART (Nov 29, user's poster; images/loading/hiveport.webp 1284×1712 portrait; loadscreen.js ?v=20261129hp): ROOMIMG 'HIVEPORT' entry, so docking/travel to the Hiveport shows the poster (not the GIF). Not pushed.
 
 ## OPEN BACKLOG (user, Nov 29 — the single list to work from next session; done items removed)
-XENOBIOLOGY: still renders grey even with xenolab.js wired (find why shell re-skin misses); giant Venus flytrap, more plants, no grey tiling, space windows, fogged hall windows toward atrium, hydroponics/pods.
+XENOBIOLOGY: [grey FIXED Nov 30: xenolab already re-skins the live room; the GREY was the stale door preview images/portals/room-xeno.jpg captured before xenolab built — recaptured with WAIT=22000; xenolab poll now 90 s] giant Venus flytrap (built, verify look), more plants, no grey tiling, space windows, fogged hall windows toward atrium, hydroponics/pods.
 ATRIUM/CORE: lower hall FLOOR black (walls done); stair thruster nacelles look right; Core front entrance touch-up; stair-foot cylinder + stairwell ceiling dressing; more detailed green pilasters; Core gallery polish (rail, conduits, roots, floor, red-brown column); underside of the Core; Core glass preview not real; Library tank see-through to lower deck.
 DOORS: door sign clipping; door clipping; AUDIT all door previews; recapture stale portal photos; black Library stairs door preview; MERGE origin branch claude/dreamy-volta-xd3c2j (fresh room-media/lounge/holodeck photos, keep own room-library.jpg); more room entrance animations.
 MOVEMENT: clipping into railings/geometry; shoe prints wrong (realism decals: heading from camera not movement, no left/right offset).
@@ -795,3 +795,5 @@ UI: real performance pass; Cardboard-specific work; keep Captain's Manual curren
 USER RULES: no iPhone/headless caveats in reports; push only when told "push"; reply format 🟠 / ✴ **CLAUDE:** / --- bullets ---.
 
 - [x] MAP CLOSE RESTORES MENU BAR (Nov 29, user: menu disappeared after exiting the map; life.js ?v=20261129l11): close() calls restoreBar() (scroll to 0, re-assert #wf-btns display/opacity/top, resize at 0/120/500 ms); open() scrolls to 0. Headless lounge open/close kept the bar, so suspected iOS viewport shift; unverified on device.
+
+- [x] XENO GREY ROOT CAUSE (Nov 30; xenolab.js ?v=20261130x2; tools/capture-portals.js takes env WAIT=<ms> page settle, default 9000): live xeno.html renders the green lab; the grey was room-xeno.jpg (door preview) captured at 9 s, before xenolab's shell re-skin built. Recaptured with WAIT=22000. Other xeno-style rooms: recapture with WAIT if a preview looks pre-restyle. Floor reads blown-out mint in captures (floor glare backlog item).

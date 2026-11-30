@@ -15,7 +15,7 @@ const ROOMS = (process.env.ONLY || 'bridge,library,holodeck,lounge,media').split
     const p = await b.newPage({ viewport: { width: 640, height: 360 } });
     if (process.env.AF) await p.route('**/aframe.min.js', r => r.fulfill({ path: process.env.AF }));
     p.on('pageerror', e => console.log('  page error:', e.message));
-    await p.goto(BASE + url); await p.waitForTimeout(9000);
+    await p.goto(BASE + url); await p.waitForTimeout(+process.env.WAIT || 9000);
     return p;
   }
   async function save(p, frameExpr, file) {
