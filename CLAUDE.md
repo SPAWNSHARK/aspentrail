@@ -780,7 +780,7 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 
 ## OPEN BACKLOG (user, Nov 29 — the single list to work from next session; done items removed)
 XENOBIOLOGY: [grey FIXED Nov 30: xenolab already re-skins the live room; the GREY was the stale door preview images/portals/room-xeno.jpg captured before xenolab built — recaptured with WAIT=22000; xenolab poll now 90 s] giant Venus flytrap (built, verify look), more plants, no grey tiling, space windows, fogged hall windows toward atrium, hydroponics/pods.
-ATRIUM/CORE: lower hall FLOOR black (walls done); stair thruster nacelles look right; Core front entrance touch-up; stair-foot cylinder + stairwell ceiling dressing; more detailed green pilasters; Core gallery polish (rail, conduits, roots, floor, red-brown column); underside of the Core; Core glass preview not real; Library tank see-through to lower deck.
+ATRIUM/CORE: [lower hall floor NOT black any more: Nov 30 renders at z -4/18/46 show grey-blue plates, foyer lit] ; stair thruster nacelles look right; Core front entrance touch-up; stair-foot cylinder + stairwell ceiling dressing; more detailed green pilasters; Core gallery polish (rail, conduits, roots, floor, red-brown column); underside of the Core; Core glass preview not real; Library tank see-through to lower deck.
 DOORS: door sign clipping; door clipping; AUDIT all door previews; recapture stale portal photos; black Library stairs door preview; MERGE origin branch claude/dreamy-volta-xd3c2j (fresh room-media/lounge/holodeck photos, keep own room-library.jpg); more room entrance animations.
 MOVEMENT: clipping into railings/geometry; shoe prints wrong (realism decals: heading from camera not movement, no left/right offset).
 HIVEPORT: redesign; more alien races with home planets; much more crowded.
@@ -797,3 +797,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push"; r
 - [x] MAP CLOSE RESTORES MENU BAR (Nov 29, user: menu disappeared after exiting the map; life.js ?v=20261129l11): close() calls restoreBar() (scroll to 0, re-assert #wf-btns display/opacity/top, resize at 0/120/500 ms); open() scrolls to 0. Headless lounge open/close kept the bar, so suspected iOS viewport shift; unverified on device.
 
 - [x] XENO GREY ROOT CAUSE (Nov 30; xenolab.js ?v=20261130x2; tools/capture-portals.js takes env WAIT=<ms> page settle, default 9000): live xeno.html renders the green lab; the grey was room-xeno.jpg (door preview) captured at 9 s, before xenolab's shell re-skin built. Recaptured with WAIT=22000. Other xeno-style rooms: recapture with WAIT if a preview looks pre-restyle. Floor reads blown-out mint in captures (floor glare backlog item).
+
+- [x] LOWER HALL FLOOR CHECK (Nov 30): headless renders of the lower hall (z -4, 18) and stair foyer (z 46) show a lit grey-blue floor, no black. Earlier light-neutralise + flrM fixes cured it; backlog item closed.
