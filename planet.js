@@ -189,10 +189,14 @@
   };
 
   // ───────── GLACIER COLOSSI (Cryovale giants) ─────────
+  var COLO = {
+    cryovale: { title: 'Glacier Colossus', body: 0xcfe8f8, limb: 0x6e94b8, eye: 0x7fe8ff, calm: 'rumbles softly and lowers its head.', note: 'A walking glacier, thirty metres tall. It grazes on frozen vapour and ignores everything smaller than a ship.', list: [[-70, -60, 'Old Hoarfrost'], [85, 40, 'Rimeback']] },
+    pyraxis: { title: 'Magma Titan', body: 0x2a1812, glowBody: 0xff4a10, limb: 0x120a08, eye: 0xffd040, calm: 'sinks its glow to an ember and kneels.', note: 'A thirty-metre titan of cooled basalt with a furnace for a heart. It wades the lava seas and ignores everything smaller than a ship.', list: [[-75, -55, 'Cindermaw'], [80, 45, 'Slagback']] }
+  };
   function buildColossi(root) {
-    if (WK !== 'cryovale') return; S.colossi = []; S.tapTargets = S.tapTargets || [];
-    var ice = new THREE.MeshStandardMaterial({ color: 0xcfe8f8, roughness: 0.35, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.94 }), dark = new THREE.MeshStandardMaterial({ color: 0x6e94b8, roughness: 0.6, flatShading: true }), eyeM = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, fog: false });
-    [[-70, -60, 'Old Hoarfrost'], [85, 40, 'Rimeback']].forEach(function (d, i) {
+    var CO = COLO[WK]; if (!CO) return; S.colossi = []; S.tapTargets = S.tapTargets || [];
+    var ice = new THREE.MeshStandardMaterial({ color: CO.body, emissive: CO.glowBody || 0, emissiveIntensity: CO.glowBody ? 0.55 : 0, roughness: 0.35, metalness: 0.1, flatShading: true, transparent: !CO.glowBody, opacity: 0.94 }), dark = new THREE.MeshStandardMaterial({ color: CO.limb, roughness: 0.6, flatShading: true }), eyeM = new THREE.MeshBasicMaterial({ color: CO.eye, fog: false });
+    CO.list.forEach(function (d, i) {
       var g = new THREE.Group(), k = 1;
       var torso = new THREE.Mesh(new THREE.DodecahedronGeometry(7, 0), ice); torso.scale.set(1, 1.15, 1.4); torso.position.y = 13; g.add(torso);
       var head = new THREE.Mesh(new THREE.DodecahedronGeometry(3.4, 0), ice); head.position.set(0, 18.5, -8); g.add(head);
@@ -202,26 +206,26 @@
         var leg = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.2, 9, 6), dark); leg.position.set(sx * 3.8, 4.5, 0); leg.name = 'leg'; leg.userData.sx = sx; g.add(leg);
         for (var j = 0; j < 5; j++) { var sp = new THREE.Mesh(new THREE.ConeGeometry(1.1, 5 + j % 3 * 2, 5), ice); sp.position.set(sx * (2 + j * 1.3), 20 + (j % 2) * 1.5, 4 + j * 1.4); sp.rotation.x = 0.3; g.add(sp); }
       });
-      var gl = new THREE.PointLight(0x7fe8ff, 1.2, 40); gl.position.set(0, 18.5, -10); g.add(gl);
+      var gl = new THREE.PointLight(CO.eye, 1.2, 40); gl.position.set(0, 18.5, -10); g.add(gl);
       var x = d[0], z = d[1]; g.position.set(x, hAt(x, z), z); g.userData.noCollide = true; g.userData.v8Skip = true; root.add(g);
-      var c = { g: g, name: d[2], tx: x, tz: z, wait: 3 + i * 4, ph: i * 2, tame: 0, stomp: 0, warned: 0 };
+      var c = { g: g, name: d[2], co: CO, tx: x, tz: z, wait: 3 + i * 4, ph: i * 2, tame: 0, stomp: 0, warned: 0 };
       S.colossi.push(c); S.tapTargets.push({ obj: g, fn: (function (cc) { return function () { colossusPanel(cc); }; })(c) });
     });
   }
   function colossusPanel(c) {
     L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('yowl', 0, 0.2);
     var disc = []; try { disc = JSON.parse(localStorage.getItem('wf-discoveries') || '[]'); } catch (e) {}
-    var did = 'fauna:cryovale:' + c.name, logged = disc.some(function (d) { return d.id === did; });
-    var note = 'A walking glacier, thirty metres tall. It grazes on frozen vapour and ignores everything smaller than a ship.';
+    var did = 'fauna:' + WK + ':' + c.name, logged = disc.some(function (d) { return d.id === did; });
+    var CO = c.co, note = CO.note;
     var btns = [['Offer a cat treat (−1)', function () {
       if (!L() || !L().take('treat', 1)) { L() && L().toast('No treats in cargo.'); return; }
-      c.tame = 60; c.wait = 0; L().event('feedwild'); L().toast(c.name + ' rumbles softly and lowers its head.');
+      c.tame = 60; c.wait = 0; L().event('feedwild'); L().toast(c.name + ' ' + c.co.calm);
     }]];
     if (!logged) btns.push(['Log it in the Science log (+150 cr)', function () {
-      disc.push({ id: did, kind: 'fauna', name: 'Glacier Colossus — ' + c.name, note: note, facts: [note, 'Observed on CRYOVALE'], when: new Date().toLocaleDateString() });
+      disc.push({ id: did, kind: 'fauna', name: CO.title + ' — ' + c.name, note: note, facts: [note, 'Observed on ' + W.dest], when: new Date().toLocaleDateString() });
       localStorage.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(150, 'Colossus logged: ' + c.name); L() && L().event('scan');
     }]);
-    openPanel('GLACIER COLOSSUS · ' + c.name.toUpperCase(), note + (c.tame > 0 ? ' It is watching you calmly.' : ''), btns);
+    openPanel(CO.title.toUpperCase() + ' · ' + c.name.toUpperCase(), note + (c.tame > 0 ? ' It is watching you calmly.' : ''), btns);
   }
   function tickColossi(s, time, cp) {
     if (!S.colossi) return;
@@ -234,7 +238,7 @@
       p.y = hAt(p.x, p.z);
       var ph = time * 1.6 + c.ph; g.children.forEach(function (m) { if (m.name === 'leg') m.rotation.x = walking ? Math.sin(ph + (m.userData.sx > 0 ? 3.14 : 0)) * 0.35 : 0; });
       // stomp warning: close, untamed -> camera shake + toast
-      if (dp < 26 && !(c.tame > 0)) { c.stomp += s; var f = Math.sin(time * 5) * 0.06 * (1 - dp / 26); if (S.cam && S.cam.object3D) { S.cam.object3D.position.y += f; } if (c.warned <= 0) { c.warned = 25; L() && L().toast(c.name + ' stomps. The ground trembles.'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('yowl', 0, 0.25); } }
+      if (dp < 26 && !(c.tame > 0)) { c.stomp += s; var f = Math.sin(time * 5) * 0.06 * (1 - dp / 26); if (S.cam && S.cam.object3D) { S.cam.object3D.position.y += f; } if (c.warned <= 0) { c.warned = 25; L() && L().toast(c.name + (WK === 'pyraxis' ? ' roars. The ground shakes and the lava surges.' : ' stomps. The ground trembles.')); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('yowl', 0, 0.25); } }
       if (c.warned > 0) c.warned -= s;
     });
   }
