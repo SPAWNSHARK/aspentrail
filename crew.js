@@ -274,6 +274,12 @@
             if (here && others < 2 && !inLounge(n)) { n.route = []; n.goal = null; this.set(n, 'GROOM', 'Groom', 2.4, false); }   // stay put
             return;
           }
+          if (n.kind === 'droid' && !o && n.state === 'SEATED' && !this.ship.alert && this.random() < 0.2) {   // inspection round: a droid walks the lower rooms (Nov 30)
+            var eng2 = this, act = Array.from(this.npcs.values()).filter(function (d) { return d.kind === 'droid' && d.state !== 'SEATED'; }).length;
+            var LR = { medbay: 1, xeno: 1, mess: 1, maint: 1, firefly: 1, quarters: 1 };
+            var ls = this.layout.spots.filter(function (q) { return LR[q.room]; });
+            if (act < 1 && ls.length && !this.social(n)) { this.release(n); if (this.go(n, this.pick(ls).node, { type: 'patrol' })) { n.next = this.time + 40; return; } }
+          }
           if (n.kind !== 'droid' || !o) return super.decide(n);
           if (o === 'shoreleave') {
             if (this.social(n)) return;
