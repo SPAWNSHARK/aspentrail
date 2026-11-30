@@ -169,19 +169,34 @@
         var a = rnd() * 6.283, r = 22 + rnd() * 70, x = Math.cos(a) * r, z = Math.sin(a) * r;
         g.position.set(x, hAt(x, z), z); g.userData.noCollide = true; g.userData.v8Skip = true; root.add(g);
         var c = { g: g, sp: sp, tx: x, tz: z, wait: rnd() * 3, ph: rnd() * 6.283, ang: a, rad: 18 + rnd() * 40, hy: sp.mode === 'fly' ? 14 + rnd() * 9 : 1.4 + rnd() * 1.8 };
-        S.critters.push(c); S.tapTargets = S.tapTargets || []; S.tapTargets.push({ obj: g, fn: function () { L() && L().toast(sp.name + ' — ' + sp.note); L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('chirp', 0, 0.3); } });
+        S.critters.push(c); S.tapTargets = S.tapTargets || []; S.tapTargets.push({ obj: g, fn: (function (cc) { return function () { critterPanel(cc); }; })(c) });
       }
     });
+  }
+  function critterPanel(c) {
+    var sp = c.sp; L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('chirp', 0, 0.3);
+    var disc = []; try { disc = JSON.parse(localStorage.getItem('wf-discoveries') || '[]'); } catch (e) {}
+    var did = 'fauna:' + WK + ':' + sp.name, logged = disc.some(function (d) { return d.id === did; });
+    var btns = [['Offer a cat treat (−1)', function () {
+      if (!L() || !L().take('treat', 1)) { L() && L().toast('No treats in cargo.'); return; }
+      c.tame = 45; c.wait = 0; c.fed = (c.fed || 0) + 1; L().event('feedwild'); L().toast(sp.name + ' trusts you for a moment.'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('trill', 0, 0.35);
+    }]];
+    if (!logged) btns.push(['Log it in the Science log (+60 cr)', function () {
+      disc.push({ id: did, kind: 'fauna', name: sp.name, note: sp.note, facts: [sp.note, 'Observed on ' + WK.replace(/_/g, ' ').toUpperCase()], when: new Date().toLocaleDateString() });
+      localStorage.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(60, 'Fauna logged: ' + sp.name); L() && L().event('scan');
+    }]);
+    openPanel(sp.name.toUpperCase(), sp.note + (c.tame > 0 ? ' It is watching you calmly.' : ''), btns);
   }
   function tickWildlife(s, time, cp) {
     if (!S.critters) return;
     S.critters.forEach(function (c) {
       var g = c.g, sp = c.sp, p = g.position, dxp = p.x - cp.x, dzp = p.z - cp.z, dp = Math.hypot(dxp, dzp);
+      if (c.tame > 0) { c.tame -= s; if (sp.mode === 'fly') { c.rad += (Math.max(5, dp) - c.rad) * 0.02; } else { c.tx = cp.x + dxp / (dp || 1) * 2.2; c.tz = cp.z + dzp / (dp || 1) * 2.2; c.wait = 0; } }
       if (sp.mode === 'fly') { c.ang += sp.v * s * 0.4; var nx = Math.cos(c.ang) * c.rad, nz = Math.sin(c.ang) * c.rad; g.rotation.y = Math.atan2(-(nx - p.x), -(nz - p.z)); p.set(nx, hAt(nx, nz) + c.hy + Math.sin(time + c.ph) * 0.8, nz); g.rotation.z = 0.2; g.children.forEach(function (w) { if (w.name === 'wing') w.rotation.z = w.userData.sx * Math.sin(time * 6 + c.ph) * 0.6; }); return; }
       if (sp.mode === 'hover') { if (c.wait <= 0 || Math.hypot(c.tx - p.x, c.tz - p.z) < 1) { c.wait = 2 + Math.random() * 4; var a = Math.random() * 6.283, r = 20 + Math.random() * 80; c.tx = Math.cos(a) * r; c.tz = Math.sin(a) * r; } c.wait -= s;
         var d = Math.hypot(c.tx - p.x, c.tz - p.z) || 1; p.x += (c.tx - p.x) / d * sp.v * s; p.z += (c.tz - p.z) / d * sp.v * s; p.y = hAt(p.x, p.z) + c.hy + Math.sin(time * 1.4 + c.ph) * 0.4; g.rotation.y = Math.atan2(-(c.tx - p.x), -(c.tz - p.z)); return; }
       // walkers: wander, flee from the player inside 9 m
-      var fleeing = dp < 9; if (fleeing) { c.tx = p.x + dxp / (dp || 1) * 20; c.tz = p.z + dzp / (dp || 1) * 20; c.wait = 1.5; }
+      var fleeing = dp < 9 && !(c.tame > 0); if (fleeing) { c.tx = p.x + dxp / (dp || 1) * 20; c.tz = p.z + dzp / (dp || 1) * 20; c.wait = 1.5; }
       else if (c.wait > 0) c.wait -= s; else if (Math.hypot(c.tx - p.x, c.tz - p.z) < 1.2) { c.wait = 1 + Math.random() * 4; var a2 = Math.random() * 6.283, r2 = 16 + Math.random() * 80; c.tx = Math.cos(a2) * r2; c.tz = Math.sin(a2) * r2; }
       var dd = Math.hypot(c.tx - p.x, c.tz - p.z) || 1;
       if (dd > 1.2 && (fleeing || c.wait <= 0)) { var v = sp.v * (fleeing ? 1.8 : 1) * s, nx2 = p.x + (c.tx - p.x) / dd * v, nz2 = p.z + (c.tz - p.z) / dd * v; if (Math.hypot(nx2, nz2) < R_OUT - 6 && (!W.sea || hAt(nx2, nz2) > ((W.seaY != null ? W.seaY : -2.2) + 0.6)) && Math.hypot(nx2 - PAD.x, nz2 - PAD.z) > 11) { p.x = nx2; p.z = nz2; } else c.wait = 0.5; g.rotation.y += (Math.atan2(-(c.tx - p.x), -(c.tz - p.z)) - g.rotation.y) * Math.min(1, s * 8); g.children[0].position.y += Math.sin(time * 14 + c.ph) * 0.004; }
