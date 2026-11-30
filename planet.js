@@ -165,6 +165,57 @@
     cryovale: [{ name: 'Snow hare', note: 'Pale as the drifts. You only see it when it moves.', c: 0xf2f6fa, e: 0x88c8f0, n: 10, mode: 'walk', sz: 0.45, v: 4.6 }, { name: 'Aurora ray', note: 'It glides above the ice in slow green ribbons.', c: 0x8affd0, e: 0xc8fff0, n: 5, mode: 'fly', sz: 0.8, v: 0.3 }],
     ferrum_prime: [{ name: 'Scrap drone', note: 'A foundry cleaner that never got switched off.', c: 0x7a828c, e: 0xffb060, n: 8, mode: 'hover', sz: 0.45, v: 1.4 }]
   };
+
+  // ───────── GLACIER COLOSSI (Cryovale giants) ─────────
+  function buildColossi(root) {
+    if (WK !== 'cryovale') return; S.colossi = []; S.tapTargets = S.tapTargets || [];
+    var ice = new THREE.MeshStandardMaterial({ color: 0xcfe8f8, roughness: 0.35, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.94 }), dark = new THREE.MeshStandardMaterial({ color: 0x6e94b8, roughness: 0.6, flatShading: true }), eyeM = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, fog: false });
+    [[-70, -60, 'Old Hoarfrost'], [85, 40, 'Rimeback']].forEach(function (d, i) {
+      var g = new THREE.Group(), k = 1;
+      var torso = new THREE.Mesh(new THREE.DodecahedronGeometry(7, 0), ice); torso.scale.set(1, 1.15, 1.4); torso.position.y = 13; g.add(torso);
+      var head = new THREE.Mesh(new THREE.DodecahedronGeometry(3.4, 0), ice); head.position.set(0, 18.5, -8); g.add(head);
+      [-1, 1].forEach(function (sx) {
+        var eye = new THREE.Mesh(new THREE.SphereGeometry(0.7, 6, 4), eyeM); eye.position.set(sx * 1.3, 18.9, -11); g.add(eye);
+        var arm = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.2, 13, 6), dark); arm.position.set(sx * 8.5, 11, -1); arm.rotation.z = sx * 0.25; g.add(arm);
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.2, 9, 6), dark); leg.position.set(sx * 3.8, 4.5, 0); leg.name = 'leg'; leg.userData.sx = sx; g.add(leg);
+        for (var j = 0; j < 5; j++) { var sp = new THREE.Mesh(new THREE.ConeGeometry(1.1, 5 + j % 3 * 2, 5), ice); sp.position.set(sx * (2 + j * 1.3), 20 + (j % 2) * 1.5, 4 + j * 1.4); sp.rotation.x = 0.3; g.add(sp); }
+      });
+      var gl = new THREE.PointLight(0x7fe8ff, 1.2, 40); gl.position.set(0, 18.5, -10); g.add(gl);
+      var x = d[0], z = d[1]; g.position.set(x, hAt(x, z), z); g.userData.noCollide = true; g.userData.v8Skip = true; root.add(g);
+      var c = { g: g, name: d[2], tx: x, tz: z, wait: 3 + i * 4, ph: i * 2, tame: 0, stomp: 0, warned: 0 };
+      S.colossi.push(c); S.tapTargets.push({ obj: g, fn: (function (cc) { return function () { colossusPanel(cc); }; })(c) });
+    });
+  }
+  function colossusPanel(c) {
+    L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('yowl', 0, 0.2);
+    var disc = []; try { disc = JSON.parse(localStorage.getItem('wf-discoveries') || '[]'); } catch (e) {}
+    var did = 'fauna:cryovale:' + c.name, logged = disc.some(function (d) { return d.id === did; });
+    var note = 'A walking glacier, thirty metres tall. It grazes on frozen vapour and ignores everything smaller than a ship.';
+    var btns = [['Offer a cat treat (−1)', function () {
+      if (!L() || !L().take('treat', 1)) { L() && L().toast('No treats in cargo.'); return; }
+      c.tame = 60; c.wait = 0; L().event('feedwild'); L().toast(c.name + ' rumbles softly and lowers its head.');
+    }]];
+    if (!logged) btns.push(['Log it in the Science log (+150 cr)', function () {
+      disc.push({ id: did, kind: 'fauna', name: 'Glacier Colossus — ' + c.name, note: note, facts: [note, 'Observed on CRYOVALE'], when: new Date().toLocaleDateString() });
+      localStorage.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(150, 'Colossus logged: ' + c.name); L() && L().event('scan');
+    }]);
+    openPanel('GLACIER COLOSSUS · ' + c.name.toUpperCase(), note + (c.tame > 0 ? ' It is watching you calmly.' : ''), btns);
+  }
+  function tickColossi(s, time, cp) {
+    if (!S.colossi) return;
+    S.colossi.forEach(function (c) {
+      var g = c.g, p = g.position, dp = Math.hypot(p.x - cp.x, p.z - cp.z);
+      if (c.tame > 0) { c.tame -= s; c.tx = cp.x + (p.x - cp.x) / (dp || 1) * 20; c.tz = cp.z + (p.z - cp.z) / (dp || 1) * 20; c.wait = 0; }
+      else if (c.wait > 0) c.wait -= s; else if (Math.hypot(c.tx - p.x, c.tz - p.z) < 3) { c.wait = 4 + Math.random() * 6; var a = Math.random() * 6.283, r = 60 + Math.random() * 70; c.tx = Math.cos(a) * r; c.tz = Math.sin(a) * r; }
+      var dd = Math.hypot(c.tx - p.x, c.tz - p.z) || 1, walking = dd > 3 && c.wait <= 0;
+      if (walking) { var v = 2.2 * s, nx = p.x + (c.tx - p.x) / dd * v, nz = p.z + (c.tz - p.z) / dd * v; if (Math.hypot(nx, nz) < R_OUT - 12 && Math.hypot(nx - PAD.x, nz - PAD.z) > 28) { p.x = nx; p.z = nz; } else c.wait = 2; g.rotation.y += (Math.atan2(-(c.tx - p.x), -(c.tz - p.z)) - g.rotation.y) * Math.min(1, s * 1.2); }
+      p.y = hAt(p.x, p.z);
+      var ph = time * 1.6 + c.ph; g.children.forEach(function (m) { if (m.name === 'leg') m.rotation.x = walking ? Math.sin(ph + (m.userData.sx > 0 ? 3.14 : 0)) * 0.35 : 0; });
+      // stomp warning: close, untamed -> camera shake + toast
+      if (dp < 26 && !(c.tame > 0)) { c.stomp += s; var f = Math.sin(time * 5) * 0.06 * (1 - dp / 26); if (S.cam && S.cam.object3D) { S.cam.object3D.position.y += f; } if (c.warned <= 0) { c.warned = 25; L() && L().toast(c.name + ' stomps. The ground trembles.'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('yowl', 0, 0.25); } }
+      if (c.warned > 0) c.warned -= s;
+    });
+  }
   function buildWildlife(root) {
     var specs = FAUNA[WK] || []; S.critters = []; var sd = 9191; function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
     specs.forEach(function (sp) {
@@ -300,7 +351,7 @@
       scene.fog = new THREE.FogExp2(W.fog, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(W.fog);
       buildSky(root, sunDir); buildTerrain(root);
       var hemi = new THREE.HemisphereLight(W.hemi[0], W.hemi[1], 0.95); root.add(hemi); var sun = new THREE.DirectionalLight(W.sunC, 2.1); sun.position.copy(sunDir).multiplyScalar(100); root.add(sun);
-      buildOutpost(root, S); buildScenery(root); buildWildlife(root);
+      buildOutpost(root, S); buildScenery(root); buildWildlife(root); buildColossi(root);
       this.dustInit(root); this.placeGlass(root); this.loadShip(root, sc); this.loadTraders(root);
       // movement bounds + start state
       var b = []; for (var i = 0; i < 40; i++) { var a = i / 40 * 6.283; b.push([Math.cos(a) * R_OUT, Math.sin(a) * R_OUT]); } window.WAYFARER.bounds = b;
@@ -376,7 +427,7 @@
       if (S.dust) { var d = S.dustPos; for (var i = 0; i < d.length; i += 3) { d[i] += (3.2 + Math.sin(i) * 0.6) * s; d[i + 1] += Math.sin(time + i) * 0.1 * s; if (d[i] > 40) d[i] -= 80; } S.dust.position.set(Math.round(cp.x), 0, Math.round(cp.z)); S.dust.geometry.attributes.position.needsUpdate = true; }
       if (S.snow) { var sp4 = S.snow.pos, cs = S.cam.object3D.position; for (var q2 = 0; q2 < sp4.length; q2 += 3) { sp4[q2 + 1] -= (0.9 + (q2 % 5) * 0.1) * s; sp4[q2] += Math.sin(q2 + sp4[q2 + 1]) * 0.01; if (sp4[q2 + 1] < 0) sp4[q2 + 1] = 16; } S.snow.pts.geometry.attributes.position.needsUpdate = true; S.snow.pts.position.set(Math.round(cs.x), 0, Math.round(cs.z)); }
       if (S.embers) { var ep = S.embers.pos, cq = S.cam.object3D.position; for (var q = 0; q < ep.length; q += 3) { ep[q + 1] += (1.4 + (q % 7) * 0.12) * s; if (ep[q + 1] > 14) ep[q + 1] = 0; } S.embers.pts.geometry.attributes.position.needsUpdate = true; S.embers.pts.position.set(Math.round(cq.x), 0, Math.round(cq.z)); }
-      tickWildlife(s, time, S.cam.object3D.position);
+      tickWildlife(s, time, S.cam.object3D.position); tickColossi(s, time, S.cam.object3D.position);
       S.npcs.forEach(function (n) { n.mix.update(s); });
       if (S.shipMix) S.shipMix.update(s);
       if (S.cut) { this.descent(s, time); return; }
