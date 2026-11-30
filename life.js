@@ -293,9 +293,10 @@
   function MP(x, z) { return [MOX + x * MS, MOZ + z * MS]; }
   var SH = { bridge: 1, holodeck: 1, lounge: 1, media: 1 };   // map-image shrink about each door (tools/assemble-deck.py)
   var BZ = 1;   // the Bridge page is 18 m long, the kit's Command_Bridge shell 14 m: page furniture is squeezed by this to sit inside the kit outline (known mismatch)
+  var IDXF = { to: function (x, z) { return [x, z]; }, from: function (x, z) { return [x, z]; } };
   var XF = {   // room-local (page world) ↔ ship metres. rd = the local z of that room's door
     corridor: { to: function (x, z) { return [x, z]; }, from: function (x, z) { return [x, z]; } },
-    xeno: null, mess: null, maint: null, firefly: null,
+    xeno: IDXF, mess: IDXF, maint: IDXF, firefly: IDXF,   // kit-room pages are in ship coordinates
     bridge: { to: function (x, z) { return [x * SH.bridge, -24 + (z - 8.3) * SH.bridge]; }, from: function (x, z) { return [x / SH.bridge, (z + 24) / SH.bridge + 8.3]; } },
     holodeck: { to: function (x, z) { return [-4.6 + (z - 8.7) * SH.holodeck, -14 - x * SH.holodeck]; }, from: function (x, z) { return [-(z + 14) / SH.holodeck, (x + 4.6) / SH.holodeck + 8.7]; } },
     lounge: { to: function (x, z) { return [4.6 - (z - 8.7) * SH.lounge, -14 + x * SH.lounge]; }, from: function (x, z) { return [(z + 14) / SH.lounge, 8.7 - (x - 4.6) / SH.lounge]; } },
