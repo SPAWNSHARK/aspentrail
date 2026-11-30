@@ -146,6 +146,49 @@
     }
   }
 
+  // ───────── wildlife (Nov 30) ─────────
+  var FAUNA = {
+    varkesh: [{ name: 'Dune skitterer', note: 'Six-legged and shy. It scatters when you come near.', c: 0xc99560, e: 0xffd890, n: 9, mode: 'walk', sz: 0.5, v: 4.2 }],
+    auralis: [{ name: 'Shore crab', note: 'It walks sideways and pretends it did not see you.', c: 0xd8583a, e: 0xffe0a0, n: 10, mode: 'walk', sz: 0.45, v: 2.4 }, { name: 'Sea kite', note: 'A glider that rides the shore wind all day.', c: 0xf4f0e4, e: 0x88ccee, n: 6, mode: 'fly', sz: 0.7, v: 0.35 }],
+    kharon_fracture: [{ name: 'Ember lizard', note: 'Its back glows when the planet shifts.', c: 0x2a2220, e: 0xff7a30, n: 8, mode: 'walk', sz: 0.65, v: 3.2 }],
+    thalassa: [{ name: 'Reef gull', note: 'Circles the rafts waiting for someone to drop a fish.', c: 0xf8f8ff, e: 0xffd060, n: 9, mode: 'fly', sz: 0.6, v: 0.5 }],
+    mycelion: [{ name: 'Spore drifter', note: 'A glowing seed-ball. It follows the network.', c: 0x6af0a0, e: 0xa8ffc8, n: 14, mode: 'hover', sz: 0.4, v: 0.9 }],
+    pyraxis: [{ name: 'Ash strider', note: 'Tall legs keep it off the hot crust.', c: 0x4a3830, e: 0xff9a30, n: 7, mode: 'walk', sz: 0.8, v: 2.8, tall: true }],
+    ferrum_prime: [{ name: 'Scrap drone', note: 'A foundry cleaner that never got switched off.', c: 0x7a828c, e: 0xffb060, n: 8, mode: 'hover', sz: 0.45, v: 1.4 }]
+  };
+  function buildWildlife(root) {
+    var specs = FAUNA[WK] || []; S.critters = []; var sd = 9191; function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
+    specs.forEach(function (sp) {
+      for (var i = 0; i < Math.ceil(sp.n * (PHONE ? 0.6 : 1)); i++) {
+        var g = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: sp.c, roughness: 0.8, flatShading: true }), em = new THREE.MeshBasicMaterial({ color: sp.e, fog: false });
+        var body = new THREE.Mesh(new THREE.SphereGeometry(sp.sz, 8, 6), bm); body.scale.set(1, 0.6, sp.mode === 'hover' ? 1 : 1.5); body.position.y = sp.tall ? sp.sz * 3 : sp.sz * 0.6; g.add(body);
+        if (sp.mode !== 'hover') { var hd = new THREE.Mesh(new THREE.SphereGeometry(sp.sz * 0.5, 8, 6), bm); hd.position.set(0, body.position.y + sp.sz * 0.15, -sp.sz * 1.3); g.add(hd); }
+        var eye = new THREE.Mesh(new THREE.SphereGeometry(sp.sz * (sp.mode === 'hover' ? 0.45 : 0.14), 6, 4), em); eye.position.set(0, body.position.y + (sp.mode === 'hover' ? 0 : sp.sz * 0.3), -sp.sz * (sp.mode === 'hover' ? 0.5 : 1.7)); g.add(eye);
+        if (sp.tall) [-1, 1].forEach(function (sx) { var lg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, sp.sz * 3, 5), bm); lg.position.set(sx * sp.sz * 0.6, sp.sz * 1.5, 0); g.add(lg); });
+        if (sp.mode === 'fly') { [-1, 1].forEach(function (sx) { var w = new THREE.Mesh(new THREE.PlaneGeometry(sp.sz * 3, sp.sz * 0.9), new THREE.MeshStandardMaterial({ color: sp.c, side: THREE.DoubleSide, roughness: 0.9 })); w.position.set(sx * sp.sz * 1.6, body.position.y, 0); w.name = 'wing'; w.userData.sx = sx; g.add(w); }); }
+        var a = rnd() * 6.283, r = 22 + rnd() * 70, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        g.position.set(x, hAt(x, z), z); g.userData.noCollide = true; g.userData.v8Skip = true; root.add(g);
+        var c = { g: g, sp: sp, tx: x, tz: z, wait: rnd() * 3, ph: rnd() * 6.283, ang: a, rad: 18 + rnd() * 40, hy: sp.mode === 'fly' ? 14 + rnd() * 9 : 1.4 + rnd() * 1.8 };
+        S.critters.push(c); S.tapTargets = S.tapTargets || []; S.tapTargets.push({ obj: g, fn: function () { L() && L().toast(sp.name + ' — ' + sp.note); L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('chirp', 0, 0.3); } });
+      }
+    });
+  }
+  function tickWildlife(s, time, cp) {
+    if (!S.critters) return;
+    S.critters.forEach(function (c) {
+      var g = c.g, sp = c.sp, p = g.position, dxp = p.x - cp.x, dzp = p.z - cp.z, dp = Math.hypot(dxp, dzp);
+      if (sp.mode === 'fly') { c.ang += sp.v * s * 0.4; var nx = Math.cos(c.ang) * c.rad, nz = Math.sin(c.ang) * c.rad; g.rotation.y = Math.atan2(-(nx - p.x), -(nz - p.z)); p.set(nx, hAt(nx, nz) + c.hy + Math.sin(time + c.ph) * 0.8, nz); g.rotation.z = 0.2; g.children.forEach(function (w) { if (w.name === 'wing') w.rotation.z = w.userData.sx * Math.sin(time * 6 + c.ph) * 0.6; }); return; }
+      if (sp.mode === 'hover') { if (c.wait <= 0 || Math.hypot(c.tx - p.x, c.tz - p.z) < 1) { c.wait = 2 + Math.random() * 4; var a = Math.random() * 6.283, r = 20 + Math.random() * 80; c.tx = Math.cos(a) * r; c.tz = Math.sin(a) * r; } c.wait -= s;
+        var d = Math.hypot(c.tx - p.x, c.tz - p.z) || 1; p.x += (c.tx - p.x) / d * sp.v * s; p.z += (c.tz - p.z) / d * sp.v * s; p.y = hAt(p.x, p.z) + c.hy + Math.sin(time * 1.4 + c.ph) * 0.4; g.rotation.y = Math.atan2(-(c.tx - p.x), -(c.tz - p.z)); return; }
+      // walkers: wander, flee from the player inside 9 m
+      var fleeing = dp < 9; if (fleeing) { c.tx = p.x + dxp / (dp || 1) * 20; c.tz = p.z + dzp / (dp || 1) * 20; c.wait = 1.5; }
+      else if (c.wait > 0) c.wait -= s; else if (Math.hypot(c.tx - p.x, c.tz - p.z) < 1.2) { c.wait = 1 + Math.random() * 4; var a2 = Math.random() * 6.283, r2 = 16 + Math.random() * 80; c.tx = Math.cos(a2) * r2; c.tz = Math.sin(a2) * r2; }
+      var dd = Math.hypot(c.tx - p.x, c.tz - p.z) || 1;
+      if (dd > 1.2 && (fleeing || c.wait <= 0)) { var v = sp.v * (fleeing ? 1.8 : 1) * s, nx2 = p.x + (c.tx - p.x) / dd * v, nz2 = p.z + (c.tz - p.z) / dd * v; if (Math.hypot(nx2, nz2) < R_OUT - 6 && (!W.sea || hAt(nx2, nz2) > ((W.seaY != null ? W.seaY : -2.2) + 0.6)) && Math.hypot(nx2 - PAD.x, nz2 - PAD.z) > 11) { p.x = nx2; p.z = nz2; } else c.wait = 0.5; g.rotation.y += (Math.atan2(-(c.tx - p.x), -(c.tz - p.z)) - g.rotation.y) * Math.min(1, s * 8); g.children[0].position.y += Math.sin(time * 14 + c.ph) * 0.004; }
+      p.y = hAt(p.x, p.z);
+    });
+  }
+
   // ───────── the component ─────────
   var S = { flick: [], flags: [], dust: null, npcs: [], glass: [], taps: [] };
   S.glowTex = function (rgb) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
@@ -225,7 +268,7 @@
       scene.fog = new THREE.FogExp2(W.fog, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(W.fog);
       buildSky(root, sunDir); buildTerrain(root);
       var hemi = new THREE.HemisphereLight(W.hemi[0], W.hemi[1], 0.95); root.add(hemi); var sun = new THREE.DirectionalLight(W.sunC, 2.1); sun.position.copy(sunDir).multiplyScalar(100); root.add(sun);
-      buildOutpost(root, S); buildScenery(root);
+      buildOutpost(root, S); buildScenery(root); buildWildlife(root);
       this.dustInit(root); this.placeGlass(root); this.loadShip(root, sc); this.loadTraders(root);
       // movement bounds + start state
       var b = []; for (var i = 0; i < 40; i++) { var a = i / 40 * 6.283; b.push([Math.cos(a) * R_OUT, Math.sin(a) * R_OUT]); } window.WAYFARER.bounds = b;
@@ -300,6 +343,7 @@
       var cp = cam.object3D.position; var rig = S.rig.object3D.position;
       if (S.dust) { var d = S.dustPos; for (var i = 0; i < d.length; i += 3) { d[i] += (3.2 + Math.sin(i) * 0.6) * s; d[i + 1] += Math.sin(time + i) * 0.1 * s; if (d[i] > 40) d[i] -= 80; } S.dust.position.set(Math.round(cp.x), 0, Math.round(cp.z)); S.dust.geometry.attributes.position.needsUpdate = true; }
       if (S.embers) { var ep = S.embers.pos, cq = S.cam.object3D.position; for (var q = 0; q < ep.length; q += 3) { ep[q + 1] += (1.4 + (q % 7) * 0.12) * s; if (ep[q + 1] > 14) ep[q + 1] = 0; } S.embers.pts.geometry.attributes.position.needsUpdate = true; S.embers.pts.position.set(Math.round(cq.x), 0, Math.round(cq.z)); }
+      tickWildlife(s, time, S.cam.object3D.position);
       S.npcs.forEach(function (n) { n.mix.update(s); });
       if (S.shipMix) S.shipMix.update(s);
       if (S.cut) { this.descent(s, time); return; }
