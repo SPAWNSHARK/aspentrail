@@ -12,7 +12,7 @@
 
   // ───────── shell shader: green/teal humid lab, mossy deck, grow-light ceiling — world-space noise, no tile seams ─────────
   function labMat() {
-    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.08, side: THREE.DoubleSide });
+    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, envMapIntensity: 0.1, side: THREE.DoubleSide });
     m.onBeforeCompile = function (sh) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * normal);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;\n' +
@@ -198,8 +198,8 @@
     // flytrap in the north-west corner
     flytrap(G, -14.4, 23.9, 1.15);
     // blue-green + pink lights (replace the kit's amber)
-    [[-8.3, 2.6, 3, 0xb8ffe0, 7], [-8.3, 2.6, 14, 0xffa8e8, 6], [-12.5, 2.4, 22, 0x9affc8, 6]].forEach(function (l) { var p = new THREE.PointLight(l[3], l[4], 14, 1.8); p.position.set(l[0], l[1], l[2]); G.add(p); });
-    var tint = function () { sc.object3D.traverse(function (o) { if (o.isPointLight && !o.parent.name.match(/Xeno/) && !(o.parent === G)) { if (o.color.r > o.color.b) o.color.set(0xb8ffd8); } }); }; tint(); setTimeout(tint, 2500);
+    [[-8.3, 2.6, 3, 0xb8ffe0, 3], [-8.3, 2.6, 14, 0xffa8e8, 2.4], [-12.5, 2.4, 22, 0x9affc8, 2.4]].forEach(function (l) { var p = new THREE.PointLight(l[3], l[4], 14, 1.8); p.position.set(l[0], l[1], l[2]); G.add(p); });
+    var tint = function () { sc.object3D.traverse(function (o) { if (o.isPointLight && !o.parent.name.match(/Xeno/) && !(o.parent === G)) { if (o.color.r > o.color.b) o.color.set(0xb8ffd8); if (!o.userData.xl) { o.userData.xl = 1; o.intensity *= 0.55; } } }); }; tint(); setTimeout(tint, 2500);
     window.WF_XENOLAB = { group: G, trap: trap };
   }
   AFRAME.registerComponent('wf-xenolab', {
