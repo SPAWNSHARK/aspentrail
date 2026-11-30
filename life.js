@@ -67,6 +67,7 @@
     { id: 'coreV', text: 'Visit the Core and see Halcyon\u2019s brain', ev: 'room:core', n: 1 },
     { id: 'lowV', text: 'Visit 3 lower-deck rooms', ev: 'room:', n: 3, distinct: true, only: ['room:xeno','room:medbay','room:mess','room:maint','room:firefly','room:core'] },
     { id: 'sleepV', text: 'Rest in your quarters', ev: 'sleep', n: 1 },
+    { id: 'shiphail', text: 'Hail a passing alien ship in Flight Mode (tap it)', ev: 'shiphail', n: 1 },
     { id: 'ai', text: 'Ask Halcyon, the ship\u2019s mind, for a status report (eye icon / brain)', ev: 'ai', n: 1 }
   ];
   var REG = {};                                   // later features register more goals (WF_LIFE.addGoals)

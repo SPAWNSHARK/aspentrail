@@ -28,7 +28,7 @@
   <script src="missions.js?v=20261127s"></script>
   <script src="sound.js?v=20261127s"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
-  <script src="life.js?v=20261130ld2"></script>
+  <script src="life.js?v=20261130ld3"></script>
   <script>if (/[?&]from=(bridge|station)/.test(location.search)) document.documentElement.className += ' from-bridge';</script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -465,11 +465,18 @@ const STATION = (() => {
 })();
 const NAV = planets.concat([STATION]);
 // ── friendly traffic: haulers and shuttles plying lanes to and from the station. Tap one to hail it (never shoots it). ──
-const FRIEND_NAMES = ['HAULER KESTREL', 'SHUTTLE MERIDIAN', 'FREIGHTER OLD TOM', 'COURIER WREN', 'TENDER HALCYON', 'HAULER BRASS GULL'];
-const HAILS = ['Safe travels, Wayfarer.', 'Docking queue is clear — the Hiveport is open.', 'Fair winds, Captain. Watch the drone swarms near Thalos.', 'Cargo for the K\u2019Vetar. Mind your wake.', 'Good to see a friendly hull out here.', 'Drinks are on me at the Hiveport.'];
+const SHIPS = [   // species traffic: each ship plies station <-> its people's home world
+  { name: 'VELARI TIDE-SKIFF', sp: 'Velari', home: 'AURALIS', col: 0x7ad0c8, lines: ['The tides are kind today, Wayfarer.', 'Auralis sends her salt-light to you, Captain.', 'Our kelp-sails drink the solar wind. Pass wide, friend.'] },
+  { name: 'KHORATH ORE-HAULER', sp: 'Khorath', home: 'KHARON FRACTURE', col: 0x9a5a40, lines: ['Rift-iron aboard. Do not stand in my lane.', 'The Fracture forges strong hulls. Yours is... adequate.', 'Khorath do not wave. Consider this a wave.'] },
+  { name: 'THALASSARI PEARL-RUNNER', sp: 'Thalassari', home: 'THALASSA', col: 0x78a8e8, lines: ['Pearls for the Hiveport! Come, bargain with us.', 'Thalassa\u2019s rafts are lovely this season.', 'We sing to our engines. They run cooler.'] },
+  { name: 'MORREN SPORE-BARGE', sp: 'Morren', home: 'MYCELION', col: 0x9a78b8, lines: ['Mycelion remembers every ship that passes.', 'Mind the spores on your hull. They are friendly.', 'The grove says: hello, small bright thing.'] },
+  { name: 'NETHRAK ASH-CLIPPER', sp: 'Nethrak', home: 'PYRAXIS', col: 0xd0603a, lines: ['Pyraxis burns bright. So do we.', 'Ember-chitin cargo. Hot. Do not touch.', 'Fast ships live. Slow ships trade.'] },
+  { name: 'SERVA-7 FOUNDRY TENDER', sp: 'Serva-7', home: 'FERRUM PRIME', col: 0xb0b8c0, lines: ['Unit Serva-7 acknowledges your transponder.', 'Alloy ingots in transit. Efficiency: 94 percent.', 'Greetings, organic. Hull integrity advisory: fine.'] }
+];
+function shipHail(S) { let vis = []; try { vis = JSON.parse(localStorage.getItem('wf-visited') || '[]'); } catch (e) {} const seen = vis.some(v => String(v).toUpperCase().replace(/_/g, ' ') === S.home); const L = S.lines.slice(); if (seen) L.push('You have walked ' + S.home + '. Our people noticed, Captain.'); else L.push('Have you set foot on ' + S.home + ' yet? You should.'); return L[Math.floor(Math.random() * L.length)]; }
 const friendlies = [];
 for (let i = 0; i < 6; i++) {
-  const f = new THREE.Group(), hull = new THREE.MeshStandardMaterial({ color: i % 2 ? 0x8a9098 : 0xb08a60, metalness: 0.7, roughness: 0.45 });
+  const f = new THREE.Group(), hull = new THREE.MeshStandardMaterial({ color: SHIPS[i].col, metalness: 0.7, roughness: 0.45 });
   // rounded hull (lathe along Z), cockpit bubble, ring of cargo pods, twin engine nacelles
   const prof = [[0, -4.2], [0.6, -3.9], [1.05, -3.0], [1.25, -1.5], [1.3, 1.5], [1.1, 2.9], [0.7, 3.6], [0, 3.7]].map(q => new THREE.Vector2(q[0], q[1]));
   const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), hull); body.rotation.x = Math.PI / 2; f.add(body);
@@ -479,8 +486,8 @@ for (let i = 0; i < 6; i++) {
     const eg = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x6ab8ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); eg.position.set((k ? 1 : -1) * 1.9, -0.2, 4.0); eg.scale.set(2.4, 2.4, 1); f.add(eg); }
   const nav = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x7aff9a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); nav.position.y = 1; nav.scale.set(1.6, 1.6, 1); nav.userData.blink = i * 0.3; f.add(nav);
   fixColors(f); f.scale.setScalar(1.4); scene.add(f);
-  const P = planets[i % planets.length], a = STATION.group.position.clone(), b = P.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5), (Math.random() - 0.5) * 2).normalize().multiplyScalar(P.r * 1.6 + 120));
-  friendlies.push({ mesh: f, a, b, t: Math.random(), sp: 22 + Math.random() * 14, dir: 1, name: FRIEND_NAMES[i], hail: HAILS[i] });
+  const P = planets.find(q => q.name === SHIPS[i].home) || planets[i % planets.length], a = STATION.group.position.clone(), b = P.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5), (Math.random() - 0.5) * 2).normalize().multiplyScalar(P.r * 1.6 + 120));
+  friendlies.push({ mesh: f, a, b, t: Math.random(), sp: 22 + Math.random() * 14, dir: 1, name: SHIPS[i].name, S: SHIPS[i] });
 }
 function updateFriendlies(dt, t) {
   friendlies.forEach(F => { const L = F.a.distanceTo(F.b); F.t += F.dir * F.sp * dt / L; if (F.t > 1 || F.t < 0) { F.dir *= -1; F.t = Math.max(0, Math.min(1, F.t)); }
@@ -1102,7 +1109,7 @@ function tapShoot(cx, cy) {
   enemies.forEach(e => { const t = toScreen(e.mesh.position); if (t.z >= 1) return; const pad = e.kind === 'carrier' ? touchR * 2.2 : e.kind === 'brute' ? touchR * 1.3 : touchR;
     const d = Math.hypot(t.x + r.left - cx, t.y + r.top - cy); if (d < pad && d < bd) { bd = d; best = e; } });
   if (best) { lockTarget = best; shootCD = 0; tryShoot(best); return; }
-  for (const F of friendlies) { const t = toScreen(F.mesh.position); if (t.z < 1 && Math.hypot(t.x + r.left - cx, t.y + r.top - cy) < touchR) { hail(F.name, F.hail); return; } }
+  for (const F of friendlies) { const t = toScreen(F.mesh.position); if (t.z < 1 && Math.hypot(t.x + r.left - cx, t.y + r.top - cy) < touchR) { hail(F.name, shipHail(F.S)); if (window.WF_LIFE) WF_LIFE.event('shiphail'); return; } }
   lockTarget = null;
   _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); camera.updateMatrixWorld(); _ray.setFromCamera(_ndc, camera);
   shootCD = 0; tryShoot(null, _ray.ray.direction.clone());
