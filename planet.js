@@ -27,6 +27,8 @@
       terr: [0x6a7078, 0x3a4048, 0x9aa2ac, 0x4a5058], sky: ['0.75,0.80,0.88', '0.35,0.45,0.62', '0.06,0.09,0.20'], sunDir: [-0.45, 0.5, -0.7] },
     nyxara: { name: 'Nyxara Glowvine Canopy', plaza: 0x3a5a48, dest: 'NYXARA', glass: 'glow-fruit', Glass: 'Glow-fruit', shard: 0xc890ff, shardRgb: '200,150,255', fog: 0x2a1a48, hemi: [0xb890ff, 0x1a3a2a], sunC: 0xd8b8ff, sea: null,
       terr: [0x1c4a34, 0x3a2a6a, 0x2a7a5a, 0x14283a], sky: ['0.55,0.30,0.80', '0.22,0.12,0.45', '0.03,0.02,0.12'], sunDir: [-0.35, 0.3, -0.85] },
+    selenite: { name: 'Selenite Dead Grid', plaza: 0x1a1a2e, dest: 'SELENITE', glass: 'data-shards', Glass: 'Data-shards', shard: 0x40f0ff, shardRgb: '64,240,255', fog: 0x14102a, hemi: [0x8a70ff, 0x10102a], sunC: 0xb8a0ff, sea: null,
+      terr: [0x1a1a30, 0x0c0c1c, 0x2a2a4a, 0x141428], sky: ['0.30,0.18,0.50', '0.10,0.06,0.24', '0.01,0.01,0.06'], sunDir: [-0.4, 0.35, -0.8] },
     vespera: { name: 'Vespera Hive Spires', plaza: 0x6a6a30, dest: 'VESPERA', glass: 'hive-resin', Glass: 'Hive-resin', shard: 0xe8d040, shardRgb: '235,215,70', fog: 0x8a8a2a, hemi: [0xe8e070, 0x4a4a1a], sunC: 0xfff0a0, sea: null,
       terr: [0x6a6a22, 0x8a7a30, 0x9a9a3a, 0x3a3a18], sky: ['0.85,0.80,0.25', '0.50,0.46,0.12', '0.10,0.09,0.03'], sunDir: [0.3, 0.35, -0.85] },
     cryovale: { name: 'Cryovale Glacier Camp', dest: 'CRYOVALE', glass: 'ice-prism', Glass: 'Ice-prisms', shard: 0xb8f0ff, shardRgb: '170,235,255', fog: 0xbcd8ea, hemi: [0xe6f4ff, 0x4a6a88], sunC: 0xe8f4ff, sea: null,
@@ -159,6 +161,11 @@
       for (i = 0; i < 16 * K; i++) { p = spot(30, 105); var dr = new THREE.Mesh(new THREE.SphereGeometry(2 + rnd() * 3, 10, 6, 0, 6.283, 0, 1.4), snow); dr.scale.y = 0.5; put(dr, p[0], p[1], hAt(p[0], p[1]) - 0.3); }
       var KS = PHONE ? 160 : 340, sp3 = new Float32Array(KS * 3), sg3 = new THREE.BufferGeometry(); for (i = 0; i < KS; i++) { sp3[i * 3] = (Math.random() - 0.5) * 90; sp3[i * 3 + 1] = Math.random() * 16; sp3[i * 3 + 2] = (Math.random() - 0.5) * 90; } sg3.setAttribute('position', new THREE.BufferAttribute(sp3, 3));
       var snw = new THREE.Points(sg3, new THREE.PointsMaterial({ size: 0.2, color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); snw.frustumCulled = false; snw.userData.noCollide = true; g.add(snw); S.snow = { pts: snw, pos: sp3 };
+    } else if (WK === 'selenite') {
+      var mono = mat(0x15151f), cy = new THREE.MeshBasicMaterial({ color: 0x40f0ff, fog: false }), mg = new THREE.MeshBasicMaterial({ color: 0xff40d0, fog: false });
+      for (i = 0; i < 14 * K; i++) { p = spot(30, 110); var mh = 6 + rnd() * 16, mgp = new THREE.Group(), m1 = new THREE.Mesh(new THREE.BoxGeometry(2 + rnd() * 2, mh, 1.2 + rnd()), mono); m1.position.y = mh / 2; mgp.add(m1); for (var li = 0; li < 4; li++) { var ln = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5 + rnd() * 1.5, 0.05), rnd() < 0.5 ? cy : mg); ln.position.set(-0.6 + rnd() * 1.2, 1 + rnd() * (mh - 2), 0.75); mgp.add(ln); } mgp.rotation.y = rnd() * 6; mgp.rotation.z = (rnd() - 0.5) * 0.12; put(mgp, p[0], p[1]); }
+      for (i = 0; i < 10 * K; i++) { p = spot(34, 105); var ah = 10 + rnd() * 14, ant = new THREE.Group(), mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.3, ah, 6), mono); mast.position.y = ah / 2; ant.add(mast); var tip = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), rnd() < 0.5 ? cy : mg); tip.position.y = ah; ant.add(tip); for (var ar = 0; ar < 2; ar++) { var arm = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 0.1), mono); arm.position.y = ah * (0.6 + ar * 0.2); ant.add(arm); } put(ant, p[0], p[1]); }
+      for (i = 0; i < 18 * K; i++) { p = spot(26, 100); var tr = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.04, 6 + rnd() * 14), rnd() < 0.5 ? cy : mg); tr.rotation.y = rnd() * 6; put(tr, p[0], p[1], 0.06); }
     } else if (WK === 'ferrum_prime') {
       var st2 = mat(0x59606a), dk = mat(0x2e3238), lt = new THREE.MeshBasicMaterial({ color: 0xffb060, fog: false });
       for (i = 0; i < 12 * K; i++) { p = spot(38, 110); var sh = 8 + rnd() * 14, sg = new THREE.Group(), stk = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, sh, 10), st2); stk.position.y = sh / 2; sg.add(stk); var rim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.4, 10), lt); rim.position.y = sh; sg.add(rim); put(sg, p[0], p[1]); }
@@ -177,6 +184,7 @@
     nyxara: [{ name: 'Canopy chitterer', note: 'Long-armed, curious, and fond of stealing buttons. It looks you over like a very small customs officer.', c: 0x6a4a8a, e: 0xffe070, n: 9, mode: 'walk', sz: 0.5, v: 3.4 }, { name: 'Glow moth', note: 'Wings the size of a hand, lit from within, drifting between the vines.', c: 0xc890ff, e: 0xffffff, n: 8, mode: 'fly', sz: 0.5, v: 0.5 }],
     vespera: [{ name: 'Sulfur crawler', note: 'A hive-scavenger the size of a dog. It clicks at you, then at the ground, then at you again.', c: 0x8a7a20, e: 0xff7040, n: 9, mode: 'walk', sz: 0.5, v: 3.0 }, { name: 'Haze skimmer', note: 'Thin-winged and almost invisible in the yellow air, until it crosses a lamp.', c: 0xe8d870, e: 0xffffff, n: 7, mode: 'fly', sz: 0.6, v: 0.4 }],
     cryovale: [{ name: 'Snow hare', note: 'Pale as the drifts. You only see it when it moves.', c: 0xf2f6fa, e: 0x88c8f0, n: 10, mode: 'walk', sz: 0.45, v: 4.6 }, { name: 'Aurora ray', note: 'It glides above the ice in slow green ribbons.', c: 0x8affd0, e: 0xc8fff0, n: 5, mode: 'fly', sz: 0.8, v: 0.3 }],
+    selenite: [{ name: 'Glitch sprite', note: 'A flicker of leftover code that learned to hover.', c: 0x40f0ff, e: 0x40f0ff, n: 8, mode: 'hover', sz: 0.4, v: 1.6 }, { name: 'Dead mule-bot', note: 'Still walking its last route. Nobody told it.', c: 0x3a3a4a, e: 0xff40d0, n: 5, mode: 'walk', sz: 0.7, v: 1.1 }],
     ferrum_prime: [{ name: 'Scrap drone', note: 'A foundry cleaner that never got switched off.', c: 0x7a828c, e: 0xffb060, n: 8, mode: 'hover', sz: 0.45, v: 1.4 }]
   };
 
@@ -355,6 +363,14 @@
     { id: 'velari', stall: 2, name: 'NYXARI · FRUIT BUYER', line: 'Glow-fruit fall at dusk and shine until dawn. Bring me what you gather. Forty each.',
       deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no glow-fruit yet)', function () { return false; }]]; } }
   ];
+  var TRADERS_SE = [
+    { id: 'serva-7', stall: 0, name: 'SERVA-7 · GRID SCAVENGER', line: 'Welcome to the Dead Grid. Fresh rations for your organics, five for forty. My circuits remember the old kitchens.',
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+    { id: 'serva-7', stall: 1, name: 'SERVA-7 · ROUTE GHOST', line: 'I am the backup of a navigator that died here. The chart is accurate. The navigator is not around to object. One fifty.',
+      deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
+    { id: 'serva-7', stall: 2, name: 'SERVA-7 · SHARD BROKER', line: 'Data-shards. Corrupted, beautiful, forty each. Do not read them. I did.',
+      deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no data-shards yet)', function () { return false; }]]; } }
+  ];
   var TRADERS_VE = [
     { id: 'kvetar', stall: 0, name: "K'VETAR · HIVE PROVISIONER", line: 'Welcome to the cradle of the Hive. Treats for your small hunters, five for forty. The brood does not bargain.',
       deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
@@ -419,7 +435,7 @@
       }, null, function (e) { console.warn('planet: ship failed', e); });
     },
     loadTraders: function (root) {
-      var loader = new THREE.GLTFLoader(), list = ({ auralis: TRADERS_AU, kharon_fracture: TRADERS_KH, thalassa: TRADERS_TH, mycelion: TRADERS_MY, pyraxis: TRADERS_PY, ferrum_prime: TRADERS_FP, cryovale: TRADERS_CR, nyxara: TRADERS_NY, vespera: TRADERS_VE }[WK] || TRADERS).slice(0, 3);
+      var loader = new THREE.GLTFLoader(), list = ({ auralis: TRADERS_AU, kharon_fracture: TRADERS_KH, thalassa: TRADERS_TH, mycelion: TRADERS_MY, pyraxis: TRADERS_PY, ferrum_prime: TRADERS_FP, cryovale: TRADERS_CR, nyxara: TRADERS_NY, vespera: TRADERS_VE, selenite: TRADERS_SE }[WK] || TRADERS).slice(0, 3);
       list.forEach(function (T) {
         loader.load(T.id === 'kvetar' ? 'hiveport/characters/Kvetar_male_rigged.glb' : 'hiveport/species/' + T.id + '_v2_01.glb', function (g) {
           var m = g.scene, st = S.stalls[T.stall], sx = st.x + Math.sin(st.ry) * -1.4, sz = st.z - Math.cos(st.ry) * 1.4;
