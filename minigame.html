@@ -514,19 +514,20 @@ function updateSkirmish(dt) {
   const R = S.raider, V = S.victim; S.t += dt;
   const goal = V.mesh.position.clone().add(new THREE.Vector3(Math.sin(S.t * 0.7) * 26, 8 + Math.sin(S.t * 0.5) * 5, Math.cos(S.t * 0.7) * 26));
   R.mesh.position.lerp(goal, Math.min(1, dt * 0.9)); R.mesh.lookAt(V.mesh.position);
-  R.fire -= dt; if (R.fire <= 0 && S.t < 24) { R.fire = 0.7 + Math.random() * 0.5; skirmBolt(R.mesh.position, V.mesh.position, 0xff3a5a); if (Math.random() < 0.4) impactFX(V.mesh.position.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1, 0)), 0xff6a3a); }
+  R.fire -= dt; if (R.fire <= 0 && S.t < 24) { R.fire = 0.7 + Math.random() * 0.5; skirmBolt(R.mesh.position, V.mesh.position, 0xff3a5a); if (window.WF_SOUND && R.mesh.position.distanceTo(shipPos) < 260) WF_SOUND.enemyLaser(panOf(R.mesh.position) * 0.8); if (Math.random() < 0.4) impactFX(V.mesh.position.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1, 0)), 0xff6a3a); }
   R.aim = (R.aim === undefined ? 3 : R.aim) - dt;   // COMBAT ONLY: once you're close the raider turns on you too
   if (R.aim <= 0 && mode === 'combat' && state === 'playing' && R.mesh.position.distanceTo(shipPos) < 110) { R.aim = 2.6 + Math.random() * 1.4; enemyShoot(R.mesh.position, false); }
-  if (S.t > 3 && Math.random() < dt * 1.6) { skirmBolt(V.mesh.position, R.mesh.position, 0x6aeaff); R.hp -= 0.3; }
-  if (R.hp <= 0 || S.t > 30) { if (R.hp <= 0) explode(R.mesh.position.clone(), 0xff6a3a); scene.remove(R.mesh); S.raider = null; S.victim = null; S.next = 70 + Math.random() * 90; }
+  if (S.t > 3 && Math.random() < dt * 1.6) { skirmBolt(V.mesh.position, R.mesh.position, 0x6aeaff); R.hp -= 0.3; if (window.WF_SOUND && V.mesh.position.distanceTo(shipPos) < 260) WF_SOUND.laser(panOf(V.mesh.position) * 0.8); }
+  if (R.hp <= 0 || S.t > 30) { if (R.hp <= 0) { explode(R.mesh.position.clone(), 0xff6a3a); if (window.WF_SOUND) WF_SOUND.boom(false, panOf(R.mesh.position) * 0.8); } scene.remove(R.mesh); S.raider = null; S.victim = null; S.next = 70 + Math.random() * 90; }
 }
 function hitRaider(pos) {   // a player shot reached the raider: 5 hits drive it off; the kill pays and the ship thanks you
   const R = skirm.raider; if (!R) return false;
   if (pos.distanceTo(R.mesh.position) > 2.6) return false;
   R.hp -= 1; impactFX(pos.clone(), 0xff6a3a);
   if (R.hp <= 0) { explode(R.mesh.position.clone(), 0xff6a3a); scene.remove(R.mesh); const V = skirm.victim; skirm.raider = null; skirm.victim = null; skirm.next = 70 + Math.random() * 90;
-    if (window.WF_LIFE) { WF_LIFE.add(120, 'Raider driven off'); WF_LIFE.event('rescue'); }
-    if (V) hail(V.name, 'Raider down. We owe you one, Wayfarer. 120 credits on the house.'); }
+    const pay = Math.min(300, 120 + 30 * (Math.max(1, wave) - 1)); if (window.WF_SOUND) WF_SOUND.boom(false, panOf(R.mesh.position) * 0.8);
+    if (window.WF_LIFE) { WF_LIFE.add(pay, 'Raider driven off'); WF_LIFE.event('rescue'); }
+    if (V) hail(V.name, 'Raider down. We owe you one, Wayfarer. ' + pay + ' credits on the house.'); }
   return true;
 }
 function updateSystem(t) {
