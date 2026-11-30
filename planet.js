@@ -110,6 +110,42 @@
     return g;
   }
 
+
+  // ───────── per-world scenery (Nov 30) ─────────
+  function buildScenery(root) {
+    if (WK === 'varkesh') return;
+    var sd = 4242; function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
+    var g = new THREE.Group(); g.name = 'Scenery'; g.userData.noCollide = true; root.add(g);
+    function mat(c, em, ei) { var m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true }); if (em != null) { m.emissive = new THREE.Color(em); m.emissiveIntensity = ei || 1; } return m; }
+    function put(m, x, z, y) { m.position.set(x, (y != null ? y : hAt(x, z)), z); m.userData.noCollide = true; m.userData.v8Skip = true; g.add(m); return m; }
+    function spot(rmin, rmax) { for (var t = 0; t < 12; t++) { var a = rnd() * 6.283, r = rmin + rnd() * (rmax - rmin), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - PAD.x, z - PAD.z) > 14 && (WK !== 'auralis' && WK !== 'thalassa' || hAt(x, z) > -1.2)) return [x, z]; } return [60, 60]; }
+    var K = PHONE ? 1 : 1.6, i, p, m;
+    if (WK === 'auralis') {
+      var tr = mat(0x7a5a3a), lf = mat(0x2f9a5a);
+      for (i = 0; i < 26 * K; i++) { p = spot(38, 110); var h = 4 + rnd() * 3, t = new THREE.Group(), tk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, h, 6), tr); tk.position.y = h / 2; t.add(tk);
+        for (var f = 0; f < 6; f++) { var fr = new THREE.Mesh(new THREE.ConeGeometry(0.35, 3, 4), lf); fr.position.set(Math.cos(f) * 1.2, h + 0.1, Math.sin(f) * 1.2); fr.rotation.set(Math.sin(f) * 1.1, 0, -Math.cos(f) * 1.1); t.add(fr); } t.rotation.y = rnd() * 6; put(t, p[0], p[1]); }
+    } else if (WK === 'kharon_fracture') {
+      var bs = mat(0x2a2422), gl = new THREE.MeshBasicMaterial({ color: 0xff7a30, fog: false });
+      for (i = 0; i < 22 * K; i++) { p = spot(38, 115); var hh = 5 + rnd() * 12, sp = new THREE.Mesh(new THREE.ConeGeometry(1.2 + rnd() * 1.6, hh, 5), bs); sp.position.y = hh / 2 - 0.5; sp.rotation.z = (rnd() - 0.5) * 0.25; var gp = new THREE.Group(); gp.add(sp); put(gp, p[0], p[1]); }
+      for (i = 0; i < 12 * K; i++) { p = spot(30, 105); var cr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 10 + rnd() * 14), gl); cr.rotation.x = -Math.PI / 2; cr.rotation.z = rnd() * 3; put(cr, p[0], p[1], hAt(p[0], p[1]) + 0.12); }
+    } else if (WK === 'thalassa') {
+      var wd = mat(0x8a6a44), sl = mat(0xe8e0c8);
+      for (i = 0; i < 10 * K; i++) { p = spot(30, 100); var rf = new THREE.Group(), pl = new THREE.Mesh(new THREE.CylinderGeometry(4 + rnd() * 3, 4.3 + rnd() * 3, 0.35, 10), wd); pl.position.y = 0.15; rf.add(pl); var ms = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 6, 6), wd); ms.position.y = 3; rf.add(ms); var sail = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.6), new THREE.MeshStandardMaterial({ color: 0xe8e0c8, side: THREE.DoubleSide, roughness: 0.9 })); sail.position.set(1.3, 3.4, 0); rf.add(sail); put(rf, p[0], p[1], 0.05); }
+    } else if (WK === 'mycelion') {
+      var stm = mat(0xd8d0c0), caps = [mat(0x7a3a8a, 0x5a2a7a, 0.9), mat(0x2a9a7a, 0x1a7a5a, 0.9), mat(0xb04a6a, 0x802a4a, 0.9)];
+      for (i = 0; i < 34 * K; i++) { p = spot(36, 112); var mh = 3 + rnd() * 9, mg = new THREE.Group(), st = new THREE.Mesh(new THREE.CylinderGeometry(0.3 + mh * 0.03, 0.5 + mh * 0.04, mh, 7), stm); st.position.y = mh / 2; mg.add(st); var cp = new THREE.Mesh(new THREE.SphereGeometry(1.4 + mh * 0.22, 12, 6, 0, 6.283, 0, 1.5), caps[i % 3]); cp.position.y = mh; mg.add(cp); put(mg, p[0], p[1]); }
+    } else if (WK === 'pyraxis') {
+      var as = mat(0x1e1a18), em = new THREE.MeshBasicMaterial({ color: 0xff8a2a, fog: false });
+      for (i = 0; i < 20 * K; i++) { p = spot(38, 112); var ah = 6 + rnd() * 14, spr = new THREE.Mesh(new THREE.ConeGeometry(1.4 + rnd() * 1.5, ah, 6), as); spr.position.y = ah / 2 - 0.5; var tip = new THREE.Mesh(new THREE.SphereGeometry(0.3, 6, 4), em); tip.position.y = ah - 0.6; var gq = new THREE.Group(); gq.add(spr); gq.add(tip); put(gq, p[0], p[1]); }
+      var K2 = PHONE ? 120 : 260, ep = new Float32Array(K2 * 3), eg = new THREE.BufferGeometry(); for (i = 0; i < K2; i++) { ep[i * 3] = (Math.random() - 0.5) * 90; ep[i * 3 + 1] = Math.random() * 14; ep[i * 3 + 2] = (Math.random() - 0.5) * 90; } eg.setAttribute('position', new THREE.BufferAttribute(ep, 3));
+      var emb = new THREE.Points(eg, new THREE.PointsMaterial({ size: 0.22, color: 0xffa040, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); emb.frustumCulled = false; emb.userData.noCollide = true; g.add(emb); S.embers = { pts: emb, pos: ep };
+    } else if (WK === 'ferrum_prime') {
+      var st2 = mat(0x59606a), dk = mat(0x2e3238), lt = new THREE.MeshBasicMaterial({ color: 0xffb060, fog: false });
+      for (i = 0; i < 12 * K; i++) { p = spot(38, 110); var sh = 8 + rnd() * 14, sg = new THREE.Group(), stk = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, sh, 10), st2); stk.position.y = sh / 2; sg.add(stk); var rim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.4, 10), lt); rim.position.y = sh; sg.add(rim); put(sg, p[0], p[1]); }
+      for (i = 0; i < 14 * K; i++) { p = spot(34, 108); var bx = new THREE.Mesh(new THREE.BoxGeometry(3 + rnd() * 5, 2 + rnd() * 4, 3 + rnd() * 5), dk); bx.position.y = 1.5; var bg = new THREE.Group(); bg.add(bx); bg.rotation.y = rnd() * 3; put(bg, p[0], p[1]); }
+    }
+  }
+
   // ───────── the component ─────────
   var S = { flick: [], flags: [], dust: null, npcs: [], glass: [], taps: [] };
   S.glowTex = function (rgb) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
@@ -189,7 +225,7 @@
       scene.fog = new THREE.FogExp2(W.fog, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(W.fog);
       buildSky(root, sunDir); buildTerrain(root);
       var hemi = new THREE.HemisphereLight(W.hemi[0], W.hemi[1], 0.95); root.add(hemi); var sun = new THREE.DirectionalLight(W.sunC, 2.1); sun.position.copy(sunDir).multiplyScalar(100); root.add(sun);
-      buildOutpost(root, S);
+      buildOutpost(root, S); buildScenery(root);
       this.dustInit(root); this.placeGlass(root); this.loadShip(root, sc); this.loadTraders(root);
       // movement bounds + start state
       var b = []; for (var i = 0; i < 40; i++) { var a = i / 40 * 6.283; b.push([Math.cos(a) * R_OUT, Math.sin(a) * R_OUT]); } window.WAYFARER.bounds = b;
@@ -263,6 +299,7 @@
       S.glass.forEach(function (m, i) { if (m.visible) { m.rotation.y = time * 1.2 + i; m.position.y += Math.sin(time * 2 + i) * 0.0015; } });
       var cp = cam.object3D.position; var rig = S.rig.object3D.position;
       if (S.dust) { var d = S.dustPos; for (var i = 0; i < d.length; i += 3) { d[i] += (3.2 + Math.sin(i) * 0.6) * s; d[i + 1] += Math.sin(time + i) * 0.1 * s; if (d[i] > 40) d[i] -= 80; } S.dust.position.set(Math.round(cp.x), 0, Math.round(cp.z)); S.dust.geometry.attributes.position.needsUpdate = true; }
+      if (S.embers) { var ep = S.embers.pos, cq = S.cam.object3D.position; for (var q = 0; q < ep.length; q += 3) { ep[q + 1] += (1.4 + (q % 7) * 0.12) * s; if (ep[q + 1] > 14) ep[q + 1] = 0; } S.embers.pts.geometry.attributes.position.needsUpdate = true; S.embers.pts.position.set(Math.round(cq.x), 0, Math.round(cq.z)); }
       S.npcs.forEach(function (n) { n.mix.update(s); });
       if (S.shipMix) S.shipMix.update(s);
       if (S.cut) { this.descent(s, time); return; }
