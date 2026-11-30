@@ -353,15 +353,41 @@
     var cam = sc.camera && sc.camera.el, lc = cam && cam.components['look-controls'], cp = cam.object3D.getWorldPosition(new THREE.Vector3());
     if (lc && lc.yawObject) { lc.yawObject.rotation.y = Math.atan2(-(e.a.p[0] - cp.x), -(e.a.p[1] - cp.z)); lc.pitchObject.rotation.x = 0.06; }
   }
+
+  // ── ALIEN CAST (user, Nov 30: each species has a home planet; "start with the Velari") — homeworld = one of the 12 galaxy worlds ──
+  var SPECLORE = {
+    Velari: { home: 'AURALIS', title: 'Velari, of Auralis',
+      from: ['We are born in the high cloud-cities of Auralis, where the wind carries every word further than it should.', 'Auralis. A world of floating terraces and endless weather. We learn to speak before we learn to fly — both are negotiations with the air.'],
+      visited: 'You have flown through Auralis? Then you know why we never stay on the ground. Tell no one how the wind tastes there; it is our one secret.',
+      people: ['Every Velari is a diplomat from the first feather. A wing-spread is a promise; folded wings are a refusal.', 'We do not lie. We simply choose which truths arrive first.'],
+      here: ['The Hiveport sits between six treaties. Someone must stand in the middle, and our wings are wide.', 'I broker quiet agreements between K\'Vetar castes. They pay in resin and silence.'],
+      drink: 'Wind-wine, chilled. Not for me, you understand. For the K\'Vetar delegation. I am working.',
+      work: 'I may have an errand for a captain who can keep a secret. Not today. Ask when the Hiveport has settled.' },
+    Khorath: { home: 'KHARON FRACTURE', title: 'Khorath, of Kharon Fracture', from: ['Kharon Fracture. A cracked world. We mine the rifts and the rifts mine us.'], people: ['We say little. Stone has no need of speeches.'], here: ['Ore moves through the Hiveport. So do I.'] },
+    Thalassari: { home: 'THALASSA', title: 'Thalassari, of Thalassa', from: ['Thalassa is all ocean. We trade what the tides bring and sell the rest back to them.'], people: ['A Thalassari remembers every price. And every face that haggled.'], here: ['Dry decks are strange. The money is wet enough.'] },
+    Morren: { home: 'MYCELION', title: 'Morren, of Mycelion', from: ['Mycelion. One great network under the soil. I am merely a fruiting body of its memory.'], people: ['We forget nothing. That includes your debts, Captain.'], here: ['I archive. The Hiveport has excellent gossip.'] },
+    Nethrak: { home: 'PYRAXIS', title: 'Nethrak, of Pyraxis', from: ['Pyraxis, the burning world. Soft things do not last there. Neither do the hunters who are careless.'], people: ['Chitin is honour. Do not scratch it.'], here: ['Work is plentiful for those who are hard to kill.'] },
+    'Serva-7': { home: 'FERRUM PRIME', title: 'Serva-7, built on Ferrum Prime', from: ['Assembled in the Ferrum Prime foundries, unit seven of the Serva line. I enjoy being somewhere else.'], people: ['I am a courier. Statistically, I am a content one.'], here: ['Shore leave is fourteen hours. I have scheduled nine of them for dancing.'] }
+  };
+  function speciesVisited(home) { try { return JSON.parse(localStorage.getItem('wf-visited') || '[]').indexOf(home) >= 0; } catch (x) { return false; } }
+  function speciesAnswer(e, q) {
+    var L = SPECLORE[e.species]; if (!L) return null;
+    if (/where are you from/i.test(q)) return speciesVisited(L.home) && L.visited ? L.visited : pick(L.from);
+    if (/your people|tell me about/i.test(q)) return pick(L.people);
+    if (/brings you|doing here|hiveport/i.test(q)) return pick(L.here);
+    if (/drinking/i.test(q)) return L.drink || null;
+    if (/work/i.test(q)) return L.work || null;
+    return null;
+  }
   function talkTo(e) {
     if (window.WF_LIFE) WF_LIFE.event('kvetar');
     if (!DLG) return; talking = e; var cam = sc.camera.el.object3D.position;
     e.a.path = []; CROWD.release(e.a); e.a.wait = 6; e.a.state = 'Talk'; e.a.heading = Math.atan2(cam.x - e.a.p[0], cam.z - e.a.p[1]);
     sfx('mandible_click', 0.5); setTimeout(function () { alienSay(e.a.p[0], e.a.p[1], e.caste === 'red_general_king' ? 'growl' : e.caste === 'purple_female' ? 'trill' : 'query', true); }, 250);
-    document.getElementById('talk-who').textContent = e.species ? e.species.toUpperCase() : (CASTE[e.caste] || CASTE.blue_civilian_male)[1];
+    document.getElementById('talk-who').textContent = e.species ? (SPECLORE[e.species] ? SPECLORE[e.species].title.toUpperCase() : e.species.toUpperCase()) : (CASTE[e.caste] || CASTE.blue_civilian_male)[1];
     var gl = e.species ? e.blurb : pick(DLG.greetings); document.getElementById('talk-line').textContent = '“' + gl + '”'; if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(gl, 'kvetar');
     var list = document.getElementById('talk-list'); list.innerHTML = '';
-    DLG.playerPrompts.forEach(function (q) { var b = document.createElement('button'); b.textContent = q; b.onclick = function () { answer(q); }; list.appendChild(b); });
+    (e.species && SPECLORE[e.species] ? ['Where are you from?', 'Tell me about your people.', 'What brings you to the Hiveport?', 'What are you drinking?', 'Can you get me a drink?', 'Any work available?', "I'll leave you to it."] : DLG.playerPrompts).forEach(function (q) { var b = document.createElement('button'); b.textContent = q; b.onclick = function () { answer(q); }; list.appendChild(b); });
     if (window.HIVE_GAMES && HIVE_GAMES.talkHook) HIVE_GAMES.talkHook(e, list);    /* bounty target / pick a fight */
     openP('talk'); faceOff(e);
   }
@@ -370,6 +396,8 @@
     if (/leave you/i.test(q)) { closeP('talk'); talking = null; return; }
     if (/get me a drink/i.test(q)) { closeP('talk'); openBar(); return; }
     if (/work/i.test(q)) { closeP('talk'); renderJobs(); openP('job-board'); return; }
+    var sa = e.species ? speciesAnswer(e, q) : null;
+    if (sa) { document.getElementById('talk-line').textContent = '“' + sa + '”'; if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(sa, 'kvetar'); return; }
     var pool = /crest/i.test(q) ? DLG[(CASTE[e.caste] || CASTE.blue_civilian_male)[0]] : /Hiveport/i.test(q) ? (DLG.general || []).concat(DLG.greetings) : /drinking/i.test(q) ? (DLG.female || []).concat(DLG.bartender || []) : DLG.civilian;
     var al = pick(pool && pool.length ? pool : DLG.greetings); document.getElementById('talk-line').textContent = '“' + al + '”'; if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(al, 'kvetar');
   }
