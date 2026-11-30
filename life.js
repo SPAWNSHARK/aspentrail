@@ -59,6 +59,14 @@
     { id: 'bounty', text: 'Claim the Bounty Broker\u2019s bounty', ev: 'bounty', n: 1 },
     { id: 'cards', text: 'Win a hand of Starjack against the crew (Lounge table)', ev: 'cardwin', n: 1 },
     { id: 'scan', text: 'Scan a planet or anomaly in Flight Mode (SCAN button / G)', ev: 'scan', n: 1 },
+    { id: 'xenoV', text: 'Visit Xenobiology and meet the flytrap', ev: 'room:xeno', n: 1 },
+    { id: 'medV', text: 'Get a check-up in the Medbay', ev: 'medbay', n: 1 },
+    { id: 'cook', text: 'Cook a dish in the Mess Hall', ev: 'cook', n: 1 },
+    { id: 'armV', text: 'Check the Armory & Workshop', ev: 'room:maint', n: 1 },
+    { id: 'hangV', text: 'Visit the Firefly hangar', ev: 'room:firefly', n: 1 },
+    { id: 'coreV', text: 'Visit the Core and see Halcyon\u2019s brain', ev: 'room:core', n: 1 },
+    { id: 'lowV', text: 'Visit 3 lower-deck rooms', ev: 'room:', n: 3, distinct: true, only: ['room:xeno','room:medbay','room:mess','room:maint','room:firefly','room:core'] },
+    { id: 'sleepV', text: 'Rest in your quarters', ev: 'sleep', n: 1 },
     { id: 'ai', text: 'Ask Halcyon, the ship\u2019s mind, for a status report (eye icon / brain)', ev: 'ai', n: 1 }
   ];
   var REG = {};                                   // later features register more goals (WF_LIFE.addGoals)
@@ -69,7 +77,7 @@
     if (!st || st.day !== DAY) {
       var r = rng(DAY * 9301 + 49297), p = pool().slice(), pick = [];
       while (pick.length < 3 && p.length) pick.push(p.splice(Math.floor(r() * p.length), 1)[0]);
-      st = { day: DAY, list: pick.map(function (g) { return { id: g.id, text: g.text, ev: g.ev, n: g.n, distinct: !!g.distinct, have: 0, seen: [], done: false, reward: 150 }; }), bonus: false };
+      st = { day: DAY, list: pick.map(function (g) { return { id: g.id, text: g.text, ev: g.ev, n: g.n, distinct: !!g.distinct, only: g.only || null, have: 0, seen: [], done: false, reward: 150 }; }), bonus: false };
       save('wf-goals', st);
     }
     return st;
@@ -79,6 +87,7 @@
     st.list.forEach(function (g) {
       if (g.done) return;
       var hit = g.ev.slice(-1) === ':' ? name.indexOf(g.ev) === 0 : name === g.ev; if (!hit) return;
+      if (g.only && g.only.indexOf(name) < 0) return;
       if (g.distinct) { if (g.seen.indexOf(name) >= 0) return; g.seen.push(name); }
       g.have++; changed = true;
       if (g.have >= g.n) { g.done = true; add(g.reward, 'Daily goal: ' + g.text); }
