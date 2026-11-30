@@ -178,8 +178,8 @@
     // Captain's Quarters (upper deck, port, door (−4.6, 9) → pack-local origin, entrance +Z) — a cats' room
     N('c_qd', 'corridor', -3.5, 9); gate('c_qd', -1, 0); E('c_p4', 'c_qd');
     N('quarters_door', 'quarters', 0, 3.0); gate('quarters_door', 0, 1); E('c_qd', 'quarters_door', 'quarters');
-    N('quarters_0', 'quarters', -2.2, 0.6); N('quarters_1', 'quarters', 2.2, 0.6); N('quarters_2', 'quarters', 0, -1.8);
-    E('quarters_door', 'quarters_0'); E('quarters_door', 'quarters_1'); E('quarters_0', 'quarters_2'); E('quarters_1', 'quarters_2'); spot('quarters_2', 'rest'); spot('quarters_0', 'rest'); spot('quarters_1', 'explore');
+    N('quarters_0', 'quarters', -2.2, 0.6); N('quarters_1', 'quarters', 2.2, 0.6); N('quarters_2', 'quarters', 0, -1.8); N('quarters_cb', 'quarters', -1.5, -1.5); N('quarters_ct', 'quarters', -2.3, -1.6);
+    E('quarters_door', 'quarters_0'); E('quarters_door', 'quarters_1'); E('quarters_0', 'quarters_2'); E('quarters_1', 'quarters_2'); E('quarters_2', 'quarters_cb'); E('quarters_cb', 'quarters_ct'); spot('quarters_cb', 'rest'); spot('quarters_ct', 'rest'); spot('quarters_2', 'rest'); spot('quarters_0', 'rest'); spot('quarters_1', 'explore');
     // doorways (corridor door node ⇄ room door node)
     E('c_bd', 'b_door', 'bridge'); E('c_ld', 'li_door', 'library'); E('c_hd', 'h_door', 'holodeck'); E('c_lo', 'l_door', 'lounge'); E('c_me', 'm_door', 'media');
 
