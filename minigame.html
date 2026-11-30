@@ -28,7 +28,7 @@
   <script src="missions.js?v=20261127s"></script>
   <script src="sound.js?v=20261127s"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
-  <script src="life.js?v=20261130ld4"></script>
+  <script src="life.js?v=20261130ld5"></script>
   <script>if (/[?&]from=(bridge|station)/.test(location.search)) document.documentElement.className += ' from-bridge';</script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -517,6 +517,15 @@ function updateSkirmish(dt) {
   R.fire -= dt; if (R.fire <= 0 && S.t < 24) { R.fire = 0.7 + Math.random() * 0.5; skirmBolt(R.mesh.position, V.mesh.position, 0xff3a5a); if (Math.random() < 0.4) impactFX(V.mesh.position.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1, 0)), 0xff6a3a); }
   if (S.t > 3 && Math.random() < dt * 1.6) { skirmBolt(V.mesh.position, R.mesh.position, 0x6aeaff); R.hp -= 0.3; }
   if (R.hp <= 0 || S.t > 30) { if (R.hp <= 0) explode(R.mesh.position.clone(), 0xff6a3a); scene.remove(R.mesh); S.raider = null; S.victim = null; S.next = 70 + Math.random() * 90; }
+}
+function hitRaider(pos) {   // a player shot reached the raider: 5 hits drive it off; the kill pays and the ship thanks you
+  const R = skirm.raider; if (!R) return false;
+  if (pos.distanceTo(R.mesh.position) > 2.6) return false;
+  R.hp -= 1; impactFX(pos.clone(), 0xff6a3a);
+  if (R.hp <= 0) { explode(R.mesh.position.clone(), 0xff6a3a); scene.remove(R.mesh); const V = skirm.victim; skirm.raider = null; skirm.victim = null; skirm.next = 70 + Math.random() * 90;
+    if (window.WF_LIFE) { WF_LIFE.add(120, 'Raider driven off'); WF_LIFE.event('rescue'); }
+    if (V) hail(V.name, 'Raider down. We owe you one, Wayfarer. 120 credits on the house.'); }
+  return true;
 }
 function updateSystem(t) {
   updateFriendlies(1 / 60, t); updateSkirmish(1 / 60);
@@ -1131,6 +1140,7 @@ function tapShoot(cx, cy) {
   enemies.forEach(e => { const t = toScreen(e.mesh.position); if (t.z >= 1) return; const pad = e.kind === 'carrier' ? touchR * 2.2 : e.kind === 'brute' ? touchR * 1.3 : touchR;
     const d = Math.hypot(t.x + r.left - cx, t.y + r.top - cy); if (d < pad && d < bd) { bd = d; best = e; } });
   if (best) { lockTarget = best; shootCD = 0; tryShoot(best); return; }
+  if (skirm.raider) { const t = toScreen(skirm.raider.mesh.position); if (t.z < 1 && Math.hypot(t.x + r.left - cx, t.y + r.top - cy) < touchR * 1.3) { shootCD = 0; tryShoot(null, skirm.raider.mesh.position.clone().sub(shipPos).normalize()); return; } }
   for (const F of friendlies) { const t = toScreen(F.mesh.position); if (t.z < 1 && Math.hypot(t.x + r.left - cx, t.y + r.top - cy) < touchR) { hail(F.name, shipHail(F.S)); if (window.WF_LIFE) WF_LIFE.event('shiphail'); return; } }
   lockTarget = null;
   _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); camera.updateMatrixWorld(); _ray.setFromCamera(_ndc, camera);
@@ -1402,6 +1412,7 @@ if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge
       b.mesh.position.addScaledVector(b.vel, dt);
       b.life -= dt; const bu = b.mesh.userData; if (bu && bu.head) { bu.age += dt; const pz = 0.85 + 0.3 * Math.sin(bu.age * 40); bu.head.scale.set(2.4 * pz, 2.4 * pz, 1); bu.inner.material && (bu.inner.scale.x = bu.inner.scale.y = pz); }
       let dead = b.life <= 0;
+      if (!dead && skirm.raider && hitRaider(b.mesh.position)) dead = true;
       if (!dead) {
         for (let j = enemies.length - 1; j >= 0; j--) {
           const ej = enemies[j];
