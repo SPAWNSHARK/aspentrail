@@ -515,6 +515,8 @@ function updateSkirmish(dt) {
   const goal = V.mesh.position.clone().add(new THREE.Vector3(Math.sin(S.t * 0.7) * 26, 8 + Math.sin(S.t * 0.5) * 5, Math.cos(S.t * 0.7) * 26));
   R.mesh.position.lerp(goal, Math.min(1, dt * 0.9)); R.mesh.lookAt(V.mesh.position);
   R.fire -= dt; if (R.fire <= 0 && S.t < 24) { R.fire = 0.7 + Math.random() * 0.5; skirmBolt(R.mesh.position, V.mesh.position, 0xff3a5a); if (Math.random() < 0.4) impactFX(V.mesh.position.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1, 0)), 0xff6a3a); }
+  R.aim = (R.aim === undefined ? 3 : R.aim) - dt;   // COMBAT ONLY: once you're close the raider turns on you too
+  if (R.aim <= 0 && mode === 'combat' && state === 'playing' && R.mesh.position.distanceTo(shipPos) < 110) { R.aim = 2.6 + Math.random() * 1.4; enemyShoot(R.mesh.position, false); }
   if (S.t > 3 && Math.random() < dt * 1.6) { skirmBolt(V.mesh.position, R.mesh.position, 0x6aeaff); R.hp -= 0.3; }
   if (R.hp <= 0 || S.t > 30) { if (R.hp <= 0) explode(R.mesh.position.clone(), 0xff6a3a); scene.remove(R.mesh); S.raider = null; S.victim = null; S.next = 70 + Math.random() * 90; }
 }
