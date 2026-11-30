@@ -496,8 +496,30 @@ function updateFriendlies(dt, t) {
   if (STATION.rotor) STATION.rotor.rotation.y = t * 0.025; else STATION.group.rotation.y = t * 0.03;   /* only the habitation belt turns */
   [STATION.group].concat(friendlies.map(F => F.mesh)).forEach(g => g.children.forEach(c => { if (c.userData.blink !== undefined) c.visible = ((t + c.userData.blink) % 1.4) < 0.25; }));
 }
+/* SKIRMISHES (Nov 30): a red raider jumps one of the friendly ships and they trade fire (visual only; never targets you). */
+const skirm = { raider: null, victim: null, t: 0, next: 25 + Math.random() * 30, bolts: [] };
+function skirmBolt(from, to, col) {
+  const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); b.scale.set(2.2, 2.2, 1); b.position.copy(from);
+  const v = to.clone().sub(from).normalize().multiplyScalar(140); skirm.bolts.push({ b, v, life: 1.2 }); scene.add(b);
+}
+function updateSkirmish(dt) {
+  const S = skirm;
+  for (let i = S.bolts.length - 1; i >= 0; i--) { const q = S.bolts[i]; q.life -= dt; q.b.position.addScaledVector(q.v, dt); if (q.life <= 0) { scene.remove(q.b); S.bolts.splice(i, 1); } }
+  if (!S.raider) {
+    S.next -= dt; if (S.next > 0) return;
+    const V = friendlies[Math.floor(Math.random() * friendlies.length)], m = buildEnemyShip('striker');
+    m.position.copy(V.mesh.position).add(new THREE.Vector3(60, 14, -50)); scene.add(m);
+    S.raider = { mesh: m, hp: 5, fire: 1, flash: 0 }; S.victim = V; S.t = 0; return;
+  }
+  const R = S.raider, V = S.victim; S.t += dt;
+  const goal = V.mesh.position.clone().add(new THREE.Vector3(Math.sin(S.t * 0.7) * 26, 8 + Math.sin(S.t * 0.5) * 5, Math.cos(S.t * 0.7) * 26));
+  R.mesh.position.lerp(goal, Math.min(1, dt * 0.9)); R.mesh.lookAt(V.mesh.position);
+  R.fire -= dt; if (R.fire <= 0 && S.t < 24) { R.fire = 0.7 + Math.random() * 0.5; skirmBolt(R.mesh.position, V.mesh.position, 0xff3a5a); if (Math.random() < 0.4) impactFX(V.mesh.position.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1, 0)), 0xff6a3a); }
+  if (S.t > 3 && Math.random() < dt * 1.6) { skirmBolt(V.mesh.position, R.mesh.position, 0x6aeaff); R.hp -= 0.3; }
+  if (R.hp <= 0 || S.t > 30) { if (R.hp <= 0) explode(R.mesh.position.clone(), 0xff6a3a); scene.remove(R.mesh); S.raider = null; S.victim = null; S.next = 70 + Math.random() * 90; }
+}
 function updateSystem(t) {
-  updateFriendlies(1 / 60, t);
+  updateFriendlies(1 / 60, t); updateSkirmish(1 / 60);
   planets.forEach(P => { if (P.mesh.material.uniforms && P.mesh.material.uniforms.time) P.mesh.material.uniforms.time.value = t; P.mesh.rotation.y = t * 0.01; P.moons.forEach(M => { const a = M.ph + t * M.sp; M.mesh.position.set(Math.cos(a) * M.d, Math.sin(a) * M.d * M.tilt, Math.sin(a) * M.d); M.mesh.material.uniforms.time.value = t; }); });
   skyMesh.rotation.y = t * 0.0015;                                            // the Milky Way turns, slowly
 }
