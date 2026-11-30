@@ -802,3 +802,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push"; r
 - [x] XENO FLOOR GLARE (Nov 30; xenolab.js ?v=20261130x4): shell material roughness .92 / metalness 0 / env .1; the three lab point lights halved (3/2.4/2.4) and kit lights ×0.55 — floor now mid green instead of blown-out mint. Flytrap still blocky; fogged atrium windows not built.
 
 - [x] XENO FLYTRAP REDESIGN (Nov 30; xenolab.js ?v=20261130x5): jaw lobes flatter (scale .8/1.05/.34), lighter green outer, bright pink-red emissive interior, 22 longer curved teeth per lobe, thinner stalk, jaws rest open ~.85 rad (snap shut when you come within 3.2 m). Reads as an open Venus flytrap with an eye from across the room. Fogged atrium windows still not built.
+
+- [x] XENO FOGGED HALL WINDOWS (Nov 30; xenolab.js ?v=20261130x6): the four east-wall windows toward the atrium already existed; fogTex now has dense condensation (260 droplets with shadows, heavier run streaks, frosted gradient, a wiped handprint patch + finger streak) and a stronger fog film (opacity .96 / overlay .14). Render shows pale frosted panes along the wall.
