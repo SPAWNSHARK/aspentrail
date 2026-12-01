@@ -22,7 +22,7 @@
   function put(sc, x, y, z, rotDeg) { var g = make(); g.position.set(x, y, z); g.rotation.y = rotDeg * Math.PI / 180; sc.object3D.add(g); return g; }
   function place() {
     var sc = document.querySelector('a-scene'); if (!sc || !sc.object3D || !window.WAYFARER || !WAYFARER.door || !sc.hasLoaded) return setTimeout(place, 900);
-    if (page === 'index') { [[-4.3, 0, -8, 90], [4.3, 0, 3, -90], [-4.3, -5.95, 4, 90], [4.3, -5.95, -8, -90]].forEach(function (q) { put(sc, q[0], q[1], q[2], q[3]); }); }
+    if (page === 'index') { [[-2.5, 0, -23.8, 0], [-3.4, 0, -23.8, 0], [-4.2, 0, -22.6, 90], [-4.2, 0, -21.6, 90]].forEach(function (q) { put(sc, q[0], q[1], q[2], q[3]); }); }
     else { var P = WAYFARER.door.PORTALS && WAYFARER.door.PORTALS[page]; if (!P || !P.room) return; var M = WAYFARER.door.frameMatrix(P.room), v = new THREE.Vector3(3.1, 0, 0.45).applyMatrix4(M), r = P.room.rot; put(sc, v.x, v.y, v.z, r); }
     if (WAYFARER.rescan) setTimeout(function () { WAYFARER.rescan(); }, 600);
   }

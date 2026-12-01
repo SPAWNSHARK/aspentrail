@@ -71,7 +71,7 @@
       if (!o.isMesh) return; if (/Skylight_cross_rib|^Skylight_glass$|^Ceiling_Atrium$|^Roof_shoulder$|^Rail_post|^Handrail|^Atrium_rail_post|^Guardrail_post/.test(o.name)) return;   /* Nov 29 (user: remove the horizontal ceiling bars again) */
       var name = (o.material && o.material.name) || 'steel', walk = WALK.test(o.name) || WALK.test(o.parent && o.parent.name || '');
       if (keep && keep(o)) { (buckets.__keep = buckets.__keep || []).push(o); return; }
-      if (/^Ceiling_/.test(o.name)) name = 'steel'; if (o.name === 'Atrium_guardrail') { var rp = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); if (rp.y > 1.2) (root.userData.railPts = root.userData.railPts || []).push(rp); return; }   /* all kit guardrail pieces dropped (own HallRail) */
+      if (/^Ceiling_/.test(o.name)) name = 'steel'; if (/^Atrium_guardrail/.test(o.name) || (o.parent && /^Atrium_guardrail/.test(o.parent.name))) { var rp = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); if (rp.y > 1.2) (root.userData.railPts = root.userData.railPts || []).push(rp); return; }   /* all kit guardrail pieces dropped (own HallRail) */
       var key = (walk ? 'walk:' : '') + name, g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
       if (window.WF_KIT && WF_KIT.ceilLift && /^Ceiling/.test(o.name)) g.translate(0, WF_KIT.ceilLift, 0);   /* Nov 30: taller lower rooms (kitroom.js sets ceilLift) */
@@ -133,7 +133,7 @@
     hole.moveTo(-3.36, 17.45); hole.lineTo(3.36, 17.45); hole.lineTo(3.36, -17.95); hole.lineTo(-3.36, -17.95); hole.lineTo(-3.36, 17.45); sh.holes.push(hole);
     var hc = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.steel); hc.name = 'HallCeiling'; hc.rotation.x = -Math.PI / 2; hc.position.y = HU - 0.04; root.add(hc);
     // (the old upper aft-apron ceiling plane at y 3.22 is gone: it sat 2 cm under ShaftRoof (3.24) and covered nothing the shaft roof does not)
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(10.35, 0.025, 6, 128), new THREE.MeshBasicMaterial({ color: 0x606873, fog: false })); ring.name = 'LibraryCoveRing'; ring.userData.v8Skip = true; ring.rotation.x = Math.PI / 2; ring.position.set(0, 3.12, 36); root.add(ring);
+    /* Dec 1: Library cove ring removed (user: wall liner on one end only) */
     // amber cove strips along the top of the hall walls (both decks) and a bronze sill line
     // split round the side doors (z -14 and 9, gap ±1.7): the single 34 m bars used to run straight across every door frame (user: door-frame border glitches)
     var GAPS = [-14, 9], Z0 = -16.25, Z1 = 17.75, SEGS = [], zc = Z0;
@@ -349,12 +349,40 @@
       node.count = ni;
       [body, strip, node].forEach(function (m) { m.name = 'TechnoPillars'; m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; root.add(m); });
     })();
+    (function () { // Dec 1 (user): giant 3D emblems over the two end doors — the Halcyon BRAIN over THE LIBRARY, the SHIP over the COMMAND BRIDGE
+      var ringM = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, fog: false, toneMapped: false }), plateM = new THREE.MeshStandardMaterial({ color: 0x14191e, roughness: 0.45, metalness: 0.7 });
+      plateM.userData.v8Skip = true; ringM.userData.v8Skip = true;
+      var hc = document.createElement('canvas'); hc.width = hc.height = 128; var hg = hc.getContext('2d'), hr = hg.createRadialGradient(64, 64, 6, 64, 64, 64); hr.addColorStop(0, 'rgba(255,255,255,.9)'); hr.addColorStop(.4, 'rgba(255,255,255,.25)'); hr.addColorStop(1, 'rgba(255,255,255,0)'); hg.fillStyle = hr; hg.fillRect(0, 0, 128, 128);
+      var haloT = new THREE.CanvasTexture(hc);
+      function frame(z, yaw, tint) { var g = new THREE.Group(); g.position.set(0, 4.0, z); g.rotation.y = yaw; g.name = 'DoorEmblem'; g.userData.v8Skip = true; g.userData.noCollide = true;
+        var plate = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.08, 40), plateM); plate.rotation.x = Math.PI / 2; plate.position.z = 0.02;
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.03, 8, 64), ringM), ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.012, 6, 64), ringM); ring.position.z = ring2.position.z = 0.07;
+        var halo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: haloT, color: tint, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.position.z = 0.0; halo.userData.v8Skip = true;
+        [plate, ring, ring2].forEach(function (m) { m.userData.v8Skip = true; g.add(m); }); g.add(halo); root.add(g); return g; }
+      // ── 3D brain: two folded hemispheres (hydrogel green + cyan wire), a ring of light orbiting it
+      function brain() {
+        var grp = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0x6fc79a, emissive: 0x1f6a4c, emissiveIntensity: 0.7, roughness: 0.4, metalness: 0.1 }), wm = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, wireframe: true, transparent: true, opacity: 0.16, fog: false, depthWrite: false });
+        gm.userData.v8Skip = true; wm.userData.v8Skip = true;
+        [-1, 1].forEach(function (sd) { var geo = new THREE.SphereGeometry(0.5, 56, 40), p = geo.attributes.position, v = new THREE.Vector3();
+          for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); var n = v.clone().normalize(); var f = Math.sin(n.x * 9 + n.y * 4) * Math.sin(n.z * 8 + n.x * 3) + Math.sin(n.y * 11 + n.z * 5) * .6; var r = 0.5 + 0.03 * f; v.copy(n).multiplyScalar(r); v.x *= 0.78; v.y *= 0.82; v.z *= 1.12; if (v.x * sd < 0.02) v.x = sd * 0.02; p.setXYZ(i, v.x + sd * 0.32, v.y, v.z); }
+          geo.computeVertexNormals(); var m = new THREE.Mesh(geo, gm), w = new THREE.Mesh(geo, wm); w.scale.setScalar(1.015); m.userData.v8Skip = w.userData.v8Skip = true; grp.add(m); grp.add(w); });
+        var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.4, 14), gm); stem.position.set(0, -0.5, -0.2); stem.rotation.x = 0.3; stem.userData.v8Skip = true; grp.add(stem);
+        var orb = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.012, 6, 80), ringM); orb.rotation.x = Math.PI / 2.4; orb.userData.v8Skip = true; grp.add(orb); grp.userData.orb = orb; return grp; }
+      var items = [];
+      var gB = frame(25.4, Math.PI, 0x3fe0c8), br = brain(); br.scale.setScalar(0.92); br.position.z = 0.35; gB.add(br); items.push(['brain', br]);
+      var gS = frame(-23.6, 0, 0x4aa8ff);
+      new THREE.GLTFLoader().load('models/ship/wayfarer_mobile.glb?v=1', function (gl) { var sh = gl.scene, bb = new THREE.Box3().setFromObject(sh), sz = new THREE.Vector3(); bb.getSize(sz); var k = 1.9 / Math.max(sz.x, sz.y, sz.z), c = bb.getCenter(new THREE.Vector3());
+        var sm = new THREE.MeshStandardMaterial({ color: 0xa9b8c4, metalness: 0.7, roughness: 0.35, emissive: 0x1a4a66, emissiveIntensity: 0.5 }); sm.userData.v8Skip = true;
+        var pivot = new THREE.Group(); sh.traverse(function (o) { if (o.isMesh) { o.material = sm; o.userData.v8Skip = true; } }); sh.position.set(-c.x, -c.y, -c.z); pivot.add(sh); pivot.scale.setScalar(k); pivot.position.z = 0.4; pivot.rotation.x = 0.25; var spin = new THREE.Group(); spin.add(pivot); spin.position.z = 0.4; spin.userData.v8Skip = true; gS.add(spin); items.push(['ship', spin]); }, null, function () {});
+      (function tick() { requestAnimationFrame(tick); if (document.hidden) return; var t = performance.now() * 0.001;
+        items.forEach(function (it) { if (it[0] === 'brain') { it[1].rotation.y = Math.sin(t * 0.5) * 0.7; it[1].rotation.x = Math.sin(t * 0.37) * 0.12; var s = 0.92 * (1 + 0.025 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6)); it[1].scale.setScalar(s); it[1].userData.orb.rotation.z = t * 0.6; } else it[1].rotation.y = t * 0.6; }); })();
+    })();
     (function () { // Dec 1 (user liked the soft blue wall glow): deliberate additive glow bands along the wall base and under the ceiling, both decks, broken at the side doors
       var cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128);
       var tx = new THREE.CanvasTexture(cv); if (THREE.SRGBColorSpace && 'colorSpace' in tx) tx.colorSpace = THREE.SRGBColorSpace;
       var mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x3fa9d8, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-      var segs = [[-12.1, 7.1], [10.9, 16.6]];
+      var segs = [[-21.9, -15.9], [-12.1, 7.1], [10.9, 16.6]];
       [[0, HUp], [-5.95, -0.30]].forEach(function (dk) { var y0 = dk[0], y1 = dk[1];
         [-1, 1].forEach(function (s) { segs.forEach(function (sg) { var len = sg[1] - sg[0], zm = (sg[0] + sg[1]) / 2;
           var base = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.7), mat); base.position.set(s * 4.46, y0 + 0.85, zm); base.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
