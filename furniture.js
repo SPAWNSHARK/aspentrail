@@ -11,7 +11,7 @@
     o = o || {};
     return manifest().then(function (M) { var rec = M[id]; if (!rec) throw Error('Unknown furniture ' + id);
       return proto(id, rec).then(function (p) {
-        var obj = p.clone(true); obj.name = 'furniture:' + id; obj.userData.v8Skip = true; obj.userData.furnitureId = id; obj.userData.anchors = rec.anchors;
+        var obj = p.clone(true); obj.name = 'furniture:' + id; obj.userData.v8Skip = true; obj.userData.furnitureId = id; obj.userData.anchors = rec.anchors; if (id === 'wall_service_terminal' && window.WAYFARER && WAYFARER.coolRecolor) WAYFARER.coolRecolor(obj);
         if (o.position) obj.position.set(o.position[0], o.position[1] || 0, o.position[2]);   /* y may be a riser / lower deck */ obj.rotation.y = o.yaw || 0; if (o.scale) obj.scale.setScalar(o.scale);
         var parent = o.parent || document.querySelector('a-scene').object3D; parent.add(obj); obj.updateWorldMatrix(true, true); return obj; }); });
   }

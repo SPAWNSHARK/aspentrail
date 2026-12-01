@@ -452,7 +452,7 @@
         if (/Engineering/.test(s.asset) && P.room === 'corridor' && !CAPTURE) { e.setAttribute('class', 'clickable interactive'); e.addEventListener('click', function () { if (window.WF_MANUAL) WF_MANUAL.open(); }); }   /* the hallway console = the CAPTAIN'S MANUAL */
         if (/Science/.test(s.asset) && !CAPTURE) { e.setAttribute('class', 'clickable interactive'); e.addEventListener('click', function () { if (window.WF_WP) WF_WP.open(); else if (window.WF_LIFE) WF_LIFE.open('disc'); }); }   /* the Library console = the user's WordPress site (wp-console.js) */
         e.addEventListener('model-loaded', function () {
-          var m = e.getObject3D('mesh');
+          var m = e.getObject3D('mesh'); if (W.coolRecolor) W.coolRecolor(m);
           if (W.lcars) { var lc = W.lcars({ w: 512, h: 256, seed: si * 5 + 2, layout: ['readout', 'graph', 'keys'][si % 3], label: P.room === 'corridor' ? 'GUIDE' : s.asset.replace('Console_', '').slice(0, 4).toUpperCase() }); self.lcars = (self.lcars || []).concat(lc.update);
             var useTex = function (tx) { m.traverse(function (o) { if (!o.isMesh) return; [].concat(o.material).forEach(function (mt) { if (mt && /Screen/i.test(mt.name)) { mt.map = tx; mt.emissiveMap = tx; mt.emissive && mt.emissive.setRGB(1, 1, 1); mt.emissiveIntensity = 1; mt.needsUpdate = true; } }); }); };
             if (/Science/.test(s.asset) && window.WF_WP) WF_WP.screenTexture(useTex); else useTex(lc.texture); }
