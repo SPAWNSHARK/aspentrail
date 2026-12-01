@@ -85,7 +85,7 @@
   }
   function doorPaint(tint) {
     var P = painter(-LW, LW, DOOR_H, 300), X = P.X, Y = P.Y, S = P.S, tc = new THREE.Color(tint), r = rng(Math.floor(tint % 997));
-    var rail = { col: '#4b3725', bump: '#d0d0d0', rough: '#8a8a8a' }, glass = { col: '#070b14', bump: '#202020', rough: '#4a4a4a' };
+    var rail = { col: '#262d34', bump: '#d0d0d0', rough: '#8a8a8a' }, glass = { col: '#070b14', bump: '#202020', rough: '#4a4a4a' };
     P.all(function (x, k) { x.fillStyle = rail[k]; x.fillRect(0, 0, 9999, 9999); });
     function pane(pts) {
       P.all(function (x, k) {
@@ -107,13 +107,13 @@
       pane([[i0 + sd * 0.02, 1.62], [o0 - sd * 0.06, 1.62], [hx + sd * 0.02, HUB_Y + 0.12], [i0 + sd * 0.02, HUB_Y + 0.42]]);
       pane([[i0 + sd * 0.02, 0.16], [o0 - sd * 0.06, 0.16], [hx + sd * 0.02, HUB_Y - 0.12], [i0 + sd * 0.02, HUB_Y - 0.36]]);
       P.all(function (x, k) {
-        x.strokeStyle = k === 'col' ? '#8a6136' : k === 'bump' ? '#ffffff' : '#606060'; x.lineWidth = S(0.035);
+        x.strokeStyle = k === 'col' ? '#4a5560' : k === 'bump' ? '#ffffff' : '#606060'; x.lineWidth = S(0.035);
         x.strokeRect(X(sd > 0 ? 0.04 : -LW + 0.04), Y(DOOR_H - 0.04), S(LW - 0.08), S(DOOR_H - 0.08));
       });
     });
     P.all(function (x, k) {
       if (k === 'rough') return;
-      x.strokeStyle = k === 'col' ? '#120c06' : '#000000'; x.lineWidth = 3; x.beginPath(); x.moveTo(X(0), Y(DOOR_H));
+      x.strokeStyle = k === 'col' ? '#0a0e12' : '#000000'; x.lineWidth = 3; x.beginPath(); x.moveTo(X(0), Y(DOOR_H));
       var R = 0.265, c = 0.924 * R, d = 0.383 * R; [[0, HUB_Y + c], [-d, HUB_Y + c], [-c, HUB_Y + d], [-c, HUB_Y - d], [-d, HUB_Y - c], [0, HUB_Y - c], [0, 0]].forEach(function (q) { x.lineTo(X(q[0]), Y(q[1])); }); x.stroke();   // same path as seam()
     });
     return { map: P.tex('col'), bump: P.tex('bump'), rough: P.tex('rough') };
@@ -121,7 +121,7 @@
   function framePaint() {
     var P = painter(-FR_X - 0.05, FR_X + 0.05, FR_TOP + 0.05, 220), X = P.X, Y = P.Y, S = P.S, rr = rng(31);
     P.all(function (x, k) {
-      x.fillStyle = k === 'col' ? '#8f6436' : k === 'bump' ? '#b0b0b0' : '#707070'; x.fillRect(0, 0, 9999, 9999);
+      x.fillStyle = k === 'col' ? '#4a5560' : k === 'bump' ? '#b0b0b0' : '#707070'; x.fillRect(0, 0, 9999, 9999);
       if (k === 'col') for (var i = 0; i < 900; i++) { var yy = rr() * 9999; x.fillStyle = rr() < 0.5 ? 'rgba(255,215,150,0.05)' : 'rgba(40,20,6,0.06)'; x.fillRect(0, yy % x.canvas.height, x.canvas.width, 1); }
       var groove = k === 'col' ? 'rgba(30,16,4,0.85)' : k === 'bump' ? '#303030' : '#909090', hi = k === 'col' ? 'rgba(255,220,160,0.35)' : k === 'bump' ? '#ffffff' : '#606060';
       function box(xa, ya, xb, yb) { x.strokeStyle = groove; x.lineWidth = S(0.018); x.strokeRect(X(xa), Y(yb), S(xb - xa), S(yb - ya)); x.strokeStyle = hi; x.lineWidth = S(0.006); x.strokeRect(X(xa) + S(0.012), Y(yb) + S(0.012), S(xb - xa) - S(0.024), S(yb - ya) - S(0.024)); }
@@ -148,13 +148,13 @@
   // GLASS DOOR SIGNS (Nov 29, user: match the glassy ship; Wayfarer_Door_Sign_System_V1): copper rim + smoked-glass face + line glyph + divider + name + status underline.
   // The pack's SVG template is rasterised once per sign (async Image, redraws the texture when decoded). Status = neutral (no real per-door state is wired here).
   var SIGN_ICONS = {"armory": "<path d=\"M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z\"/><path d=\"m9 15 6-6m-1.5-.5 2-.5-.5 2z\"/>", "media": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m10 9 5 3-5 3Z\"/>", "quarters": "<path d=\"M3 19V5m0 11h18v3m-18-6h18v3M7 13V9h5a3 3 0 0 1 3 3v1M21 13v6\"/>", "xenobiology": "<path d=\"M6 3c0 8 12 10 12 18M18 3C18 11 6 13 6 21M7 6h10M9 10h6m-6 4h6m-8 4h10\"/>", "engineering": "<path d=\"m13 2-8 12h6l-1 8 9-12h-6Z\"/>", "library": "<path d=\"M3 5h5v15H3zM8 5h5v15H8zM15 5l4-1 4 15-4 1zM4 8h3m2 0h3\"/>", "bridge": "<path d=\"M7 13V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v7M7 13H4v4h16v-4h-3M12 17v4m-5 0h10\"/>", "holodeck": "<path d=\"M3 19 7 6h10l4 13ZM5 13h14M10 6 9 19m5-13 1 13M3 19h18\"/>", "lounge": "<path d=\"M5 12V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M5 10H3v8h18v-8h-2M5 13h14M5 18v2m14-2v2\"/>", "kitty-room": "<circle cx=\"6\" cy=\"8\" r=\"1.8\"/><circle cx=\"10\" cy=\"5\" r=\"1.8\"/><circle cx=\"15\" cy=\"5\" r=\"1.8\"/><circle cx=\"19\" cy=\"8\" r=\"1.8\"/><path d=\"M12 11c-3 0-7 4-7 7 0 4 5 2 7 2s7 2 7-2c0-3-4-7-7-7Z\"/>", "second-brain": "<path d=\"M12 5c-2-4-7-2-7 2-4 0-4 7-1 8-1 4 4 7 8 4 4 3 9 0 8-4 3-1 3-8-1-8 0-4-5-6-7-2ZM12 5v14M5 7l3 3-2 4M19 7l-3 3 2 4M8 10h4m0 4h6\"/>", "medbay": "<path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z\"/>", "exit": "<path d=\"M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5\"/>", "mess-hall": "<path d=\"M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-4 4-4 9 0 10v8m0-18v10\"/>", "hangar": "<path d=\"M12 3 16 10l5 5v4l-7-3-2 5-2-5-7 3v-4l5-5Z M12 7v6\"/>", "atrium": "<path d=\"M2 20h20M3 20v-2a9 9 0 0 1 18 0v2M12 9c-3 3-4 7-4 11m4-11c3 3 4 7 4 11M5 15h14\"/>", "layers": "<path d=\"m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5\"/>", "dock": "<path d=\"M3 20V9l5-5h8l5 5v11M7 20v-8h10v8M4 20h16\"/>", "corridor": "<path d=\"M3 21V3h18v18M8 21V7h8v14M3 3l5 4m13-4-5 4\"/>"};
-  var SIGN_TPL = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"256\" viewBox=\"0 0 1024 256\">\n<defs><linearGradient id=\"copper\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#f4c8a0\"/><stop offset=\".20\" stop-color=\"#bc8055\"/><stop offset=\".48\" stop-color=\"#67402e\"/><stop offset=\".77\" stop-color=\"#c68b61\"/><stop offset=\"1\" stop-color=\"#603829\"/></linearGradient><linearGradient id=\"glass\" x1=\"0\" y1=\"0\" x2=\".2\" y2=\"1\"><stop stop-color=\"#354c55\"/><stop offset=\".46\" stop-color=\"#15232b\"/><stop offset=\"1\" stop-color=\"#0d161c\"/></linearGradient><linearGradient id=\"sheen\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b2d8df\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#b2d8df\" stop-opacity=\"0\"/></linearGradient></defs>\n<rect x=\"2\" y=\"2\" width=\"1020\" height=\"252\" rx=\"112\" fill=\"#302521\" stroke=\"#49372e\" stroke-width=\"3\"/><rect x=\"7\" y=\"7\" width=\"1010\" height=\"242\" rx=\"109\" fill=\"url(#copper)\"/><rect x=\"16\" y=\"16\" width=\"992\" height=\"224\" rx=\"100\" fill=\"#10171b\"/><rect x=\"22\" y=\"22\" width=\"980\" height=\"212\" rx=\"94\" fill=\"url(#glass)\" stroke=\"{{COLOR}}\" stroke-opacity=\".8\" stroke-width=\"3\"/><rect x=\"32\" y=\"31\" width=\"960\" height=\"105\" rx=\"51\" fill=\"url(#sheen)\"/><path d=\"M110 39 H914\" stroke=\"#edf8fa\" stroke-opacity=\".12\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<g transform=\"translate(104 80) scale(4)\" fill=\"none\" stroke=\"#d3f3f5\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{{ICON}}</g><path d=\"M238 64v128\" stroke=\"#93bec7\" stroke-opacity=\".5\" stroke-width=\"2\"/>\n<text x=\"{{TEXTX}}\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial, Liberation Sans, sans-serif\" font-size=\"{{SIZE}}\" font-weight=\"600\" letter-spacing=\"2.3\" fill=\"#f3f6f5\">{{LABEL}}</text>{{ARROW}}<rect x=\"443\" y=\"224\" width=\"138\" height=\"3\" rx=\"1.5\" fill=\"{{COLOR}}\" opacity=\".85\"/>\n</svg>";
+  var SIGN_TPL = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"256\" viewBox=\"0 0 1024 256\">\n<defs><linearGradient id=\"copper\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#aab4bc\"/><stop offset=\".20\" stop-color=\"#6b7680\"/><stop offset=\".48\" stop-color=\"#3a424a\"/><stop offset=\".77\" stop-color=\"#7d8892\"/><stop offset=\"1\" stop-color=\"#30373e\"/></linearGradient><linearGradient id=\"glass\" x1=\"0\" y1=\"0\" x2=\".2\" y2=\"1\"><stop stop-color=\"#354c55\"/><stop offset=\".46\" stop-color=\"#15232b\"/><stop offset=\"1\" stop-color=\"#0d161c\"/></linearGradient><linearGradient id=\"sheen\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b2d8df\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#b2d8df\" stop-opacity=\"0\"/></linearGradient></defs>\n<rect x=\"2\" y=\"2\" width=\"1020\" height=\"252\" rx=\"112\" fill=\"#1d2228\" stroke=\"#2c343b\" stroke-width=\"3\"/><rect x=\"7\" y=\"7\" width=\"1010\" height=\"242\" rx=\"109\" fill=\"url(#copper)\"/><rect x=\"16\" y=\"16\" width=\"992\" height=\"224\" rx=\"100\" fill=\"#10171b\"/><rect x=\"22\" y=\"22\" width=\"980\" height=\"212\" rx=\"94\" fill=\"url(#glass)\" stroke=\"{{COLOR}}\" stroke-opacity=\".8\" stroke-width=\"3\"/><rect x=\"32\" y=\"31\" width=\"960\" height=\"105\" rx=\"51\" fill=\"url(#sheen)\"/><path d=\"M110 39 H914\" stroke=\"#edf8fa\" stroke-opacity=\".12\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<g transform=\"translate(60 53) scale(6.2)\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{{ICON}}</g><path d=\"M232 64v128\" stroke=\"#93bec7\" stroke-opacity=\".5\" stroke-width=\"2\"/>\n<text x=\"{{TEXTX}}\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial, Liberation Sans, sans-serif\" font-size=\"{{SIZE}}\" font-weight=\"700\" letter-spacing=\"3\" fill=\"#f3f6f5\">{{LABEL}}</text>{{ARROW}}<rect x=\"443\" y=\"224\" width=\"138\" height=\"3\" rx=\"1.5\" fill=\"{{COLOR}}\" opacity=\".85\"/>\n</svg>";
   var SIGN_BY_NAME = { 'COMMAND BRIDGE': 'bridge', 'THE LIBRARY': 'library', 'THE CORE': 'second-brain', 'HOLODECK': 'holodeck', 'CREW LOUNGE': 'lounge', 'MEDIA NEXUS': 'media', "CAPTAIN'S QUARTERS": 'quarters',
     'FIREFLY HANGAR': 'hangar', 'MEDBAY': 'medbay', 'XENOBIOLOGY': 'xenobiology', 'MESS HALL': 'mess-hall', 'MAINTENANCE': 'engineering', 'ARMORY & WORKSHOP': 'armory', 'LOWER ATRIUM': 'atrium', 'ATRIUM': 'atrium', 'HANGAR': 'hangar', 'ENGINEERING': 'engineering', 'ENGINE ROOM': 'engineering', 'CORRIDOR': 'corridor', 'EXIT': 'exit' };
   function signSvg(text) {
-    var icon = SIGN_ICONS[SIGN_BY_NAME[text]] || SIGN_ICONS.corridor, label = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '\u2019');
-    var size = Math.min(53, 655 / (String(text).length * 0.67)).toFixed(1);
-    return SIGN_TPL.replace(/\{\{COLOR\}\}/g, '#65b6c7').replace('{{ICON}}', icon).replace('{{TEXTX}}', '618').replace('{{SIZE}}', size).replace('{{LABEL}}', label).replace('{{ARROW}}', '');
+    var icon = SIGN_ICONS[SIGN_BY_NAME[text]] || SIGN_ICONS.corridor, label = String(text).replace(/^\u2190\s*/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '\u2019');
+    text = String(text).replace(/^\u2190\s*/, ''); var size = Math.min(86, 700 / (String(text).length * 0.72)).toFixed(1);
+    return SIGN_TPL.replace(/\{\{COLOR\}\}/g, '#65b6c7').replace('{{ICON}}', icon).replace('{{TEXTX}}', '625').replace('{{SIZE}}', size).replace('{{LABEL}}', label).replace('{{ARROW}}', '');
   }
   function plate(text, w, h) {
     var c = cv(w, h), x = c.getContext('2d'), t = new THREE.CanvasTexture(c), img = new Image(), ok = false;
@@ -163,14 +163,15 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(signSvg(text));
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
-  function buttonFace(state) {           // open | close | press
+  function buttonFace(state) {           // open | close | press: smoked glass disc, white icon, pale-blue ring (matches the glass UI)
     var S = 256, c = cv(S, S), x = c.getContext('2d'), hot = state === 'press';
-    x.fillStyle = '#1b1208'; x.beginPath(); x.arc(128, 128, 126, 0, 6.3); x.fill();
-    var g = x.createRadialGradient(128, 118, 8, 128, 128, 112);
-    g.addColorStop(0, hot ? '#fff6d8' : '#ffd37a'); g.addColorStop(0.6, hot ? '#ffcf70' : '#f59a2a'); g.addColorStop(1, hot ? '#f0a040' : '#b4600e');
-    x.fillStyle = g; x.beginPath(); x.arc(128, 128, 108, 0, 6.3); x.fill();
-    x.strokeStyle = 'rgba(70,30,0,0.7)'; x.lineWidth = 5; x.beginPath(); x.arc(128, 128, 108, 0, 6.3); x.stroke();
-    x.fillStyle = '#2a1500';                // symbol only (user): two arrows apart = open, together = close
+    x.fillStyle = '#0b1117'; x.beginPath(); x.arc(128, 128, 126, 0, 6.3); x.fill();
+    var g = x.createRadialGradient(100, 90, 8, 128, 128, 112);
+    g.addColorStop(0, hot ? '#6d8794' : '#3b4c57'); g.addColorStop(0.6, hot ? '#34454f' : '#1c2830'); g.addColorStop(1, '#10181e');
+    x.fillStyle = g; x.beginPath(); x.arc(128, 128, 112, 0, 6.3); x.fill();
+    x.strokeStyle = hot ? '#e8f8ff' : '#8fd4ea'; x.lineWidth = 7; x.beginPath(); x.arc(128, 128, 108, 0, 6.3); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 96, 3.6, 5.4); x.stroke();
+    x.fillStyle = '#ffffff';                // symbol only: two arrows apart = open, together = close
     var dir = state === 'close' ? -1 : 1;
     [-1, 1].forEach(function (sd) { var cx = 128 + sd * 40, b = cx - sd * 26 * dir, tip = cx + sd * 26 * dir; x.beginPath(); x.moveTo(b, 92); x.lineTo(tip, 128); x.lineTo(b, 164); x.closePath(); x.fill(); });
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -181,7 +182,7 @@
   function res(renderer) {
     if (R) return R;
     R = {};
-    R.side = new THREE.MeshStandardMaterial({ color: 0x7a5530, roughness: 0.45, metalness: 0.7 });
+    R.side = new THREE.MeshStandardMaterial({ color: 0x59626b, roughness: 0.45, metalness: 0.7 });
     var fp = framePaint(); R.frame = new THREE.MeshStandardMaterial({ map: fp.map, bumpMap: fp.bump, bumpScale: 2.5, roughnessMap: fp.rough, roughness: 1, metalness: 0.75, color: 0xe0c8a8 }); R.frame.userData.v8Paint = true;   /* interior-v8.js: copper paint → gunmetal */
     R.leafL = soft(leafShape(false), 0.05, 0.01); R.leafR = soft(leafShape(true), 0.05, 0.01);
     var hubO = octagon(0.24); hubO.holes.push(octagon(0.15)); R.hub = soft(hubO, 0.03, 0.012);
@@ -248,7 +249,7 @@
         pk.position.set((q[0] + q[1]) / 2, 1.31, -0.35); g.add(pk);
       });
     }
-    var dp = doorPaint(o.tint || 0xffa040), leafM = new THREE.MeshStandardMaterial({ map: dp.map, bumpMap: dp.bump, bumpScale: 3, roughnessMap: dp.rough, roughness: 1, metalness: 0.55, color: 0xf0e0cc, envMap: R.env, envMapIntensity: 0.35 });
+    var dp = doorPaint(0x6fb8d8), leafM = new THREE.MeshStandardMaterial({ map: dp.map, bumpMap: dp.bump, bumpScale: 3, roughnessMap: dp.rough, roughness: 1, metalness: 0.55, color: 0xf0e0cc, envMap: R.env, envMapIntensity: 0.35 });
     leafM.userData.v8Tint = true; var lL = new THREE.Mesh(R.leafL, [leafM, R.side]), lR = new THREE.Mesh(R.leafR, [leafM, R.side]); lL.position.z = lR.position.z = -0.27; g.add(lL); g.add(lR);
     var hub = new THREE.Mesh(R.hub, R.side); hub.position.set(0, HUB_Y, 0.06); lR.add(hub);
 
@@ -273,7 +274,7 @@
     var holder = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
     holder.position.set(0, HUB_Y, 0.115);
     var face = new THREE.Mesh(new THREE.CircleGeometry(0.12, 32), new THREE.MeshBasicMaterial({ map: R.faces.open, toneMapped: false, fog: false })); face.position.z = 0.004;
-    var glow = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), new THREE.MeshBasicMaterial({ map: R.dot, color: 0xff9a2e, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.position.z = 0.001;
+    var glow = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), new THREE.MeshBasicMaterial({ map: R.dot, color: 0x7fd0ee, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.position.z = 0.001;
     holder.add(glow); holder.add(face); ent.setObject3D('mesh', holder); ent.setAttribute('class', 'interactive clickable'); o.sc.appendChild(ent);
     ent.addEventListener('loaded', function () { lR.add(ent.object3D); });
     var tap = document.createElement('a-entity');

@@ -688,7 +688,7 @@
         o.rotation.y += (Math.abs(dy) > 2.6 && n.state === 'SEATED') ? dy : dy * Math.min(1, dt * 7);
         if (self.mix[n.id]) { var action = self.cur[n.id]; if (n.kind === 'cat' && action && n.state === 'WALK') action.setEffectiveTimeScale(Math.max(0.65, Math.min(1.6, n.speed / 0.72))); else if (n.kind === 'droid' && n.clip === 'Walk_InPlace' && self.acts[n.id]) { var gait = n.speed > 1.65 && self.acts[n.id].Run_InPlace ? 'Run_InPlace' : 'Walk_InPlace'; self.playClip(n.id, gait, true, 0.15); action = self.cur[n.id]; if (action) action.setEffectiveTimeScale(Math.max(0.5, Math.min(1.7, (n._stride || n.speed) / (gait === 'Run_InPlace' ? 2.35 : 1.0)))); } else if (action) action.setEffectiveTimeScale(1); self.mix[n.id].update(dt); }   /* Felines 2.0 cat pacing + Droid V2 gait (walk → run during emergencies) */
         var h = self.hits[n.id]; if (h) { h.object3D.visible = true; h.object3D.position.set(x, n.kind === 'cat' ? 0.28 : 0.9, z); }
-        var r = n.radius * (n.kind === 'cat' ? 0.6 : 0.8); dyn.push([x - r, z - r, x + r, z + r, n.id]);
+        var r = n.radius * (n.kind === 'cat' ? 0.6 : 0.8); var dP = W.door && W.door.PORTALS && W.door.PORTALS[PAGE], nearDoor = dP && dP.room && Math.hypot(x - dP.room.x, z - dP.room.z) < 3.2; if (nearDoor && h) h.object3D.visible = false; if (!nearDoor) dyn.push([x - r, z - r, x + r, z + r, n.id]);   /* crew never wall off the exit door (user: couldn't leave the Bridge) */
       });
       W.dynSolids = this.consoleBoxes.length ? dyn.concat(this.consoleBoxes) : dyn;
       if (this.face && this.el.camera) {                         // ease the view round to the droid you're talking to
