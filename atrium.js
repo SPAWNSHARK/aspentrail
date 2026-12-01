@@ -68,7 +68,7 @@
     root.updateMatrixWorld(true);
     var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), buckets = {};
     root.traverse(function (o) {
-      if (!o.isMesh) return; if (/Skylight_cross_rib|^Skylight_glass$|^Ceiling_Atrium$/.test(o.name)) return;   /* Nov 29 (user: remove the horizontal ceiling bars again) */
+      if (!o.isMesh) return; if (/Skylight_cross_rib|^Skylight_glass$|^Ceiling_Atrium$|^Roof_shoulder$/.test(o.name)) return;   /* Nov 29 (user: remove the horizontal ceiling bars again) */
       var name = (o.material && o.material.name) || 'steel', walk = WALK.test(o.name) || WALK.test(o.parent && o.parent.name || '');
       if (keep && keep(o)) { (buckets.__keep = buckets.__keep || []).push(o); return; }
       if (/^Ceiling_/.test(o.name)) name = 'steel';
