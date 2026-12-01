@@ -8,12 +8,13 @@
 //   WF_SOUND.laser() .enemyLaser() .boom(big) .flyby(pan) .engine(on) .warpRise()   Flight Mode
 //   WF_SOUND.music(mode|null)  'explore' | 'combat' | null (fade out)        WF_SOUND.button(parent)  adds the mute toggle
 (function () {
+  function VOL() { try { var v = parseFloat(localStorage.getItem('wf-vol')); return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); } catch (e) { return 1; } }
   var AC = window.AudioContext || window.webkitAudioContext, ctx = null, master = null, sfx = null, mus = null, noiseBuf = null;
   var muted = false; try { muted = localStorage.getItem('wf-mute') === '1'; } catch (e) {}
   var pending = [], humNodes = null, warpNodes = null, engineNodes = null, murmurNodes = null, musicState = null;
   function init() {
     if (ctx || !AC) return !!ctx;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ctx.destination);
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9 * VOL(); master.connect(ctx.destination);
     var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.connect(master);
     sfx = ctx.createGain(); sfx.gain.value = 0.8; sfx.connect(comp); mus = ctx.createGain(); mus.gain.value = 0.45; mus.connect(comp);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); var d = noiseBuf.getChannelData(0), last = 0;
@@ -38,7 +39,8 @@
 
   var S = {
     muted: function () { return muted; },
-    setMute: function (m) { muted = m; try { localStorage.setItem('wf-mute', m ? '1' : '0'); } catch (e) {} if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, now(), 0.05); document.querySelectorAll('.wf-snd').forEach(function (b) { b.innerHTML = icon(); }); },
+    volume: function (v) { if (v != null) { try { localStorage.setItem('wf-vol', String(Math.max(0, Math.min(1, v)))); } catch (e) {} if (master && !muted) master.gain.setTargetAtTime(0.9 * VOL(), now(), 0.03); } return VOL(); },
+    setMute: function (m) { muted = m; try { localStorage.setItem('wf-mute', m ? '1' : '0'); } catch (e) {} if (master) master.gain.setTargetAtTime(m ? 0 : 0.9 * VOL(), now(), 0.05); document.querySelectorAll('.wf-snd').forEach(function (b) { b.innerHTML = icon(); }); },
     // ── interior beds ──
     hum: function (on) { ready(function () {
       if (on && !humNodes) { var g = ctx.createGain(); g.gain.value = 0; g.connect(sfx); var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; lp.connect(g);
