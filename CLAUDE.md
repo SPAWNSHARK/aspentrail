@@ -964,3 +964,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 6. [ ] World: Hiveport redesign + crowd, space defeat/shields/traffic, more ship types, Bridge combat, planet weather/day-night.
 7. [ ] Player: first-person viewmodel, two-hand IK, more animations, Character Engine V5.
 8. [ ] Content: YouTube Media Nexus (API key), real Obsidian notes in the Library, smart Halcyon (parked), story missions, more droids.
+
+- Full categorized backlog (every item above + Nov 30 list) saved to reference/full-backlog-dec1.md.
