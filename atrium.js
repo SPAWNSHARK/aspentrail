@@ -389,21 +389,42 @@
       var unit = function (w, h) { return new THREE.BoxGeometry(w, h, 1); };
       seg(unit(0.16, 0.14), nav, 0.07, 'RailPlinth');
       seg(unit(0.17, 0.012), led, 0.145, 'RailBaseLine');
-      seg(unit(0.03, 0.82), gls, 0.58, 'RailGlass');
+      seg(unit(0.03, 0.5), gls, 0.5, 'RailGlass');
       seg(unit(0.09, 0.045), wht, 1.04, 'RailHandrail');
       seg(unit(0.03, 0.02), led, 0.99, 'RailLED');
-      var capM = new THREE.MeshBasicMaterial({ color: 0xcdf3ff, fog: false, toneMapped: false }), holo = new THREE.MeshBasicMaterial({ color: 0x4fb4d8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); [capM, holo].forEach(function (m) { m.userData.v8Skip = true; });
+      var capM = new THREE.MeshBasicMaterial({ color: 0xcdf3ff, fog: false, toneMapped: false }); capM.userData.v8Skip = true;
       seg(unit(0.1, 0.05), nav, 0.3, 'RailLowRail');                       /* lower guide rail */
-      seg(unit(0.1, 0.05), nav, 0.78, 'RailMidRail');                      /* mid rail */
-      seg(unit(0.012, 0.012), led, 0.78 + 0.03, 'RailMidLED');
-      seg(unit(0.004, 0.3), holo, 1.2, 'RailHoloBand');                    /* faint holographic fence above the handrail */
-      var pg = new THREE.BoxGeometry(0.1, 1.08, 0.1), pcap = new THREE.BoxGeometry(0.12, 0.03, 0.12), pstrip = new THREE.BoxGeometry(0.012, 0.7, 0.012), bal = new THREE.BoxGeometry(0.022, 0.62, 0.022);
-      for (var i = 0; i < n; i++) { var p = pts[i], po = new THREE.Mesh(pg, nav); po.position.set(p[0], 0.54, p[1]); po.userData.v8Skip = true; po.userData.noCollide = true; g.add(po);
-        var pc = new THREE.Mesh(pcap, capM); pc.position.set(p[0], 1.095, p[1]); pc.userData.v8Skip = true; pc.userData.noCollide = true; g.add(pc);
-        var ps2 = new THREE.Mesh(pstrip, led); ps2.position.set(p[0], 0.55, p[1]); ps2.userData.v8Skip = true; ps2.userData.noCollide = true; g.add(ps2); }
-      var nb = 0; for (var i = 0; i < n; i++) { var a2 = pts[i], b2 = pts[(i + 1) % n]; nb += Math.max(1, Math.round(Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) / 0.3)) - 1; }
+      seg(unit(0.1, 0.05), nav, 0.7, 'RailMidRail');                       /* mid rail */
+      seg(unit(0.012, 0.012), led, 0.7 + 0.03, 'RailMidLED');
+      /* Dec 1 v3 (user: fewer, more elaborate posts that actually reach the handrail; no glass band on top): one DESIGNED post every ~3.2 m along the outline
+         (instanced parts, each in the post's own frame): foot block, tapered column up THROUGH the handrail, twin side fins, rail collars at the low/mid/top rails,
+         glowing core strip, lamp cap. Balusters now run from the lower rail to the underside of the handrail. */
+      var posts = [], acc = 0, STEP = 3.2;
+      for (var i = 0; i < n; i++) { var a1 = pts[i], b1 = pts[(i + 1) % n], dx1 = b1[0] - a1[0], dz1 = b1[1] - a1[1], l1 = Math.hypot(dx1, dz1), yaw1 = Math.atan2(dx1, dz1);
+        if (i === 0) posts.push([a1[0], a1[1], yaw1]);
+        while (acc + STEP <= l1 + 1e-6) { acc += STEP; posts.push([a1[0] + dx1 / l1 * acc, a1[1] + dz1 / l1 * acc, yaw1]); }
+        acc -= l1; if (acc < 0.4 && i > 0) { /* corner too close to the last post: keep */ } }
+      var P = [   /* [geometry, material, local x, y, z] (local z runs along the rail) */
+        [new THREE.BoxGeometry(0.3, 0.2, 0.42), nav, 0, 0.1, 0],
+        [new THREE.BoxGeometry(0.17, 0.2, 0.17), nav, 0, 0.3, 0],
+        [new THREE.BoxGeometry(0.11, 0.82, 0.11), nav, 0, 0.62, 0],                 /* column: top 1.03, runs into the 1.04 handrail */
+        [new THREE.BoxGeometry(0.035, 0.7, 0.3), wht, 0.075, 0.55, 0],              /* fins */
+        [new THREE.BoxGeometry(0.035, 0.7, 0.3), wht, -0.075, 0.55, 0],
+        [new THREE.BoxGeometry(0.19, 0.1, 0.24), wht, 0, 1.04, 0],                  /* top collar clamping the handrail */
+        [new THREE.BoxGeometry(0.15, 0.07, 0.2), wht, 0, 0.7, 0],                   /* mid-rail collar */
+        [new THREE.BoxGeometry(0.15, 0.07, 0.2), wht, 0, 0.3, 0],                   /* low-rail collar */
+        [new THREE.BoxGeometry(0.018, 0.62, 0.018), led, 0.062, 0.58, 0],           /* glowing core strips, both faces */
+        [new THREE.BoxGeometry(0.018, 0.62, 0.018), led, -0.062, 0.58, 0],
+        [new THREE.BoxGeometry(0.13, 0.05, 0.13), capM, 0, 1.12, 0],                /* lamp cap */
+        [new THREE.BoxGeometry(0.06, 0.06, 0.06), capM, 0, 1.17, 0]];
+      var pd = new THREE.Object3D(), ld = new THREE.Object3D();
+      P.forEach(function (pp) { var im = new THREE.InstancedMesh(pp[0], pp[1], posts.length);
+        posts.forEach(function (q, k) { pd.position.set(q[0], 0, q[1]); pd.rotation.set(0, q[2], 0); pd.updateMatrix(); ld.position.set(pp[2], pp[3], pp[4]); ld.rotation.set(0, 0, 0); ld.updateMatrix(); im.setMatrixAt(k, pd.matrix.clone().multiply(ld.matrix)); });
+        im.name = 'RailPost'; im.userData.v8Skip = true; im.userData.noCollide = true; im.frustumCulled = false; g.add(im); });
+      var bal = new THREE.BoxGeometry(0.022, 0.72, 0.022), nb = 0, BS = 0.42;
+      for (var i = 0; i < n; i++) { var a2 = pts[i], b2 = pts[(i + 1) % n]; nb += Math.max(1, Math.round(Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) / BS)) - 1; }
       var balI = new THREE.InstancedMesh(bal, nav, Math.max(nb, 1)), bm4 = new THREE.Matrix4(), bi2 = 0;
-      for (var i = 0; i < n; i++) { var a3 = pts[i], b3 = pts[(i + 1) % n], c3 = Math.max(1, Math.round(Math.hypot(b3[0] - a3[0], b3[1] - a3[1]) / 0.3)); for (var k = 1; k < c3; k++) { var tt = k / c3; bm4.makeTranslation(a3[0] + (b3[0] - a3[0]) * tt, 0.62, a3[1] + (b3[1] - a3[1]) * tt); balI.setMatrixAt(bi2++, bm4); } }
+      for (var i = 0; i < n; i++) { var a3 = pts[i], b3 = pts[(i + 1) % n], c3 = Math.max(1, Math.round(Math.hypot(b3[0] - a3[0], b3[1] - a3[1]) / BS)); for (var k = 1; k < c3; k++) { var tt = k / c3; bm4.makeTranslation(a3[0] + (b3[0] - a3[0]) * tt, 0.66, a3[1] + (b3[1] - a3[1]) * tt); balI.setMatrixAt(bi2++, bm4); } }
       balI.count = bi2; balI.name = 'RailBalusters'; balI.userData.v8Skip = true; balI.userData.noCollide = true; balI.frustumCulled = false; g.add(balI);
       root.add(g); })();
     floorPass(); (function () { var n9 = 0, iv9 = setInterval(function () { floorPass(); if (++n9 > 16) clearInterval(iv9); }, 1500); })();
