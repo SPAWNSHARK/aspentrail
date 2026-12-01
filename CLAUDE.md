@@ -966,3 +966,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 8. [ ] Content: YouTube Media Nexus (API key), real Obsidian notes in the Library, smart Halcyon (parked), story missions, more droids.
 
 - Full categorized backlog (every item above + Nov 30 list) saved to reference/full-backlog-dec1.md.
+
+- [x] EMBLEM BRAIN CLEANUP (Dec 1, user IMG_7780: stem, nerve filaments and dots spilling out; atrium.js ?v=20261201d6): only the brain-mesh hemispheres + cerebellum stay visible (children 0–2); stem, tubes, motes, arcs hidden; scale .15 at (0,4.05,24.95).

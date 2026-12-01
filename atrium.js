@@ -372,7 +372,7 @@
       var gB = frame(25.4, Math.PI, 0x3fe0c8);
       /* Dec 1 (user: emblem brain was two blobs): use the Library's real detailed brain-mesh (brain.js), loaded on demand, mounted on the plate */
       (function () { var sc = AFRAME.scenes[0] || document.querySelector('a-scene');
-        function mount() { if (!AFRAME.components['brain-mesh'] || !sc) return; var e = document.createElement('a-entity'); e.setAttribute('position', '0 4.0 24.95'); e.setAttribute('rotation', '0 180 0'); e.setAttribute('scale', '0.19 0.19 0.19'); e.setAttribute('brain-mesh', 'detail: low; motes: 0; filaments: 8'); sc.appendChild(e); window.__emblemBrain = e; }
+        function mount() { if (!AFRAME.components['brain-mesh'] || !sc) return; var e = document.createElement('a-entity'); e.setAttribute('position', '0 4.05 24.95'); e.setAttribute('rotation', '0 180 0'); e.setAttribute('scale', '0.15 0.15 0.15'); e.setAttribute('brain-mesh', 'detail: low; motes: 0; filaments: 8'); sc.appendChild(e); window.__emblemBrain = e; var n = 0, iv = setInterval(function () { var g = e.getObject3D && e.getObject3D('brain'); if (g) { clearInterval(iv); g.children.forEach(function (c, i) { if (i >= 3) c.visible = false; }); } else if (++n > 80) clearInterval(iv); }, 150); }
         if (AFRAME.components['brain-mesh']) mount(); else { var b = document.createElement('script'); b.src = 'brain.js?v=20261129b1'; b.onload = mount; document.head.appendChild(b); } })();
       var gS = frame(-23.6, 0, 0x4aa8ff);
       new THREE.GLTFLoader().load('models/ship/wayfarer_mobile.glb?v=1', function (gl) { var sh = gl.scene, bb = new THREE.Box3().setFromObject(sh), sz = new THREE.Vector3(); bb.getSize(sz); var k = 1.9 / Math.max(sz.x, sz.y, sz.z), c = bb.getCenter(new THREE.Vector3());
