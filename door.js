@@ -287,6 +287,7 @@
     D.close = function () { if (D.target === 0) return; D.target = 0; if (window.WF_SOUND) WF_SOUND.door(); else beep(520, 0.12, 'triangle'); };
     D.pass = function () { if (D.passed || !o.onPass) return; D.passed = true; o.onPass(); };
     ent.addEventListener('click', function () {
+      if (D.p > 0.25 || !o.locked) { D.flash = 0.22; face.material.map = R.faces.press; return; }   // button is visual only: doors open by themselves
       if (D.p > 0.25) return; D.flash = 0.22; face.material.map = R.faces.press;
       if (o.locked) { beep(220, 0.25, 'square'); o.say && o.say(o.locked); return; }       // a doorway that doesn't lead anywhere yet
       /* WF_INTERACTION_V11 */ var I = window.WAYFARER.interaction; if (I && I.active()) return;
@@ -300,8 +301,11 @@
     D.update = function (dt, camWorld) {
       var s = Math.min(dt, 50) / 1000;
       g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert(); lp.copy(camWorld).applyMatrix4(inv);
-      var near = Math.abs(lp.x) < 0.8 && lp.z < 0.7;          // standing in the doorway: never shut the door on someone
-      if (D.target === 1 && performance.now() - D.openAt > (o.holdMs || 8000) && !near) D.target = 0;
+      var near = Math.abs(lp.x) < 0.8 && lp.z < 0.7;
+      var wide = Math.abs(lp.x) < 1.5 && lp.z > -1.2 && lp.z < 2.6;   // Nov 30: in front of / in the doorway = auto-open and STAY open until you walk away
+      if (wide && !o.locked && D.target === 0 && D.p < 0.9 && !D.passed) D.open();
+      if (wide) D.openAt = performance.now();          // standing in the doorway: never shut the door on someone
+      if (D.target === 1 && !wide && !near && performance.now() - D.openAt > 1200) D.target = 0;
       D.p += (D.target - D.p) * Math.min(1, s * 5.5); if (Math.abs(D.target - D.p) < 0.002) D.p = D.target;
       lL.position.x = -D.p * (LW + 0.06); lR.position.x = D.p * (LW + 0.25 + 0.08);   // the right leaf carries the hub's left half past the frame
       hub.visible = D.p < 0.12; holder.visible = D.p < 0.3; portal.visible = D.p > 0.001; tapM.visible = D.p > 0.85;

@@ -40,6 +40,7 @@
   function mats(env) {
     function std(o) { var m = new THREE.MeshStandardMaterial(o); if (env && o.metalness > 0.2) { m.envMap = env; m.envMapIntensity = o.env || 0.8; } return m; }
     M.copper = std({ color: 0x59626b, metalness: 0.85, roughness: 0.36 });   // Nov 30: trim matches the new door design (steel/graphite + pale-blue light)
+    M.orange = new THREE.MeshStandardMaterial({ color: 0xe8641a, emissive: 0x4a1a04, roughness: 0.5, metalness: 0.2 }); M.orange.userData.v8Skip = true;
     M.bronze = std({ color: 0x6b7680, metalness: 0.9, roughness: 0.3, env: 0.5 });
     M.gun = std({ color: 0x59626b, metalness: 0.85, roughness: 0.35, env: 0.5 });   // Nov 27: graphite-metal trim (user: no copper tone on stairs/rails)
     M.edge = new THREE.MeshStandardMaterial({ color: 0x1a2228, emissive: 0x9fd8ea, emissiveIntensity: 1.3 });
@@ -49,7 +50,7 @@
     M.leather = new THREE.MeshStandardMaterial({ color: 0x2c333a, roughness: 0.55 });
     M.cream = new THREE.MeshStandardMaterial({ color: 0xf0dcb8, emissive: 0x553a20, emissiveIntensity: 0.5, roughness: 0.6 });
     M.glass = new THREE.MeshStandardMaterial({ color: 0x5fd0c8, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, depthWrite: false, side: THREE.DoubleSide });
-    M.amber = new THREE.MeshStandardMaterial({ color: 0x1a2228, emissive: 0x9fd8ea, emissiveIntensity: 1.6 });   // 'amber' name kept: it is the pale-blue light strip now
+    M.amber = new THREE.MeshStandardMaterial({ color: 0xdde8ee, emissive: 0xf2f9ff, emissiveIntensity: 2.4 });   // 'amber' name kept: it is the pale-blue light strip now
     M.teal = new THREE.MeshStandardMaterial({ color: 0x0a2a28, emissive: 0x3fe0c8, emissiveIntensity: 1.6 });
     M.blue = new THREE.MeshStandardMaterial({ color: 0x101a40, emissive: 0x6a7cff, emissiveIntensity: 1.4 });
   }
@@ -117,7 +118,7 @@
         }
       }
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-      var w = new THREE.Mesh(g, y0 === LOW ? blackM : mat); mat.side = THREE.DoubleSide; mat.depthWrite = true; if (y0 === LOW) w.userData.v8Skip = true; root.add(w);
+      var w = new THREE.Mesh(g, y0 === LOW ? blackM : mat); mat.side = THREE.DoubleSide; mat.depthWrite = true; if (y0 === LOW) w.userData.v8Skip = true; (root.userData.hallWalls = root.userData.hallWalls || []).push([w, y0]); root.add(w);
     });
     // the Library (upper) / Engine room (lower) round outer wall at the aft core, gap in front for its door
     var cyl = new THREE.CylinderGeometry(10.2, 10.2, H, 96, 6, true, Math.PI + 0.11, Math.PI * 2 - 0.22);   // θ measured from +z: front (toward the hall) = π
@@ -136,7 +137,7 @@
     GAPS.forEach(function (gz) { SEGS.push([zc, gz - 1.7]); zc = gz + 1.7; }); SEGS.push([zc, Z1]);
     [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { SEGS.forEach(function (sg) { var len = sg[1] - sg[0], zm = (sg[0] + sg[1]) / 2;
       var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, len), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? HU - 0.4 : HL - 0.15), zm); root.add(strip);
-      var sill = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), M.bronze); sill.position.set(s * 4.54, y0 + 0.9, zm); root.add(sill); }); }); });
+      var sill = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, len), M.orange); sill.position.set(s * 4.54, y0 + 0.9, zm); root.add(sill); }); }); });
 
     /* Nov 29 (user: floors and walls need more detail): kick plates, vertical seam ribs with light slits, vent grilles, wall-mounted conduit, floor lane inlays, cross seams and deck chevrons - all instanced / merged-cheap, decoration only */
     (function () {
@@ -194,6 +195,56 @@
   // ── Nov 28 LOWER ATRIUM GARDEN (user sketch IMG_7603: a small garden in the middle of the lower hall, lens-shaped like the opening above) ──
   var GD = { zc: 0.25, hl: 14.5, hw: 1.7 };
   function gardenHW(z) { var q = (z - GD.zc) / GD.hl; return Math.abs(q) >= 1 ? 0 : GD.hw * Math.pow(1 - q * q, 0.7); }
+
+  // ───────── HALL STYLE v9 (Nov 30, user's reference/interior-vibe-target.jpg): cream moulded wall panels, dark arch ribs, ORANGE stripes + handrail, white fluorescent
+  // tubes, vented white ceiling, dark hex-inlay floor with side grates, rounded-octagon framed windows. Showcase = both atrium decks; other rooms follow later.
+  function hv9Canvas(w, h, f) { var c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+  function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.lineTo(a + w - r, b); x.quadraticCurveTo(a + w, b, a + w, b + r); x.lineTo(a + w, b + h - r); x.quadraticCurveTo(a + w, b + h, a + w - r, b + h); x.lineTo(a + r, b + h); x.quadraticCurveTo(a, b + h, a, b + h - r); x.lineTo(a, b + r); x.quadraticCurveTo(a, b, a + r, b); x.closePath(); }
+  function hv9Wall() { return hv9Canvas(512, 512, function (x, w, h) {
+    x.fillStyle = '#e4e3dc'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#3a4550'; x.fillRect(0, h * 0.93, w, h * 0.07); x.fillStyle = '#2d3640'; x.fillRect(0, 0, w, h * 0.06);        // dark kick plate + cornice (door lintels use v .9–1)
+    x.fillStyle = '#cfcdc4'; rr(x, w * 0.07, h * 0.2, w * 0.86, h * 0.62, 36); x.fill();                                          // moulded recess
+    x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 4; rr(x, w * 0.07, h * 0.2, w * 0.86, h * 0.62, 36); x.stroke();
+    x.strokeStyle = 'rgba(90,92,88,.35)'; x.lineWidth = 3; rr(x, w * 0.09, h * 0.22, w * 0.82, h * 0.58, 30); x.stroke();
+    x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 0, 3, h); x.fillRect(w - 3, 0, 3, h);                                          // panel seams
+  }); }
+  function hv9Ceil() { var t = hv9Canvas(512, 512, function (x, w, h) { x.fillStyle = '#e8e7e0'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(70,74,72,.55)'; x.lineWidth = 5; x.strokeRect(0, 0, w, h);
+    x.fillStyle = '#cfcdc4'; rr(x, 40, 60, w - 80, h - 120, 30); x.fill(); x.strokeStyle = '#2a3036'; x.lineWidth = 4; for (var i = 0; i < 10; i++) { var yy = 110 + i * 30, ww = 150 + i * 10; x.beginPath(); x.moveTo(w / 2 - ww / 2, yy); x.lineTo(w / 2 + ww / 2, yy); x.stroke(); } }); t.repeat.set(1 / 3.2, 1 / 3.2); return t; }
+  function hv9Floor() { var t = hv9Canvas(512, 512, function (x, w, h) { x.fillStyle = '#272e34'; x.fillRect(0, 0, w, h); for (var i = 0; i < 700; i++) { x.fillStyle = 'rgba(255,255,255,' + Math.random() * 0.03 + ')'; x.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 8, 1); }
+    x.strokeStyle = '#0c0f12'; x.lineWidth = 8; x.strokeRect(0, 0, w, h); x.strokeStyle = 'rgba(140,155,170,.35)'; x.lineWidth = 2; x.strokeRect(10, 10, w - 20, h - 20);
+    x.fillStyle = '#0d1114'; x.beginPath(); x.moveTo(120, 150); x.lineTo(392, 150); x.lineTo(440, 200); x.lineTo(392, 262); x.lineTo(120, 262); x.lineTo(72, 200); x.closePath(); x.fill();   // chamfered dark inlay
+    x.strokeStyle = 'rgba(160,175,190,.3)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#0d1114'; x.beginPath(); x.moveTo(150, 330); x.lineTo(362, 330); x.lineTo(400, 380); x.lineTo(362, 440); x.lineTo(150, 440); x.lineTo(112, 380); x.closePath(); x.fill(); x.stroke(); }); t.repeat.set(1 / 2.4, 1 / 2.4); return t; }
+  function hv9Grate() { var t = hv9Canvas(128, 256, function (x, w, h) { x.fillStyle = '#12161a'; x.fillRect(0, 0, w, h); x.fillStyle = '#060809'; for (var i = 0; i < 16; i++) x.fillRect(14, 8 + i * 15, w - 28, 8); x.fillStyle = 'rgba(180,200,215,.35)'; for (var j = 0; j < 8; j++) x.fillRect(w - 10, 10 + j * 32, 4, 4); }); t.repeat.set(1, 1 / 3.2); return t; }
+  function hv9Space() { return hv9Canvas(256, 160, function (x, w, h) { var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#05081c'); g.addColorStop(1, '#0d0a24'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (var i = 0; i < 160; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.3 + Math.random() * 0.7) + ')'; x.fillRect(Math.random() * w, Math.random() * h, 1 + (Math.random() < 0.1), 1); }
+    var p = x.createRadialGradient(190, 100, 4, 190, 100, 46); p.addColorStop(0, '#f1c490'); p.addColorStop(0.75, '#b0643a'); p.addColorStop(1, 'rgba(60,30,20,0)'); x.fillStyle = p; x.beginPath(); x.arc(190, 100, 44, 0, 6.3); x.fill(); }); }
+  function buildHallStyle(root) {
+    var scn = document.querySelector('a-scene'); if (scn) scn.object3D.traverse(function (l) { if (l.isLight && l.castShadow) l.castShadow = false; });
+    var HUp = 5.2, HLw = -0.23 - LOW, cream = new THREE.MeshStandardMaterial({ map: hv9Wall(), roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide }); cream.userData.v8Skip = true;
+    (root.userData.hallWalls || []).forEach(function (q) { q[0].material = cream; q[0].userData.v8Skip = true; });
+    var hc = root.getObjectByName('HallCeiling'); if (hc) { var cm = new THREE.MeshStandardMaterial({ map: hv9Ceil(), roughness: 0.7, side: THREE.DoubleSide }); cm.userData.v8Skip = true; hc.material = cm; hc.userData.v8Skip = true; }
+    // dark arch ribs (instanced tubes, mirrored for the second side)
+    var rib = new THREE.MeshStandardMaterial({ color: 0x3b4755, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide }); rib.userData.v8Skip = true;
+    var ZS = []; for (var z = -16; z <= 17; z += 3.8) ZS.push(z);
+    [0, LOW].forEach(function (y0) { var top = y0 + (y0 === 0 ? HUp : HLw), cross = y0 === 0 ? 2.3 : 0.15;
+      var curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-4.55, top - 2.4, 0), new THREE.Vector3(-4.5, top - 0.8, 0), new THREE.Vector3(-4.0, top - 0.22, 0), new THREE.Vector3(-(cross + 0.9), top - 0.14, 0), new THREE.Vector3(-cross, top - 0.14, 0)]);
+      var tg = new THREE.TubeGeometry(curve, 14, 0.15, 8, false), im = new THREE.InstancedMesh(tg, rib, ZS.length * 2), m4 = new THREE.Matrix4(), k = 0;
+      ZS.forEach(function (zz) { [-1, 1].forEach(function (sx) { m4.makeScale(sx, 1, 1); m4.setPosition(0, 0, zz); im.setMatrixAt(k++, m4); }); }); im.userData.v8Skip = true; root.add(im);
+      // orange vertical stripes at each rib + white fluorescent tubes + side floor grates
+      var ob = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 2.5, 0.26), M.orange, ZS.length * 2); k = 0; ZS.forEach(function (zz) { [-1, 1].forEach(function (sx) { m4.makeTranslation(sx * 4.585, y0 + 1.6, zz); ob.setMatrixAt(k++, m4); }); }); ob.userData.v8Skip = true; root.add(ob);
+      var tubeM = new THREE.MeshBasicMaterial({ color: 0xf6fbff, fog: false }); tubeM.userData.v8Skip = true;
+      [-1, 1].forEach(function (sx) { var tb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 33), tubeM); tb.position.set(sx * 3.75, top - 0.3, 0.8); tb.userData.v8Skip = true; root.add(tb);
+        var gt = hv9Grate(), gm = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.6, metalness: 0.4 }); gm.userData.v8Skip = true; var gr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 33), gm); gr.rotation.x = -Math.PI / 2; gr.rotation.z = 0; gr.position.set(sx * 4.3, y0 + 0.016, 0.8); gr.userData.v8Skip = true; gr.userData.noCollide = true; root.add(gr); });
+      // rounded-octagon framed windows onto space, both walls, clear of the doors (z -14, 9)
+      function oct(w, h, c) { var s = new THREE.Shape(); s.moveTo(-w / 2 + c, -h / 2); s.lineTo(w / 2 - c, -h / 2); s.lineTo(w / 2, -h / 2 + c); s.lineTo(w / 2, h / 2 - c); s.lineTo(w / 2 - c, h / 2); s.lineTo(-w / 2 + c, h / 2); s.lineTo(-w / 2, h / 2 - c); s.lineTo(-w / 2, -h / 2 + c); s.closePath(); return s; }
+      var fs = oct(2.5, 1.5, 0.38); fs.holes.push(new THREE.Path(oct(2.05, 1.1, 0.28).getPoints())); var fg = new THREE.ExtrudeGeometry(fs, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 2 });
+      var glassM = new THREE.MeshBasicMaterial({ map: hv9Space(), fog: false, toneMapped: false }); glassM.userData.v8Skip = true;
+      [-6.5, -1, 5].forEach(function (zz) { [-1, 1].forEach(function (sx) { var fm = new THREE.Mesh(fg, cream); fm.position.set(sx * 4.5, y0 + 1.75, zz); fm.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; fm.userData.v8Skip = true; root.add(fm);
+        var gl = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.15), glassM); gl.position.set(sx * 4.575, y0 + 1.75, zz); gl.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; gl.userData.v8Skip = true; root.add(gl);
+        var ol = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 1.0), M.orange); ol.position.set(sx * 4.56, y0 + 0.98, zz); ol.userData.v8Skip = true; root.add(ol); }); }); });
+    // dark hex-inlay floor: planar UVs on every kit floor mesh, skipped by the V8 pass
+    var ft = hv9Floor(), fm2 = new THREE.MeshStandardMaterial({ map: ft, roughness: 0.5, metalness: 0.45, envMapIntensity: 0.25 }); fm2.userData.v8Skip = true;
+    root.traverse(function (o) { if (o.isMesh && o.material === M.floor) { var g = o.geometry, p = g.attributes.position, uv = new Float32Array(p.count * 2); for (var i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i); uv[i * 2 + 1] = p.getZ(i); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.material = fm2; o.userData.v8Skip = true; } });
+  }
   function buildGarden(root) {
     var y0 = LOW, g = new THREE.Group(); g.name = 'LowerGarden'; root.add(g);
     function lens(k, n) { var pts = [], i, z, w; for (i = 0; i <= n; i++) { z = GD.zc - GD.hl + 2 * GD.hl * i / n; pts.push([gardenHW(z) * k, z]); } for (i = n; i >= 0; i--) { z = GD.zc - GD.hl + 2 * GD.hl * i / n; pts.push([-gardenHW(z) * k, z]); } return pts; }
@@ -745,7 +796,7 @@
       mats(envMap(sc.renderer)); buildLights(flat); buildStairShaft(flat); buildStairs(flat); collectSolids(flat);   /* Nov 27: the core + mezzanine Library moved to core.html / library.html (loading weight) */
       var loader = new THREE.GLTFLoader(), parts = ['Split_Hall_Upper', 'Atrium_Lower'], left = parts.length + 1, failed = [];
       parts.forEach(function (n) { loader.load(KIT + n + '.glb?v=1', function (g) { root.add(merge(g.scene, walk)); if (--left === 0) self.ready(failed); }, null, function (e) { console.error('atrium', n, e); failed.push(n); if (--left === 0) self.ready(failed); }); });
-      fetch('reference/atrium-kit/layout.json').then(function(r){if(!r.ok)throw Error('layout '+r.status);return r.json();}).then(function(LY){buildWalls(flat,LY.corridor.outerPolygon);buildGarden(flat);}).catch(function(e){console.error(e);failed.push('layout / walls');}).then(function(){if(--left===0)self.ready(failed);});
+      fetch('reference/atrium-kit/layout.json').then(function(r){if(!r.ok)throw Error('layout '+r.status);return r.json();}).then(function(LY){buildWalls(flat,LY.corridor.outerPolygon);buildHallStyle(flat);buildGarden(flat);}).catch(function(e){console.error(e);failed.push('layout / walls');}).then(function(){if(--left===0)self.ready(failed);});
       buildDoors(sc, flat);
       // v0.4: exterior effects are confined to the real skylight.
       this.hyper = buildSkylightView(flat);
@@ -783,7 +834,7 @@
         if (found.length < POOL + 2) return;                      /* wait until the scene's lights exist */
         this._virt = []; this._pool = [];
         found.forEach(function (l) { l.updateMatrixWorld(true); var w = new THREE.Vector3(); l.getWorldPosition(w); self._virt.push({ p: w, c: l.color.clone(), i: l.intensity, d: l.distance, k: l.decay }); if (l.parent) l.parent.remove(l); });
-        for (var q = 0; q < POOL; q++) { var pl = new THREE.PointLight(0xffffff, 0, 10, 1.6); pl.userData.wfPool = true; sc.add(pl); this._pool.push(pl); }
+        for (var q = 0; q < POOL; q++) { var pl = new THREE.PointLight(0xffffff, 0, 10, 1.6); pl.userData.wfPool = true; pl.castShadow = false; sc.add(pl); this._pool.push(pl); }
         console.log('atrium: light pool', found.length, '->', POOL);
       }
       var wp = new THREE.Vector3(); this.cam.object3D.getWorldPosition(wp);
