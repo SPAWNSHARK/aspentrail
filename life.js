@@ -387,7 +387,7 @@
     var vbW = Math.max(488, Math.min(900, 876 * (window.innerWidth - 24) / Math.max(300, window.innerHeight - 330))), M = mapSvg((300 - vbW / 2).toFixed(1) + ' 62 ' + vbW.toFixed(1) + ' 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
     var IMG = !eng, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py); ENGINEERING uses the vector blueprint
     var ptsS = function (a) { return a.map(function (q) { var p = P(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
-    var i0 = P(-30, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261128n', x: i0[0], y: i0[1], width: 60 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
+    var i0 = P(-30, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261201a', x: i0[0], y: i0[1], width: 60 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
     // exterior hull = the widest of both deck profiles at each station (+ plating); each deck's own outline sits inside it (taper per elevation)
     var env = [], z; for (z = -52; z <= 52; z += 2) env.push([z, Math.max(hullHW(up, z), hullHW(lo, z))]); env = env.filter(function (q) { return q[1] > 0; });
     if (!IMG) add('polygon', { points: ptsS(profPoly(env, 0.9)), fill: 'none', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
