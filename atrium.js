@@ -220,8 +220,8 @@
       for (k = 0; k < kinds; k++) { var c = document.createElement('canvas'); c.width = TW; c.height = TH; var tx = new THREE.CanvasTexture(c); if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; c._t = tx; cvs.push(c); mats.push(new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, fog: false })); draw(c, k, k * 1000); }
       var buckets = []; for (k = 0; k < kinds; k++) buckets.push({ p: [], u: [], ix: [] });
       var dkM = new THREE.MeshStandardMaterial({ color: 0x1c242c, metalness: 0.5, roughness: 0.5 }); dkM.userData.v8Skip = true;
-      var WIN = [1.1], WINR = [2.1], RIBZ = []; for (var rz = -16; rz <= 17; rz += 3.8) RIBZ.push(rz);
-      function clear(z) { if (Math.abs(z + 14) < 2.4 || Math.abs(z - 9) < 2.4) return false; for (var a = 0; a < 1; a++) if (Math.abs(z - WIN[a]) < WINR[a]) return false; for (var b = 0; b < RIBZ.length; b++) if (Math.abs(z - RIBZ[b]) < 0.95) return false; return true; }
+      var WIN = [], WINR = [], RIBZ = []; for (var rz = -16; rz <= 17; rz += 3.8) RIBZ.push(rz);
+      function clear(z) { if (Math.abs(z + 14) < 2.4 || Math.abs(z - 9) < 2.4) return false; for (var a = 0; a < WIN.length; a++) if (Math.abs(z - WIN[a]) < WINR[a]) return false; for (var b = 0; b < RIBZ.length; b++) if (Math.abs(z - RIBZ[b]) < 0.95) return false; return true; }
       function quad(b, x, y, z, s, w, h) { var v = b.p.length / 3, z0 = z - w / 2, z1 = z + w / 2; b.p.push(x, y - h / 2, z0, x, y - h / 2, z1, x, y + h / 2, z1, x, y + h / 2, z0); b.u.push(0, 0, 1, 0, 1, 1, 0, 1); b.ix.push(v, v + 1, v + 2, v, v + 2, v + 3); }
       var bz = [], n = 0;
       [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { for (var zi = 0, z; zi < RIBZ.length && (z = RIBZ[zi] + 1.9) < 17.5; zi++) { if (!clear(z)) continue; quad(buckets[(n++ * 5 + (s > 0 ? 3 : 0) + (y0 ? 7 : 0)) % kinds], s * 4.49, y0 + 2.0, z, s, 1.2, 0.675); bz.push([s * 4.585, y0 + 2.0, z, s]); } }); });
@@ -279,7 +279,7 @@
       // orange vertical stripes at each rib + white fluorescent tubes + side floor grates
       var ob = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 2.5, 0.26), M.orange, ZS.length * 2); k = 0; ZS.forEach(function (zz) { [-1, 1].forEach(function (sx) { m4.makeTranslation(sx * 4.585, y0 + 1.6, zz); ob.setMatrixAt(k++, m4); }); }); ob.visible = false;
       var tubeM = new THREE.MeshBasicMaterial({ color: 0xf6fbff, fog: false }); tubeM.userData.v8Skip = true;
-      [-1, 1].forEach(function (sx) { var tb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 33), tubeM); tb.position.set(sx * 3.75, top - 0.3, 0.8); tb.userData.v8Skip = true; root.add(tb);
+      [-1, 1].forEach(function (sx) { var tb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 33), tubeM); tb.position.set(sx * 3.75, top - 0.3, 0.8); tb.userData.v8Skip = true; if (y0 === 0) root.add(tb);
         var gt = hv9Grate(), gm = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.6, metalness: 0.4 }); gm.userData.v8Skip = true; var gr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 33), gm); gr.rotation.x = -Math.PI / 2; gr.rotation.z = 0; gr.position.set(sx * 4.3, y0 + 0.016, 0.8); gr.userData.v8Skip = true; gr.userData.noCollide = true; root.add(gr); });
       // rounded-octagon framed windows onto space, both walls, clear of the doors (z -14, 9)
       function oct(w, h, c) { var s = new THREE.Shape(); s.moveTo(-w / 2 + c, -h / 2); s.lineTo(w / 2 - c, -h / 2); s.lineTo(w / 2, -h / 2 + c); s.lineTo(w / 2, h / 2 - c); s.lineTo(w / 2 - c, h / 2); s.lineTo(-w / 2 + c, h / 2); s.lineTo(-w / 2, h / 2 - c); s.lineTo(-w / 2, -h / 2 + c); s.closePath(); return s; }
@@ -288,7 +288,7 @@
       var glassM = new THREE.MeshBasicMaterial({ map: hv9Space(), fog: false, toneMapped: false }); glassM.userData.v8Skip = true;
       var ringS = oct(2.36, 1.36, 0.34), ringH = new THREE.Path(oct(2.22, 1.22, 0.31).getPoints()); ringS.holes.push(ringH);
       var ringG = new THREE.ExtrudeGeometry(ringS, { depth: 0.02, bevelEnabled: false }), glow9 = new THREE.MeshBasicMaterial({ color: 0x8fa3b2, fog: false, toneMapped: false }); glow9.userData.v8Skip = true;
-      [[1.1, 1.2]].forEach(function (wq) { var zz = wq[0], ws = wq[1]; [-1, 1].forEach(function (sx) { var ry = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+      [].forEach(function (wq) {   /* Dec 1 (user): all hall windows removed */ var zz = wq[0], ws = wq[1]; [-1, 1].forEach(function (sx) { var ry = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
         var fm = new THREE.Mesh(fg, cream); fm.position.set(sx * 4.5, y0 + 1.75, zz); fm.rotation.y = ry; fm.scale.set(ws, ws, 1); fm.userData.v8Skip = true; root.add(fm);
         var gl = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.15), roomGlass(sx, y0)); gl.position.set(sx * 4.575, y0 + 1.75, zz); gl.rotation.y = ry; gl.scale.set(ws, ws, 1); gl.userData.v8Skip = true; root.add(gl);
         var rg = new THREE.Mesh(ringG, glow9); rg.position.set(sx * (4.5 - 0.145 * ws), y0 + 1.75, zz); rg.rotation.y = ry; rg.scale.set(ws, ws, 1); rg.userData.v8Skip = true; rg.visible = false;
@@ -781,7 +781,7 @@
         'float line=pow(max(0.,1.-abs(fract(uv0.x*100.)-.5)*2.),5.);',
         'float tail=pow(max(0.,1.-z),5.);',
         'vec3 fast=quiet*(1.-.5*warp)+vec3(.01,.02,.05)*warp+line*tail*vec3(.2,.4,.8)*(.25+n*.5)*warp;',
-        'gl_FragColor=vec4(fast,1.);}'
+        'fast=fast*.9+vec3(.008,.014,.022);gl_FragColor=vec4(fast,1.);}'
       ].join('\n')
     });
     // Nov 30: a curved glass VAULT over the hall (user: taller ceiling, curved + dynamic window showing space accurately). The shader samples the sky by the real
@@ -799,7 +799,48 @@
     var frameM = new THREE.MeshStandardMaterial({ color: 0x59626b, metalness: 0.8, roughness: 0.4 }); frameM.userData.v8Skip = true, glowM = new THREE.MeshBasicMaterial({ color: 0x9fd8ea, fog: false });
     [-1, 1].forEach(function (sx) { var rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, z1 - z0 + 0.3), frameM); rail.position.set(sx * (A + 0.04), HUp - 0.02, (z0 + z1) / 2); root.add(rail);
       var gl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, z1 - z0), glowM); gl.position.set(sx * (A - 0.1), HUp - 0.1, (z0 + z1) / 2); gl.userData.v8Skip = true; root.add(gl); });
-    for (var rz2 = -16; rz2 <= 17; rz2 += 3.8) { var ap = []; for (var ai = 0; ai <= 24; ai++) { var ax = -A + 2 * A * ai / 24; ap.push(new THREE.Vector3(ax, arcY(ax) + 0.015, rz2)); } var ar = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ap), 24, 0.05, 6, false), frameM); ar.userData.v8Skip = true; root.add(ar); }
+    /* Dec 1 (user: "make the entire ceiling better"): a real glazed vault. Box-section ribs with a light line on their underside at every wall rib,
+       longitudinal glazing bars splitting the glass into panes, a crown spine, a suspended light spine and an uplight wash at the springline. */
+    (function () {
+      var CY = HUp - 0.04 - (Rr - SAG), rp = [], ri = [], lp = [], li = [];
+      function quad(P, I, a, b, c, d) { var v = P.length / 3; P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+      function rib(z, w, dep) {   // U-section rib following the arc, inward depth dep, width w along z
+        var N = 32, pts = [];
+        for (var i = 0; i <= N; i++) { var x = -A + 2 * A * i / N, y = arcY(x), nx = -x, ny = CY - y, l = Math.hypot(nx, ny); pts.push([x, y, nx / l, ny / l]); }
+        for (i = 0; i < N; i++) { var p = pts[i], q = pts[i + 1];
+          var p0 = [p[0], p[1] + 0.01, 0], q0 = [q[0], q[1] + 0.01, 0], p1 = [p[0] + p[2] * dep, p[1] + p[3] * dep, 0], q1 = [q[0] + q[2] * dep, q[1] + q[3] * dep, 0];
+          function at(v, zz) { return [v[0], v[1], zz]; }
+          quad(rp, ri, at(p1, z - w / 2), at(q1, z - w / 2), at(q1, z + w / 2), at(p1, z + w / 2));           // underside
+          quad(rp, ri, at(p0, z - w / 2), at(q0, z - w / 2), at(q1, z - w / 2), at(p1, z - w / 2));           // faces
+          quad(rp, ri, at(p0, z + w / 2), at(p1, z + w / 2), at(q1, z + w / 2), at(q0, z + w / 2));
+          var e = dep + 0.004, lw = 0.035;                                                                   // light line on the underside
+          if (i > 2 && i < N - 3) quad(lp, li, [p[0] + p[2] * e, p[1] + p[3] * e, z - lw], [q[0] + q[2] * e, q[1] + q[3] * e, z - lw], [q[0] + q[2] * e, q[1] + q[3] * e, z + lw], [p[0] + p[2] * e, p[1] + p[3] * e, z + lw]);
+        }
+      }
+      for (var rz2 = -16; rz2 <= 17; rz2 += 3.8) rib(rz2, 0.2, 0.26);
+      [z0 + 0.12, z1 - 0.12].forEach(function (zc) { rib(zc, 0.3, 0.34); });
+      function mk(P, I, m, name) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); var o = new THREE.Mesh(g, m); o.name = name; o.userData.v8Skip = true; o.userData.noCollide = true; root.add(o); return o; }
+      var ribM = new THREE.MeshStandardMaterial({ color: 0x3a434c, metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide }); ribM.userData.v8Skip = true;
+      var lineM = new THREE.MeshBasicMaterial({ color: 0xbfe9f7, fog: false, toneMapped: false, side: THREE.DoubleSide }); lineM.userData.v8Skip = true;
+      mk(rp, ri, ribM, 'VaultRib'); mk(lp, li, lineM, 'VaultRibLight');
+      // glazing bars along the hall: crown spine + two each side
+      var L = z1 - z0, barM = new THREE.MeshStandardMaterial({ color: 0x2f373f, metalness: 0.6, roughness: 0.55 }); barM.userData.v8Skip = true;
+      [0, -1.25, 1.25, -2.45, 2.45].forEach(function (bx) { var e = 0.02, sl = (arcY(bx + e) - arcY(bx - e)) / (2 * e), big = bx === 0;
+        var b = new THREE.Mesh(new THREE.BoxGeometry(big ? 0.16 : 0.07, big ? 0.16 : 0.1, L), barM); b.position.set(bx, arcY(bx) - (big ? 0.08 : 0.05), (z0 + z1) / 2); b.rotation.z = Math.atan(sl); b.name = 'VaultBar'; b.userData.v8Skip = true; b.userData.noCollide = true; root.add(b); });
+      // suspended light spine under the crown, hung from every rib
+      var ly = arcY(0) - 0.95, lumM = new THREE.MeshStandardMaterial({ color: 0x2b323a, metalness: 0.7, roughness: 0.4 }); lumM.userData.v8Skip = true;
+      var lum = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, L - 1.2), lumM); lum.position.set(0, ly, (z0 + z1) / 2); lum.name = 'VaultLuminaire'; lum.userData.v8Skip = true; lum.userData.noCollide = true; root.add(lum);
+      var lit = new THREE.Mesh(new THREE.PlaneGeometry(0.16, L - 1.3), lineM); lit.rotation.x = Math.PI / 2; lit.position.set(0, ly - 0.037, (z0 + z1) / 2); lit.userData.v8Skip = true; lit.userData.noCollide = true; root.add(lit);
+      var up = new THREE.Mesh(new THREE.PlaneGeometry(0.12, L - 1.3), new THREE.MeshBasicMaterial({ color: 0x6fb6cf, fog: false, transparent: true, opacity: 0.55 })); up.rotation.x = -Math.PI / 2; up.position.set(0, ly + 0.037, (z0 + z1) / 2); up.userData.v8Skip = true; root.add(up);
+      var rodG = new THREE.CylinderGeometry(0.012, 0.012, 0.7, 6); for (var hz = -16; hz <= 17; hz += 3.8) { var rod = new THREE.Mesh(rodG, barM); rod.position.set(0, ly + 0.38, hz); rod.userData.v8Skip = true; rod.userData.noCollide = true; root.add(rod); }
+      // springline cove: a soft additive wash rising up the glass from both edges
+      var cv = document.createElement('canvas'); cv.width = 4; cv.height = 128; var cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(150,210,235,0.55)'); gr.addColorStop(0.35, 'rgba(110,170,210,0.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 4, 128);
+      var wt = new THREE.CanvasTexture(cv), wm = new THREE.MeshBasicMaterial({ map: wt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }); wm.userData.v8Skip = true;
+      [-1, 1].forEach(function (sx) { var P = [], U = [], I = [], M2 = 12;
+        for (var k = 0; k <= M2; k++) { var t = k / M2, x = sx * (A - t * 1.6), y = arcY(x) - 0.02; P.push(x, y, z0 + 0.3, x, y, z1 - 0.3); U.push(0, 1 - t, 1, 1 - t); if (k < M2) { var v = k * 2; I.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); } }
+        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); var o = new THREE.Mesh(g, wm); o.name = 'VaultWash'; o.renderOrder = 3; o.userData.v8Skip = true; o.userData.noCollide = true; root.add(o);
+        var strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, L), lineM); strip.position.set(sx * (A - 0.16), HUp + 0.02, (z0 + z1) / 2); strip.userData.v8Skip = true; root.add(strip); });
+    })();
     [z0, z1].forEach(function (zc) { var r = new THREE.Mesh(new THREE.BoxGeometry(2 * A + 0.3, 0.12, 0.16), frameM); r.position.set(0, HUp - 0.02, zc); root.add(r); });
     var last=null, nextCheck=-1, target=0, current=0, soundCheck=-1;
     function scheduled(){
