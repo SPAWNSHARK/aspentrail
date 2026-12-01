@@ -11,7 +11,7 @@
     o = o || {};
     return manifest().then(function (M) { var rec = M[id]; if (!rec) throw Error('Unknown furniture ' + id);
       return proto(id, rec).then(function (p) {
-        var obj = p.clone(true); obj.name = 'furniture:' + id; obj.userData.v8Skip = true; obj.userData.furnitureId = id; obj.userData.anchors = rec.anchors; if (id === 'wall_service_terminal' && window.WAYFARER && WAYFARER.coolRecolor) WAYFARER.coolRecolor(obj);
+        var obj = p.clone(true); obj.name = 'furniture:' + id; obj.userData.v8Skip = true; obj.userData.furnitureId = id; obj.userData.anchors = rec.anchors; if (id === 'wall_service_terminal' && window.WAYFARER && WAYFARER.coolRecolor) WAYFARER.coolRecolor(obj); (function () { var hs = {}; obj.traverse(function (o) { if (!o.isMesh) return; [].concat(o.material).forEach(function (m) { if (!m || !m.color || hs[m.uuid]) return; hs[m.uuid] = 1; var c = m.color; if (c.r > c.b + 0.06) { var l = (c.r + c.g + c.b) / 3; c.setRGB(l * 0.78, l * 0.9, l * 1.08); } if (m.emissive && m.emissive.r > m.emissive.b + 0.05) { var le = (m.emissive.r + m.emissive.g + m.emissive.b) / 3; m.emissive.setRGB(le * 0.6, le * 0.95, le * 1.2); } m.needsUpdate = true; }); }); })();
         if (o.position) obj.position.set(o.position[0], o.position[1] || 0, o.position[2]);   /* y may be a riser / lower deck */ obj.rotation.y = o.yaw || 0; if (o.scale) obj.scale.setScalar(o.scale);
         var parent = o.parent || document.querySelector('a-scene').object3D; parent.add(obj); obj.updateWorldMatrix(true, true); return obj; }); });
   }

@@ -262,7 +262,7 @@
       data-title="SECOND BRAIN — INDEX"
       data-body="Your Obsidian vault lives here.\n\nMarkdown files will appear as physical scrolls once loaded.\nDrag your .md files into the repo and they will populate this room.\n\n[ PENDING: OBSIDIAN VAULT IMPORT ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#3a2c1c" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
@@ -286,7 +286,7 @@
       data-title="THE SONS OF NAPHTALI — BOOK I"
       data-body="Genetics, haplogroups, and the genetic trail of the tribe of Naphtali.\n\nBook 1 scope: comprehensive. Chapter structure in progress.\n\n[ PENDING: MANUSCRIPT FILES ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#3a2c1c" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
@@ -310,7 +310,7 @@
       data-title="JEWISH GENETIC HAPLOGROUPS — BOOK II"
       data-body="Spun off from Book I when the scope became too large to contain.\n\nFocuses on haplogroup distribution, migration patterns, and genetic markers across Jewish diaspora populations.\n\n[ PENDING: RESEARCH FILES ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#3a2c1c" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
@@ -334,7 +334,7 @@
       data-title="DAILY NOTES — ACTIVE VAULT"
       data-body="Neurodivergent idea capture. All the little things.\n\nEvery idea that lands here gets a home. Nothing lost.\n\n[ PENDING: DAILY NOTE FILES ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#3a2c1c" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
@@ -518,9 +518,9 @@
           b.setAttribute('material', wood);
         });
         // uprights, kick plate, cornice
-        [-1.6, 1.6].forEach(x2 => el('a-box', { position: `${x2} 2 0.22`, width: 0.1, height: 4.0, depth: 0.46, color: '#3a2412', roughness: 0.7 }, bay));
+        [-1.6, 1.6].forEach(x2 => el('a-box', { position: `${x2} 2 0.22`, width: 0.1, height: 4.0, depth: 0.46, color: '#232a33', roughness: 0.7 }, bay));
         el('a-box', { position: '0 0.17 0.22', width: 3.2, height: 0.34, depth: 0.46, color: '#2e1c0e', roughness: 0.8 }, bay);
-        el('a-box', { position: '0 4.07 0.22', width: 3.4, height: 0.14, depth: 0.56, color: '#3a2412', roughness: 0.6 }, bay);
+        el('a-box', { position: '0 4.07 0.22', width: 3.4, height: 0.14, depth: 0.56, color: '#232a33', roughness: 0.6 }, bay);
         // warm light strip under the cornice
         el('a-box', { position: '0 3.97 0.4', width: 3.0, height: 0.03, depth: 0.05,
           material: 'color: #ffd9a0; emissive: #ffb455; emissiveIntensity: 2.2; shader: standard' }, bay);
@@ -731,8 +731,8 @@
   </script>
 
 <script>window.WAYFARER.door.roomExit('library');</script>
-  <script src="interior-v8.js?v=20261201b5"></script>
-  <script src="furniture.js?v=20261201lc1"></script>
+  <script src="interior-v8.js?v=20261201w9"></script>
+  <script src="furniture.js?v=20261201w9"></script>
   <script>  /* Furniture Upgrade 01: study-corner writing desk + desk chair (the instruments stay on the new desk) */
     document.querySelector('a-scene').addEventListener('loaded', function () { WF_FURN.swapEntity('#old-desk', 'library_writing_desk'); WF_FURN.place('desk_chair', { position: [0.15, 0, -8.55], yaw: Math.PI + 0.25 }); });
   </script>

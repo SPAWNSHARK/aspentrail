@@ -36,6 +36,13 @@
       x.strokeStyle = '#0a0d10'; x.lineWidth = 6; x.strokeRect(0, 0, S, S); x.strokeStyle = 'rgba(120,140,155,.35)'; x.lineWidth = 2; x.strokeRect(8, 8, S - 16, S - 16);
       x.strokeStyle = 'rgba(120,140,155,.18)'; x.lineWidth = 1; x.beginPath(); x.moveTo(S / 2, 8); x.lineTo(S / 2, S - 8); x.moveTo(8, S / 2); x.lineTo(S - 8, S / 2); x.stroke();
       y.strokeStyle = '#6fb8d8'; y.lineWidth = 3; y.strokeRect(12, 12, S - 24, S - 24);                                   // seam inlay glows faintly
+    } else if (kind === 'wall') {   // Dec 1: atrium-style gunmetal plating — two bevelled recessed panels, rivets, kick plate with a cyan hairline, brushed grain
+      var gg = x.createLinearGradient(0, 0, 0, S); gg.addColorStop(0, '#46525f'); gg.addColorStop(0.5, '#38424e'); gg.addColorStop(1, '#2a323c'); x.fillStyle = gg; x.fillRect(0, 0, S, S);
+      for (var q = 0; q < 700; q++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '255,255,255,' : '0,0,0,') + (0.07 * Math.random()) + ')'; x.fillRect(Math.random() * S, Math.random() * S, 30 + Math.random() * 280, 1); }
+      x.fillStyle = '#0a0d11'; x.fillRect(0, S * 0.9, S, S * 0.1); x.fillStyle = '#6fdcff'; x.fillRect(0, S * 0.9, S, 2); y.fillStyle = '#6fdcff'; y.fillRect(0, S * 0.9, S, 3);
+      [[0.16, 0.34], [0.54, 0.32]].forEach(function (p) { var a = S * 0.06, b = S * p[0], w = S * 0.88, h = S * p[1]; x.fillStyle = '#2d3743'; x.fillRect(a, b, w, h); x.strokeStyle = 'rgba(255,255,255,.2)'; x.lineWidth = 4; x.strokeRect(a, b, w / 2, h / 2); x.strokeStyle = 'rgba(0,0,0,.7)'; x.strokeRect(a + w / 2, b + h / 2, w / 2, h / 2); });
+      x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, 0, 3, S); x.fillRect(S - 3, 0, 3, S);
+      [[0.09, 0.19], [0.91, 0.19], [0.09, 0.47], [0.91, 0.47], [0.09, 0.57], [0.91, 0.57], [0.09, 0.83], [0.91, 0.83]].forEach(function (p) { x.fillStyle = '#7a8694'; x.beginPath(); x.arc(S * p[0], S * p[1], 4.5, 0, 6.3); x.fill(); });
     } else {
       x.fillStyle = '#20272e'; x.fillRect(0, 0, S, S); x.strokeStyle = '#0b0e11'; x.lineWidth = 6; x.strokeRect(0, 0, S, S); x.strokeStyle = 'rgba(130,150,165,.3)'; x.lineWidth = 2; x.strokeRect(8, 8, S - 16, S - 16);
       x.fillStyle = '#11161b'; x.fillRect(S * 0.2, S * 0.4, S * 0.6, S * 0.2); x.fillStyle = '#eaf7ff'; x.fillRect(S * 0.23, S * 0.43, S * 0.54, S * 0.14);   // recessed light panel
@@ -68,7 +75,8 @@
       var kind = wn.y > 0.6 ? DECK : wn.y < -0.6 ? 'ceiling' : 'wall', S = surf(kind);
       n.map = S.map; n.normalMap = S.normalMap; n.roughnessMap = S.roughnessMap; n.normalScale = new THREE.Vector2(0.4, 0.4); n.color = new THREE.Color(0xffffff); n.metalness = 0.38; n.roughness = 0.9; if (n.envMap) n.envMapIntensity = 0.22;   /* the atrium's bright PMREM washed V8 panels out to white */
       if (n.emissiveMap) { n.emissiveMap = null; n.emissive = new THREE.Color(0x000000); }
-      if (wn.y > 0.6 || wn.y < -0.6) { var fl = wn.y > 0.6, TX = trimTex(fl ? 'floor' : 'ceil'); n.map = TX.map; n.emissiveMap = TX.em; n.emissive = new THREE.Color(0xffffff); n.emissiveIntensity = fl ? 0.28 : 0.95; n.roughness = fl ? 0.55 : 0.8; n.metalness = fl ? 0.4 : 0.3; if (n.envMap) n.envMapIntensity = fl ? 0.1 : 0.15; n.color = new THREE.Color(0xffffff); }
+      if (kind === 'wall') { var WT = trimTex('wall'); n.map = WT.map; n.normalMap = null; n.roughnessMap = null; n.emissiveMap = WT.em; n.emissive = new THREE.Color(0xffffff); n.emissiveIntensity = 0.5; n.roughness = 0.7; n.metalness = 0.35; if (n.envMap) n.envMapIntensity = 0.15; n.color = new THREE.Color(0xffffff); }
+      if (wn.y > 0.6 || wn.y < -0.6) { var fl = wn.y > 0.6, TX = trimTex(fl ? 'floor' : 'ceil'); n.map = TX.map; n.emissiveMap = TX.em; n.emissive = new THREE.Color(0xffffff); n.emissiveIntensity = fl ? 0.28 : 0.95; n.roughness = fl ? 0.55 : 0.8; n.metalness = fl ? 0.4 : 0.3; if (n.envMap) n.envMapIntensity = fl ? 0.1 : 0.15; n.color = new THREE.Color(fl ? 0x8d949c : 0xffffff); }
     } else if (colourWarm) {
       m.color.getHSL(hsl); var metal = (m.metalness || 0) > 0.45;
       n.color = (thin && metal ? PAL.copper : hsl.l < 0.16 ? PAL.charcoal : metal ? PAL.gunmetal : PAL.graphite).clone(); if (n.envMap && n.envMapIntensity > 0.6) n.envMapIntensity = 0.6;

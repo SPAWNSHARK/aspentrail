@@ -483,10 +483,10 @@
     (function () {
       var c = document.createElement('canvas'); c.width = 512; c.height = 256; var g = c.getContext('2d');
       var gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0.00, '#5a3418'); gr.addColorStop(0.22, '#e8a050'); gr.addColorStop(0.30, '#7a4a24');
-      gr.addColorStop(0.55, '#8a5a30'); gr.addColorStop(0.75, '#4a2a14'); gr.addColorStop(1.00, '#2a1608');
+      gr.addColorStop(0.00, '#18345a'); gr.addColorStop(0.22, '#50a0e8'); gr.addColorStop(0.30, '#244a7a');
+      gr.addColorStop(0.55, '#305a8a'); gr.addColorStop(0.75, '#142a4a'); gr.addColorStop(1.00, '#08162a');
       g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
-      for (var i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,190,110,0.55)'; g.fillRect(i * 57 + 10, 96, 22, 60); }        // lamps / slot lights
+      for (var i = 0; i < 9; i++) { g.fillStyle = 'rgba(110,190,255,0.55)'; g.fillRect(i * 57 + 10, 96, 22, 60); }        // lamps / slot lights
       var tg = g.createRadialGradient(135, 122, 2, 135, 122, 46); tg.addColorStop(0, 'rgba(120,170,255,0.35)'); tg.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = tg; g.fillRect(85, 76, 100, 92);   // cool TV glow (soft: a hard block mirrored as lavender slabs on the floor)
       var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       var pm = new THREE.PMREMGenerator(scene.renderer); scene.object3D.environment = pm.fromEquirectangular(tex).texture; pm.dispose();
@@ -536,8 +536,8 @@
   });
 </script>
 <script>window.WAYFARER.door.roomExit('lounge');</script>
-  <script src="interior-v8.js?v=20261201b5"></script>
-  <script src="furniture.js?v=20261201lc1"></script>
+  <script src="interior-v8.js?v=20261201w9"></script>
+  <script src="furniture.js?v=20261201w9"></script>
   <script>  /* Furniture Upgrade 01: the Lounge's cat furniture, swapped in at the old props' transforms */
     document.querySelector('a-scene').addEventListener('loaded', function () { WF_FURN.swapEntity('#old-cat-tree', 'cat_tree'); WF_FURN.swapEntity('#old-cat-bed', 'cat_sleep_pod'); WF_FURN.swapEntity('#old-cat-food', 'cat_feeding_station'); });
   </script>
