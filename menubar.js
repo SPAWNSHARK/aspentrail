@@ -21,7 +21,7 @@
     '#wf-clock{margin-right:auto;display:flex;align-items:center;height:38px;padding:0 15px;border-radius:999px;box-sizing:border-box;font:700 15px -apple-system,system-ui,sans-serif;color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums}' +
     '#wf-clock small{display:inline-flex;align-items:center;gap:4px;font:600 11px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.82);margin-left:11px;padding-left:11px;height:18px;border-left:1px solid rgba(255,255,255,.28);letter-spacing:.4px}' +
     '#wf-clock > b{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;margin-left:8px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-clock > b:before{content:none}#wf-clock{padding:0 15px!important}#wf-logpill{display:flex;align-items:center;height:40px;border-radius:999px;box-sizing:border-box;padding:0 6px}#wf-logpill > b{margin:0 2px;position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-logpill > b + b:before{content:"";position:absolute;left:-3px;top:9px;bottom:9px;width:1px;background:rgba(255,255,255,.28)}#wf-credits:before{content:none}#wf-logpill > b.open,#wf-logpill > b.sel{background:rgba(255,255,255,.12)!important}#wf-logpill > b i{position:absolute;right:3px;top:2px}' +
-    '#wf-credits{display:inline-flex;align-items:center;gap:4px;height:20px;margin-right:11px;padding-right:11px;border-right:1px solid rgba(255,255,255,.28);font:600 12px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.9);letter-spacing:.4px;cursor:pointer}' +
+    '#wf-credits{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:11px;padding-left:11px;border-left:1px solid rgba(255,255,255,.28);font:600 12px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.9);letter-spacing:.4px;cursor:pointer}' +
     '#wf-btns > b{width:40px!important;height:40px!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}' +
     '.ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;pointer-events:none;position:relative;z-index:1}' +
     '.ic svg{width:20px!important;height:20px!important;display:block!important;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
@@ -58,7 +58,7 @@
     manual: ['#6ff0c4', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>'],
     sound:  ['#4de3ff', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/>'],
     mute:   ['#ff6f9a', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.6 9.6l5 4.8M20.6 9.6l-5 4.8"/>'],
-    gear:   ['#b6c6ff', '<rect x="3" y="3.5" width="18" height="7.5" rx="3.75"/><circle cx="16.6" cy="7.25" r="1.7"/><rect x="3" y="13" width="18" height="7.5" rx="3.75"/><circle cx="7.4" cy="16.75" r="1.7"/>'],
+    gear:   ['#b6c6ff', '<path d="M4 7h16M4 12h16M4 17h16"/>'],
     vr:     ['#c58bff', '<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7Z M5 12h2m10 0h2"/>'],
     level:  ['#6ff0c4', '<rect x="3" y="8.6" width="18" height="6.8" rx="3.4"/><circle cx="12" cy="12" r="1.4"/><path d="M8 8.6v6.8M16 8.6v6.8"/>'],
     person: ['#4de3ff', '<circle cx="12" cy="7.8" r="3.3"/><path d="M5.4 20.5c.6-3.7 3.2-5.6 6.6-5.6s6 1.9 6.6 5.6"/>'],
@@ -81,7 +81,7 @@
   }
   function dress() {
     row = document.getElementById('wf-btns'); if (!row) return false;
-    if (!document.getElementById('wf-clock')) { var c = document.createElement('div'); c.id = 'wf-clock'; c.innerHTML = '<span id="wf-credits"></span><span id="wf-time"></span>'; c.querySelector('#wf-credits').addEventListener('click', function (e) { e.stopPropagation(); var l = document.querySelector('.wf-logbtn'); if (l) l.click(); }); stopper(c); row.insertBefore(c, row.firstChild); clock(); setInterval(clock, 10000); }
+    if (!document.getElementById('wf-clock')) { var c = document.createElement('div'); c.id = 'wf-clock'; c.innerHTML = '<span id="wf-time"></span><span id="wf-credits"></span>'; c.querySelector('#wf-credits').addEventListener('click', function (e) { e.stopPropagation(); var l = document.querySelector('.wf-logbtn'); if (l) l.click(); }); stopper(c); row.insertBefore(c, row.firstChild); clock(); setInterval(clock, 10000); }
     // the settings drop-down
     if (!set) { set = document.createElement('div'); set.id = 'wf-set'; set.className = 'wf-ctl'; set.innerHTML = '<div class="t">SETTINGS</div>'; document.body.appendChild(set); stopper(set);
       gear = mk('Settings', 'gear', function () { var o = !set.classList.contains('open'); set.classList.toggle('open', o); gear.classList.toggle('open', o); });

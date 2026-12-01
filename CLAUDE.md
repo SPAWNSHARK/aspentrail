@@ -868,3 +868,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push" (u
 - [x] SETTINGS SLIDERS (Nov 30, user: "Add sliders"; menubar.js/sound.js ?v=20261201mh): full-width Control Center-style slider tiles in #wf-set — Volume (new WF_SOUND.volume(v), 'wf-vol', master gain 0.9×vol; dragging unmutes), Thumbstick size (80–160 px) and opacity (0.3–1), stored in 'wf-stick2' (the old S/M/L 'wf-stick' key is ignored).
 
 - [x] PLANET DESCENT SKIP (Nov 30, user IMG_7720: SKIP overlapped the right thumbstick; planet.html): #pl-skip moved to top-centre under the menu bar (was bottom-right).
+
+- [x] MENU BAR TWEAK (Nov 30, user; menubar.js ?v=20261201mi): left pill = time | credits (time first); settings icon = three lines (ICONS.gear; the Performance tile shares it).
