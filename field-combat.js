@@ -8,7 +8,7 @@
   // weapon stats: dmg per hit, cooldown (s), range (m), cell cost
   var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.38, r: 45, c: 1, clip: 12, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.22, r: 80, c: 1, clip: 30, col: 0x9a7bff },
     baton: { n: 'Shock baton', d: 3, cd: 0.55, r: 2.8, c: 0, col: 0xfff08a }, shield: { n: 'Wrist shield', d: 0, cd: 0.4, r: 0, c: 0, col: 0x7fd0ff } };
-  var shieldUp = 0;
+  var shieldUp = 0, aim = false, baseFov = 0, holsterB, reticle;
 
   function cells() { return L() ? L().count('cell') : 0; }
   function toast(t) { L() && L().toast && L().toast(t); }
@@ -35,11 +35,17 @@
     fireB.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); fireB.style.transform = 'scale(.92)'; fire(); stopHold(); var cd = (ar && W[ar.snapshot().active] ? W[ar.snapshot().active].cd : 0.4) * 1000; held = setInterval(fire, cd + 10); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { fireB.addEventListener(n, function (e) { e.stopPropagation(); stopHold(); }); });
     ['touchstart', 'touchend', 'click'].forEach(function (n) { fireB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); });
-    document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB);
+    holsterB = css(document.createElement('button'), 'position:fixed;left:calc(46px + env(safe-area-inset-left,0px));bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:31;width:58px;height:58px;border-radius:50%;display:none;place-items:center;padding:0;touch-action:none;' + GLASS);
+    holsterB.setAttribute('aria-label', 'Holster'); holsterB.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/></svg>';
+    ['pointerdown', 'touchstart'].forEach(function (n) { holsterB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') setAim(false); }, { passive: false }); });
+    holsterB.addEventListener('click', function (e) { e.stopPropagation(); });
+    reticle = css(document.createElement('div'), 'position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:29;display:none;pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))');
+    reticle.innerHTML = '<svg viewBox="0 0 46 46" width="46" height="46" fill="none" stroke="#bfe9f7" stroke-width="1.6" stroke-linecap="round"><path d="M23 3v10M23 33v10M3 23h10M33 23h10"/><circle cx="23" cy="23" r="1.4" fill="#bfe9f7"/></svg>';
+    document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(holsterB); document.body.appendChild(reticle);
   }
   function refresh() {
     if (!hud) return; var s = ar ? ar.snapshot() : { active: null, selected: 'sidearm' }, a = s.active;
-    fireB.style.display = a ? 'grid' : 'none'; hud.style.display = a ? 'flex' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
+    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
     hud.querySelector('#wfc-wp').textContent = w.n.toUpperCase();
     var am = hud.querySelector('#wfc-am'), rs = hud.querySelector('#wfc-rs'), pp = hud.querySelector('#wfc-pp');
     if (w.clip) { var cl = clipOf(a); am.textContent = cl; rs.textContent = cells(); var h = ''; for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;max-width:8px;background:' + (i < cl ? '#e8f6ff' : 'rgba(255,255,255,.18)') + ';text-decoration:none;display:block"></u>'; pp.innerHTML = h; }
@@ -52,7 +58,7 @@
   function saveClip() { try { localStorage.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
   function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
-  C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} reload(id); refresh(); toast('Equipped: ' + W[id].n); return true; };
+  C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); toast('Equipped: ' + W[id].n); return true; };
 
   // ───────── hostiles ─────────
   function mkSentry(p) {
@@ -95,12 +101,14 @@
   var READY = { sidearm: 'SidearmReady', rifle: 'RifleReady', baton: 'BatonReady', shield: 'ShieldHold' }, raised = false;
   function raise(id) { if (!ar || !ar.visuals) return; if (!raised) { ar.visuals.lock = true; ar.visuals.play(READY[id]); raised = true; } }
   function lower() { if (!raised) return; raised = false; try { ar.visuals.lock = false; ar.visuals.play('Idle'); } catch (e) {} }   // gun only comes up while shooting; carried at the hip otherwise
+  function setAim(on) { if (!ar) return; var a = ar.snapshot().active; if (on && !a) return; aim = !!on; if (aim) raise(a); else lower(); refresh(); }
+  C.setAim = setAim;
   function fire() {
     if (!ar || passed || window.WAYFARER.frozen) return; var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
     if (s.active === 'shield') { shieldUp = 3.5; ar.pulse(); toast('Shield up'); return; }
     if (now - lastFire < w.cd * 0.9) return; if (reloading) return;
     if (w.clip) { if (!clipOf(s.active)) { if (cells() <= 0) toast('Out of energy cells \u2014 buy more from a trader'); else reload(s.active); return; } clip[s.active]--; saveClip(); if (!clip[s.active]) setTimeout(function () { reload(s.active); }, 250); }
-    lastFire = now; if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
+    lastFire = now; if (!aim) setAim(true); if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
     var r = eyeRay(), best = null, bd = 1e9, bp = null, cone = s.active === 'baton' ? 0.6 : 0.14;   // aim assist cone ~8 deg
     function cand(pos, h) { var to = pos.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < cone && dist < bd) { bd = dist; best = h; bp = pos.clone(); } }
     hostiles.forEach(function (h) { cand(h.g.position, h); });
@@ -123,7 +131,8 @@
     if (shieldUp > 0) shieldUp -= dt;
     if (!passed && C.hp < C.max && now - lastHit > 6) { C.hp = Math.min(C.max, C.hp + 3 * dt); if (Math.random() < 0.05) refresh(); }
     if (ar) ar.update();
-    if (raised && now - lastFire > 1.3) lower();
+    if (raised && !aim && now - lastFire > 1.3) lower();
+    var cm = scene().camera; if (cm) { if (!baseFov) baseFov = cm.fov; var tf = (aim && ar && /sidearm|rifle/.test(ar.snapshot().active || '')) ? baseFov * 0.62 : baseFov; if (Math.abs(cm.fov - tf) > 0.05) { cm.fov += (tf - cm.fov) * Math.min(1, dt * 9); cm.updateProjectionMatrix(); } }
     var frozen = window.WAYFARER.frozen || (PL && PL.S.cut);
     if (PL && !frozen && !passed) { nextSpawn -= dt; if (nextSpawn <= 0) { nextSpawn = 14 + Math.random() * 16; if (hostiles.length < (PHONE ? 2 : 3) && Math.hypot(pp.x - P.x, pp.z - P.z) > SAFE - 6) spawn(pp); } }
     hostiles.forEach(function (h) {
