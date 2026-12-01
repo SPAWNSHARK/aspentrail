@@ -24,6 +24,25 @@
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   }
   var bb = new THREE.Box3(), sz = new THREE.Vector3(), wn = new THREE.Vector3();
+  // Nov 30 (user: floors + ceilings look flat grey; lighting on them): procedural plates. FLOOR = dark graphite plates, bevel + a faint pale-blue seam inlay (emissive);
+  // CEILING = dark panels with a recessed pale-blue light panel in every tile (emissive), so rooms get real overhead light fittings.
+  var TT = {};
+  function trimTex(kind) {
+    if (TT[kind]) return TT[kind]; var S = 512, c = document.createElement('canvas'), e = document.createElement('canvas'); c.width = c.height = e.width = e.height = S; var x = c.getContext('2d'), y = e.getContext('2d');
+    y.fillStyle = '#000'; y.fillRect(0, 0, S, S);
+    if (kind === 'floor') {
+      var g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#222a31'); g.addColorStop(1, '#171d23'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+      for (var i = 0; i < 900; i++) { x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.025) + ')'; x.fillRect(Math.random() * S, Math.random() * S, 2 + Math.random() * 6, 1); }
+      x.strokeStyle = '#0a0d10'; x.lineWidth = 6; x.strokeRect(0, 0, S, S); x.strokeStyle = 'rgba(120,140,155,.35)'; x.lineWidth = 2; x.strokeRect(8, 8, S - 16, S - 16);
+      x.strokeStyle = 'rgba(120,140,155,.18)'; x.lineWidth = 1; x.beginPath(); x.moveTo(S / 2, 8); x.lineTo(S / 2, S - 8); x.moveTo(8, S / 2); x.lineTo(S - 8, S / 2); x.stroke();
+      y.strokeStyle = '#6fb8d8'; y.lineWidth = 3; y.strokeRect(12, 12, S - 24, S - 24);                                   // seam inlay glows faintly
+    } else {
+      x.fillStyle = '#20272e'; x.fillRect(0, 0, S, S); x.strokeStyle = '#0b0e11'; x.lineWidth = 6; x.strokeRect(0, 0, S, S); x.strokeStyle = 'rgba(130,150,165,.3)'; x.lineWidth = 2; x.strokeRect(8, 8, S - 16, S - 16);
+      x.fillStyle = '#11161b'; x.fillRect(S * 0.2, S * 0.4, S * 0.6, S * 0.2); x.fillStyle = '#eaf7ff'; x.fillRect(S * 0.23, S * 0.43, S * 0.54, S * 0.14);   // recessed light panel
+      y.fillStyle = '#eaf7ff'; y.fillRect(S * 0.23, S * 0.43, S * 0.54, S * 0.14);
+    }
+    var m = new THREE.CanvasTexture(c), em = new THREE.CanvasTexture(e); [m, em].forEach(function (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; }); m.colorSpace = THREE.SRGBColorSpace; return (TT[kind] = { map: m, em: em });
+  }
   var avgC = document.createElement('canvas'); avgC.width = avgC.height = 4;
   function mapWarm(t) { if (!t || !t.image || t._wfw !== undefined) return t && t._wfw; try { var x = avgC.getContext('2d'); x.drawImage(t.image, 0, 0, 4, 4); var d = x.getImageData(0, 0, 4, 4).data, r = 0, g = 0, b = 0; for (var i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } var c = new THREE.Color(r / 16 / 255, g / 16 / 255, b / 16 / 255); t._wfw = warm(c); } catch (e) { t._wfw = false; } return t._wfw; }
   var NOBASIC = /^(firefly)$/.test((document.body && document.body.dataset.room) || '');
@@ -49,6 +68,7 @@
       var kind = wn.y > 0.6 ? DECK : wn.y < -0.6 ? 'ceiling' : 'wall', S = surf(kind);
       n.map = S.map; n.normalMap = S.normalMap; n.roughnessMap = S.roughnessMap; n.normalScale = new THREE.Vector2(0.4, 0.4); n.color = new THREE.Color(0xffffff); n.metalness = 0.38; n.roughness = 0.9; if (n.envMap) n.envMapIntensity = 0.22;   /* the atrium's bright PMREM washed V8 panels out to white */
       if (n.emissiveMap) { n.emissiveMap = null; n.emissive = new THREE.Color(0x000000); }
+      if (wn.y > 0.6 || wn.y < -0.6) { var fl = wn.y > 0.6, TX = trimTex(fl ? 'floor' : 'ceil'); n.map = TX.map; n.emissiveMap = TX.em; n.emissive = new THREE.Color(0xffffff); n.emissiveIntensity = fl ? 0.28 : 0.95; n.roughness = fl ? 0.55 : 0.8; n.metalness = fl ? 0.4 : 0.3; if (n.envMap) n.envMapIntensity = fl ? 0.1 : 0.15; n.color = new THREE.Color(0xffffff); }
     } else if (colourWarm) {
       m.color.getHSL(hsl); var metal = (m.metalness || 0) > 0.45;
       n.color = (thin && metal ? PAL.copper : hsl.l < 0.16 ? PAL.charcoal : metal ? PAL.gunmetal : PAL.graphite).clone(); if (n.envMap && n.envMapIntensity > 0.6) n.envMapIntensity = 0.6;
