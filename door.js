@@ -182,7 +182,7 @@
   function res(renderer) {
     if (R) return R;
     R = {};
-    R.side = new THREE.MeshStandardMaterial({ color: 0x59626b, roughness: 0.45, metalness: 0.7 });
+    R.side = new THREE.MeshStandardMaterial({ color: 0x20262c, roughness: 0.55, metalness: 0.5 });
     var fp = framePaint(); R.frame = new THREE.MeshStandardMaterial({ map: fp.map, bumpMap: fp.bump, bumpScale: 2.5, roughnessMap: fp.rough, roughness: 1, metalness: 0.75, color: 0xe0c8a8 }); R.frame.userData.v8Paint = true;   /* interior-v8.js: copper paint → gunmetal */
     R.leafL = soft(leafShape(false), 0.05, 0.01); R.leafR = soft(leafShape(true), 0.05, 0.01);
     var hubO = octagon(0.24); hubO.holes.push(octagon(0.15)); R.hub = soft(hubO, 0.03, 0.012);
@@ -197,7 +197,7 @@
         vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = mix(vec3(0.05,0.03,0.02), vec3(0.9,0.55,0.25), smoothstep(-0.2, 0.9, h)); gl_FragColor = vec4(c, 1.0); }' }));
       es.add(sky); var pm = new THREE.PMREMGenerator(renderer); R.env = pm.fromScene(es, 0.04).texture; pm.dispose();
-      R.mats.forEach(function (m) { m.envMap = R.env; m.envMapIntensity = 0.6; });
+      R.mats.forEach(function (m) { m.envMap = R.env; m.envMapIntensity = 0.22; });
     } catch (e) { R.env = null; }
     return R;
   }
@@ -249,7 +249,7 @@
         pk.position.set((q[0] + q[1]) / 2, 1.31, -0.35); g.add(pk);
       });
     }
-    var dp = doorPaint(0x6fb8d8), leafM = new THREE.MeshStandardMaterial({ map: dp.map, bumpMap: dp.bump, bumpScale: 3, roughnessMap: dp.rough, roughness: 1, metalness: 0.55, color: 0xf0e0cc, envMap: R.env, envMapIntensity: 0.35 });
+    var dp = doorPaint(0x6fb8d8), leafM = new THREE.MeshStandardMaterial({ map: dp.map, bumpMap: dp.bump, bumpScale: 3, roughnessMap: dp.rough, roughness: 1, metalness: 0.4, color: 0x9aa6b0, envMap: R.env, envMapIntensity: 0.1 });
     leafM.userData.v8Tint = true; var lL = new THREE.Mesh(R.leafL, [leafM, R.side]), lR = new THREE.Mesh(R.leafR, [leafM, R.side]); lL.position.z = lR.position.z = -0.27; g.add(lL); g.add(lR);
     var hub = new THREE.Mesh(R.hub, R.side); hub.position.set(0, HUB_Y, 0.06); lR.add(hub);
 
