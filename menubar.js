@@ -20,6 +20,8 @@
     '#wf-ai,#wf-log{top:calc(72px + env(safe-area-inset-top,0px))!important}#wf-log{max-height:calc(100vh - 92px - env(safe-area-inset-top,0px))!important}' +
     '#wf-clock{margin-right:auto;display:flex;align-items:center;height:38px;padding:0 15px;border-radius:999px;box-sizing:border-box;font:700 15px -apple-system,system-ui,sans-serif;color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums}' +
     '#wf-clock small{display:inline-flex;align-items:center;gap:4px;font:600 11px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.82);margin-left:11px;padding-left:11px;height:18px;border-left:1px solid rgba(255,255,255,.28);letter-spacing:.4px}' +
+    '#wf-logpill{display:flex;align-items:center;height:40px;border-radius:999px;box-sizing:border-box;padding:0 14px 0 4px}#wf-logpill > b{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-logpill > b i{position:absolute;right:3px;top:2px}' +
+    '#wf-credits{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:4px;padding-left:11px;border-left:1px solid rgba(255,255,255,.28);font:600 12px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.9);letter-spacing:.4px;cursor:pointer}' +
     '#wf-btns > b{width:40px!important;height:40px!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}' +
     '.ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;pointer-events:none;position:relative;z-index:1}' +
     '.ic svg{width:20px!important;height:20px!important;display:block!important;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
@@ -27,7 +29,7 @@
     '#wf-set{position:fixed!important;right:calc(12px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:70;display:none;min-width:236px;padding:8px;border-radius:24px}' +
     '#wf-set.open{display:block}#wf-set b{display:flex!important;align-items:center;gap:12px;width:auto!important;height:auto!important;padding:8px 10px!important;border-radius:12px!important;cursor:pointer;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}' +
     '#wf-set b svg.raw{display:none!important}#wf-set b .lb{flex:1}#wf-set b .st{color:rgba(255,255,255,.7);font-size:12px}#wf-set b:active,#wf-set b.on{background:rgba(255,255,255,.12)!important}' +
-    'body:has(#wf-log.bp) #wf-btns,body:has(#wf-log.bp) #wf-clock,body:has(#wf-log.bp) #wf-set{display:none!important}' +
+    'body:has(#wf-log.bp) #wf-btns,body:has(#wf-log.bp) #wf-clock,body:has(#wf-log.bp) #wf-logpill,body:has(#wf-log.bp) #wf-set{display:none!important}' +
     '#wf-btns > [aria-label="Settings"]{order:9!important}' +
     '#wf-set b + b{border-top:1px solid rgba(255,255,255,.16)!important;border-radius:0!important}#wf-set b:first-of-type{border-radius:12px 12px 0 0!important}#wf-set b:last-of-type{border-radius:0 0 12px 12px!important}' +
     '#wf-btns > b.on,#wf-btns > b.sel,#wf-btns > b.active,#wf-btns > b[aria-pressed="true"]{background:radial-gradient(120% 120% at 30% 20%,rgba(143,224,168,.55),rgba(44,90,64,.75))!important;border-color:#8fe0a8!important;box-shadow:0 0 12px rgba(143,224,168,.55),inset 0 1px 0 rgba(255,255,255,.3)!important}' +
@@ -74,7 +76,8 @@
   function clock() {
     var c = document.getElementById('wf-clock'); if (!c) return;
     var d = new Date(), h = d.getHours() % 12 || 12, m = ('0' + d.getMinutes()).slice(-2), cr = window.WF_LIFE ? WF_LIFE.credits() : null;
-    c.innerHTML = h + ':' + m + (cr != null ? '<small><svg viewBox="0 0 24 24" width="13" height="13" style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">' + ICONS.coin[1] + '</svg>' + cr.toLocaleString() + '</small>' : '');
+    c.textContent = h + ':' + m;
+    var cc = document.getElementById('wf-credits'); if (cc && cr != null) cc.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">' + ICONS.coin[1] + '</svg>' + cr.toLocaleString();
   }
   function dress() {
     row = document.getElementById('wf-btns'); if (!row) return false;
@@ -90,7 +93,7 @@
         try { localStorage.setItem('wf-stick', JSON.stringify(cfg)); } catch (e) {} szB.querySelector('.st').textContent = SZ[cfg.s][0]; opB.querySelector('.st').textContent = OP[cfg.o][0]; }
       function setRow(icon, label, fn) { var b = document.createElement('b'); b.innerHTML = em(icon) + '<span class="lb">' + label + '</span><span class="st"></span>'; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); applyStick(); }); set.appendChild(b); return b; }
       var szB = setRow('stick', 'Thumbstick size', function () { cfg.s = (cfg.s + 1) % 3; }), opB = setRow('eye', 'Thumbstick opacity', function () { cfg.o = (cfg.o + 1) % 3; }); applyStick();
-      var glB = setRow('glass', 'Glass effects', function () { if (window.WF_GLASS) WF_GLASS.setMode(WF_GLASS.mode() === 'lite' ? 'full' : 'lite'); glSt(); }); function glSt() { glB.querySelector('.st').textContent = window.WF_GLASS ? (WF_GLASS.mode() === 'lite' ? 'Lite' : 'Full') : ''; } glSt(); var ofB = setRow('person', 'Outfit', function () { var A = window.WAYFARER && WAYFARER.avatar; if (!A || !A.setOutfit) return; var o = A.outfit(), L = ['uniform', 'explorer', 'eva']; A.setOutfit(L[(L.indexOf(o.outfit) + 1) % 3], { helmet: false }); ofSt(); }); function ofSt() { var A = window.WAYFARER && WAYFARER.avatar, o = A && A.outfit ? A.outfit() : null; ofB.querySelector('.st').textContent = o ? ({ uniform: 'Uniform', explorer: 'Explorer', eva: 'EVA' })[o.outfit] : ''; } ofSt(); }
+      var glB = setRow('glass', 'Glass effects', function () { if (window.WF_GLASS) WF_GLASS.setMode(WF_GLASS.mode() === 'lite' ? 'full' : 'lite'); glSt(); }); function glSt() { glB.querySelector('.st').textContent = window.WF_GLASS ? (WF_GLASS.mode() === 'lite' ? 'Lite' : 'Full') : ''; } glSt(); var ofB = setRow('person', 'Outfit', function () { var A = window.WAYFARER && WAYFARER.avatar; if (!A || !A.setOutfit) return; var o = A.outfit(), L = ['uniform', 'explorer', 'eva']; A.setOutfit(L[(L.indexOf(o.outfit) + 1) % 3], { helmet: false }); ofSt(); }); function ofSt() { var A = window.WAYFARER && WAYFARER.avatar, o = A && A.outfit ? A.outfit() : null; ofB.querySelector('.st').textContent = o ? ({ uniform: 'Uniform', explorer: 'Explorer', eva: 'EVA' })[o.outfit] : ''; } ofSt();
       function vrWire(sc) { if (!sc || sc._wfVr) return; sc._wfVr = 1; var x = document.createElement('button'); x.id = 'wf-vrx'; x.textContent = 'EXIT VR'; x.onclick = function () { try { sc.exitVR(); } catch (e) {} document.body.classList.remove('wf-vr'); }; document.body.appendChild(x); sc.addEventListener('enter-vr', function () { document.body.classList.add('wf-vr'); var pj = document.getElementById('wf-joy'), pk = document.getElementById('wf-stick'); [pj, pk].forEach(function (e) { if (e) e.style.display = 'none'; }); }); sc.addEventListener('exit-vr', function () { document.body.classList.remove('wf-vr'); [document.getElementById('wf-joy'), document.getElementById('wf-stick')].forEach(function (e) { if (e) e.style.display = ''; }); }); function wm() { var e = document.querySelector('[wayfarer-mobile]'); return e && e.components && e.components['wayfarer-mobile']; } var gw = false; function gaze(on) { gw = on; var c = wm(); if (c && c.vec) { c.vec.y = on ? 1 : 0; c.vec.x = 0; } }
       document.addEventListener('click', function (e) { if (!document.body.classList.contains('wf-vr') || (e.target && e.target.closest && e.target.closest('#wf-vrx,#wf-btns,#wf-set'))) return; gaze(!gw); });   /* Cardboard: tap / viewer button toggles walking where you look */
       sc.addEventListener('exit-vr', function () { gaze(false); });
@@ -99,6 +102,7 @@
       function pfApply() { var sc = document.querySelector('a-scene'), on = pfGet(); pfB.querySelector('.st').textContent = on ? 'Saver' : 'Full'; if (sc && sc.renderer) { sc.renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio || 1, 2)); } if (window.WF_REALISM && WF_REALISM.group) WF_REALISM.group.visible = !on; document.documentElement.classList.toggle('wf-saver', on); if (sc && sc.renderer) { sc.renderer.shadowMap.enabled = !on; } window.WF_SAVER = on; if (sc && sc.object3D) sc.object3D.traverse(function (o) { if (o.isLight && o.shadow) o.castShadow = !on; }); } pfApply(); setTimeout(pfApply, 4000);
       setRow('vr', 'Cardboard VR', function () { var sc = document.querySelector('a-scene'); try { vrWire(sc); if (sc && sc.enterVR) sc.enterVR(); } catch (e) { alert('VR mode is not available in this browser. Try Chrome on Android with a Cardboard viewer.'); } });
       if (/maint\.html/.test(location.pathname)) setRow('person', 'Loadout', function () { if (window.WF_ARMORY) WF_ARMORY.open(); });
+    }
     // new buttons
     if (!row.querySelector('.wf-mapbtn') && window.WF_LIFE) { var mp = mk('Deck map', 'map', function () { WF_LIFE.open('map'); }); mp.classList.add('wf-mapbtn'); row.appendChild(mp); }
     if (!set.querySelector('.wf-manrow') && window.WF_MANUAL) { var mn = document.createElement('b'); mn.className = 'wf-manrow'; mn.innerHTML = em('manual') + '<span class="lb">Captain\u2019s Manual</span><span class="st"></span>';
@@ -113,7 +117,8 @@
     }
     // re-dress the existing ones
     var log = row.querySelector('.wf-logbtn'); if (log && !log.querySelector('.em')) { log.innerHTML = em('log') + '<i></i>'; }
-    var ai = row.querySelector('.wf-aibtn'); if (ai && !ai.querySelector('.em')) ai.innerHTML = em('ai');
+    var ai = row.querySelector('.wf-aibtn'); if (ai && !ai.querySelector('.em')) { ai.innerHTML = em('ai'); ai.style.color = ''; }
+    if (log && !document.getElementById('wf-logpill')) { var pl = document.createElement('div'); pl.id = 'wf-logpill'; pl.className = 'wf-ctl'; row.insertBefore(pl, log); pl.appendChild(log); var cr = document.createElement('span'); cr.id = 'wf-credits'; cr.addEventListener('click', function (e) { e.stopPropagation(); log.click(); }); pl.appendChild(cr); stopper(pl); clock(); }
     // into the drop-down: Gyro (VR), Level, View
     [['[aria-label="Gyro"]', 'vr', 'VR / gyro look', function (b) { return b.classList.contains('sel') || b.classList.contains('on') ? 'on' : 'off'; }],
      ['[aria-label="Level"]', 'level', 'Level the view', null],
@@ -127,11 +132,11 @@
       if (sn.parentNode !== set) { set.insertBefore(sn, set.children[1] || null); sn.style.cssText = ''; }
       if (sn.getAttribute('data-h') !== sh) { sn.innerHTML = sh; sn.setAttribute('data-h', sh); } }
     // order on the bar: map · log · Halcyon (brain) · settings (sound + the ? manual live in settings) (spread out)
-    ['.wf-mapbtn', '.wf-logbtn', '.wf-aibtn'].forEach(function (sel) { var b = row.querySelector(sel); if (b) row.appendChild(b); });
+    ['#wf-logpill', '.wf-aibtn', '.wf-mapbtn'].forEach(function (sel) { var b = row.querySelector(sel); if (b) row.appendChild(b); });
     row.appendChild(gear);
     return true;
   }
-  function loop() { try { dress(); } catch (e) {} }
+  function loop() { try { dress(); } catch (e) { if (!window.__mbE) { window.__mbE = 1; console.log('MBERR ' + e.message); } } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(loop, 300); }); else setTimeout(loop, 300);
   setInterval(loop, 700);       // buttons arrive late (sound.js 500 ms, avatar.js 400 ms) and re-render on toggles — keep them dressed
 }());

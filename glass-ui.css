@@ -15,6 +15,7 @@
 .liquid-glass,
 html #wf-btns > b,
 html #wf-clock,
+html #wf-logpill,
 html #wf-set {
   position: relative;
   color: #fff;
@@ -35,7 +36,8 @@ html #wf-set {
 /* thin refractive edge: a faint specular sheen across the upper half */
 .liquid-glass::after,
 html #wf-btns > b::after,
-html #wf-clock::after {
+html #wf-clock::after,
+html #wf-logpill::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -62,6 +64,7 @@ html #wf-btns > b.open {
 html.wf-glass-lite .liquid-glass,
 html.wf-glass-lite #wf-btns > b,
 html.wf-glass-lite #wf-clock,
+html.wf-glass-lite #wf-logpill,
 html.wf-glass-lite #wf-set {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

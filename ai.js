@@ -105,7 +105,7 @@
     var b = document.createElement('b'); b.className = 'wf-aibtn'; b.setAttribute('aria-label', 'Halcyon'); b.innerHTML = ICON; b.style.color = '#9fffe8';
     ['pointerdown', 'touchstart'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
     b.addEventListener('click', function (e) { e.stopPropagation(); if (box && box.style.display === 'block') close(); else open(); });
-    var log = row.querySelector('.wf-logbtn'); row.insertBefore(b, log ? log.nextSibling : row.children[0] || null); return true; }
+    var log = row.querySelector('.wf-logbtn'); row.appendChild(b); return true; }
   function boot() { var n = 0; (function t() { if (!button() && n++ < 40) setTimeout(t, 250); }());
     // the Library: the brain itself is Halcyon
     var br = document.getElementById('brain'); if (br) { var mk = function () { var T = AFRAME.THREE, h = document.createElement('a-entity'); h.setAttribute('class', 'interactive clickable');
