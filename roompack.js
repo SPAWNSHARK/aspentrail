@@ -64,7 +64,7 @@
           setTVChannel: function (i, label) { toast('Now showing: ' + label); },
           inviteCat: function () { toast('You call the cats — they’re in the Crew Lounge for now.'); },
           petCat: function () { toast('Purr.'); },
-          setOutfit: function (o) { toast('Outfit: ' + o); },
+          setOutfit: function (o) { var M = { captain: ['uniform', false, 'Captain\u2019s uniform'], casual: ['explorer', false, 'Explorer gear'], spacesuit: ['eva', true, 'EVA spacesuit'] }[o] || ['uniform', false, o], av = window.WAYFARER && WAYFARER.avatar; if (av && av.setOutfit) { av.setOutfit(M[0], { helmet: M[1] }); toast('Changed into: ' + M[2]); } else toast('Outfit: ' + M[2] + ' (avatar still loading)'); },
           notify: function (m) { toast(m); }
         } });
     }).then(function (Q) {
