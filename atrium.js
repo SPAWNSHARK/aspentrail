@@ -328,6 +328,27 @@
     var gl9 = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false }); gl9.userData.v8Skip = true, vm = new THREE.MeshStandardMaterial({ map: hv9Grate(), roughness: 0.6, metalness: 0.4 }); vm.userData.v8Skip = true;
     /* conduits, clamps, vents, status lights, cable runs, orange rail: all removed Dec 1 (user: random bars) */
     // lower hall ceiling = the upper deck's underside: cream vented panels (same ceiling as above) instead of the grey V8 tiles
+    (function () { // Dec 1 (user: "some techno pillars along the wall"): slim gunmetal pillars with a glowing pale-blue core strip + node lights, at the rib stations clear of doors/screens
+      var zs = []; for (var rz = -16; rz <= 17; rz += 3.8) { if (Math.abs(rz + 14) < 1.9 || Math.abs(rz - 9) < 1.9 || rz < -9 && rz > -12.5 && 0) continue; zs.push(rz); }
+      var decks = [[0, HUp], [-5.95, -0.30]], inst = [];
+      zs.forEach(function (z) { decks.forEach(function (dk) { [-1, 1].forEach(function (sd) { inst.push([sd, dk[0], dk[1], z]); }); }); });
+      var box = new THREE.BoxGeometry(1, 1, 1);
+      var bm = new THREE.MeshStandardMaterial({ color: 0x1e252b, roughness: 0.4, metalness: 0.75, envMapIntensity: 0.2 }); bm.userData.v8Skip = true;
+      var sm = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, fog: false }), nm = new THREE.MeshBasicMaterial({ color: 0xd8f6ff, fog: false });
+      var nodes = 0; inst.forEach(function (q) { nodes += Math.max(0, Math.floor((q[2] - q[1] - 1.6) / 0.7) + 1); });
+      var body = new THREE.InstancedMesh(box, bm, inst.length * 3), strip = new THREE.InstancedMesh(box, sm, inst.length), node = new THREE.InstancedMesh(box, nm, nodes);
+      var d = new THREE.Object3D(), bi = 0, si = 0, ni = 0;
+      function put(im, i, x, y, z, w, h, l) { d.position.set(x, y, z); d.scale.set(w, h, l); d.rotation.set(0, 0, 0); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+      inst.forEach(function (q) { var sd = q[0], y0 = q[1], y1 = q[2], z = q[3], hh = y1 - y0;
+        put(body, bi++, sd * 4.40, y0 + hh / 2, z, 0.2, hh - 0.1, 0.5);                       /* main column */
+        put(body, bi++, sd * 4.36, y0 + 0.2, z, 0.3, 0.4, 0.66);                              /* foot block */
+        put(body, bi++, sd * 4.36, y1 - 0.25, z, 0.3, 0.4, 0.66);                             /* head block */
+        put(strip, si++, sd * 4.295, y0 + hh / 2, z, 0.03, hh - 1.5, 0.07);                   /* glowing core */
+        for (var yy = y0 + 0.8, k = 0; yy < y1 - 0.8; yy += 0.7, k++) put(node, ni++, sd * 4.29, yy, z, 0.035, 0.12, 0.2);
+      });
+      node.count = ni;
+      [body, strip, node].forEach(function (m) { m.name = 'TechnoPillars'; m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; root.add(m); });
+    })();
     (function () { // Dec 1 (user liked the soft blue wall glow): deliberate additive glow bands along the wall base and under the ceiling, both decks, broken at the side doors
       var cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128);

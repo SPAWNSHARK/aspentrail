@@ -218,6 +218,7 @@
     '#wf-crew-talk button.x{grid-column:1/-1;text-align:center;color:#e8d4bf;background:none}' +
     'body.wf-crew-talking #wf-joy,body.wf-crew-talking #room-prompt{opacity:0;pointer-events:none}' +
     '#wf-redalert{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;background:rgba(255,40,30,.55);mix-blend-mode:multiply;box-shadow:inset 0 0 160px 50px rgba(255,0,0,.7);animation:wfRA 1.6s ease-in-out infinite}' +
+    '#wf-redalert.warp{background:rgba(40,120,255,.5);box-shadow:inset 0 0 160px 50px rgba(30,110,255,.7)}' +
     '@keyframes wfRA{0%,100%{opacity:.45}50%{opacity:1}}' +
     '#wf-cat-menu{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:57;display:none;width:min(94vw,440px);padding:12px 12px 10px;border-radius:20px;box-sizing:border-box;' +
       'background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(30,16,22,.6);-webkit-backdrop-filter:blur(22px) saturate(185%);backdrop-filter:blur(22px) saturate(185%);border:1px solid rgba(255,180,210,.3);color:#fff;font:600 13px -apple-system,system-ui,sans-serif}' +
@@ -639,11 +640,11 @@
       var on = (pre || during) && !(this.order && this.order.kind === 'standdown'), e = this.eng, self = this;
       var ra = document.getElementById('wf-redalert'); if (!ra) { ra = document.createElement('div'); ra.id = 'wf-redalert'; document.body.appendChild(ra); }
       var manual = this.order && this.order.kind === 'redalert';
-      ra.style.display = on || manual ? 'block' : 'none';
+      ra.style.display = on || manual ? 'block' : 'none'; ra.classList.toggle('warp', !!on && !manual);
       if (on && !this._escape) {
         this._escape = true; if (window.WF_SOUND) { WF_SOUND.alarm(); setTimeout(function () { if (self._escape) WF_SOUND.alarm(); }, 1700); }
-        if (window.WF_LIFE) WF_LIFE.toast(pre ? 'RED ALERT — pirates on sensors! All hands to the Bridge, jumping to light speed…' : 'Jumping to light speed!');
-        if (window.WF_SOUND && WF_SOUND.speak) setTimeout(function () { WF_SOUND.speak(pre ? 'Red alert. Pirate vessel on sensors. All hands to the Bridge. Preparing light speed jump.' : 'Engaging light speed.', 'intercom'); }, 900);
+        if (window.WF_LIFE) WF_LIFE.toast(pre ? 'LIGHT SPEED IMMINENT — all hands to the Bridge…' : 'Jumping to light speed!');
+        if (window.WF_SOUND && WF_SOUND.speak) setTimeout(function () { WF_SOUND.speak(pre ? 'Attention. Light speed jump imminent. All hands to the Bridge.' : 'Engaging light speed.', 'intercom'); }, 900);
         e.setShip({ alert: true });
         e.npcs.forEach(function (n) { if (n.kind !== 'droid' || n.state === 'CONVERSATION') return; n._spd = n._spd || n.speed; n.speed = n._spd * 2.6;
           if (n.state !== 'SEATED' && n.state !== 'SIT') { e.release(n); e.set(n, 'IDLE', 'Idle'); n.next = e.time; e.home(n); } });

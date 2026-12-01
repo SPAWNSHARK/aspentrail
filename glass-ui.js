@@ -46,7 +46,7 @@
   function checkAlert() {
     if (/minigame\.html$/i.test(location.pathname)) { var d = detect(); if (d !== base) env(d); }   // Flight Mode switches Explore <-> Combat at runtime
     var ra = document.getElementById('wf-redalert'), on = !!(ra && ra.style.display === 'block');
-    if (on !== alert) { alert = on; paint(resolve(on ? 'emergency' : base)); }
+    if (on !== alert) { alert = on; paint(resolve(on ? (ra.classList.contains('warp') ? base : 'emergency') : base)); }
   }
   setInterval(checkAlert, 1000);
 
