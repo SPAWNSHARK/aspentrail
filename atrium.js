@@ -328,6 +328,16 @@
     var gl9 = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false }); gl9.userData.v8Skip = true, vm = new THREE.MeshStandardMaterial({ map: hv9Grate(), roughness: 0.6, metalness: 0.4 }); vm.userData.v8Skip = true;
     /* conduits, clamps, vents, status lights, cable runs, orange rail: all removed Dec 1 (user: random bars) */
     // lower hall ceiling = the upper deck's underside: cream vented panels (same ceiling as above) instead of the grey V8 tiles
+    (function () { // recessed downlights: dark trim ring + glowing lens, both decks
+      var pts = []; for (var zz = -14.1; zz <= 15.5; zz += 3.8) { [-3.95, 3.95].forEach(function (xx) { pts.push([xx, HUp - 0.05, zz]); }); }
+      for (var z2 = -14.1; z2 <= 15.5; z2 += 3.8) { [-3.3, 3.3].forEach(function (x2) { pts.push([x2, -0.30, z2]); }); }
+      var ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.15, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide }), pts.length);
+      var lens = new THREE.InstancedMesh(new THREE.CircleGeometry(0.15, 20), new THREE.MeshBasicMaterial({ color: 0xcfe9f5, side: THREE.DoubleSide }), pts.length);
+      var halo = new THREE.InstancedMesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x4fb4d8, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), pts.length);
+      var d = new THREE.Object3D(); d.rotation.x = Math.PI / 2;
+      pts.forEach(function (p, k) { d.position.set(p[0], p[1], p[2]); d.updateMatrix(); ring.setMatrixAt(k, d.matrix); lens.setMatrixAt(k, d.matrix); d.position.y -= 0.01; d.updateMatrix(); halo.setMatrixAt(k, d.matrix); });
+      [ring, lens, halo].forEach(function (m, k) { m.name = 'RecessedLights'; m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; if (k === 2) m.renderOrder = 2; root.add(m); });
+    })();
     (function () { var cm = (function () { var t = hv9Ceil(); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, color: 0x5a5a5a, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.5, metalness: 0.5, side: THREE.DoubleSide }); })(); cm.userData.v8Skip = true;
       [[-4.55, -2.05, -17.2, 26], [2.05, 4.55, -17.2, 26], [-4.55, 4.55, -24, -18.05], [-4.55, 4.55, 17.55, 26]].forEach(function (r) { var m = new THREE.Mesh(new THREE.PlaneGeometry(r[1] - r[0], r[3] - r[2]), cm); m.rotation.x = Math.PI / 2; m.position.set((r[0] + r[1]) / 2, -0.285, (r[2] + r[3]) / 2); m.name = 'LowerHallCeiling'; m.userData.v8Skip = true; m.userData.noCollide = true; root.add(m); }); })();
     // dark hex-inlay floor: planar UVs on every kit floor mesh, skipped by the V8 pass
