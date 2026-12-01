@@ -111,7 +111,7 @@
         visuals: function () { if (!self.kit) return null; if (self._vis) return self._vis;
           var K = self.kit, V = self._vis = { mixer: K.mx, bones: self.bones, once: new Set(), get lock() { return !!self.holdLock; }, set lock(v) { self.holdLock = !!v; }, get firstPerson() { return self.view !== 'third'; },
             play: function (nm) { if (nm === 'Idle') { if (self.holdAct) { self.holdAct.stop(); self.holdAct = null; } return true; }
-              var c = self.findClip(K.clips, nm); if (!c) return false; var a = K.mx.clipAction(c); if (self.holdAct && self.holdAct !== a) self.holdAct.stop();
+              var c = self.findClip(K.clips, nm); if (!c) return false; if (/^Sidearm/.test(nm)) { var oc = self._oh = self._oh || {}; if (!oc[nm]) { oc[nm] = c.clone(); oc[nm].tracks = oc[nm].tracks.filter(function (t) { var n = t.name.split('.')[0]; return !(/_L$/.test(n) && /arm|hand|finger|thumb|clav|shoulder/i.test(n)); }); oc[nm].name = nm + '_1h'; } c = oc[nm]; }   /* pistol = ONE-handed: drop the left-arm tracks */ var a = K.mx.clipAction(c); if (self.holdAct && self.holdAct !== a) self.holdAct.stop();
               a.reset(); a.enabled = true; if (V.once.has(nm)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } else a.setLoop(THREE.LoopRepeat); a.setEffectiveWeight(self.hw || 0); a.play(); self.holdAct = a; return true; } };
           return V; }, setOutfit: function (o, opt) { self.setOutfit(o, opt); }, outfit: function () { return { outfit: self.outfit, helmet: self.helmet }; } };
     },

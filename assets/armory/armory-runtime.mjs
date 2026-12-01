@@ -17,7 +17,7 @@ export class Armory {
  select(id){if(!READY[id])return false;this.selected=id;try{this.storage?.setItem('wf-armory-selected',id)}catch{}this.onChange(this.snapshot());return true;}
  setRoom(id){this.room=id;this.practice=false;this.holster();}
  setPractice(on){this.practice=this.room==='maint'&&!!on;if(!this.practice)this.holster();this.onChange(this.snapshot());return this.practice;}
- draw(){if(!this.armed||!this.items.has(this.selected))return false;this.holster();this.active=this.selected;this.items.get(this.active).visible=true;this.hold();this.onChange(this.snapshot());return true;}
+ draw(){if(!this.armed||!this.items.has(this.selected))return false;this.holster();this.active=this.selected;this.items.get(this.active).visible=true;this.visuals.lock=false;this.visuals.play('Idle');this.onChange(this.snapshot());return true;}
  hold(){if(!this.active)return;this.visuals.lock=true;this.visuals.play(READY[this.active]);}
  holster(){this.pending=null;for(const x of this.items.values())x.visible=false;this.active=null;this.visuals.lock=false;this.visuals.play('Idle');this.onChange(this.snapshot());}
  animate(name){if(!this.active||!this.armed||this.pending)return false;this.pending=name;this.visuals.lock=true;if(!this.visuals.play(name)){this.pending=null;this.visuals.lock=false;return false;}return true;}
