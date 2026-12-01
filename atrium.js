@@ -170,7 +170,7 @@
     /* Nov 30 (user: wall displays should be actively changing, GIF-like, integrated with the orange direction): 12 live canvas screen kinds, orange/white/cyan palette,
        dark bezels with an orange lip, placed between the rib stripes / windows / doors; one mesh per screen kind */
     (function () {
-      var TW = 384, TH = 216, kinds = 12, cvs = [], mats = [], k, i, NAMES = ['NAV', 'ENGINE', 'LIFE', 'CARGO', 'COMMS', 'SHIELD', 'SENSOR', 'HYDRO', 'WARP', 'ORBIT', 'POWER', 'TRAFFIC'];
+      var TW = 384, TH = 316, kinds = 12, cvs = [], mats = [], k, i, NAMES = ['NAV', 'ENGINE', 'LIFE', 'CARGO', 'COMMS', 'SHIELD', 'SENSOR', 'HYDRO', 'WARP', 'ORBIT', 'POWER', 'TRAFFIC'];
       var OR = '#8fb8c8', OR2 = '#c3dbe6', WH = '#9fc4d4', CY = '#7fe3ff', GR = '#6fe3a0';
       function hash(n) { n = Math.sin(n * 127.1) * 43758.5453; return n - Math.floor(n); }
       function draw(c, kind, t) {
@@ -233,13 +233,13 @@
       function clear(z) { if (Math.abs(z + 14) < 2.4 || Math.abs(z - 9) < 2.4) return false; for (var a = 0; a < WIN.length; a++) if (Math.abs(z - WIN[a]) < WINR[a]) return false; for (var b = 0; b < RIBZ.length; b++) if (Math.abs(z - RIBZ[b]) < 0.95) return false; return true; }
       function quad(b, x, y, z, s, w, h) { var v = b.p.length / 3, z0 = z - w / 2, z1 = z + w / 2; b.p.push(x, y - h / 2, z0, x, y - h / 2, z1, x, y + h / 2, z1, x, y + h / 2, z0); b.u.push(0, 0, 1, 0, 1, 1, 0, 1); b.ix.push(v, v + 1, v + 2, v, v + 2, v + 3); }
       var bz = [], n = 0;
-      [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { for (var zi = 0, z; zi < RIBZ.length && (z = RIBZ[zi] + 1.9) < 17.5; zi++) { if (!clear(z)) continue; quad(buckets[(n++ * 5 + (s > 0 ? 3 : 0) + (y0 ? 7 : 0)) % kinds], s * 4.49, y0 + 2.0, z, s, 2.7, 1.52); bz.push([s * 4.585, y0 + 2.0, z, s]); } }); });
+      [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { for (var zi = 0, z; zi < RIBZ.length && (z = RIBZ[zi] + 1.9) < 17.5; zi++) { if (!clear(z)) continue; quad(buckets[(n++ * 5 + (s > 0 ? 3 : 0) + (y0 ? 7 : 0)) % kinds], s * 4.49, y0 + 2.3, z, s, 2.7, 2.2); bz.push([s * 4.585, y0 + 2.3, z, s]); } }); });
       buckets.forEach(function (b, bi) { if (!b.p.length) return; var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setIndex(b.ix); var m = new THREE.Mesh(g, mats[bi]); m.name = 'HallPanels'; m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; root.add(m); });
       /* bezels: dark frame + orange lip under each screen, so they read as built into the wall */
-      var bez = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 1.68, 2.86), dkM, bz.length), lip = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.04, 2.86), new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false, toneMapped: false }), bz.length), m4 = new THREE.Matrix4();
-      bz.forEach(function (q, ii) { m4.makeTranslation(q[0], q[1], q[2]); bez.setMatrixAt(ii, m4); m4.makeTranslation(q[0], q[1] - 0.86, q[2]); lip.setMatrixAt(ii, m4); });
+      var bez = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 2.36, 2.86), dkM, bz.length), lip = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.04, 2.86), new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false, toneMapped: false }), bz.length), m4 = new THREE.Matrix4();
+      bz.forEach(function (q, ii) { m4.makeTranslation(q[0], q[1], q[2]); bez.setMatrixAt(ii, m4); m4.makeTranslation(q[0], q[1] - 1.2, q[2]); lip.setMatrixAt(ii, m4); });
       bez.userData.v8Skip = lip.userData.v8Skip = true; bez.userData.noCollide = lip.userData.noCollide = true; root.add(bez); root.add(lip);
-      setInterval(function () { if (document.hidden || window.WF_SAVER) return; var t = performance.now(); for (var q = 0; q < kinds; q++) draw(cvs[q], q, t); }, MOB ? 120 : 66);
+      setInterval(function () { if (document.hidden) return; var t = performance.now(); if (window.WF_SAVER) { window.__hpTick = (window.__hpTick || 0) + 1; for (var q1 = window.__hpTick % 3; q1 < kinds; q1 += 3) draw(cvs[q1], q1, t); return; } for (var q = 0; q < kinds; q++) draw(cvs[q], q, t); }, MOB ? 120 : 66);
     })();
     // lower deck hall floor = black too (kit floor meshes), re-applied while the kit streams in
     (function () { var fm = new THREE.MeshStandardMaterial({ color: 0x07090b, roughness: 0.35, metalness: 0.4, envMapIntensity: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), bb = new THREE.Box3(), n = 0;
@@ -392,7 +392,19 @@
       seg(unit(0.03, 0.82), gls, 0.58, 'RailGlass');
       seg(unit(0.09, 0.045), wht, 1.04, 'RailHandrail');
       seg(unit(0.03, 0.02), led, 0.99, 'RailLED');
-      var pg = new THREE.BoxGeometry(0.06, 1.0, 0.06); for (var i = 0; i < n; i += 4) { var p = pts[i], po = new THREE.Mesh(pg, nav); po.position.set(p[0], 0.55, p[1]); po.userData.v8Skip = true; po.userData.noCollide = true; g.add(po); }
+      var capM = new THREE.MeshBasicMaterial({ color: 0xcdf3ff, fog: false, toneMapped: false }), holo = new THREE.MeshBasicMaterial({ color: 0x4fb4d8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); [capM, holo].forEach(function (m) { m.userData.v8Skip = true; });
+      seg(unit(0.1, 0.05), nav, 0.3, 'RailLowRail');                       /* lower guide rail */
+      seg(unit(0.1, 0.05), nav, 0.78, 'RailMidRail');                      /* mid rail */
+      seg(unit(0.012, 0.012), led, 0.78 + 0.03, 'RailMidLED');
+      seg(unit(0.004, 0.3), holo, 1.2, 'RailHoloBand');                    /* faint holographic fence above the handrail */
+      var pg = new THREE.BoxGeometry(0.1, 1.08, 0.1), pcap = new THREE.BoxGeometry(0.12, 0.03, 0.12), pstrip = new THREE.BoxGeometry(0.012, 0.7, 0.012), bal = new THREE.BoxGeometry(0.022, 0.62, 0.022);
+      for (var i = 0; i < n; i++) { var p = pts[i], po = new THREE.Mesh(pg, nav); po.position.set(p[0], 0.54, p[1]); po.userData.v8Skip = true; po.userData.noCollide = true; g.add(po);
+        var pc = new THREE.Mesh(pcap, capM); pc.position.set(p[0], 1.095, p[1]); pc.userData.v8Skip = true; pc.userData.noCollide = true; g.add(pc);
+        var ps2 = new THREE.Mesh(pstrip, led); ps2.position.set(p[0], 0.55, p[1]); ps2.userData.v8Skip = true; ps2.userData.noCollide = true; g.add(ps2); }
+      var nb = 0; for (var i = 0; i < n; i++) { var a2 = pts[i], b2 = pts[(i + 1) % n]; nb += Math.max(1, Math.round(Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) / 0.3)) - 1; }
+      var balI = new THREE.InstancedMesh(bal, nav, Math.max(nb, 1)), bm4 = new THREE.Matrix4(), bi2 = 0;
+      for (var i = 0; i < n; i++) { var a3 = pts[i], b3 = pts[(i + 1) % n], c3 = Math.max(1, Math.round(Math.hypot(b3[0] - a3[0], b3[1] - a3[1]) / 0.3)); for (var k = 1; k < c3; k++) { var tt = k / c3; bm4.makeTranslation(a3[0] + (b3[0] - a3[0]) * tt, 0.62, a3[1] + (b3[1] - a3[1]) * tt); balI.setMatrixAt(bi2++, bm4); } }
+      balI.count = bi2; balI.name = 'RailBalusters'; balI.userData.v8Skip = true; balI.userData.noCollide = true; balI.frustumCulled = false; g.add(balI);
       root.add(g); })();
     floorPass(); (function () { var n9 = 0, iv9 = setInterval(function () { floorPass(); if (++n9 > 16) clearInterval(iv9); }, 1500); })();
   }
