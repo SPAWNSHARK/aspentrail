@@ -922,3 +922,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] LINTEL BLEND + WALKWAY FLOOR DETAIL (Dec 1, user IMG_7766; atrium.js ?v=20261201c3): DoorLintelWall now has UVs (u = run/3, v from the lintel bottom to the wall top) and is registered in root.userData.hallWalls, so it takes the same hv9Wall gunmetal plating as the walls (no flat slab above doors, both decks). 'FloorFill' (walkway floor) uses hv9Floor chamfered plates (repeat 1/1.1 x 1/2.2 m) instead of flat colour.
 
 - [x] RECESSED LIGHTS (Dec 1, user; atrium.js ?v=20261201c4): buildHallStyle adds 'RecessedLights' — 3 InstancedMeshes (dark trim ring, glowing lens, faint additive halo) at x ±3.95 under the upper hall ceiling (y HUp−0.05) and x ±3.3 under the lower hall ceiling (y −0.30), every 3.8 m from z −14.1. Visual only, no real lights. Gotcha: buildHallStyle uses HUp, not HU.
+
+- [x] BIGGER HALL SCREENS (Dec 1, user; atrium.js ?v=20261201c5): wall display panels 1.8×1.01 → 2.7×1.52 m (bezel 2.86×1.68, lip moved to y−0.86), still centred in each rib bay.
