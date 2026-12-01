@@ -328,6 +328,18 @@
     var gl9 = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false }); gl9.userData.v8Skip = true, vm = new THREE.MeshStandardMaterial({ map: hv9Grate(), roughness: 0.6, metalness: 0.4 }); vm.userData.v8Skip = true;
     /* conduits, clamps, vents, status lights, cable runs, orange rail: all removed Dec 1 (user: random bars) */
     // lower hall ceiling = the upper deck's underside: cream vented panels (same ceiling as above) instead of the grey V8 tiles
+    (function () { // Dec 1 (user liked the soft blue wall glow): deliberate additive glow bands along the wall base and under the ceiling, both decks, broken at the side doors
+      var cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128);
+      var tx = new THREE.CanvasTexture(cv); if (THREE.SRGBColorSpace && 'colorSpace' in tx) tx.colorSpace = THREE.SRGBColorSpace;
+      var mat = new THREE.MeshBasicMaterial({ map: tx, color: 0x3fa9d8, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      var segs = [[-12.1, 7.1], [10.9, 16.6]];
+      [[0, HUp], [-5.95, -0.30]].forEach(function (dk) { var y0 = dk[0], y1 = dk[1];
+        [-1, 1].forEach(function (s) { segs.forEach(function (sg) { var len = sg[1] - sg[0], zm = (sg[0] + sg[1]) / 2;
+          var base = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.7), mat); base.position.set(s * 4.46, y0 + 0.85, zm); base.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+          var top = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.5), mat); top.position.set(s * 4.46, y1 - 0.75, zm); top.rotation.y = base.rotation.y; top.scale.y = -1;
+          [base, top].forEach(function (m) { m.name = 'WallGlow'; m.userData.v8Skip = true; m.userData.noCollide = true; m.renderOrder = 3; root.add(m); }); }); }); });
+    })();
     (function () { // recessed downlights: dark trim ring + glowing lens, both decks
       var pts = []; for (var zz = -14.1; zz <= 15.5; zz += 3.8) { [-3.95, 3.95].forEach(function (xx) { pts.push([xx, HUp - 0.05, zz]); }); }
       for (var z2 = -14.1; z2 <= 15.5; z2 += 3.8) { [-3.3, 3.3].forEach(function (x2) { pts.push([x2, -0.30, z2]); }); }
