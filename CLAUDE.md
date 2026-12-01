@@ -952,3 +952,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [ ] Carry-overs: XENO plants/hydroponics; Core front entrance + gallery polish; stair-shaft ceiling; Hiveport redesign/crowd; first-person viewmodel; Holodeck house builder; YouTube Media Nexus (API key); real Obsidian notes in the Library; smart Halcyon (parked); more droids; space defeat/shields/traffic.
 
 - [x] SHIP EMBLEM MOUNTED (Dec 1, user: should be wall-mounted, full colour, not rotating; atrium.js ?v=20261201d3): the Bridge-door ship is a fixed top-down plan view (nose right) flush on the plate, no spin/tilt, GLB own colours + shipskin.js copper hull (loaded on demand). Not render-confirmed.
+
+- [x] EMBLEM BRAIN = LIBRARY BRAIN (Dec 1, user: emblem was two blobs; atrium.js ?v=20261201d4): the Library-door emblem mounts a real brain-mesh entity (brain.js loaded on demand, detail low, scale .19) at (0,4,24.95) instead of the procedural hemispheres. Headless render shows the pink detailed brain on the plate.

@@ -369,7 +369,11 @@
         var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.4, 14), gm); stem.position.set(0, -0.5, -0.2); stem.rotation.x = 0.3; stem.userData.v8Skip = true; grp.add(stem);
         var orb = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.012, 6, 80), ringM); orb.rotation.x = Math.PI / 2.4; orb.userData.v8Skip = true; grp.add(orb); grp.userData.orb = orb; return grp; }
       var items = [];
-      var gB = frame(25.4, Math.PI, 0x3fe0c8), br = brain(); br.scale.setScalar(0.92); br.position.z = 0.35; gB.add(br); items.push(['brain', br]);
+      var gB = frame(25.4, Math.PI, 0x3fe0c8);
+      /* Dec 1 (user: emblem brain was two blobs): use the Library's real detailed brain-mesh (brain.js), loaded on demand, mounted on the plate */
+      (function () { var sc = AFRAME.scenes[0] || document.querySelector('a-scene');
+        function mount() { if (!AFRAME.components['brain-mesh'] || !sc) return; var e = document.createElement('a-entity'); e.setAttribute('position', '0 4.0 24.95'); e.setAttribute('rotation', '0 180 0'); e.setAttribute('scale', '0.19 0.19 0.19'); e.setAttribute('brain-mesh', 'detail: low; motes: 0; filaments: 8'); sc.appendChild(e); window.__emblemBrain = e; }
+        if (AFRAME.components['brain-mesh']) mount(); else { var b = document.createElement('script'); b.src = 'brain.js?v=20261129b1'; b.onload = mount; document.head.appendChild(b); } })();
       var gS = frame(-23.6, 0, 0x4aa8ff);
       new THREE.GLTFLoader().load('models/ship/wayfarer_mobile.glb?v=1', function (gl) { var sh = gl.scene, bb = new THREE.Box3().setFromObject(sh), sz = new THREE.Vector3(); bb.getSize(sz); var k = 1.9 / Math.max(sz.x, sz.y, sz.z), c = bb.getCenter(new THREE.Vector3());
         /* mounted on the wall: fixed top-down plan view, nose to the right, own full-colour hull (no spin, no tilt) */
