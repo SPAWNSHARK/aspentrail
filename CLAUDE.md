@@ -866,3 +866,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push" (u
 - [x] SETTINGS SHEET = CONTROL CENTER + TOGGLES GEAR (Nov 30, user's iOS Control Center screenshot; menubar.js ?v=20261201mg): #wf-set is a 2-column grid of rounded tiles (round icon, label + state; Sound tile goes white when on), gear icon = two toggle switches. FLIGHT MODE BUTTON moved under the gear (top 66 px, right 12 px; icon-only ≤520 px) because it overlapped the NAV/WARP chip; fm-sheet opens at 120 px.
 
 - [x] SETTINGS SLIDERS (Nov 30, user: "Add sliders"; menubar.js/sound.js ?v=20261201mh): full-width Control Center-style slider tiles in #wf-set — Volume (new WF_SOUND.volume(v), 'wf-vol', master gain 0.9×vol; dragging unmutes), Thumbstick size (80–160 px) and opacity (0.3–1), stored in 'wf-stick2' (the old S/M/L 'wf-stick' key is ignored).
+
+- [x] PLANET DESCENT SKIP (Nov 30, user IMG_7720: SKIP overlapped the right thumbstick; planet.html): #pl-skip moved to top-centre under the menu bar (was bottom-right).
