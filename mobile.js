@@ -34,6 +34,7 @@
     'background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.18));border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}' +
     '#wf-joy.on i,#wf-stick.on i{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.32))}' +
     // the small buttons live in a slim Mac-style MENU BAR across the top (user, Nov 25): ship icon left, status-style icons right
+    'html:not(.wf-mb) #wf-btns{visibility:hidden}' +
     '#wf-btns{position:fixed;z-index:16;left:0;right:0;top:0;display:flex;align-items:center;justify-content:flex-end;gap:2px;box-sizing:border-box;' +
     'height:calc(30px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px));' +
     'background:rgba(24,20,22,.42);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.12);transition:opacity .25s}' +
@@ -325,3 +326,5 @@
     }
   });
 }());
+/* old bar must never flash before menubar.js restyles it (Dec 1); menubar.js sets html.wf-mb once dressed, this is the failsafe for pages without it */
+setTimeout(function () { document.documentElement.classList.add('wf-mb'); }, 3500);
