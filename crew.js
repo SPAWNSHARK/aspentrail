@@ -595,9 +595,11 @@
       if (!box) { box = document.createElement('div'); box.id = 'wf-crew-talk'; document.body.appendChild(box); }
       box.innerHTML = ''; var h = document.createElement('h3'); h.textContent = r.name + ' · ' + r.role; var p = document.createElement('p'); p.textContent = r.line; var ch = document.createElement('div'); ch.className = 'ch';
       box.appendChild(h); box.appendChild(p); box.appendChild(ch);
-      r.choices.forEach(function (c) { var b = document.createElement('button'); b.textContent = c[1]; if (c[0] === 'exit') b.className = 'x';
+      var tn = self.eng.npcs.get(r.id), seated = tn && (tn.state === 'SEATED' || tn.state === 'SIT');
+      r.choices.forEach(function (c) { var b = document.createElement('button'); b.textContent = (c[0] === 'return_to_station' && seated) ? 'Leave your station' : c[1]; if (c[0] === 'exit') b.className = 'x';
         b.addEventListener('click', function (ev) { ev.stopPropagation(); self.say(r.id, c[0]);
-          if (c[0] === 'exit') { self.endTalk(); return; } var nx = self.eng.dialogue(r.id, c[0]); if (nx) self.show(nx); }); ch.appendChild(b); });
+          if (c[0] === 'exit') { self.endTalk(); return; }
+          if (c[0] === 'return_to_station' && seated) { var sp = self.eng.layout.spots.filter(function (q) { return q.room === tn.room; }); self.endTalk(); if (!sp.length) sp = self.eng.layout.spots; if (sp.length) { self.eng.release(tn); self.eng.go(tn, sp[Math.floor(Math.random() * sp.length)].node, { type: 'patrol' }); tn.next = self.eng.time + 30; } return; } var nx = self.eng.dialogue(r.id, c[0]); if (nx) self.show(nx); }); ch.appendChild(b); });
       box.style.display = 'block'; this.talk = r.id; /* WF_INTERACTION_V11 */ if (W.interaction) W.interaction.talk(r.id); document.body.classList.add('wf-crew-talking'); if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(r.line, 'robot');
     },
     endTalk: function () { /* WF_INTERACTION_V11 */ if (W.interaction) W.interaction.endTalk(); var box = document.getElementById('wf-crew-talk'); if (box) box.style.display = 'none'; this.talk = null; document.body.classList.remove('wf-crew-talking'); if (this.eng) this.eng.endDialogue(); },
@@ -691,7 +693,7 @@
       W.dynSolids = this.consoleBoxes.length ? dyn.concat(this.consoleBoxes) : dyn;
       if (this.face && this.el.camera) {                         // ease the view round to the droid you're talking to
         var n = eng.npcs.get(this.face), c = this.el.camera.el, lc = c && c.components['look-controls'];
-        if (n && lc && lc.yawObject) { c.object3D.getWorldPosition(this.tmp); var want = Math.atan2(-(n.pos.x - ox - this.tmp.x), -(n.pos.z - this.tmp.z)), Y = lc.yawObject.rotation, d = Math.atan2(Math.sin(want - Y.y), Math.cos(want - Y.y)); Y.y += d * Math.min(1, dt * 4); lc.pitchObject.rotation.x *= 1 - Math.min(1, dt * 3); }
+        if (n && lc && lc.yawObject) { c.object3D.getWorldPosition(this.tmp); var want = Math.atan2(-(n.pos.x - ox - this.tmp.x), -(n.pos.z - this.tmp.z)), Y = lc.yawObject.rotation, d = Math.atan2(Math.sin(want - Y.y), Math.cos(want - Y.y)); Y.y += d * Math.min(1, dt * 4); lc.pitchObject.rotation.x += (-0.36 - lc.pitchObject.rotation.x) * Math.min(1, dt * 3); /* tilt down so the droid's face rides above the dialogue sheet */ }
       }
       if (t - this.lastSave > 4000) { this.lastSave = t; this.save(); }
     }

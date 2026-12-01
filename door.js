@@ -303,7 +303,7 @@
       if (D.target === 1 && performance.now() - D.openAt > (o.holdMs || 8000) && !near) D.target = 0;
       D.p += (D.target - D.p) * Math.min(1, s * 5.5); if (Math.abs(D.target - D.p) < 0.002) D.p = D.target;
       lL.position.x = -D.p * (LW + 0.06); lR.position.x = D.p * (LW + 0.25 + 0.08);   // the right leaf carries the hub's left half past the frame
-      holder.visible = D.p < 0.3; portal.visible = D.p > 0.001; tapM.visible = D.p > 0.85;
+      hub.visible = D.p < 0.12; holder.visible = D.p < 0.3; portal.visible = D.p > 0.001; tapM.visible = D.p > 0.85;
       pm.uniforms.fade.value = Math.min(1, D.p * 2.5);
       if (D.flash > 0) { D.flash -= s; if (D.flash <= 0) face.material.map = D.target ? R.faces.close : R.faces.open; }
       else { var want = D.target ? R.faces.close : R.faces.open; if (face.material.map !== want) face.material.map = want; }

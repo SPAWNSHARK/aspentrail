@@ -12,7 +12,7 @@ test('glass-ui only accepts lite/full', () => { assert.ok(/v === 'lite' \|\| v =
 // Keys intentionally written by several files (shapes checked by hand Nov 29). A NEW multi-writer key fails this test: review its shape, then add it here.
 test('multi-writer keys are the known set', () => {
   const multi = Object.keys(uses).filter(k => uses[k].size > 1).sort();
-  const known = ['wf-glass', 'wf-credits', 'wf-warp', 'wf-warp-grace', 'wf-visited', 'wf-mode2', 'wf-goto', 'wf-near'].sort();
+  const known = ['wf-glass', 'wf-credits', 'wf-warp', 'wf-warp-grace', 'wf-visited', 'wf-mode2', 'wf-goto', 'wf-near', 'wf-passout'].sort();
   for (const k of multi) assert.ok(known.includes(k), k);
   assert.ok(multi.every(k => known.includes(k)), 'unreviewed multi-writer keys: ' + multi.filter(k => !known.includes(k)));
 });

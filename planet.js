@@ -305,7 +305,7 @@
 
   var TRADERS = [
     { id: 'khorath', stall: 0, name: 'KHORATH · DUNE MERCHANT', line: 'Fresh from the caravans. Water, salted fish for your cats, and a little something to make them bounce off the walls.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'velari', stall: 1, name: 'VELARI · STAR-READER', line: 'The dunes keep old maps. This one was inked by a hand that never saw this sky, and still got it right. I will part with it for the right price.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'morren', stall: 2, name: 'MORREN · GLASS BROKER', line: 'Desert glass sings when the wind hits it right. Bring me the shards you find out on the dunes. Forty a piece, no haggling.',
@@ -313,7 +313,7 @@
   ];
   var TRADERS_AU = [
     { id: 'velari', stall: 0, name: 'VELARI · KELP WEAVER', line: 'The shallows grow the softest kelp in the arm. Cats go quiet over it. Take some treats and a little catnip, Captain.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'velari', stall: 1, name: 'VELARI · TIDE-SINGER', line: 'We sing the moons up over the water. You came from the stars, so sing me one thing you saw. I will pay you in charts.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'thalassari', stall: 2, name: 'THALASSARI · PEARL BROKER', line: 'Sea glass, polished by Auralis tides. My cousins on Thalassa pay double. I pay forty a piece, because I am generous.',
@@ -323,13 +323,13 @@
     { id: 'khorath', stall: 0, name: 'KHORATH · RIFT FOREMAN', line: 'The rim holds. The rift below it does not. I keep the crews honest and the ore weighed. Take a chart of the deep shafts, Captain.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'serva-7', stall: 1, name: 'SERVA-7 · FOUNDRY COURIER', line: 'I carry ore to the Hiveport and treats back for the cats. Statistically the cats are more grateful than the ore.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'khorath', stall: 2, name: 'KHORATH · IRON WEIGHER', line: 'Rift-iron glows when the planet shifts. Pick the shards from the rim and bring them here. Forty a piece, weighed true.',
       deal: function () { var n = glassCount(); return n ? [['Sell all ' + W.glass + ' (' + n + ') — ' + (n * 40) + ' cr', function () { var c = glassCount(); save('wf-glass-count', 0); if (L()) { L().add(c * 40, W.glass); L().event('trade'); } glassHud(); }]] : [['(You have no ' + W.glass + ' yet)', function () { return false; }]]; } }
   ];
   var TRADERS_TH = [
     { id: 'thalassari', stall: 0, name: 'THALASSARI · RAFT CHANDLER', line: 'Every raft on the reef is tied to every other. Kelp-silk treats for your cats, Captain, and I will not charge you for the salt.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'thalassari', stall: 1, name: 'THALASSARI · TIDE-CHARTER', line: 'The currents are a map if you know how to read them. This one is inked from memory. I never forget a current.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'thalassari', stall: 2, name: 'THALASSARI · PEARL DIVER', line: 'Pearls, fresh from the deep. Pick them off the reef rim and bring them here. Forty each. The sea is generous.',
@@ -337,7 +337,7 @@
   ];
   var TRADERS_MY = [
     { id: 'morren', stall: 0, name: 'MORREN · SPORE KEEPER', line: 'Dried spore-treats. The cats will love them. The network has already approved the purchase, Captain.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'morren', stall: 1, name: 'MORREN · ROOT ARCHIVIST', line: 'I keep the memory of three forests. This chart is one thread of it. It costs a little. Memory is never free.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'morren', stall: 2, name: 'MORREN · GEM BROKER', line: 'Spore-gems grow where the network is dense. Bring them to me. Forty each. They sing when held.',
@@ -345,7 +345,7 @@
   ];
   var TRADERS_PY = [
     { id: 'nethrak', stall: 0, name: 'NETHRAK · ASH HUNTER', line: 'Meat dried in ash, for your cats. They are small hunters. I respect them. Take it.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'nethrak', stall: 1, name: 'NETHRAK · SCAR-KEEPER', line: 'Every hunt is mapped in scars. This chart is cheaper than the scars. Do not scratch the chitin.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'nethrak', stall: 2, name: 'NETHRAK · CHITIN TRADER', line: 'Ember-chitin from the cooling crust. Bring it. Forty each. It is warm for days.',
@@ -353,7 +353,7 @@
   ];
   var TRADERS_FP = [
     { id: 'serva-7', stall: 0, name: 'SERVA-7 · DECK STEWARD', line: 'Courier rations for felines, a standard foundry line. They are very popular. The cats, not the rations.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'serva-7', stall: 1, name: 'SERVA-7 · ROUTE CLERK', line: 'Every route through the foundries, plotted and stamped. I am told it is a good chart. I am told many things.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'serva-7', stall: 2, name: 'SERVA-7 · INGOT TALLY', line: 'Alloy ingots, forty each. I weigh them twice. I enjoy it.',
@@ -361,7 +361,7 @@
   ];
   var TRADERS_NY = [
     { id: 'velari', stall: 0, name: 'NYXARI · FRUIT-TENDER', line: 'The little ones will love you for these. Treats, five for forty. Keep them out of the canopy folk\'s reach, they bargain by theft.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'morren', stall: 1, name: 'NYXARI · VINE-READER', line: 'The vines remember every star they have seen at night. I traced this chart from them. One fifty.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'velari', stall: 2, name: 'NYXARI · FRUIT BUYER', line: 'Glow-fruit fall at dusk and shine until dawn. Bring me what you gather. Forty each.',
@@ -369,7 +369,7 @@
   ];
   var TRADERS_SE = [
     { id: 'serva-7', stall: 0, name: 'SERVA-7 · GRID SCAVENGER', line: 'Welcome to the Dead Grid. Fresh rations for your organics, five for forty. My circuits remember the old kitchens.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'serva-7', stall: 1, name: 'SERVA-7 · ROUTE GHOST', line: 'I am the backup of a navigator that died here. The chart is accurate. The navigator is not around to object. One fifty.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'serva-7', stall: 2, name: 'SERVA-7 · SHARD BROKER', line: 'Data-shards. Corrupted, beautiful, forty each. Do not read them. I did.',
@@ -377,7 +377,7 @@
   ];
   var TRADERS_VE = [
     { id: 'kvetar', stall: 0, name: "K'VETAR · HIVE PROVISIONER", line: 'Welcome to the cradle of the Hive. Treats for your small hunters, five for forty. The brood does not bargain.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'kvetar', stall: 1, name: "K'VETAR · SPIRE CARTOGRAPHER", line: 'We built our spires to read the stars. This chart is traced from the oldest. One fifty.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'kvetar', stall: 2, name: "K'VETAR · RESIN BUYER", line: 'Hive-resin hardens gold in the haze. Bring it to me. Forty each.',
@@ -385,7 +385,7 @@
   ];
   var TRADERS_CR = [
     { id: 'khorath', stall: 0, name: 'KHORATH · CAMP COOK', line: 'Hot broth for the drillers, scraps for the cats. Warmth costs. Forty credits for five treats.',
-      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
+      deal: function () { return [['Cat treats ×5 — 40 cr', function () { if (L() && L().spend(40, 'treats')) { L().give('treat', 5); L().event('trade'); } }], ['Energy cells ×20 — 50 cr', function () { if (L() && L().spend(50, 'cells')) { L().give('cell', 20); L().event('trade'); } }], ['Catnip ×3 — 90 cr', function () { if (L() && L().spend(90, 'catnip')) { L().give('catnip', 3); L().event('trade'); } }]]; } },
     { id: 'khorath', stall: 1, name: 'KHORATH · CORE SURVEYOR', line: 'We drill the ice for what lies under it. The ocean down there is warm. This chart shows where. One fifty.',
       deal: function () { return [['Hand-inked star chart — 150 cr', function () { if (L() && L().spend(150, 'star chart')) { L().give('chart', 1); L().event('trade'); } }]]; } },
     { id: 'khorath', stall: 2, name: 'KHORATH · PRISM BUYER', line: 'Ice-prisms split the light seven ways. Collectors pay. I pay forty each.',
@@ -396,7 +396,7 @@
   AFRAME.registerComponent('wf-planet', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
     build: function (sc) {
-      var self = this, scene = sc.object3D, root = new THREE.Group(); root.name = WK + 'Root'; scene.add(root); this.root = root; window.WF_PLANET = { S: S, hAt: hAt };
+      var self = this, scene = sc.object3D, root = new THREE.Group(); root.name = WK + 'Root'; scene.add(root); this.root = root; window.WF_PLANET = { S: S, hAt: hAt, PAD: PAD };
       var sunDir = new THREE.Vector3(W.sunDir[0], W.sunDir[1], W.sunDir[2]);
       scene.fog = new THREE.FogExp2(W.fog, PHONE ? 0.0052 : 0.0042); scene.background = new THREE.Color(W.fog);
       buildSky(root, sunDir); buildTerrain(root);

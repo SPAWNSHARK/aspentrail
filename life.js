@@ -17,6 +17,7 @@
 
   // ── wallet + cargo ──
   var ITEMS = {
+    cell:    { name: 'Energy cells', icon: 'cargo', note: 'Ammo for the pulse sidearm and plasma carbine. Buy from planet traders.' },
     treat:   { name: 'Cat treats', icon: 'feed', note: 'Tap a cat with treats in your cargo to feed it (Lounge cat play).' },
     laser:   { name: 'Laser pointer', icon: 'laser', note: 'Cats chase the dot. Lounge cat play.' },
     wand:    { name: 'Feather wand', icon: 'interact', note: 'Cats pounce on it. Lounge cat play.' },
