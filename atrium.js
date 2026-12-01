@@ -113,12 +113,12 @@
             var vv = pos.length / 3, top = y0 + (y0 === 0 ? HU : HL), uu0 = run / 3, uu1 = (run + L / steps) / 3; run += L / steps;
             var dd = DOORS.filter(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })[0], du = Math.hypot(mx - dd.x, mz - dd.z) + 0.05, cu = Math.max(0, du - 0.55),
                 lb = y0 + (du <= 0.55 ? 2.87 : 2.35 + Math.sqrt(Math.max(0, 0.3025 - cu * cu)) - 0.04);   /* Nov 28 (user: arch stuck on a rectangle): the wall opening follows the frame's rounded corners instead of a square notch */
-            if (y0 === 0) { var lv = lpos.length / 3; lpos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); lidx.push(lv, lv + 1, lv + 2, lv, lv + 2, lv + 3); continue; } pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
+            if (true) { var lv = lpos.length / 3; lpos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); lidx.push(lv, lv + 1, lv + 2, lv, lv + 2, lv + 3); continue; } pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
           var v = pos.length / 3, u0 = run / 3, u1 = (run + L / steps) / 3; run += L / steps;
           var hh = y0 === 0 ? HU : HL; pos.push(x0, y0, z0, x1, y0, z1, x1, y0 + hh, z1, x0, y0 + hh, z0); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
         }
       }
-      if (lpos.length) { var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); lg.setIndex(lidx); lg.computeVertexNormals(); var lm2 = new THREE.MeshStandardMaterial({ color: 0xe6ebef, roughness: 0.7, side: THREE.DoubleSide }); lm2.userData.v8Skip = true; var lw = new THREE.Mesh(lg, lm2); lw.name = 'DoorLintelWall'; lw.userData.v8Skip = true; lw.userData.noCollide = true; root.add(lw); }
+      if (lpos.length) { var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); lg.setIndex(lidx); lg.computeVertexNormals(); var lm2 = new THREE.MeshStandardMaterial({ color: 0xe6ebef, emissive: 0xe6ebef, emissiveIntensity: 0.3, roughness: 0.7, side: THREE.DoubleSide }); lm2.userData.v8Skip = true; var lw = new THREE.Mesh(lg, lm2); lw.name = 'DoorLintelWall'; lw.userData.v8Skip = true; lw.userData.noCollide = true; root.add(lw); }
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
       var w = new THREE.Mesh(g, y0 === LOW ? blackM : mat); mat.side = THREE.DoubleSide; mat.depthWrite = true; if (y0 === LOW) w.userData.v8Skip = true; (root.userData.hallWalls = root.userData.hallWalls || []).push([w, y0]); root.add(w);
     });
@@ -266,9 +266,9 @@
     var p = x.createRadialGradient(190, 100, 4, 190, 100, 46); p.addColorStop(0, '#f1c490'); p.addColorStop(0.75, '#b0643a'); p.addColorStop(1, 'rgba(60,30,20,0)'); x.fillStyle = p; x.beginPath(); x.arc(190, 100, 44, 0, 6.3); x.fill(); }); }
   function buildHallStyle(root) {
     var scn = document.querySelector('a-scene'); if (scn) scn.object3D.traverse(function (l) { if (l.isLight && l.castShadow) l.castShadow = false; });
-    var HUp = 5.2, HLw = -0.23 - LOW, cream = new THREE.MeshStandardMaterial({ map: hv9Wall(), roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide }); cream.userData.v8Skip = true;
+    var HUp = 5.2, HLw = -0.23 - LOW, cream = (function () { var t = hv9Wall(); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.32, roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide }); })(); cream.userData.v8Skip = true;
     (root.userData.hallWalls || []).forEach(function (q) { q[0].material = cream; q[0].userData.v8Skip = true; });
-    var hc = root.getObjectByName('HallCeiling'); if (hc) { var cm = new THREE.MeshStandardMaterial({ map: hv9Ceil(), roughness: 0.7, side: THREE.DoubleSide }); cm.userData.v8Skip = true; hc.material = cm; hc.userData.v8Skip = true; }
+    var hc = root.getObjectByName('HallCeiling'); if (hc) { var cm = (function () { var t = hv9Ceil(); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.7, side: THREE.DoubleSide }); })(); cm.userData.v8Skip = true; hc.material = cm; hc.userData.v8Skip = true; }
     // dark arch ribs (instanced tubes, mirrored for the second side)
     var rib = new THREE.MeshStandardMaterial({ color: 0x3b4755, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide }); rib.userData.v8Skip = true;
     var ZS = []; for (var z = -16; z <= 17; z += 3.8) ZS.push(z);
@@ -318,7 +318,7 @@
         [[-16.25, -15.7], [-12.3, 7.3], [10.7, 17.75]].forEach(function (rs) { var gr9 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, rs[1] - rs[0], 8), M.orange); gr9.rotation.x = Math.PI / 2; gr9.position.set(sx * 4.57, y0 + 1.0, (rs[0] + rs[1]) / 2); gr9.userData.v8Skip = true; root.add(gr9); });   // thin orange wall rail, broken at the doors
       }); });
     // lower hall ceiling = the upper deck's underside: cream vented panels (same ceiling as above) instead of the grey V8 tiles
-    (function () { var cm = new THREE.MeshStandardMaterial({ map: hv9Ceil(), roughness: 0.7, side: THREE.DoubleSide }); cm.userData.v8Skip = true;
+    (function () { var cm = (function () { var t = hv9Ceil(); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.7, side: THREE.DoubleSide }); })(); cm.userData.v8Skip = true;
       [[-4.55, -2.05, -17.2, 26], [2.05, 4.55, -17.2, 26], [-4.55, 4.55, -24, -18.05], [-4.55, 4.55, 17.55, 26]].forEach(function (r) { var m = new THREE.Mesh(new THREE.PlaneGeometry(r[1] - r[0], r[3] - r[2]), cm); m.rotation.x = Math.PI / 2; m.position.set((r[0] + r[1]) / 2, -0.285, (r[2] + r[3]) / 2); m.name = 'LowerHallCeiling'; m.userData.v8Skip = true; m.userData.noCollide = true; root.add(m); }); })();
     // dark hex-inlay floor: planar UVs on every kit floor mesh, skipped by the V8 pass
     var ft = hv9Floor(), fm2 = new THREE.MeshStandardMaterial({ map: ft, color: 0xffffff, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.15 }); ft.anisotropy = 8; fm2.userData.v8Skip = true;
@@ -812,7 +812,8 @@
     var pane = new THREE.Mesh(vg, material); pane.name = 'V04_Skylight_Only'; root.add(pane);
     [z0, z1].forEach(function (zc) {   // glass end caps (arch segments) so the vault is closed
       var sh = new THREE.Shape(); sh.moveTo(-A, 0); for (var k = 0; k <= 20; k++) { var xk = -A + 2 * A * k / 20; sh.lineTo(xk, arcY(xk) - (HUp - 0.04)); } sh.lineTo(A, 0); sh.closePath();
-      var cap = new THREE.Mesh(new THREE.ShapeGeometry(sh), material); cap.position.set(0, HUp - 0.04, zc); cap.name = 'V04_SkylightCap'; root.add(cap); });
+      var capM = new THREE.MeshStandardMaterial({ color: 0xe9edf0, emissive: 0xe9edf0, emissiveIntensity: 0.3, roughness: 0.65, side: THREE.DoubleSide }); capM.userData.v8Skip = true; var cap = new THREE.Mesh(new THREE.ShapeGeometry(sh), capM); cap.position.set(0, HUp - 0.04, zc); cap.name = 'VaultEndBulkhead'; cap.userData.v8Skip = true; root.add(cap);
+      var ln = new THREE.Mesh(new THREE.BoxGeometry(2 * A - 0.6, 0.04, 0.03), new THREE.MeshBasicMaterial({ color: 0xbfe9f7, fog: false })); ln.position.set(0, HUp + 0.5, zc + (zc < 0 ? 0.03 : -0.03)); ln.userData.v8Skip = true; root.add(ln); });
     var frameM = new THREE.MeshStandardMaterial({ color: 0x59626b, metalness: 0.8, roughness: 0.4 }); frameM.userData.v8Skip = true, glowM = new THREE.MeshBasicMaterial({ color: 0x9fd8ea, fog: false });
     [-1, 1].forEach(function (sx) { var rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, z1 - z0 + 0.3), frameM); rail.position.set(sx * (A + 0.04), HUp - 0.02, (z0 + z1) / 2); root.add(rail);
       var gl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, z1 - z0), glowM); gl.position.set(sx * (A - 0.1), HUp - 0.1, (z0 + z1) / 2); gl.userData.v8Skip = true; root.add(gl); });
