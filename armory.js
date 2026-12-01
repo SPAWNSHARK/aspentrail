@@ -49,28 +49,67 @@
       A.ready = true; initRuntime(); });
   }
   // ───────── armed avatar + loadout (armory-runtime.mjs) ─────────
-  function initRuntime() {
-    var tries = 0; (function wait() { var V = window.WAYFARER && WAYFARER.avatar && WAYFARER.avatar.visuals && WAYFARER.avatar.visuals(); if (!V) { if (++tries < 80) return setTimeout(wait, 500); A.report.push('avatar visuals unavailable'); return; }
-      import('./' + BASE + 'armory-runtime.mjs').then(function (M) { A.M = M; var ar = new M.Armory({ THREE: THREE, loader: loader, visuals: V, onChange: onChange, onPractice: onPractice }); A.armory = ar; return ar.init().then(function () { ar.setRoom('maint'); A.report.push('armory runtime ready'); onChange(ar.snapshot()); }); })
-        .catch(function (e) { A.report.push('runtime: ' + (e && e.message || e)); }); })();
-  }
+  function initRuntime() { A.report.push('weapon runtime = field-combat.js'); centerpiece(); windows(); targets(); }
   function onPractice() { flash = 1; if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap(); }
   var bar;
-  function onChange(s) {
-    if (!bar) { bar = document.createElement('div'); bar.id = 'wf-arm-bar'; bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:50;display:none;gap:10px';
-      [['draw', 'DRAW'], ['pulse', 'FIRE'], ['inspect', 'INSPECT'], ['holster', 'HOLSTER']].forEach(function (b) { var e = document.createElement('button'); e.textContent = b[1]; e.dataset.k = b[0]; e.className = 'wf-arm-btn';
-        e.style.cssText = 'padding:12px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(18,26,36,.55);color:#fff;font:600 12px system-ui;letter-spacing:.08em;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)';
-        ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click'].forEach(function (n) { e.addEventListener(n, function (ev) { ev.stopPropagation(); }, { passive: true }); });
-        e.addEventListener('click', function () { var ar = A.armory; if (!ar) return; if (b[0] === 'draw') ar.draw(); else if (b[0] === 'pulse') ar.pulse(); else if (b[0] === 'inspect') ar.inspect(); else ar.holster(); });
-        bar.appendChild(e); }); document.body.appendChild(bar); }
-    bar.style.display = s && s.practice ? 'flex' : 'none';
+  function onChange() {}
+  A.open = function () { if (window.WF_ARMORY_PANEL) WF_ARMORY_PANEL(); else { var L = window.WF_LIFE; L && L.toast && L.toast('Armory systems still starting…'); } };
+
+  // ───────── ROOM CENTREPIECE + SPACE WINDOWS + HOLO RANGE (Nov 30, user: guns were hard to find, room ugly) ─────────
+  function lit(c, o) { return new THREE.MeshBasicMaterial(Object.assign({ color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, o || {})); }
+  function centerpiece() {
+    var J = WF_ROOMJOBS.jobs, c = J.center || { x: 8.3, z: 11 }, g = new THREE.Group(); g.name = 'ArmoryCentrepiece'; g.position.set(c.x, 0, c.z); root.add(g);
+    var steel = new THREE.MeshStandardMaterial({ color: 0x2b333a, metalness: 0.8, roughness: 0.35 }); steel.userData.v8Skip = true;
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.25, 0.18, 40), steel); base.position.y = 0.09; g.add(base);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.03, 8, 64), lit(0x8fd4ea, { opacity: 0.9 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.2; g.add(ring);
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 2.4, 40, 1, true), lit(0x6fb8d8, { opacity: 0.07, side: THREE.DoubleSide })); beam.position.y = 1.4; g.add(beam);
+    var disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 40), lit(0x6fb8d8, { opacity: 0.25 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.2; g.add(disc);
+    var lt = new THREE.PointLight(0x8fd4ea, 0.9, 7); lt.position.y = 1.6; g.add(lt);
+    var carousel = new THREE.Group(); carousel.position.y = 1.5; g.add(carousel);
+    var W = [['pulse-sidearm', 'sidearm', 0.75], ['plasma-carbine', 'rifle', 1.3], ['shock-baton', 'baton', 1.1], ['wrist-shield', 'shield', 0.7]], items = [];
+    W.forEach(function (w, i) { load(w[0]).then(function (gl) {
+      var o = gl.scene, bb = new THREE.Box3().setFromObject(o), sz = new THREE.Vector3(); bb.getSize(sz); var k = w[2] / Math.max(sz.x, sz.y, sz.z, 0.01); o.scale.setScalar(k);
+      bb.setFromObject(o); var ctr = new THREE.Vector3(); bb.getCenter(ctr); o.position.sub(ctr);
+      var holder = new THREE.Group(), a = i / 4 * Math.PI * 2; holder.position.set(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9); holder.add(o); carousel.add(holder); items.push({ h: holder, ph: i });
+      var hit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.userData.wid = w[1]; holder.add(hit); tapMeshes.push(hit);
+      o.traverse(function (m) { if (m.isMesh) { m.userData.v8Skip = true; m.userData.wid = w[1]; tapMeshes.push(m); if (m.material && m.material.emissive) { m.material.emissive = new THREE.Color(0x1a4a5a); } } });
+    }).catch(function () {}); });
+    var t0 = performance.now(); (function spin() { requestAnimationFrame(spin); var t = (performance.now() - t0) / 1000; carousel.rotation.y = t * 0.5; ring.rotation.z = t * 0.3;
+      items.forEach(function (it) { it.h.position.y = Math.sin(t * 1.6 + it.ph * 1.7) * 0.07; it.h.rotation.y = -carousel.rotation.y + t * 0.9; it.h.rotation.z = Math.sin(t + it.ph) * 0.12; }); beam.material.opacity = 0.06 + 0.02 * Math.sin(t * 2); })();
+    A.centre = g;
   }
-  A.open = function () { if (!A.armory || !A.M) { var L = window.WF_LIFE; L && L.toast && L.toast('Armory systems still starting…'); return; } A.M.openLoadout(A.armory); var p = document.getElementById('wf-armory-panel'); if (p) { p.style.zIndex = 9000; p.style.bottom = 'calc(20px + env(safe-area-inset-bottom,0px))'; p.style.top = 'auto'; } };
+  function starTex() {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 400; var x = c.getContext('2d'); var g = x.createLinearGradient(0, 0, 1024, 400); g.addColorStop(0, '#050816'); g.addColorStop(0.5, '#0b1030'); g.addColorStop(1, '#120a26'); x.fillStyle = g; x.fillRect(0, 0, 1024, 400);
+    var n = x.createRadialGradient(700, 140, 10, 700, 140, 260); n.addColorStop(0, 'rgba(120,90,220,.45)'); n.addColorStop(1, 'rgba(120,90,220,0)'); x.fillStyle = n; x.fillRect(0, 0, 1024, 400);
+    for (var i = 0; i < 380; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.3 + Math.random() * 0.7) + ')'; var r = Math.random() < 0.06 ? 2 : 1; x.fillRect(Math.random() * 1024, Math.random() * 400, r, r); }
+    var p = x.createRadialGradient(230, 250, 8, 240, 260, 120); p.addColorStop(0, '#f2c28a'); p.addColorStop(0.7, '#b0643a'); p.addColorStop(1, '#3a1a14'); x.fillStyle = p; x.beginPath(); x.arc(240, 270, 110, 0, 6.3); x.fill();
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function windows() {
+    var g = new THREE.Group(); g.name = 'ArmoryWindows'; root.add(g); var tex = starTex();
+    var frame = new THREE.MeshStandardMaterial({ color: 0x39434b, metalness: 0.8, roughness: 0.4 }); frame.userData.v8Skip = true; var strip = lit(0x8fd4ea, { opacity: 0.85 });
+    [[4.2, 5.2], [11.0, 5.2], [17.6, 5.2]].forEach(function (w, i) {
+      var x = 11.93, y0 = 1.15, h = 1.9, pane = new THREE.Mesh(new THREE.PlaneGeometry(w[1], h), new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false })); pane.rotation.y = -Math.PI / 2; pane.position.set(x, y0 + h / 2, w[0]); pane.userData.noCollide = true; g.add(pane);
+      if (i === 0) pane.material.map = tex; 
+      [[0, y0 - 0.06, w[1] + 0.3, 0.12], [0, y0 + h + 0.06, w[1] + 0.3, 0.12]].forEach(function (b) { var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, b[3], b[2]), frame); m.position.set(x - 0.03, b[1], w[0]); m.userData.noCollide = true; g.add(m); });
+      [-1, 0, 1].forEach(function (k) { var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, h + 0.2, 0.12), frame); m.position.set(x - 0.03, y0 + h / 2, w[0] + k * (w[1] / 2 + 0.0)); m.userData.noCollide = true; g.add(m); });
+      var s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, w[1]), strip); s.position.set(x - 0.08, y0 + h + 0.13, w[0]); g.add(s);
+    });
+  }
+  function targets() {
+    var tries = 0; (function wait() { var C = window.WF_COMBAT; if (!C || !C.targets) { if (++tries < 120) return setTimeout(wait, 500); return; }
+      var J = WF_ROOMJOBS.jobs, c = J.center || { x: 8.3, z: 11 };
+      for (var i = 0; i < 4; i++) (function (i) { var m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), lit(0xff7a5a, { wireframe: true, opacity: 0.95 })); var core = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), lit(0xffd0b0, { opacity: 0.9 })); m.add(core); m.userData.noCollide = true; root.add(m);
+        var t = { pos: m.position, r: 0.4, hit: function () { m.scale.setScalar(1.8); setTimeout(function () { m.scale.setScalar(1); }, 140); relocate(); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap(); } };
+        function relocate() { m.position.set(c.x + (Math.random() - 0.5) * 4, 1.2 + Math.random() * 1.3, c.z + (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5)); }
+        relocate(); C.targets.push(t); var t0 = Math.random() * 6; (function bob() { requestAnimationFrame(bob); m.rotation.y += 0.02; m.rotation.x += 0.013; t0 += 0.03; m.position.y += Math.sin(t0) * 0.002; })(); })(i);
+    })();
+  }
   // terminal tap + target flash
   addEventListener('pointerup', function (e) {
-    if (!scene || !tapMeshes.length || (e.target.closest && e.target.closest('#wf-btns,#wf-set,.wf-ctl,#wf-joy,#wf-stick,#kr-panel,#wf-armory-panel,#wf-arm-bar'))) return;
+    if (!scene || !tapMeshes.length || (e.target.closest && e.target.closest('#wf-btns,#wf-set,.wf-ctl,#wf-joy,#wf-stick,#kr-panel,#wf-armory-panel'))) return;
     var cam = scene.camera, r = scene.renderer.domElement.getBoundingClientRect(), lock = !!document.pointerLockElement, nd = new THREE.Vector2(lock ? 0 : (e.clientX - r.left) / r.width * 2 - 1, lock ? 0 : -((e.clientY - r.top) / r.height) * 2 + 1);
-    var rc = new THREE.Raycaster(); rc.setFromCamera(nd, cam); var h = rc.intersectObjects(tapMeshes, false); if (h.length && h[0].distance < 4.5) A.open();
+    var rc = new THREE.Raycaster(); rc.setFromCamera(nd, cam); var h = rc.intersectObjects(tapMeshes, false); if (h.length && h[0].distance < 7) { var wid = h[0].object.userData.wid; if (wid && window.WF_COMBAT && WF_COMBAT.equip) WF_COMBAT.equip(wid); else A.open(); }
   });
   (function loop() { requestAnimationFrame(loop); if (A.armory) { try { A.armory.update(); } catch (e) {} }
     if (target && flash > 0) { flash = Math.max(0, flash - 0.03); target.traverse(function (m) { if (m.isMesh && m.material && m.material.emissive) { if (!m.userData._e) m.userData._e = m.material.emissive.clone(); m.material.emissive.copy(m.userData._e).lerp(new THREE.Color(0xffffff), flash); } }); } })();

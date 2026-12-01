@@ -1,9 +1,9 @@
-/* ON-FOOT COMBAT (planet.html only). Uses the Armory V1 runtime (room 'field') for the weapon models/animations on the avatar,
-   adds: DRAW/HOLSTER + FIRE controls, energy-cell ammo (cargo item 'cell'), hostile scrap-sentries beyond the outpost safe zone,
+/* FIELD WEAPONS + ON-FOOT COMBAT (every A-Frame room page; planet-only parts guarded by WF_PLANET). Uses the Armory V1 runtime (room 'field') for the weapon models/animations on the avatar,
+   adds: an always-on FIRE button (emoji = the equipped gun) above the right stick, energy-cell ammo (cargo item 'cell'), hostile scrap-sentries beyond the outpost safe zone,
    player health with red screen edges, and a pass-out that wakes you in the Medbay (never death). */
 (function () {
   var THREE = AFRAME.THREE, C = window.WF_COMBAT = { hp: 100, max: 100, kills: 0 }, BASE = 'assets/armory/';
-  var L = function () { return window.WF_LIFE; }, ar = null, hostiles = [], bolts = [], fx = [], root = null, bar, hud, fireB, drawB, edge, lastHit = -99, lastFire = 0, nextSpawn = 8, passed = false, T0 = performance.now();
+  var L = function () { return window.WF_LIFE; }, ar = null, hostiles = [], bolts = [], pbolts = [], fx = [], root = null, bar, hud, fireB, edge, lastHit = -99, lastFire = 0, nextSpawn = 8, passed = false, T0 = performance.now();
   var SAFE = 36, PHONE = /iPhone|iPad|Android/.test(navigator.userAgent);
   // weapon stats: dmg per hit, cooldown (s), range (m), cell cost
   var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.38, r: 45, c: 1, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.22, r: 80, c: 1, col: 0x9a7bff },
@@ -12,7 +12,9 @@
 
   function cells() { return L() ? L().count('cell') : 0; }
   function toast(t) { L() && L().toast && L().toast(t); }
-  function cam() { return window.WF_PLANET && WF_PLANET.S.cam; }
+  function cam() { return (window.WF_PLANET && WF_PLANET.S.cam) || document.querySelector('[camera]'); }
+  var EMO = { sidearm: '\uD83D\uDD2B', rifle: '\uD83D\uDCA5', baton: '\u26A1', shield: '\uD83D\uDEE1\uFE0F' };
+  C.targets = [];   // {pos: Vector3, r, hit(dmg)} — other pages register things to shoot (Armory holo targets)
   function pos(o) { var v = new THREE.Vector3(); o.object3D.getWorldPosition(v); return v; }
   function scene() { return document.querySelector('a-scene'); }
 
@@ -23,25 +25,24 @@
   function stop(e) { e.stopPropagation(); }
   function mkHud() {
     edge = css(document.createElement('div'), 'position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 48%,rgba(210,10,10,.72) 100%)');
-    hud = css(document.createElement('div'), 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:6px;align-items:center;width:min(34vw,150px);padding:10px 12px;border-radius:22px;font:600 11px -apple-system,system-ui,sans-serif;letter-spacing:.1em;text-align:center;' + GLASS);
-    hud.innerHTML = '<span id="wfc-wp" style="opacity:.8"></span><span id="wfc-am" style="font-size:26px;font-weight:700;letter-spacing:.02em;line-height:1"></span><span id="wfc-al" style="opacity:.6;font-size:10px"></span><span id="wfc-hp" style="display:block;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:100%;background:#7fe39a"></i></span>';
-    fireB = css(document.createElement('button'), 'position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(190px + env(safe-area-inset-bottom,0px));z-index:31;width:64px;height:64px;border-radius:50%;display:none;place-items:center;padding:0;' + GLASS);
-    fireB.innerHTML = ICON_FIRE; fireB.setAttribute('aria-label', 'Fire');
-    drawB = css(document.createElement('button'), 'position:fixed;left:calc(24px + env(safe-area-inset-left,0px));bottom:calc(190px + env(safe-area-inset-bottom,0px));z-index:31;height:44px;padding:0 16px;border-radius:22px;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.1em;' + GLASS);
-    drawB.setAttribute('aria-label', 'Draw or holster');
-    [fireB, drawB].forEach(function (b) { ['pointerdown', 'touchstart', 'pointerup', 'touchend'].forEach(function (n) { b.addEventListener(n, stop, { passive: true }); }); });
-    fireB.addEventListener('click', function (e) { e.stopPropagation(); fire(); });
-    drawB.addEventListener('click', function (e) { e.stopPropagation(); toggleDraw(); });
-    document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(drawB);
+    hud = css(document.createElement('div'), 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:6px;align-items:center;width:min(30vw,130px);padding:8px 10px;border-radius:20px;font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.1em;text-align:center;' + GLASS);
+    hud.innerHTML = '<span id="wfc-wp" style="opacity:.8"></span><span id="wfc-am" style="font-size:24px;font-weight:700;letter-spacing:.02em;line-height:1"></span><span id="wfc-al" style="opacity:.6;font-size:9px"></span><span id="wfc-hp" style="display:block;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:100%;background:#7fe39a"></i></span>';
+    fireB = css(document.createElement('button'), 'position:fixed;right:calc(46px + env(safe-area-inset-right,0px));bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:31;width:74px;height:74px;border-radius:50%;display:none;place-items:center;padding:0;font-size:34px;line-height:1;touch-action:none;' + GLASS);
+    fireB.setAttribute('aria-label', 'Fire'); fireB.textContent = EMO.sidearm;
+    var held = null;
+    function stopHold() { if (held) { clearInterval(held); held = null; } fireB.style.transform = ''; }
+    fireB.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); fireB.style.transform = 'scale(.92)'; fire(); stopHold(); var cd = (ar && W[ar.snapshot().active] ? W[ar.snapshot().active].cd : 0.4) * 1000; held = setInterval(fire, cd + 10); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { fireB.addEventListener(n, function (e) { e.stopPropagation(); stopHold(); }); });
+    ['touchstart', 'touchend', 'click'].forEach(function (n) { fireB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); });
+    document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB);
   }
   function refresh() {
     if (!hud) return; var s = ar ? ar.snapshot() : { active: null, selected: 'sidearm' }, a = s.active;
-    drawB.textContent = a ? 'HOLSTER' : 'DRAW'; fireB.style.display = a && s.selected !== 'shield' ? 'grid' : (a ? 'grid' : 'none');
-    hud.style.display = 'flex'; var w = W[s.selected];
-    hud.querySelector('#wfc-wp').textContent = w.n.toUpperCase(); hud.querySelector('#wfc-am').textContent = w.c ? cells() : '∞'; hud.querySelector('#wfc-al').textContent = w.c ? 'ENERGY CELLS' : (s.selected==='shield'?'BLOCK':'MELEE');
+    fireB.style.display = a ? 'grid' : 'none'; hud.style.display = a ? 'flex' : 'none'; if (!a) return; var w = W[a]; fireB.textContent = EMO[a];
+    hud.querySelector('#wfc-wp').textContent = w.n.toUpperCase(); hud.querySelector('#wfc-am').textContent = w.c ? cells() : '\u221E'; hud.querySelector('#wfc-al').textContent = w.c ? 'ENERGY CELLS' : (a === 'shield' ? 'BLOCK' : 'MELEE');
     var f = hud.querySelector('#wfc-hp i'); f.style.width = Math.max(0, C.hp) + '%'; f.style.background = C.hp > 50 ? '#7fe39a' : C.hp > 25 ? '#ffc86b' : '#ff6b6b';
   }
-  function toggleDraw() { if (!ar || passed) return; if (ar.snapshot().active) ar.holster(); else if (!ar.draw()) toast('Weapon systems starting…'); refresh(); }
+  C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} refresh(); toast('Equipped: ' + W[id].n); return true; };
 
   // ───────── hostiles ─────────
   function mkSentry(p) {
@@ -52,7 +53,7 @@
     g.add(body, eye, ring); g.position.copy(p); g.userData.noCollide = true; g.userData.v8Skip = true; root.add(g);
     return { g: g, hp: 3, t: Math.random() * 6, shoot: 1.5 + Math.random() * 2, strafe: Math.random() < 0.5 ? 1 : -1, flash: 0 };
   }
-  function groundY(x, z) { return WF_PLANET.hAt(x, z); }
+  function groundY(x, z) { return window.WF_PLANET ? WF_PLANET.hAt(x, z) : 0; }
   function spawn(pp) {
     var a = Math.random() * 6.283, d = 38 + Math.random() * 22, x = pp.x + Math.cos(a) * d, z = pp.z + Math.sin(a) * d, P = WF_PLANET.PAD || { x: 0, z: -22 };
     if (Math.hypot(x - P.x, z - P.z) < SAFE + 6 || Math.hypot(x, z) > 112) return;
@@ -72,17 +73,28 @@
   }
 
   // ───────── firing ─────────
-  function eyeRay() { var c = cam(); var o = new THREE.Vector3(), d = new THREE.Vector3(); c.object3D.getWorldPosition(o); c.object3D.getWorldDirection(d); d.negate(); return { o: o, d: d }; }
+  function eyeRay() { var c = cam(), o = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(); var cm = scene().camera; cm.getWorldPosition(o); cm.getWorldQuaternion(q); d.set(0, 0, -1).applyQuaternion(q); return { o: o, d: d, q: q }; }
+  function shotFX(from, end, col, big) {   // visible travelling bolt + muzzle flash
+    var len = from.distanceTo(end), dir = end.clone().sub(from).normalize();
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(big ? 0.07 : 0.045, big ? 0.07 : 0.045, 2.2, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false }));
+    var core = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.3, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); m.add(core);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.position.copy(from); m.userData.noCollide = true; root.add(m);
+    pbolts.push({ m: m, v: dir.clone().multiplyScalar(75), t: Math.min(1.1, len / 75) });
+    var fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false })); fl.position.copy(from).addScaledVector(dir, 0.3); root.add(fl); fx.push({ m: fl, v: null, t: 0.1 });
+  }
   function fire() {
     if (!ar || passed || window.WAYFARER.frozen) return; var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
     if (s.active === 'shield') { shieldUp = 3.5; ar.pulse(); toast('Shield up'); return; }
-    if (now - lastFire < w.cd) return; if (w.c && cells() < w.c) { toast('Out of energy cells — buy more from a trader or the Armory'); return; }
-    lastFire = now; if (w.c) L().take('cell', w.c); ar.pulse(); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
-    var r = eyeRay(), best = null, bd = 1e9;   // aim assist: nearest hostile inside a ~7° cone and the weapon's range
-    hostiles.forEach(function (h) { var to = h.g.position.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < (s.active === 'baton' ? 0.6 : 0.12) && dist < bd) { bd = dist; best = h; } });
-    var end = best ? best.g.position.clone() : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, 40)));
-    if (s.active !== 'baton') { var from = r.o.clone().add(r.d.clone().multiplyScalar(0.6)).add(new THREE.Vector3(0, -0.25, 0)); beam(from, end, w.col); }
-    if (best) { best.hp -= w.d; best.flash = 1; burst(end, w.col, 6); if (best.hp <= 0) kill(best); }
+    if (now - lastFire < w.cd * 0.9) return; if (w.c && cells() < w.c) { toast('Out of energy cells \u2014 buy more from a trader'); return; }
+    lastFire = now; if (w.c) L().take('cell', w.c); try { if (!ar.visuals.firstPerson) ar.pulse(); } catch (e) {} if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
+    var r = eyeRay(), best = null, bd = 1e9, bp = null, cone = s.active === 'baton' ? 0.6 : 0.14;   // aim assist cone ~8 deg
+    function cand(pos, h) { var to = pos.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < cone && dist < bd) { bd = dist; best = h; bp = pos.clone(); } }
+    hostiles.forEach(function (h) { cand(h.g.position, h); });
+    C.targets.forEach(function (t) { cand(t.pos, t); });
+    var end = best ? bp : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, 60)));
+    if (s.active !== 'baton') { var from = r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q)); shotFX(from, end, w.col, s.active === 'rifle'); }
+    else burst(end, w.col, 6);
+    if (best) { burst(end, w.col, 6); if (best.g) { best.hp -= w.d; best.flash = 1; if (best.hp <= 0) kill(best); } else if (best.hit) best.hit(w.d); }
     refresh();
   }
   function kill(h) {
@@ -93,12 +105,12 @@
 
   // ───────── per-frame ─────────
   function tick(dt, t) {
-    var c = cam(); if (!c || !root) return; var pp = pos(c), P = WF_PLANET.PAD || { x: 0, z: -22 }, now = t / 1000;
+    var c = cam(); if (!c || !root) return; var PL = window.WF_PLANET, pp = pos(c), P = (PL && PL.PAD) || { x: 0, z: -22 }, now = t / 1000;
     if (shieldUp > 0) shieldUp -= dt;
     if (!passed && C.hp < C.max && now - lastHit > 6) { C.hp = Math.min(C.max, C.hp + 3 * dt); if (Math.random() < 0.05) refresh(); }
     if (ar) ar.update();
-    var frozen = window.WAYFARER.frozen || WF_PLANET.S.cut;
-    if (!frozen && !passed) { nextSpawn -= dt; if (nextSpawn <= 0) { nextSpawn = 14 + Math.random() * 16; if (hostiles.length < (PHONE ? 2 : 3) && Math.hypot(pp.x - P.x, pp.z - P.z) > SAFE - 6) spawn(pp); } }
+    var frozen = window.WAYFARER.frozen || (PL && PL.S.cut);
+    if (PL && !frozen && !passed) { nextSpawn -= dt; if (nextSpawn <= 0) { nextSpawn = 14 + Math.random() * 16; if (hostiles.length < (PHONE ? 2 : 3) && Math.hypot(pp.x - P.x, pp.z - P.z) > SAFE - 6) spawn(pp); } }
     hostiles.forEach(function (h) {
       h.t += dt; var g = h.g, to = pp.clone().sub(g.position); to.y = 0; var d = to.length(); to.normalize(); var inSafe = Math.hypot(g.position.x - P.x, g.position.z - P.z) < SAFE;
       if (!frozen && !passed) {
@@ -112,6 +124,7 @@
       g.lookAt(pp.x, pp.y - 0.4, pp.z); g.children[0].material.emissive = g.children[0].material.emissive || new THREE.Color(0); g.children[0].material.emissive.setRGB(h.flash * 0.9, h.flash * 0.9, h.flash * 0.9); h.flash = Math.max(0, h.flash - dt * 4);
       g.children.forEach(function (m) { if (m.name === 'eye') m.scale.setScalar(1 + 0.25 * Math.sin(h.t * 8)); });
     });
+    for (var k = pbolts.length - 1; k >= 0; k--) { var pb = pbolts[k]; pb.m.position.addScaledVector(pb.v, dt); pb.t -= dt; if (pb.t <= 0) { root.remove(pb.m); pbolts.splice(k, 1); } }
     for (var i = bolts.length - 1; i >= 0; i--) { var b = bolts[i]; b.m.position.addScaledVector(b.v, dt); b.t -= dt;
       var dd = b.m.position.distanceTo(pp.clone().add(new THREE.Vector3(0, -0.35, 0)));
       if (dd < 0.7 && !passed) { hurt(12); root.remove(b.m); bolts.splice(i, 1); continue; }
@@ -122,17 +135,20 @@
   // ───────── boot ─────────
   function boot() {
     var V = window.WAYFARER && WAYFARER.avatar && WAYFARER.avatar.visuals && WAYFARER.avatar.visuals(), sc = scene();
-    if (!window.WF_PLANET || !WF_PLANET.S.cam || !V || !sc || !sc.object3D) return setTimeout(boot, 600);
+    var armedFlag = false; try { armedFlag = localStorage.getItem('wf-armed') === '1'; } catch (e) {}
+    if (!armedFlag && !/maint|planet/.test(location.pathname)) return;   // weapons only load where you can get them, or once you carry one
+    if (!sc || !sc.object3D || !sc.camera || !document.querySelector('[camera]') || !V) return setTimeout(boot, 600);
     root = new THREE.Group(); root.name = 'FieldCombat'; sc.object3D.add(root); mkHud();
     try { if (!localStorage.getItem('wf-cells0')) { L() && L().give('cell', 30); localStorage.setItem('wf-cells0', '1'); } } catch (e) {}
-    import('./' + BASE + 'armory-runtime.mjs?v=field1').then(function (M) {
+    import('./' + BASE + 'armory-runtime.mjs?v=f3').then(function (M) {
       C.M = M; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
-      return ar.init().then(function () { ar.setRoom('field'); refresh(); });
+      return ar.init().then(function () { ar.setRoom('field'); try { if (localStorage.getItem('wf-armed') === '1') ar.draw(); } catch (e) {} refresh(); });
     }).catch(function (e) { console.warn('field combat: ' + (e && e.message || e)); });
     var last = performance.now(); (function loop() { requestAnimationFrame(loop); var n = performance.now(); try { tick(Math.min(0.1, (n - last) / 1000), n); } catch (e) {} last = n; })();
-    addEventListener('keydown', function (e) { if (e.code === 'KeyF') fire(); if (e.code === 'KeyR') toggleDraw(); });
+    addEventListener('keydown', function (e) { if (e.code === 'KeyF') fire(); });
     setInterval(refresh, 1500);
   }
-  window.WF_ARMORY = window.WF_ARMORY || { open: function () { if (ar && C.M) { C.M.openLoadout(ar); var p = document.getElementById('wf-armory-panel'); if (p) { p.style.zIndex = 9000; p.style.bottom = 'calc(20px + env(safe-area-inset-bottom,0px))'; } } else toast('Armory systems still starting…'); } };
+  window.WF_ARMORY_PANEL = function () { if (ar && C.M) { C.M.openLoadout(ar); var p = document.getElementById('wf-armory-panel'); if (p) { p.style.zIndex = 9000; p.style.bottom = 'calc(20px + env(safe-area-inset-bottom,0px))'; } } else toast('Armory systems still starting\u2026'); };
+  window.WF_ARMORY = window.WF_ARMORY || { open: window.WF_ARMORY_PANEL };
   boot();
 })();

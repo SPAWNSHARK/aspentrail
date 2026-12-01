@@ -58,6 +58,7 @@
     manual: ['#6ff0c4', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>'],
     sound:  ['#4de3ff', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/>'],
     mute:   ['#ff6f9a', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.6 9.6l5 4.8M20.6 9.6l-5 4.8"/>'],
+    battery: ['#b6c6ff', '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3"/><path d="M6 11v3m3-3v3m3-3v3"/>'],
     gear:   ['#b6c6ff', '<path d="M4 7h16M4 12h16M4 17h16"/>'],
     vr:     ['#c58bff', '<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7Z M5 12h2m10 0h2"/>'],
     level:  ['#6ff0c4', '<rect x="3" y="8.6" width="18" height="6.8" rx="3.4"/><circle cx="12" cy="12" r="1.4"/><path d="M8 8.6v6.8M16 8.6v6.8"/>'],
@@ -102,7 +103,7 @@
       document.addEventListener('click', function (e) { if (!document.body.classList.contains('wf-vr') || (e.target && e.target.closest && e.target.closest('#wf-vrx,#wf-btns,#wf-set'))) return; gaze(!gw); });   /* Cardboard: tap / viewer button toggles walking where you look */
       sc.addEventListener('exit-vr', function () { gaze(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { try { sc.exitVR(); } catch (er) {} document.body.classList.remove('wf-vr'); } }); }
-      var pfB = setRow('gear', 'Performance', function () { try { localStorage.setItem('wf-perf', pfGet() ? 'full' : 'saver'); } catch (e) {} pfApply(); }); function pfGet() { try { var v = localStorage.getItem('wf-perf'); return v ? v === 'saver' : (window.devicePixelRatio > 2 || /iPhone|Android/i.test(navigator.userAgent)); } catch (e) { return false; } }
+      var pfB = setRow('battery', 'Performance', function () { try { localStorage.setItem('wf-perf', pfGet() ? 'full' : 'saver'); } catch (e) {} pfApply(); }); function pfGet() { try { var v = localStorage.getItem('wf-perf'); return v ? v === 'saver' : (window.devicePixelRatio > 2 || /iPhone|Android/i.test(navigator.userAgent)); } catch (e) { return false; } }
       function pfApply() { var sc = document.querySelector('a-scene'), on = pfGet(); pfB.querySelector('.st').textContent = on ? 'Saver' : 'Full'; if (sc && sc.renderer) { sc.renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio || 1, 2)); } if (window.WF_REALISM && WF_REALISM.group) WF_REALISM.group.visible = !on; document.documentElement.classList.toggle('wf-saver', on); if (sc && sc.renderer) { sc.renderer.shadowMap.enabled = !on; } window.WF_SAVER = on; if (sc && sc.object3D) sc.object3D.traverse(function (o) { if (o.isLight && o.shadow) o.castShadow = !on; }); } pfApply(); setTimeout(pfApply, 4000);
       setRow('vr', 'Cardboard VR', function () { var sc = document.querySelector('a-scene'); try { vrWire(sc); if (sc && sc.enterVR) sc.enterVR(); } catch (e) { alert('VR mode is not available in this browser. Try Chrome on Android with a Cardboard viewer.'); } });
       if (/maint\.html|planet\.html/.test(location.pathname)) setRow('person', 'Loadout', function () { if (window.WF_ARMORY) WF_ARMORY.open(); });
@@ -148,7 +149,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(loop, 300); }); else setTimeout(loop, 300);
   setInterval(loop, 700);       // buttons arrive late (sound.js 500 ms, avatar.js 400 ms) and re-render on toggles — keep them dressed
   // Settings grouping (user, Nov 30): Sound / Ship Hub / Manual tiles removed (duplicates of Volume + the bar's log); the rest grouped AUDIO · CONTROLS · DISPLAY · PLAYER
-  var GROUPS = [['Audio', ['volume']], ['Controls', ['thumbstick size', 'thumbstick opacity', 'vr / gyro look', 'level the', '1st / 3rd']], ['Display', ['glass effects', 'performance', 'cardboard vr']], ['Player', ['outfit', 'loadout']]];
+  var GROUPS = [['Audio', ['volume']], ['Display', ['thumbstick size', 'thumbstick opacity', 'glass effects', 'performance']], ['Gaming mode', ['vr / gyro', 'cardboard vr', '1st / 3rd', 'level the', 'outfit', 'loadout']]];
   function groupSet() {
     var set = document.getElementById('wf-set'); if (!set) return; var kids = set.children, n = 0;
     for (var i = 0; i < kids.length; i++) { var k = kids[i]; if (k.classList.contains('t')) continue; var tx = (k.textContent || '').toLowerCase().replace(/\s+/g, ' ').trim();
