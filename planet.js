@@ -409,7 +409,7 @@
       this.tapInit(sc); glassHud();
       L() && L().event('room:planet');
       // arrival: descent cutscene (skippable) unless asked otherwise
-      S.cut = { t: 0, len: 9 }; window.WAYFARER.frozen = true; $('pl-skip').style.display = 'block'; $('pl-skip').onclick = function () { S.cut.t = S.cut.len; };
+      S.cut = { t: 0, len: 9 }; window.WAYFARER.frozen = true; $('pl-skip').style.display = 'grid'; $('pl-skip').onclick = function () { S.cut.t = S.cut.len; };
       cam.object3D.position.set(15, 1.6, -8); S.rig.object3D.position.y = hAt(15, -8); this.aim(cam, new THREE.Vector3(PAD.x, 30, PAD.z));
       var f = $('wf-fade'); setTimeout(function () { f.style.opacity = 0; if (window.WF_LOADSCREEN) WF_LOADSCREEN.ready(); }, 400);
       if (window.WF_SOUND) { WF_SOUND.warp && WF_SOUND.warp(0.3); }

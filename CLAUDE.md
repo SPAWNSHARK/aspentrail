@@ -870,3 +870,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push" (u
 - [x] PLANET DESCENT SKIP (Nov 30, user IMG_7720: SKIP overlapped the right thumbstick; planet.html): #pl-skip moved to top-centre under the menu bar (was bottom-right).
 
 - [x] MENU BAR TWEAK (Nov 30, user; menubar.js ?v=20261201mi): left pill = time | credits (time first); settings icon = three lines (ICONS.gear; the Performance tile shares it).
+
+- [x] ONE SKIP BUTTON (Nov 30, user: "all skip buttons consistent"; planet.html/minigame.html/loadscreen.js, planet ?v=20261130p16, loadscreen ?v=20261130ls5): the intro film, Hiveport docking cutscene (#dock-skip) and planet descent (#pl-skip) all use the same 60 px round glass button with the double-triangle icon, bottom-centre (40 px + safe-area). No other skip controls exist. Any new cutscene must copy this style.
