@@ -67,12 +67,13 @@
     root.updateMatrixWorld(true);
     var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), buckets = {};
     root.traverse(function (o) {
-      if (!o.isMesh) return; if (/Skylight_cross_rib/.test(o.name)) return;   /* Nov 29 (user: remove the horizontal ceiling bars again) */
+      if (!o.isMesh) return; if (/Skylight_cross_rib|^Skylight_glass$|^Ceiling_Atrium$/.test(o.name)) return;   /* Nov 29 (user: remove the horizontal ceiling bars again) */
       var name = (o.material && o.material.name) || 'steel', walk = WALK.test(o.name) || WALK.test(o.parent && o.parent.name || '');
       if (keep && keep(o)) { (buckets.__keep = buckets.__keep || []).push(o); return; }
       if (/^Ceiling_/.test(o.name)) name = 'steel';
       var key = (walk ? 'walk:' : '') + name, g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+      if (window.WF_KIT && WF_KIT.ceilLift && /^Ceiling/.test(o.name)) g.translate(0, WF_KIT.ceilLift, 0);   /* Nov 30: taller lower rooms (kitroom.js sets ceilLift) */
       if (/^(Upper|Lower)_Landing/.test(o.name)) g.translate(0, 0.012, 0);   /* Nov 27: the kit landings are coplanar with the apron floor slabs (both top faces at the deck height) = the pixel-smear flicker at the top of the stairs */
       (buckets[key] = buckets[key] || []).push(g);
     });
@@ -95,7 +96,7 @@
     var gl = new THREE.TextureLoader().load(L.wall.glow); gl.colorSpace = THREE.SRGBColorSpace; gl.wrapS = THREE.RepeatWrapping; return { map: t, glow: gl };
   }
   function buildWalls(root, outline) {
-    var T = wallTex(), H = 3.36, HL = -0.23 - LOW,   /* the lower hall is open up to the underside of the upper floor */ mat = new THREE.MeshStandardMaterial({ map: T.map, emissiveMap: T.glow, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.6, metalness: 0.1, color: 0x9a8070 });
+    var T = wallTex(), H = 3.36, HU = 5.2,   /* Nov 30: the upper hall is taller (H stays for the Library wall) */ HL = -0.23 - LOW,   /* the lower hall is open up to the underside of the upper floor */ mat = new THREE.MeshStandardMaterial({ map: T.map, emissiveMap: T.glow, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.6, metalness: 0.1, color: 0x9a8070 });
     var blackM = new THREE.MeshStandardMaterial({ color: 0x06080a, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.15, side: THREE.DoubleSide });
     [0, LOW].forEach(function (y0) {
       var pos = [], uv = [], idx = [], run = 0;
@@ -107,12 +108,12 @@
           var k0 = s / steps, k1 = (s + 1) / steps, x0 = a[0] + (b[0] - a[0]) * k0, z0 = a[1] + (b[1] - a[1]) * k0, x1 = a[0] + (b[0] - a[0]) * k1, z1 = a[1] + (b[1] - a[1]) * k1;
           var mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
           if (DOORS.some(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })) {      // doorway: only the lintel above it
-            var vv = pos.length / 3, top = y0 + (y0 === 0 ? H : HL), uu0 = run / 3, uu1 = (run + L / steps) / 3; run += L / steps;
+            var vv = pos.length / 3, top = y0 + (y0 === 0 ? HU : HL), uu0 = run / 3, uu1 = (run + L / steps) / 3; run += L / steps;
             var dd = DOORS.filter(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })[0], du = Math.hypot(mx - dd.x, mz - dd.z) + 0.05, cu = Math.max(0, du - 0.55),
                 lb = y0 + (du <= 0.55 ? 2.87 : 2.35 + Math.sqrt(Math.max(0, 0.3025 - cu * cu)) - 0.04);   /* Nov 28 (user: arch stuck on a rectangle): the wall opening follows the frame's rounded corners instead of a square notch */
             pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
           var v = pos.length / 3, u0 = run / 3, u1 = (run + L / steps) / 3; run += L / steps;
-          var hh = y0 === 0 ? H : HL; pos.push(x0, y0, z0, x1, y0, z1, x1, y0 + hh, z1, x0, y0 + hh, z0); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
+          var hh = y0 === 0 ? HU : HL; pos.push(x0, y0, z0, x1, y0, z1, x1, y0 + hh, z1, x0, y0 + hh, z0); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
         }
       }
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
@@ -126,7 +127,7 @@
     // upper hall ceiling (the kit's roof only covers the middle): the hall outline with the skylight cut out
     var sh = new THREE.Shape(outline.map(function (q) { return new THREE.Vector2(q[0], -q[1]); })), hole = new THREE.Path();
     hole.moveTo(-2.05, 17.55); hole.lineTo(2.05, 17.55); hole.lineTo(2.05, -18.05); hole.lineTo(-2.05, -18.05); hole.lineTo(-2.05, 17.55); sh.holes.push(hole);
-    var hc = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.steel); hc.name = 'HallCeiling'; hc.rotation.x = -Math.PI / 2; hc.position.y = 3.24; root.add(hc);
+    var hc = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.steel); hc.name = 'HallCeiling'; hc.rotation.x = -Math.PI / 2; hc.position.y = HU - 0.04; root.add(hc);
     // (the old upper aft-apron ceiling plane at y 3.22 is gone: it sat 2 cm under ShaftRoof (3.24) and covered nothing the shaft roof does not)
     var ring = new THREE.Mesh(new THREE.TorusGeometry(10.35, 0.025, 6, 128), new THREE.MeshBasicMaterial({ color: 0x5f7a92, fog: false })); ring.name = 'LibraryCoveRing'; ring.userData.v8Skip = true; ring.rotation.x = Math.PI / 2; ring.position.set(0, 3.12, 36); root.add(ring);
     // amber cove strips along the top of the hall walls (both decks) and a bronze sill line
@@ -134,7 +135,7 @@
     var GAPS = [-14, 9], Z0 = -16.25, Z1 = 17.75, SEGS = [], zc = Z0;
     GAPS.forEach(function (gz) { SEGS.push([zc, gz - 1.7]); zc = gz + 1.7; }); SEGS.push([zc, Z1]);
     [0, LOW].forEach(function (y0) { [-1, 1].forEach(function (s) { SEGS.forEach(function (sg) { var len = sg[1] - sg[0], zm = (sg[0] + sg[1]) / 2;
-      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, len), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? 3.05 : HL - 0.15), zm); root.add(strip);
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, len), M.amber); strip.position.set(s * 4.52, y0 + (y0 === 0 ? HU - 0.4 : HL - 0.15), zm); root.add(strip);
       var sill = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), M.bronze); sill.position.set(s * 4.54, y0 + 0.9, zm); root.add(sill); }); }); });
 
     /* Nov 29 (user: floors and walls need more detail): kick plates, vertical seam ribs with light slits, vent grilles, wall-mounted conduit, floor lane inlays, cross seams and deck chevrons - all instanced / merged-cheap, decoration only */
@@ -597,24 +598,38 @@
   // tunnel geometry exist anywhere else in the atrium scene. Bridge/room effects
   // remain untouched. Sync with the existing ship-wide wf-warp schedule.
   function buildSkylightView(root) {
-    var uniforms = { clock: {value:0}, warp: {value:0} };
+    var NEAR = 'VARKESH'; try { NEAR = (localStorage.getItem('wf-near') || 'VARKESH').toUpperCase(); } catch (e) {}
+    var PCOL = { VARKESH: [0.80, 0.46, 0.28], AURALIS: [0.35, 0.58, 0.78], ORINTH: [0.80, 0.70, 0.50], CRYOVALE: [0.75, 0.88, 0.95], PYRAXIS: [0.85, 0.32, 0.18], MYCELION: [0.45, 0.70, 0.40], NYXARA: [0.45, 0.35, 0.70], 'FERRUM PRIME': [0.62, 0.55, 0.50], THALASSA: [0.25, 0.50, 0.70], VESPERA: [0.85, 0.75, 0.30], SELENITE: [0.50, 0.40, 0.65], 'KHARON FRACTURE': [0.40, 0.25, 0.22] }, pc = PCOL[NEAR] || PCOL.VARKESH;
+    var uniforms = { clock: {value:0}, warp: {value:0}, pc: {value: new THREE.Vector3(pc[0], pc[1], pc[2])} };
     var material = new THREE.ShaderMaterial({
       uniforms:uniforms, side:THREE.DoubleSide, depthTest:true, depthWrite:true,
       transparent:false, toneMapped:false, fog:false,
-      vertexShader:'varying vec2 uv0; void main(){uv0=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      vertexShader:'varying vec2 uv0; varying vec3 vW; void main(){uv0=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}',
       fragmentShader:[
-        'uniform float clock; uniform float warp; varying vec2 uv0;',
+        'uniform float clock; uniform float warp; uniform vec3 pc; varying vec2 uv0; varying vec3 vW;',
         'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+        'float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}',
+        'float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}',
+        'float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+vec3(1.7);a*=.5;}return s;}',
+        'vec3 starLayer(vec3 d,float sc,float thr,float t){vec3 q=d*sc;vec3 id=floor(q);vec3 f=fract(q)-.5;float hh=h3(id);vec3 off=(vec3(h3(id+1.),h3(id+2.),h3(id+3.))-.5)*.6;float s=step(thr,hh)*(1.-smoothstep(.02,.2,length(f-off)));float tmp=h3(id+9.);vec3 col=mix(vec3(1.,.72,.5),vec3(.7,.82,1.),tmp);float tw=.82+.18*sin(t*2.+hh*60.);return s*col*tw*(.7+1.6*h3(id+5.));}',
+        'vec3 sky(vec3 d){',
+        ' float ang=clock*.012;float ca=cos(ang),sa=sin(ang);d.xz=mat2(ca,-sa,sa,ca)*d.xz;',
+        ' vec3 col=vec3(.004,.007,.018);',
+        ' col+=starLayer(d,70.,.985,clock)+starLayer(d,150.,.992,clock)*.8+starLayer(d,300.,.994,clock)*.55;',
+        ' vec3 mn=normalize(vec3(.25,.85,.45));float b=dot(d,mn);float band=exp(-b*b*16.);float nz=fbm(d*5.+3.);float dust=smoothstep(.5,.72,fbm(d*9.+7.));',
+        ' vec3 c0=normalize(vec3(.65,.25,.72));float core=pow(max(dot(d,c0),0.),5.);',
+        ' col+=band*(vec3(.07,.09,.17)+vec3(.30,.26,.36)*nz)*(1.-.7*dust)+band*core*vec3(.95,.72,.5)*.55;',
+        ' vec3 nb=normalize(vec3(-.55,.55,-.45));float nm=exp(-pow(dot(d,nb)-.35,2.)*9.)*fbm(d*2.6+vec3(4.,1.,2.));col+=nm*vec3(.05,.32,.38)*.7+nm*nm*vec3(.5,.1,.45)*.6;',
+        ' vec3 sd=normalize(vec3(-.62,.42,-.25));float sg=max(dot(d,sd),0.);col+=vec3(1.,.93,.8)*(pow(sg,900.)*3.5+pow(sg,40.)*.25+pow(sg,6.)*.03);',
+        ' vec3 pd=normalize(vec3(.18,.64,-.58));float R=.27;vec3 t1=normalize(cross(pd,vec3(0.,1.,0.)));vec3 t2=cross(pd,t1);vec2 p=vec2(dot(d,t1),dot(d,t2))/sin(R);float r2=dot(p,p);float fwd=dot(d,pd);',
+        ' vec3 sL=normalize(vec3(dot(sd,t1),dot(sd,t2),dot(sd,pd)));',
+        ' if(fwd>0.){ if(r2<1.){vec3 N=vec3(p,sqrt(1.-r2));float lam=clamp(dot(N,sL),0.,1.);float lat=N.y;vec3 sp=N*3.+vec3(clock*.01,0.,0.);float surf=fbm(sp)*.6+.4*fbm(sp*3.);float bands=.5+.5*sin(lat*9.+fbm(sp*2.)*3.);vec3 pcol=pc*(.55+.45*surf)*(.8+.3*bands);float cl=smoothstep(.55,.8,fbm(N*5.+vec3(clock*.03,0.,0.)));pcol=mix(pcol,vec3(.95),cl*.5);float rim=pow(1.-N.z,3.);vec3 lit=pcol*(.03+1.25*lam)+rim*vec3(.35,.55,1.)*(.15+lam*.9);float term=smoothstep(0.,.18,dot(N,sL));lit+=vec3(.9,.45,.2)*pow(max(-dot(N,sL),0.),2.)*.02*rim;col=lit;}',
+        '  else {float hl=exp(-(sqrt(r2)-1.)*16.);float dayside=clamp(dot(normalize(vec3(p,.2)),sL)*.5+.5,0.,1.);col+=vec3(.25,.45,1.)*hl*.55*dayside;} }',
+        ' vec3 md=normalize(vec3(-.3,.75,.55));float mr=.055;vec3 m1=normalize(cross(md,vec3(0.,1.,0.)));vec3 m2=cross(md,m1);vec2 mp=vec2(dot(d,m1),dot(d,m2))/sin(mr);float mr2=dot(mp,mp);if(dot(d,md)>0.&&mr2<1.){vec3 N=vec3(mp,sqrt(1.-mr2));vec3 ml=normalize(vec3(dot(sd,m1),dot(sd,m2),dot(sd,md)));float lam=clamp(dot(N,ml),0.,1.);col=vec3(.62,.6,.58)*(.85+.3*fbm(N*6.))*(.02+lam);}',
+        ' return col;}',
         'void main(){',
-        'vec2 s=uv0*vec2(80.,700.);vec2 id=floor(s);vec2 f=fract(s)-.5;',
-        'float star=step(.983,h(id))*(1.-smoothstep(.025,.16,length(f)));',
-        'vec2 P=vec2(uv0.x*4.1,uv0.y*35.6);',
-        'float vn=0.;{vec2 g=P*vec2(.7,.7);float a=.5;for(int i=0;i<4;i++){vec2 ci=floor(g),cf=fract(g);cf=cf*cf*(3.-2.*cf);vn+=a*mix(mix(h(ci),h(ci+vec2(1.,0.)),cf.x),mix(h(ci+vec2(0.,1.)),h(ci+vec2(1.,1.)),cf.x),cf.y);g*=2.1;a*=.5;}}',
-        'float along=P.y*.8+P.x*.9-4.;float d=abs(along-vn*6.+2.8);float band=exp(-d*d*.045);float core=exp(-pow(P.y+6.,2.)*.012)*band;float dust=smoothstep(.45,.75,vn)*band;',
-        'vec3 gal=vec3(.10,.13,.26)*band+vec3(.38,.30,.42)*band*band*vn+vec3(.95,.78,.55)*core*.55-vec3(.08,.08,.10)*dust;',
-        'vec2 s2=uv0*vec2(40.,350.);vec2 id2=floor(s2);vec2 f2=fract(s2)-.5;float big=step(.985,h(id2+7.))*(1.-smoothstep(.04,.3,length(f2)));',
-        'float dens=step(.975-band*.05,h(id+3.))*(1.-smoothstep(.02,.14,length(f)));',
-        'vec3 quiet=vec3(.012,.02,.05)+vec3(.02,.04,.10)*vn+gal+star*vec3(.9,.95,1.)+dens*vec3(.8,.88,1.)+big*vec3(1.,.95,.85);',
+        'vec3 d=normalize(vW-cameraPosition);',
+        'vec3 quiet=sky(d);',
         'float lane=floor(uv0.x*100.);float n=h(vec2(lane,4.));',
         'float z=fract(uv0.y*(3.+n*8.)+clock*(1.3+n*2.5)+n*31.);',
         'float line=pow(max(0.,1.-abs(fract(uv0.x*100.)-.5)*2.),5.);',
@@ -623,10 +638,22 @@
         'gl_FragColor=vec4(mix(quiet,fast,warp),1.);}'
       ].join('\n')
     });
-    // Existing ceiling cutout spans x ±2.05, z −17.55 to +18.05.
-    var pane = new THREE.Mesh(new THREE.PlaneGeometry(4.1,35.6),material);
-    pane.rotation.x = -Math.PI/2; pane.position.set(0,3.40,0.25);   /* Nov 27: was 3.29 = 1 cm over the kit's Skylight_glass (top 3.28) and inside its cross ribs (3.21–3.37): z-fight */
-    pane.name='V04_Skylight_Only'; root.add(pane);
+    // Nov 30: a curved glass VAULT over the hall (user: taller ceiling, curved + dynamic window showing space accurately). The shader samples the sky by the real
+    // view direction (stars, Milky Way, nebula, the last-visited planet lit by the sun, a moon), so it is a true window: it moves as you walk under it.
+    var HUp = 5.2, A = 2.05, SAG = 1.35, Rr = (A * A + SAG * SAG) / (2 * SAG), NX = 28, NZ = 80, z0 = -18.05, z1 = 17.55;
+    function arcY(x) { return HUp - 0.04 + Math.sqrt(Rr * Rr - x * x) - (Rr - SAG); }
+    var vp = [], vu = [], vi = [];
+    for (var iz = 0; iz <= NZ; iz++) for (var ix = 0; ix <= NX; ix++) { var xx = -A + 2 * A * ix / NX, zz = z0 + (z1 - z0) * iz / NZ; vp.push(xx, arcY(xx), zz); vu.push(ix / NX, iz / NZ); }
+    for (var jz = 0; jz < NZ; jz++) for (var jx = 0; jx < NX; jx++) { var q = jz * (NX + 1) + jx; vi.push(q, q + 1, q + NX + 1, q + 1, q + NX + 2, q + NX + 1); }
+    var vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); vg.setAttribute('uv', new THREE.Float32BufferAttribute(vu, 2)); vg.setIndex(vi);
+    var pane = new THREE.Mesh(vg, material); pane.name = 'V04_Skylight_Only'; root.add(pane);
+    [z0, z1].forEach(function (zc) {   // glass end caps (arch segments) so the vault is closed
+      var sh = new THREE.Shape(); sh.moveTo(-A, 0); for (var k = 0; k <= 20; k++) { var xk = -A + 2 * A * k / 20; sh.lineTo(xk, arcY(xk) - (HUp - 0.04)); } sh.lineTo(A, 0); sh.closePath();
+      var cap = new THREE.Mesh(new THREE.ShapeGeometry(sh), material); cap.position.set(0, HUp - 0.04, zc); cap.name = 'V04_SkylightCap'; root.add(cap); });
+    var frameM = new THREE.MeshStandardMaterial({ color: 0x59626b, metalness: 0.8, roughness: 0.4 }); frameM.userData.v8Skip = true, glowM = new THREE.MeshBasicMaterial({ color: 0x9fd8ea, fog: false });
+    [-1, 1].forEach(function (sx) { var rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, z1 - z0 + 0.3), frameM); rail.position.set(sx * (A + 0.04), HUp - 0.02, (z0 + z1) / 2); root.add(rail);
+      var gl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, z1 - z0), glowM); gl.position.set(sx * (A - 0.1), HUp - 0.1, (z0 + z1) / 2); gl.userData.v8Skip = true; root.add(gl); });
+    [z0, z1].forEach(function (zc) { var r = new THREE.Mesh(new THREE.BoxGeometry(2 * A + 0.3, 0.12, 0.16), frameM); r.position.set(0, HUp - 0.02, zc); root.add(r); });
     var last=null, nextCheck=-1, target=0, current=0, soundCheck=-1;
     function scheduled(){
       var now=Date.now(),w=null;

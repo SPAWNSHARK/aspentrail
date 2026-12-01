@@ -17,6 +17,7 @@
     engine:   { glb: 'Engine_Room_Halcyon_Lower', circle: [0, 36, 9.0], core: 3.2, fy: -5.3, hello: 'Engine Room — the Halcyon power core, right under the Library.' }
   };
   var R = ROOMS[ID]; if (!R) return;
+  var LIFT = 1.5;   // Nov 30: lower-deck rooms get 1.5 m more headroom (ceiling slab + lights lifted in merge(), wall extension built below)
   var SHELL = /^(Trim|Wall|Rib|Light_strip|Ceiling|Door_header|Circular_bulkhead|Circular_walkway|Core_rim|Power_conduit|Dock_guide)|_floor$/;
   function toast(t) { var e = document.getElementById('room-prompt'); if (!e) return; e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.opacity = 0; }, 4200); }
 
@@ -367,7 +368,7 @@
   AFRAME.registerComponent('wf-kitroom', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
     build: function (sc) {
-      var K = window.WF_KIT, M = K.mats(K.envMap(sc.renderer)); M.floor.roughness = 0.42; M.floor.envMapIntensity = 0.7; var root = new THREE.Group(), self = this; root.position.y = -R.fy; this.el.object3D.add(root);
+      var K = window.WF_KIT; if (ID !== 'firefly' && ID !== 'engine') K.ceilLift = LIFT; var M = K.mats(K.envMap(sc.renderer)); M.floor.roughness = 0.42; M.floor.envMapIntensity = 0.7; var root = new THREE.Group(), self = this; root.position.y = -R.fy; this.el.object3D.add(root);
       var walk = [], loader = new THREE.GLTFLoader(), list = [[R.glb, 0, 0, 0]].concat(R.extra || []), left = list.length, failed = [];
       list.forEach(function (q) {
         loader.load('models/atrium/' + q[0] + '.glb?v=1', function (g) {
@@ -384,6 +385,10 @@
         var poly = R.circle ? null : (LY.rooms[R.key] && LY.rooms[R.key].polygon), cx = 0, cz = 0;
         if (poly) { poly.forEach(function (p) { cx += p[0]; cz += p[1]; }); cx /= poly.length; cz /= poly.length; JOBS.center = { x: cx, z: cz }; window.WAYFARER.bounds = poly.map(function (p) { return [p[0], p[1]]; }); }
         else { cx = R.circle[0]; cz = R.circle[1]; var c = []; for (var i = 0; i < 48; i++) { var a = i / 48 * Math.PI * 2; c.push([cx + Math.sin(a) * R.circle[2], cz + Math.cos(a) * R.circle[2]]); } window.WAYFARER.bounds = c; }
+        if (poly && K.ceilLift) { var ex = new THREE.Group(); ex.name = 'WallExtension'; var em = new THREE.MeshStandardMaterial({ color: 0x2a3036, metalness: 0.4, roughness: 0.75, side: THREE.DoubleSide }); em.userData.v8Skip = true; var y0 = -1.98, pos = [], idx = [];
+          for (var pi = 0; pi < poly.length; pi++) { var A1 = poly[pi], B1 = poly[(pi + 1) % poly.length], v0 = pos.length / 3; pos.push(A1[0], y0, A1[1], B1[0], y0, B1[1], B1[0], y0 + K.ceilLift + 0.02, B1[1], A1[0], y0 + K.ceilLift + 0.02, A1[1]); idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); }
+          var eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); eg.setIndex(idx); eg.computeVertexNormals(); var emesh = new THREE.Mesh(eg, em); emesh.userData.noCollide = true; ex.add(emesh);
+          root.add(ex); }
         [[0, 0], [3, 2], [-3, -2]].forEach(function (o, i) { var l = new THREE.PointLight(i ? 0xffb060 : 0xffc890, i ? 3 : 5, 14, 1.8); l.position.set(cx + o[0], 2.7, cz + o[1]); flat.add(l); });
         if (ID === 'engine') { var core = new THREE.PointLight(0x3fe0c8, 10, 16, 1.6); core.position.set(0, 1.6, 36); flat.add(core); }
       }).catch(function (e) { console.error(e); });
