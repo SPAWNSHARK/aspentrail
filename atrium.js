@@ -101,7 +101,7 @@
     var blackM = new THREE.MeshStandardMaterial({ color: 0x06080a, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.15, side: THREE.DoubleSide });
     [0, LOW].forEach(function (y0) {
       var pos = [], uv = [], idx = [], run = 0;
-      var lpos = [], lidx = [];
+      var lpos = [], lidx = [], luv = [];
       for (var i = 0; i < outline.length; i++) {
         var a = outline[i], b = outline[(i + 1) % outline.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-3) continue;
         if (Math.abs(a[1] - b[1]) < 1e-3 && Math.abs(a[1] - 25.8) < 0.01) { run += L; continue; }   // the aft end stays open onto the Library apron
@@ -113,12 +113,12 @@
             var vv = pos.length / 3, top = y0 + (y0 === 0 ? HU : HL), uu0 = run / 3, uu1 = (run + L / steps) / 3; run += L / steps;
             var dd = DOORS.filter(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })[0], du = Math.hypot(mx - dd.x, mz - dd.z) + 0.05, cu = Math.max(0, du - 0.55),
                 lb = y0 + (du <= 0.55 ? 2.87 : 2.35 + Math.sqrt(Math.max(0, 0.3025 - cu * cu)) - 0.04);   /* Nov 28 (user: arch stuck on a rectangle): the wall opening follows the frame's rounded corners instead of a square notch */
-            if (true) { var lv = lpos.length / 3; lpos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); lidx.push(lv, lv + 1, lv + 2, lv, lv + 2, lv + 3); continue; } pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
+            if (true) { var lv = lpos.length / 3; lpos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); lidx.push(lv, lv + 1, lv + 2, lv, lv + 2, lv + 3); var hhL = y0 === 0 ? HU : HL, vb = (lb - y0) / hhL; luv.push(uu0, vb, uu1, vb, uu1, 1, uu0, 1); continue; } pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
           var v = pos.length / 3, u0 = run / 3, u1 = (run + L / steps) / 3; run += L / steps;
           var hh = y0 === 0 ? HU : HL; pos.push(x0, y0, z0, x1, y0, z1, x1, y0 + hh, z1, x0, y0 + hh, z0); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
         }
       }
-      if (lpos.length) { var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); lg.setIndex(lidx); lg.computeVertexNormals(); var lm2 = new THREE.MeshStandardMaterial({ color: 0x2c343c, emissive: 0x2c343c, emissiveIntensity: 0.2, roughness: 0.5, metalness: 0.5, side: THREE.DoubleSide }); lm2.userData.v8Skip = true; var lw = new THREE.Mesh(lg, lm2); lw.name = 'DoorLintelWall'; lw.userData.v8Skip = true; lw.userData.noCollide = true; root.add(lw); }
+      if (lpos.length) { var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); lg.setAttribute('uv', new THREE.Float32BufferAttribute(luv, 2)); lg.setIndex(lidx); lg.computeVertexNormals(); var lm2 = new THREE.MeshStandardMaterial({ color: 0x2c343c, emissive: 0x2c343c, emissiveIntensity: 0.2, roughness: 0.5, metalness: 0.5, side: THREE.DoubleSide }); lm2.userData.v8Skip = true; var lw = new THREE.Mesh(lg, lm2); lw.name = 'DoorLintelWall'; lw.userData.v8Skip = true; lw.userData.noCollide = true; (root.userData.hallWalls = root.userData.hallWalls || []).push([lw, y0]); root.add(lw); }
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
       var w = new THREE.Mesh(g, y0 === LOW ? blackM : mat); mat.side = THREE.DoubleSide; mat.depthWrite = true; if (y0 === LOW) w.userData.v8Skip = true; (root.userData.hallWalls = root.userData.hallWalls || []).push([w, y0]); root.add(w);
     });
@@ -356,7 +356,7 @@
   /* Dec 1 (user: "still a hole into space in various places"): the kit floors don't reach the wall polygon everywhere (tapered ends, door
      thresholds). A full floor slab = the hall outline (upper: minus the opening) sits 5 mm under each deck, so no gap can show the void. */
   function buildFloorFill(root, C) { root.userData.openPoly = C.upperOpening;
-    var fm = new THREE.MeshStandardMaterial({ color: 0x151619, roughness: 0.55, metalness: 0.3 }); fm.userData.v8Skip = true;
+    var fmT = hv9Floor(); fmT.repeat.set(1 / 1.1, 1 / 2.2); fmT.anisotropy = 8; var fm = new THREE.MeshStandardMaterial({ map: fmT, color: 0x8a8a8a, roughness: 0.5, metalness: 0.35, envMapIntensity: 0.15 }); fm.userData.v8Skip = true;
     var um = new THREE.MeshStandardMaterial({ color: 0x121416, roughness: 0.8, side: THREE.DoubleSide }); um.userData.v8Skip = true;
     function shape(poly, ext) { var pts = poly.map(function (q) { return new THREE.Vector2(q[0], -q[1]); }); if (ext) { pts = pts.map(function (v) { var l = Math.hypot(v.x, 0); return new THREE.Vector2(v.x + Math.sign(v.x) * ext, v.y); }); } return new THREE.Shape(pts); }
     [[0, true], [LOW, false]].forEach(function (d) {
