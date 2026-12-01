@@ -372,10 +372,14 @@
       var gB = frame(25.4, Math.PI, 0x3fe0c8), br = brain(); br.scale.setScalar(0.92); br.position.z = 0.35; gB.add(br); items.push(['brain', br]);
       var gS = frame(-23.6, 0, 0x4aa8ff);
       new THREE.GLTFLoader().load('models/ship/wayfarer_mobile.glb?v=1', function (gl) { var sh = gl.scene, bb = new THREE.Box3().setFromObject(sh), sz = new THREE.Vector3(); bb.getSize(sz); var k = 1.9 / Math.max(sz.x, sz.y, sz.z), c = bb.getCenter(new THREE.Vector3());
-        var sm = new THREE.MeshStandardMaterial({ color: 0xa9b8c4, metalness: 0.7, roughness: 0.35, emissive: 0x1a4a66, emissiveIntensity: 0.5 }); sm.userData.v8Skip = true;
-        var pivot = new THREE.Group(); sh.traverse(function (o) { if (o.isMesh) { o.material = sm; o.userData.v8Skip = true; } }); sh.position.set(-c.x, -c.y, -c.z); pivot.add(sh); pivot.scale.setScalar(k); pivot.position.z = 0.4; pivot.rotation.x = 0.25; var spin = new THREE.Group(); spin.add(pivot); spin.position.z = 0.4; spin.userData.v8Skip = true; gS.add(spin); items.push(['ship', spin]); }, null, function () {});
+        /* mounted on the wall: fixed top-down plan view, nose to the right, own full-colour hull (no spin, no tilt) */
+        var pivot = new THREE.Group(); sh.position.set(-c.x, -c.y, -c.z); pivot.add(sh); pivot.rotation.x = Math.PI / 2; pivot.rotation.order = 'ZXY'; pivot.rotation.z = -Math.PI / 2; pivot.scale.setScalar(k); pivot.position.z = 0.14;
+        sh.traverse(function (o) { if (o.isMesh) { o.userData.v8Skip = true; o.userData.noCollide = true; } });
+        gS.add(pivot);
+        function skin() { try { if (window.WAYFARER_SHIPSKIN) WAYFARER_SHIPSKIN(sh); } catch (e) {} }
+        if (window.WAYFARER_SHIPSKIN) skin(); else { var sc = document.createElement('script'); sc.src = 'shipskin.js?v=20261127b'; sc.onload = skin; document.head.appendChild(sc); } }, undefined, function () {});
       (function tick() { requestAnimationFrame(tick); if (document.hidden) return; var t = performance.now() * 0.001;
-        items.forEach(function (it) { if (it[0] === 'brain') { it[1].rotation.y = Math.sin(t * 0.5) * 0.7; it[1].rotation.x = Math.sin(t * 0.37) * 0.12; var s = 0.92 * (1 + 0.025 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6)); it[1].scale.setScalar(s); it[1].userData.orb.rotation.z = t * 0.6; } else it[1].rotation.y = t * 0.6; }); })();
+        items.forEach(function (it) { if (it[0] === 'brain') { it[1].rotation.y = Math.sin(t * 0.5) * 0.7; it[1].rotation.x = Math.sin(t * 0.37) * 0.12; var s = 0.92 * (1 + 0.025 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6)); it[1].scale.setScalar(s); it[1].userData.orb.rotation.z = t * 0.6; } }); })();
     })();
     (function () { // Dec 1 (user liked the soft blue wall glow): deliberate additive glow bands along the wall base and under the ceiling, both decks, broken at the side doors
       var cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0);

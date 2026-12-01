@@ -950,3 +950,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [ ] OVERLOOK: raised viewing platform + stairs cutting into the guardrail at the Library end (user sketch IMG_7774): walkable meshes (WALK names), wallBlocked/bodyBlocked, rail cut-out in HallRail, map/crew impact.
 - [ ] Verify on device: door emblems (brain over Library, ship over Bridge), ammo dispensers by the Bridge door, slider drag, mono icons, Bridge-end glow.
 - [ ] Carry-overs: XENO plants/hydroponics; Core front entrance + gallery polish; stair-shaft ceiling; Hiveport redesign/crowd; first-person viewmodel; Holodeck house builder; YouTube Media Nexus (API key); real Obsidian notes in the Library; smart Halcyon (parked); more droids; space defeat/shields/traffic.
+
+- [x] SHIP EMBLEM MOUNTED (Dec 1, user: should be wall-mounted, full colour, not rotating; atrium.js ?v=20261201d3): the Bridge-door ship is a fixed top-down plan view (nose right) flush on the plate, no spin/tilt, GLB own colours + shipskin.js copper hull (loaded on demand). Not render-confirmed.
