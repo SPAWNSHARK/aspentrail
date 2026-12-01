@@ -241,6 +241,20 @@
       [-6.5, -1, 5].forEach(function (zz) { [-1, 1].forEach(function (sx) { var fm = new THREE.Mesh(fg, cream); fm.position.set(sx * 4.5, y0 + 1.75, zz); fm.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; fm.userData.v8Skip = true; root.add(fm);
         var gl = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.15), glassM); gl.position.set(sx * 4.575, y0 + 1.75, zz); gl.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; gl.userData.v8Skip = true; root.add(gl);
         var ol = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 1.0), M.orange); ol.position.set(sx * 4.56, y0 + 0.98, zz); ol.userData.v8Skip = true; root.add(ol); }); }); });
+    // detail pass: cross beams, wall conduits + clamps, vent grilles, status lights, floor cable runs, orange guard rail
+    var dk = new THREE.MeshStandardMaterial({ color: 0x2e3841, metalness: 0.6, roughness: 0.45 }); dk.userData.v8Skip = true;
+    var gl9 = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false }); gl9.userData.v8Skip = true, vm = new THREE.MeshStandardMaterial({ map: hv9Grate(), roughness: 0.6, metalness: 0.4 }); vm.userData.v8Skip = true;
+    [0, LOW].forEach(function (y0) { var top = y0 + (y0 === 0 ? HUp : HLw), m4 = new THREE.Matrix4(), k;
+      var bm = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.16, 0.22), dk, ZS.length * 2); k = 0; ZS.forEach(function (zz) { [-3.3, 3.3].forEach(function (bx) { m4.makeTranslation(bx, top - 0.1, zz); bm.setMatrixAt(k++, m4); }); }); bm.userData.v8Skip = true; root.add(bm);   // ceiling cross beams
+      [-1, 1].forEach(function (sx) {
+        var cd = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 33, 8), dk); cd.rotation.x = Math.PI / 2; cd.position.set(sx * 4.48, top - 0.75, 0.8); cd.userData.v8Skip = true; root.add(cd);       // long conduit
+        var cd2 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 33, 8), M.orange); cd2.rotation.x = Math.PI / 2; cd2.position.set(sx * 4.5, top - 0.98, 0.8); cd2.userData.v8Skip = true; root.add(cd2);
+        var cl = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.34, 0.12), dk, ZS.length); k = 0; ZS.forEach(function (zz) { m4.makeTranslation(sx * 4.48, top - 0.86, zz + 1.9); cl.setMatrixAt(k++, m4); }); cl.userData.v8Skip = true; root.add(cl);   // clamps
+        var vg = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.9, 0.5), vm, ZS.length); k = 0; ZS.forEach(function (zz) { m4.makeRotationY(sx > 0 ? -Math.PI / 2 : Math.PI / 2); m4.setPosition(sx * 4.59, y0 + 0.55, zz + 1.9); vg.setMatrixAt(k++, m4); }); vg.userData.v8Skip = true; root.add(vg);   // lower vent grilles
+        var sl = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.06, 0.06), gl9, ZS.length * 3); k = 0; ZS.forEach(function (zz) { for (var j = 0; j < 3; j++) { m4.makeTranslation(sx * 4.6, y0 + 1.55 + j * 0.12, zz + 0.45); sl.setMatrixAt(k++, m4); } }); sl.userData.v8Skip = true; root.add(sl);                       // status lights
+        var cb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 33, 8), dk); cb.rotation.x = Math.PI / 2; cb.position.set(sx * 4.05, y0 + 0.06, 0.8); cb.userData.v8Skip = true; cb.userData.noCollide = true; root.add(cb);   // floor cable run
+        var gr9 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 33, 8), M.orange); gr9.rotation.x = Math.PI / 2; gr9.position.set(sx * 4.57, y0 + 1.0, 0.8); gr9.userData.v8Skip = true; root.add(gr9);   // orange wall rail
+      }); });
     // dark hex-inlay floor: planar UVs on every kit floor mesh, skipped by the V8 pass
     var ft = hv9Floor(), fm2 = new THREE.MeshStandardMaterial({ map: ft, roughness: 0.5, metalness: 0.45, envMapIntensity: 0.25 }); fm2.userData.v8Skip = true;
     root.traverse(function (o) { if (o.isMesh && o.material === M.floor) { var g = o.geometry, p = g.attributes.position, uv = new Float32Array(p.count * 2); for (var i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i); uv[i * 2 + 1] = p.getZ(i); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.material = fm2; o.userData.v8Skip = true; } });
