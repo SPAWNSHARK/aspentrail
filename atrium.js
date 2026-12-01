@@ -101,6 +101,7 @@
     var blackM = new THREE.MeshStandardMaterial({ color: 0x06080a, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.15, side: THREE.DoubleSide });
     [0, LOW].forEach(function (y0) {
       var pos = [], uv = [], idx = [], run = 0;
+      var lpos = [], lidx = [];
       for (var i = 0; i < outline.length; i++) {
         var a = outline[i], b = outline[(i + 1) % outline.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-3) continue;
         if (Math.abs(a[1] - b[1]) < 1e-3 && Math.abs(a[1] - 25.8) < 0.01) { run += L; continue; }   // the aft end stays open onto the Library apron
@@ -112,11 +113,12 @@
             var vv = pos.length / 3, top = y0 + (y0 === 0 ? HU : HL), uu0 = run / 3, uu1 = (run + L / steps) / 3; run += L / steps;
             var dd = DOORS.filter(function (d) { return d.y === y0 && Math.hypot(mx - d.x, mz - d.z) < 1.05; })[0], du = Math.hypot(mx - dd.x, mz - dd.z) + 0.05, cu = Math.max(0, du - 0.55),
                 lb = y0 + (du <= 0.55 ? 2.87 : 2.35 + Math.sqrt(Math.max(0, 0.3025 - cu * cu)) - 0.04);   /* Nov 28 (user: arch stuck on a rectangle): the wall opening follows the frame's rounded corners instead of a square notch */
-            pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
+            if (y0 === 0) { var lv = lpos.length / 3; lpos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); lidx.push(lv, lv + 1, lv + 2, lv, lv + 2, lv + 3); continue; } pos.push(x0, lb, z0, x1, lb, z1, x1, top, z1, x0, top, z0); uv.push(uu0, 0.9, uu1, 0.9, uu1, 1, uu0, 1); idx.push(vv, vv + 1, vv + 2, vv, vv + 2, vv + 3); continue; }
           var v = pos.length / 3, u0 = run / 3, u1 = (run + L / steps) / 3; run += L / steps;
           var hh = y0 === 0 ? HU : HL; pos.push(x0, y0, z0, x1, y0, z1, x1, y0 + hh, z1, x0, y0 + hh, z0); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
         }
       }
+      if (lpos.length) { var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); lg.setIndex(lidx); lg.computeVertexNormals(); var lm2 = new THREE.MeshStandardMaterial({ color: 0xe6ebef, roughness: 0.7, side: THREE.DoubleSide }); lm2.userData.v8Skip = true; var lw = new THREE.Mesh(lg, lm2); lw.name = 'DoorLintelWall'; lw.userData.v8Skip = true; lw.userData.noCollide = true; root.add(lw); }
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
       var w = new THREE.Mesh(g, y0 === LOW ? blackM : mat); mat.side = THREE.DoubleSide; mat.depthWrite = true; if (y0 === LOW) w.userData.v8Skip = true; (root.userData.hallWalls = root.userData.hallWalls || []).push([w, y0]); root.add(w);
     });
@@ -331,6 +333,12 @@
       var pg = new THREE.CylinderGeometry(0.022, 0.022, 1.0, 6); for (i = 0; i < N; i += 14) { var pq = sp[i], po = new THREE.Mesh(pg, rm); po.position.set(pq.x, 0.5, pq.z); po.userData.v8Skip = true; po.userData.noCollide = true; g.add(po); }
       root.add(g); })();
     floorPass(); (function () { var n9 = 0, iv9 = setInterval(function () { floorPass(); if (++n9 > 16) clearInterval(iv9); }, 1500); })();
+  }
+  function buildUnderlay(root) {
+    var bm = new THREE.MeshStandardMaterial({ color: 0x1d242a, roughness: 0.5, metalness: 0.3 }); bm.userData.v8Skip = true; var bs = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.4), bm); bs.rotation.x = -Math.PI / 2; bs.position.set(0, 0.006, -23.0); bs.name = 'BowFloorStrip'; bs.userData.v8Skip = true; bs.userData.noCollide = true; root.add(bs);
+    var um = new THREE.MeshBasicMaterial({ color: 0x2c343c, fog: false }); um.userData.v8Skip = true;
+    var d = new THREE.Mesh(new THREE.CircleGeometry(17, 64), um); d.rotation.x = -Math.PI / 2; d.position.set(0, LOW - 0.04, 36); d.name = 'LowerUnderlay'; d.userData.v8Skip = true; d.userData.noCollide = true; root.add(d);
+    var r = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 52), um); r.rotation.x = -Math.PI / 2; r.position.set(0, LOW - 0.04, 0.5); r.name = 'LowerUnderlay'; r.userData.v8Skip = true; r.userData.noCollide = true; root.add(r);
   }
   function buildGarden(root) {
     var y0 = LOW, g = new THREE.Group(); g.name = 'LowerGarden'; root.add(g);
@@ -605,7 +613,7 @@
     var a0 = Math.asin(-(36 - MOUTH) / SH_R) * 180 / Math.PI;                 // where r 16 crosses z 25.8  (≈ −40.8°)
     var xE = SH_R * Math.cos(a0 * Math.PI / 180);
     buildShaftWindows(root, mat, a0);   /* Nov 28 (user: 'behind me shouldn't there be windows'): five tall slot windows onto space in the curved wall behind the foyer */
-    buildCoreFacade(root);              /* Nov 28 (user: 'add a front-facing cover around the door'): framed facade on the Core wall at the stair foot */
+    /* Dec 1: facade arch removed (user) */ buildUnderlay(root);              /* Nov 28 (user: 'add a front-facing cover around the door'): framed facade on the Core wall at the stair foot */
     polyWall(root, mat, [[xE, MOUTH], [2.62, MOUTH]], LOW, SH_TOP, 9, 'ShaftFrontE');                     // flat front either side of the hall mouth
     polyWall(root, mat, [[-xE, MOUTH], [-2.62, MOUTH]], LOW, SH_TOP, 9, 'ShaftFrontW');
     // Nov 27 (user sketch: stairs live inside a CLOSED tower round the core): roof over the whole shaft, hole = the Library wall r 10.2
