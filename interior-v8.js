@@ -24,7 +24,12 @@
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   }
   var bb = new THREE.Box3(), sz = new THREE.Vector3(), wn = new THREE.Vector3();
+  var avgC = document.createElement('canvas'); avgC.width = avgC.height = 4;
+  function mapWarm(t) { if (!t || !t.image || t._wfw !== undefined) return t && t._wfw; try { var x = avgC.getContext('2d'); x.drawImage(t.image, 0, 0, 4, 4); var d = x.getImageData(0, 0, 4, 4).data, r = 0, g = 0, b = 0; for (var i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } var c = new THREE.Color(r / 16 / 255, g / 16 / 255, b / 16 / 255); t._wfw = warm(c); } catch (e) { t._wfw = false; } return t._wfw; }
+  var NOBASIC = /^(firefly)$/.test((document.body && document.body.dataset.room) || '');
   function restyle(m, mesh) {
+    if (m && m.isMeshBasicMaterial && !m.map && !NOBASIC && m.color && warm(m.color) && !(m.userData && m.userData.v8Skip)) {   // amber light rings/strips (Nov 30) -> the pale-blue light of the new door/UI design
+      var kb = swapped.get(m); if (kb) return kb; var nb = m.clone(); nb.userData = Object.assign({}, m.userData, { v8: true }); m.color.getHSL(hsl); var l = Math.max(0.55, hsl.l); nb.color = new THREE.Color().setHSL(0.55, 0.55, l); swapped.set(m, nb); return nb; }
     if (!m || !(m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial) || m.transparent && m.opacity < 0.95 || m.blending === THREE.AdditiveBlending) return m;
     if (m.userData && (m.userData.v8Paint || m.userData.v8Tint)) { var k0 = swapped.get(m); if (k0) return k0; var p0 = m.clone(); p0.userData = { v8: true };
       if (m.userData.v8Paint) { p0.map = null; p0.color = PAL.gunmetal.clone(); p0.metalness = 0.6; p0.roughness = 0.55; } else { p0.color = new THREE.Color(0x8e979f); }   /* door frames gunmetal; leaves keep their tinted glass, metal desaturated */
@@ -33,9 +38,9 @@
     bb.setFromObject(mesh); bb.getSize(sz); var dims = [sz.x, sz.y, sz.z].sort(function (a, b) { return b - a; }), area = dims[0] * dims[1], thin = dims[1] < 0.16;
     var big = area >= 10 && !mesh.isInstancedMesh && !mesh.isSkinnedMesh;
     var emissiveWarm = m.emissive && m.emissiveIntensity > 0.05 && m.emissive.getHSL(hsl) && hsl.l > 0.08 && warm(m.emissive);
-    var colourWarm = m.color && warm(m.color);
+    var colourWarm = (m.color && warm(m.color)) || (canvasMap && (m.metalness || 0) > 0.3 && mapWarm(m.map));   // procedural bronze/copper canvases (Bridge ribs etc.)
     if (!big && !emissiveWarm && !colourWarm) return m;
-    if (canvasMap && !big) return m;                           // small canvas = a screen / painting / label: leave it
+    if (canvasMap && !big && !((m.metalness || 0) > 0.3 && mapWarm(m.map))) return m;                           // small canvas = a screen / painting / label: leave it
     var k = swapped.get(m); if (k && !big) return k;
     var n = m.clone(); n.userData = Object.assign({}, m.userData, { v8: true });
     if (big) {

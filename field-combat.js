@@ -56,7 +56,7 @@
   var clip = {}, reloading = false; try { clip = JSON.parse(localStorage.getItem('wf-clip') || '{}') || {}; } catch (e) {}
   function clipOf(id) { return clip[id] || 0; }
   function saveClip() { try { localStorage.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
-  function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
+  function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
   C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); toast('Equipped: ' + W[id].n); return true; };
 
@@ -105,10 +105,10 @@
   C.setAim = setAim;
   function fire() {
     if (!ar || passed || window.WAYFARER.frozen) return; var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
-    if (s.active === 'shield') { shieldUp = 3.5; ar.pulse(); toast('Shield up'); return; }
+    if (s.active === 'shield') { shieldUp = 3.5; if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('shield', 0, 0.8); ar.pulse(); toast('Shield up'); return; }
     if (now - lastFire < w.cd * 0.9) return; if (reloading) return;
     if (w.clip) { if (!clipOf(s.active)) { if (cells() <= 0) toast('Out of energy cells \u2014 buy more from a trader'); else reload(s.active); return; } clip[s.active]--; saveClip(); if (!clip[s.active]) setTimeout(function () { reload(s.active); }, 250); }
-    lastFire = now; if (!aim) setAim(true); if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap();
+    lastFire = now; if (!aim) setAim(true); if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster(s.active, 0, 0.9);
     var r = eyeRay(), best = null, bd = 1e9, bp = null, cone = s.active === 'baton' ? 0.6 : 0.14;   // aim assist cone ~8 deg
     function cand(pos, h) { var to = pos.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < cone && dist < bd) { bd = dist; best = h; bp = pos.clone(); } }
     hostiles.forEach(function (h) { cand(h.g.position, h); });
@@ -116,7 +116,7 @@
     var end = best ? bp : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, 60)));
     if (s.active !== 'baton') { var from = r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q)); shotFX(from, end, w.col, s.active === 'rifle'); }
     else burst(end, w.col, 6);
-    if (best) { burst(end, w.col, 6); if (best.g) { best.hp -= w.d; best.flash = 1; if (best.hp <= 0) kill(best); } else if (best.hit) best.hit(w.d); }
+    if (best) { burst(end, w.col, 6); if (window.WF_SOUND && WF_SOUND.blaster) setTimeout(function () { WF_SOUND.blaster('hit', 0, 0.7); }, 60); if (best.g) { best.hp -= w.d; best.flash = 1; if (best.hp <= 0) kill(best); } else if (best.hit) best.hit(w.d); }
     refresh();
   }
   function kill(h) {

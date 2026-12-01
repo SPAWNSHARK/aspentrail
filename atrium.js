@@ -39,24 +39,24 @@
   var M = {};
   function mats(env) {
     function std(o) { var m = new THREE.MeshStandardMaterial(o); if (env && o.metalness > 0.2) { m.envMap = env; m.envMapIntensity = o.env || 0.8; } return m; }
-    M.copper = std({ color: 0xb8703c, metalness: 0.85, roughness: 0.36 });
-    M.bronze = std({ color: 0xc89050, metalness: 0.9, roughness: 0.28, env: 1 });
+    M.copper = std({ color: 0x59626b, metalness: 0.85, roughness: 0.36 });   // Nov 30: trim matches the new door design (steel/graphite + pale-blue light)
+    M.bronze = std({ color: 0x6b7680, metalness: 0.9, roughness: 0.3, env: 0.5 });
     M.gun = std({ color: 0x59626b, metalness: 0.85, roughness: 0.35, env: 0.5 });   // Nov 27: graphite-metal trim (user: no copper tone on stairs/rails)
-    M.edge = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffa040, emissiveIntensity: 1.6 });
-    M.steel = std({ color: 0x2c2622, metalness: 0.55, roughness: 0.5 });
-    M.floor = std({ color: 0x17110d, metalness: 0.4, roughness: 0.2, env: 1.2 });
-    M.wood = new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: 0.6 });
-    M.leather = new THREE.MeshStandardMaterial({ color: 0x5a1c14, roughness: 0.55 });
+    M.edge = new THREE.MeshStandardMaterial({ color: 0x1a2228, emissive: 0x9fd8ea, emissiveIntensity: 1.3 });
+    M.steel = std({ color: 0x262b30, metalness: 0.55, roughness: 0.5 });
+    M.floor = std({ color: 0x14181b, metalness: 0.4, roughness: 0.2, env: 1.2 });
+    M.wood = new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.6 });
+    M.leather = new THREE.MeshStandardMaterial({ color: 0x2c333a, roughness: 0.55 });
     M.cream = new THREE.MeshStandardMaterial({ color: 0xf0dcb8, emissive: 0x553a20, emissiveIntensity: 0.5, roughness: 0.6 });
     M.glass = new THREE.MeshStandardMaterial({ color: 0x5fd0c8, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, depthWrite: false, side: THREE.DoubleSide });
-    M.amber = new THREE.MeshStandardMaterial({ color: 0x3a2008, emissive: 0xffa040, emissiveIntensity: 2.0 });
+    M.amber = new THREE.MeshStandardMaterial({ color: 0x1a2228, emissive: 0x9fd8ea, emissiveIntensity: 1.6 });   // 'amber' name kept: it is the pale-blue light strip now
     M.teal = new THREE.MeshStandardMaterial({ color: 0x0a2a28, emissive: 0x3fe0c8, emissiveIntensity: 1.6 });
     M.blue = new THREE.MeshStandardMaterial({ color: 0x101a40, emissive: 0x6a7cff, emissiveIntensity: 1.4 });
   }
   function envMap(renderer) {           // a warm gradient room for the metals to reflect (no PMREM of the whole scene: phone cost)
     var c = document.createElement('canvas'); c.width = 256; c.height = 128; var x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, '#1a1410'); g.addColorStop(0.42, '#ffb060'); g.addColorStop(0.5, '#3a2414'); g.addColorStop(1, '#0a0806'); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
-    for (var i = 0; i < 9; i++) { x.fillStyle = 'rgba(255,200,130,.8)'; x.fillRect(i * 29, 50, 8, 6); }
+    g.addColorStop(0, '#1a1410'); g.addColorStop(0.42, '#9cc6da'); g.addColorStop(0.5, '#1c2630'); g.addColorStop(1, '#0a0806'); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+    for (var i = 0; i < 9; i++) { x.fillStyle = 'rgba(200,232,245,.8)'; x.fillRect(i * 29, 50, 8, 6); }
     var t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     var pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(t); pm.dispose(); return rt.texture;
   }
