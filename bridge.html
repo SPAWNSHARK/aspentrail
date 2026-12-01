@@ -32,7 +32,7 @@
   <script src="sound.js?v=20261201f6"></script>
   <script src="avatar.js?v=20261201f4"></script>
   <script src="field-combat.js?v=20261201f6"></script>
-  <script src="ammo-console.js?v=20261201am"></script>
+  <script src="ammo-console.js?v=20261201am2"></script>
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
@@ -744,7 +744,7 @@
     D.g.traverse(function (o) { if (!o.isMesh || !o.material) return; var arr = Array.isArray(o.material) ? o.material : [o.material];
       o.material = arr.map(function (m) { if (!m.isMeshStandardMaterial || m.transparent) return m; var c = m.clone(); c.color.setHex(0x689ae0); c.metalness = 0.92; c.roughness = 0.3; c.envMapIntensity = 0.8; return c; });
       if (!Array.isArray(o.material) || o.material.length === 1) o.material = Array.isArray(o.material) ? o.material[0] : o.material; }); }());</script>
-  <script src="interior-v8.js?v=20261201w9"></script>
+  <script src="interior-v8.js?v=20261201w10"></script>
   <script src="realism-loader.js?v=20261127v"></script>
 </body>
 </html>

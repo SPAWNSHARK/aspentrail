@@ -75,7 +75,6 @@
       var kind = wn.y > 0.6 ? DECK : wn.y < -0.6 ? 'ceiling' : 'wall', S = surf(kind);
       n.map = S.map; n.normalMap = S.normalMap; n.roughnessMap = S.roughnessMap; n.normalScale = new THREE.Vector2(0.4, 0.4); n.color = new THREE.Color(0xffffff); n.metalness = 0.38; n.roughness = 0.9; if (n.envMap) n.envMapIntensity = 0.22;   /* the atrium's bright PMREM washed V8 panels out to white */
       if (n.emissiveMap) { n.emissiveMap = null; n.emissive = new THREE.Color(0x000000); }
-      if (kind === 'wall') { var WT = trimTex('wall'); n.map = WT.map; n.normalMap = null; n.roughnessMap = null; n.emissiveMap = WT.em; n.emissive = new THREE.Color(0xffffff); n.emissiveIntensity = 0.5; n.roughness = 0.7; n.metalness = 0.35; if (n.envMap) n.envMapIntensity = 0.15; n.color = new THREE.Color(0xffffff); }
       if (wn.y > 0.6 || wn.y < -0.6) { var fl = wn.y > 0.6, TX = trimTex(fl ? 'floor' : 'ceil'); n.map = TX.map; n.emissiveMap = TX.em; n.emissive = new THREE.Color(0xffffff); n.emissiveIntensity = fl ? 0.28 : 0.95; n.roughness = fl ? 0.55 : 0.8; n.metalness = fl ? 0.4 : 0.3; if (n.envMap) n.envMapIntensity = fl ? 0.1 : 0.15; n.color = new THREE.Color(fl ? 0x8d949c : 0xffffff); }
     } else if (colourWarm) {
       m.color.getHSL(hsl); var metal = (m.metalness || 0) > 0.45;

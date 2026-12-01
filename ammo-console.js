@@ -11,18 +11,18 @@
     x.fillStyle = '#fff'; x.font = '600 34px -apple-system,Helvetica,Arial,sans-serif'; x.textAlign = 'center'; x.fillText('AMMO', 128, 262); x.fillStyle = '#8fd4ea'; x.font = '500 20px -apple-system,Helvetica,Arial,sans-serif'; x.fillText('ENERGY CELLS', 128, 296); x.fillText('TAP TO REFILL', 128, 330);
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   function make() {
-    var g = new THREE.Group(); g.name = 'AmmoConsole'; var steel = new THREE.MeshStandardMaterial({ color: 0x242b31, metalness: 0.6, roughness: 0.45 }); steel.userData.v8Skip = true;
+    var g = new THREE.Group(); g.name = 'AmmoConsole'; var steel = new THREE.MeshStandardMaterial({ color: 0x4b5967, metalness: 0.5, roughness: 0.5, emissive: 0x0c1822, emissiveIntensity: 1 }); steel.userData.v8Skip = true;
     var body = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.7, 0.36), steel); body.position.y = 0.85; g.add(body);
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.78), new THREE.MeshBasicMaterial({ map: face(), toneMapped: false, fog: false })); scr.position.set(0, 1.1, 0.185); g.add(scr);
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.86), new THREE.MeshBasicMaterial({ map: face(), toneMapped: false, fog: false })); scr.position.set(0, 1.1, 0.185); g.add(scr);
     var slot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0x05080b })); slot.position.set(0, 0.5, 0.185); g.add(slot);
     var strip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.02), new THREE.MeshBasicMaterial({ color: 0x9fd8ea })); strip.position.set(0, 1.58, 0.19); g.add(strip);
-    var lt = new THREE.PointLight(0x9fd8ea, 0.35, 3); lt.position.set(0, 1.1, 0.7); g.add(lt);
+    var fr = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.92, 0.01), new THREE.MeshBasicMaterial({ color: 0x6fdcff })); fr.position.set(0, 1.1, 0.183); g.add(fr); var lt = new THREE.PointLight(0x9fd8ea, 0.8, 4); lt.position.set(0, 1.1, 0.7); g.add(lt);
     [body, scr, slot].forEach(function (m) { m.userData.ammo = g; tapM.push(m); }); g.userData.noCollide = false; return g;
   }
   function put(sc, x, y, z, rotDeg) { var g = make(); g.position.set(x, y, z); g.rotation.y = rotDeg * Math.PI / 180; sc.object3D.add(g); return g; }
   function place() {
     var sc = document.querySelector('a-scene'); if (!sc || !sc.object3D || !window.WAYFARER || !WAYFARER.door || !sc.hasLoaded) return setTimeout(place, 900);
-    if (page === 'index') { [[-2.5, 0, -23.8, 0], [-3.4, 0, -23.8, 0], [-4.2, 0, -22.6, 90], [-4.2, 0, -21.6, 90]].forEach(function (q) { put(sc, q[0], q[1], q[2], q[3]); }); }
+    if (page === 'index') { [[-2.55, 0, -23.8, 0], [-3.55, 0, -23.8, 0]].forEach(function (q) { put(sc, q[0], q[1], q[2], q[3]); }); }
     else { var P = WAYFARER.door.PORTALS && WAYFARER.door.PORTALS[page]; if (!P || !P.room) return; var M = WAYFARER.door.frameMatrix(P.room), v = new THREE.Vector3(3.1, 0, 0.45).applyMatrix4(M), r = P.room.rot; put(sc, v.x, v.y, v.z, r); }
     if (WAYFARER.rescan) setTimeout(function () { WAYFARER.rescan(); }, 600);
   }
