@@ -954,3 +954,13 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] SHIP EMBLEM MOUNTED (Dec 1, user: should be wall-mounted, full colour, not rotating; atrium.js ?v=20261201d3): the Bridge-door ship is a fixed top-down plan view (nose right) flush on the plate, no spin/tilt, GLB own colours + shipskin.js copper hull (loaded on demand). Not render-confirmed.
 
 - [x] EMBLEM BRAIN = LIBRARY BRAIN (Dec 1, user: emblem was two blobs; atrium.js ?v=20261201d4): the Library-door emblem mounts a real brain-mesh entity (brain.js loaded on demand, detail low, scale .19) at (0,4,24.95) instead of the procedural hemispheres. Headless render shows the pink detailed brain on the plate.
+
+## BACKLOG SNAPSHOT (Dec 1, end of session — user at 98% usage; this is the master list)
+1. [ ] APPLY ATRIUM THEME TO THE WHOLE SHIP (Bridge, Lounge, Media, Holodeck, Library, Core, Quarters, Medbay, Xeno, Mess, Armory, hangar, stair shaft) — extract atrium.js buildHallStyle into a shared module first.
+2. [ ] OVERLOOK platform + stairs at the Library end of the guardrail (user sketch IMG_7774).
+3. [ ] Emblems: brain on the plate may need to be larger; confirm ship emblem renders (static top-down, shipskin hull).
+4. [ ] Verify on device: ammo dispensers by Bridge door, slider drag, mono icons, Bridge-end glow match.
+5. [ ] Rooms: Xeno plants/hydroponics, Core entrance + gallery polish, stair-shaft ceiling, Mess design, Holodeck house builder, Firefly hangar floor seams, rebake maps.
+6. [ ] World: Hiveport redesign + crowd, space defeat/shields/traffic, more ship types, Bridge combat, planet weather/day-night.
+7. [ ] Player: first-person viewmodel, two-hand IK, more animations, Character Engine V5.
+8. [ ] Content: YouTube Media Nexus (API key), real Obsidian notes in the Library, smart Halcyon (parked), story missions, more droids.
