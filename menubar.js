@@ -60,7 +60,8 @@
     mute:   ['#ff6f9a', '<path d="M4 9.6h3.2L12 5.8v12.4l-4.8-3.8H4z"/><path d="M15.6 9.6l5 4.8M20.6 9.6l-5 4.8"/>'],
     battery: ['#b6c6ff', '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3"/><path d="M6 11v3m3-3v3m3-3v3"/>'],
     gear:   ['#b6c6ff', '<path d="M4 7h16M4 12h16M4 17h16"/>'],
-    vr:     ['#c58bff', '<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7Z M5 12h2m10 0h2"/>'],
+    vr:     ['#c58bff', '<path d="M3 8.5h18a1 1 0 0 1 1 1v6a2 2 0 0 1-2 2h-3.4a2 2 0 0 1-1.7-1l-1-1.6a1.2 1.2 0 0 0-2 0l-1 1.6a2 2 0 0 1-1.7 1H4a2 2 0 0 1-2-2v-6a1 1 0 0 1 1-1Z"/><circle cx="7.6" cy="12.6" r="1.5"/><circle cx="16.4" cy="12.6" r="1.5"/>'],
+    cardboard: ['#6ff0c4', '<path d="M3 6.5h18v11H3z"/><path d="M12 6.5v4.2m0 0c-1 .9-1.4 1.8-1.4 2.8M12 10.7c1 .9 1.4 1.8 1.4 2.8"/><circle cx="7.4" cy="13" r="2.3"/><circle cx="16.6" cy="13" r="2.3"/>'],
     level:  ['#6ff0c4', '<rect x="3" y="8.6" width="18" height="6.8" rx="3.4"/><circle cx="12" cy="12" r="1.4"/><path d="M8 8.6v6.8M16 8.6v6.8"/>'],
     person: ['#4de3ff', '<circle cx="12" cy="7.8" r="3.3"/><path d="M5.4 20.5c.6-3.7 3.2-5.6 6.6-5.6s6 1.9 6.6 5.6"/>'],
     stick:  ['#8aa4ff', '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/>'],
@@ -105,7 +106,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { try { sc.exitVR(); } catch (er) {} document.body.classList.remove('wf-vr'); } }); }
       var pfB = setRow('battery', 'Performance', function () { try { localStorage.setItem('wf-perf', pfGet() ? 'full' : 'saver'); } catch (e) {} pfApply(); }); function pfGet() { try { var v = localStorage.getItem('wf-perf'); return v ? v === 'saver' : (window.devicePixelRatio > 2 || /iPhone|Android/i.test(navigator.userAgent)); } catch (e) { return false; } }
       function pfApply() { var sc = document.querySelector('a-scene'), on = pfGet(); pfB.querySelector('.st').textContent = on ? 'Saver' : 'Full'; if (sc && sc.renderer) { sc.renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio || 1, 2)); } if (window.WF_REALISM && WF_REALISM.group) WF_REALISM.group.visible = !on; document.documentElement.classList.toggle('wf-saver', on); if (sc && sc.renderer) { sc.renderer.shadowMap.enabled = !on; } window.WF_SAVER = on; if (sc && sc.object3D) sc.object3D.traverse(function (o) { if (o.isLight && o.shadow) o.castShadow = !on; }); } pfApply(); setTimeout(pfApply, 4000);
-      setRow('vr', 'Cardboard VR', function () { var sc = document.querySelector('a-scene'); try { vrWire(sc); if (sc && sc.enterVR) sc.enterVR(); } catch (e) { alert('VR mode is not available in this browser. Try Chrome on Android with a Cardboard viewer.'); } });
+      setRow('cardboard', 'Cardboard VR', function () { var sc = document.querySelector('a-scene'); try { vrWire(sc); if (sc && sc.enterVR) sc.enterVR(); } catch (e) { alert('VR mode is not available in this browser. Try Chrome on Android with a Cardboard viewer.'); } });
       if (/maint\.html|planet\.html/.test(location.pathname)) setRow('person', 'Loadout', function () { if (window.WF_ARMORY) WF_ARMORY.open(); });
     }
     // new buttons
@@ -158,6 +159,6 @@
     GROUPS.forEach(function (G, g) { var h = set.querySelector('.wf-gh' + g); if (!h) { h = document.createElement('div'); h.className = 'wf-gh wf-gh' + g; h.textContent = G[0]; set.appendChild(h); } h.style.order = g * 10; });
     var t = set.querySelector('.t'); if (t) t.style.order = -1;
   }
-  var gcss = document.createElement('style'); gcss.textContent = '#wf-set .wf-gh{grid-column:1/-1;font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);padding:8px 6px 0}'; document.head.appendChild(gcss);
+  var gcss = document.createElement('style'); gcss.textContent = '#wf-set b .ic{background:color-mix(in srgb,var(--c) 26%,transparent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent);width:44px!important;height:44px!important}#wf-set b{grid-template-columns:44px 1fr!important;min-height:72px!important}#wf-set b .ic svg{width:26px!important;height:26px!important;stroke:var(--c)!important;stroke-width:2.1!important}#wf-set b .lb{font:800 15.5px -apple-system,system-ui,sans-serif!important;color:#fff!important}#wf-set b .st{display:inline-block;justify-self:start;margin-top:3px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff!important;font:700 11.5px -apple-system,system-ui,sans-serif!important;letter-spacing:.04em;text-transform:uppercase}#wf-set b .st:empty{display:none}#wf-set .wf-gh{grid-column:1/-1;font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85);font-size:11.5px;font-weight:800;padding:10px 6px 2px}'; document.head.appendChild(gcss);
   setInterval(groupSet, 700);
 }());
