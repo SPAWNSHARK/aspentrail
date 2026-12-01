@@ -235,7 +235,7 @@
     var fr = new THREE.Mesh(soft(frameShape(), depth, 0.025), [R.frame, R.side]); fr.position.z = 0.12 - depth; g.add(fr);
     // a dark recess behind every doorway (user, Nov 26: the sky showed round the frames): back plate + sides + top, behind the portal
     var rb = R.recess || (R.recess = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: 0.9 }));
-    (o.noRecess ? [] : [[0, 1.48, -0.9, 2.1, 2.96, 0.05], [-1.04, 1.48, -0.45, 0.05, 2.96, 0.9], [1.04, 1.48, -0.45, 0.05, 2.96, 0.9], [0, 2.94, -0.45, 2.1, 0.05, 0.9]]).forEach(function (q) {   // noRecess (Nov 27): doors set in front of a solid wall (Library stairs doors) showed the box as a dark frame
+    (o.noRecess ? [] : [[0, 1.3, -0.9, 1.94, 2.6, 0.05], [-0.94, 1.3, -0.45, 0.05, 2.6, 0.9], [0.94, 1.3, -0.45, 0.05, 2.6, 0.9], [0, 2.6, -0.45, 1.94, 0.05, 0.9]]).forEach(function (q) {   // noRecess (Nov 27): doors set in front of a solid wall (Library stairs doors) showed the box as a dark frame
       var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); g.add(b); });
     // Nov 28 (user: "you can see through the door"): a SHALLOW sealed reveal for doors set in a curved wall — back plate just behind the leaves + thin side/top slabs (no deep box: that z-fought the wall)
     if (o.shallow) { [[0, 1.4, -0.34, 2.0, 2.8, 0.03], [-0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0, 2.78, -0.17, 1.9, 0.03, 0.36]]   /* Nov 28: sized INSIDE the frame (opening ±0.86 x 2.55, frame top 2.9) - the old 2.4 x 3.3 slabs stuck out round it as black rails/posts */.forEach(function (q) {
