@@ -20,14 +20,14 @@
     '#wf-ai,#wf-log{top:calc(72px + env(safe-area-inset-top,0px))!important}#wf-log{max-height:calc(100vh - 92px - env(safe-area-inset-top,0px))!important}' +
     '#wf-clock{margin-right:auto;display:flex;align-items:center;height:38px;padding:0 15px;border-radius:999px;box-sizing:border-box;font:700 15px -apple-system,system-ui,sans-serif;color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums}' +
     '#wf-clock small{display:inline-flex;align-items:center;gap:4px;font:600 11px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.82);margin-left:11px;padding-left:11px;height:18px;border-left:1px solid rgba(255,255,255,.28);letter-spacing:.4px}' +
-    '#wf-clock > b{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;margin-left:8px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-clock > b:before{content:"";position:absolute;left:-5px;top:9px;bottom:9px;width:1px;background:rgba(255,255,255,.28)}#wf-clock{padding-right:4px!important}#wf-logpill{display:flex;align-items:center;height:40px;border-radius:999px;box-sizing:border-box;padding:0 14px 0 4px}#wf-logpill > b{margin:0 2px;position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-logpill > b + b:before,#wf-credits:before{content:none}#wf-logpill > b i{position:absolute;right:3px;top:2px}' +
-    '#wf-credits{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:4px;padding-left:11px;border-left:1px solid rgba(255,255,255,.28);font:600 12px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.9);letter-spacing:.4px;cursor:pointer}' +
+    '#wf-clock > b{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;margin-left:8px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-clock > b:before{content:none}#wf-clock{padding:0 15px!important}#wf-logpill{display:flex;align-items:center;height:40px;border-radius:999px;box-sizing:border-box;padding:0 6px}#wf-logpill > b{margin:0 2px;position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}#wf-logpill > b + b:before{content:"";position:absolute;left:-3px;top:9px;bottom:9px;width:1px;background:rgba(255,255,255,.28)}#wf-credits:before{content:none}#wf-logpill > b.open,#wf-logpill > b.sel{background:rgba(255,255,255,.12)!important}#wf-logpill > b i{position:absolute;right:3px;top:2px}' +
+    '#wf-credits{display:inline-flex;align-items:center;gap:4px;height:20px;margin-right:11px;padding-right:11px;border-right:1px solid rgba(255,255,255,.28);font:600 12px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.9);letter-spacing:.4px;cursor:pointer}' +
     '#wf-btns > b{width:40px!important;height:40px!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}' +
     '.ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;pointer-events:none;position:relative;z-index:1}' +
     '.ic svg{width:20px!important;height:20px!important;display:block!important;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
     '#wf-set .ic{width:28px;height:28px;flex:none}' +
     '#wf-set{position:fixed!important;right:calc(12px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:70;display:none;min-width:236px;padding:8px;border-radius:24px}' +
-    '#wf-set.open{display:block}#wf-set b{display:flex!important;align-items:center;gap:12px;width:auto!important;height:auto!important;padding:8px 10px!important;border-radius:12px!important;cursor:pointer;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}' +
+    '#wf-set:before{content:"";position:absolute;left:54px;top:46px;bottom:12px;width:1px;background:rgba(255,255,255,.26);pointer-events:none}#wf-set.open{display:block}#wf-set b{display:flex!important;align-items:center;gap:12px;width:auto!important;height:auto!important;padding:8px 10px!important;border-radius:12px!important;cursor:pointer;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}' +
     '#wf-set b svg.raw{display:none!important}#wf-set b .lb{flex:1}#wf-set b .st{color:rgba(255,255,255,.7);font-size:12px}#wf-set b:active,#wf-set b.on{background:rgba(255,255,255,.12)!important}' +
     'body:has(#wf-log.bp) #wf-btns,body:has(#wf-log.bp) #wf-clock,body:has(#wf-log.bp) #wf-logpill,body:has(#wf-log.bp) #wf-set{display:none!important}' +
     '#wf-btns > [aria-label="Settings"]{order:9!important}' +
@@ -81,7 +81,7 @@
   }
   function dress() {
     row = document.getElementById('wf-btns'); if (!row) return false;
-    if (!document.getElementById('wf-clock')) { var c = document.createElement('div'); c.id = 'wf-clock'; c.innerHTML = '<span id="wf-time"></span>'; stopper(c); row.insertBefore(c, row.firstChild); clock(); setInterval(clock, 10000); }
+    if (!document.getElementById('wf-clock')) { var c = document.createElement('div'); c.id = 'wf-clock'; c.innerHTML = '<span id="wf-credits"></span><span id="wf-time"></span>'; c.querySelector('#wf-credits').addEventListener('click', function (e) { e.stopPropagation(); var l = document.querySelector('.wf-logbtn'); if (l) l.click(); }); stopper(c); row.insertBefore(c, row.firstChild); clock(); setInterval(clock, 10000); }
     // the settings drop-down
     if (!set) { set = document.createElement('div'); set.id = 'wf-set'; set.className = 'wf-ctl'; set.innerHTML = '<div class="t">SETTINGS</div>'; document.body.appendChild(set); stopper(set);
       gear = mk('Settings', 'gear', function () { var o = !set.classList.contains('open'); set.classList.toggle('open', o); gear.classList.toggle('open', o); });
@@ -104,7 +104,7 @@
       if (/maint\.html/.test(location.pathname)) setRow('person', 'Loadout', function () { if (window.WF_ARMORY) WF_ARMORY.open(); });
     }
     // new buttons
-    if (!row.querySelector('.wf-mapbtn') && window.WF_LIFE) { var mp = mk('Deck map', 'map', function () { WF_LIFE.open('map'); }); mp.classList.add('wf-mapbtn'); document.getElementById('wf-clock').appendChild(mp); }
+    if (!row.querySelector('.wf-mapbtn') && window.WF_LIFE) { var mp = mk('Deck map', 'map', function () { WF_LIFE.open('map'); }); mp.classList.add('wf-mapbtn'); (document.getElementById('wf-logpill') || document.getElementById('wf-clock')).appendChild(mp); }
     if (!set.querySelector('.wf-manrow') && window.WF_MANUAL) { var mn = document.createElement('b'); mn.className = 'wf-manrow'; mn.innerHTML = em('manual') + '<span class="lb">Captain\u2019s Manual</span><span class="st"></span>';
       mn.addEventListener('click', function (e) { e.stopPropagation(); set.classList.remove('open'); gear.classList.remove('open'); WF_MANUAL.open(); }); set.insertBefore(mn, set.children[1] || null); }
     // WF UX: reuse existing Settings entry and Ship Log panel, no extra HUD button.
@@ -119,7 +119,7 @@
     var log = row.querySelector('.wf-logbtn'); if (log && log.getAttribute('data-ic') !== 'chk') { log.innerHTML = em('log') + '<i></i>'; log.setAttribute('data-ic', 'chk'); }
     var ai = row.querySelector('.wf-aibtn'); if (ai && !ai.querySelector('.em')) { ai.innerHTML = em('ai'); ai.style.color = ''; }
     var ai2 = row.querySelector('.wf-aibtn'), plx = document.getElementById('wf-logpill'); if (plx && ai2 && ai2.parentNode !== plx) plx.insertBefore(ai2, plx.firstChild);
-    if (log && !document.getElementById('wf-logpill')) { var pl = document.createElement('div'); pl.id = 'wf-logpill'; pl.className = 'wf-ctl'; row.insertBefore(pl, log); if (ai) pl.appendChild(ai); pl.appendChild(log); var cr = document.createElement('span'); cr.id = 'wf-credits'; cr.addEventListener('click', function (e) { e.stopPropagation(); log.click(); }); pl.appendChild(cr); stopper(pl); clock(); }
+    if (log && !document.getElementById('wf-logpill')) { var pl = document.createElement('div'); pl.id = 'wf-logpill'; pl.className = 'wf-ctl'; row.insertBefore(pl, log); if (ai) pl.appendChild(ai); pl.appendChild(log); stopper(pl); clock(); }
     // into the drop-down: Gyro (VR), Level, View
     [['[aria-label="Gyro"]', 'vr', 'VR / gyro look', function (b) { return b.classList.contains('sel') || b.classList.contains('on') ? 'on' : 'off'; }],
      ['[aria-label="Level"]', 'level', 'Level the view', null],
@@ -134,7 +134,10 @@
       if (sn.getAttribute('data-h') !== sh) { sn.innerHTML = sh; sn.setAttribute('data-h', sh); } }
     // order on the bar: map · log · Halcyon (brain) · settings (sound + the ? manual live in settings) (spread out)
     ['#wf-logpill'].forEach(function (sel) { var b = row.querySelector(sel); if (b) row.appendChild(b); });
-    row.appendChild(gear);
+    var pill = document.getElementById('wf-logpill');
+    if (pill) { var want = [row.querySelector('.wf-aibtn') || pill.querySelector('.wf-aibtn'), row.querySelector('.wf-mapbtn'), pill.querySelector('.wf-logbtn') || row.querySelector('.wf-logbtn'), gear].filter(Boolean), cur = Array.prototype.slice.call(pill.children);
+      if (want.length !== cur.length || want.some(function (b, i) { return b !== cur[i]; })) want.forEach(function (b) { pill.appendChild(b); }); }
+    else row.appendChild(gear);
     return true;
   }
   function loop() { try { dress(); } catch (e) { if (!window.__mbE) { window.__mbE = 1; console.log('MBERR ' + e.message); } } }
