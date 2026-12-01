@@ -323,14 +323,31 @@
     // dark hex-inlay floor: planar UVs on every kit floor mesh, skipped by the V8 pass
     var ft = hv9Floor(), fm2 = new THREE.MeshStandardMaterial({ map: ft, color: 0xffffff, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.15 }); ft.anisotropy = 8; fm2.userData.v8Skip = true;
     var floorPass = function () { (root.parent || root).traverse(function (o) { if (!o.isMesh || o.isInstancedMesh || o.userData.v8Skip && o.material !== fm2) { if (!(o.isMesh && !o.isInstancedMesh && o.material === M.floor)) return; } var bb9 = new THREE.Box3().setFromObject(o), sz9 = new THREE.Vector3(); bb9.getSize(sz9); var up = Math.abs(bb9.max.y) < 0.4 || Math.abs(bb9.max.y - LOW) < 0.4; if (!(o.material === M.floor || (sz9.x > 3 && sz9.z > 10 && sz9.y < 0.5 && up && !/Garden|Shaft|Tunnel|Roof|Lid/.test(o.name)))) return; var g = o.geometry, p = g.attributes.position, uv = new Float32Array(p.count * 2); for (var i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i); uv[i * 2 + 1] = p.getZ(i); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.material = fm2; o.userData.v8Skip = true; o.userData.blk = true; }); }; (function () { var P = root.userData.railPts; if (!P || P.length < 8) return; var pts = P.map(function (p) { return new THREE.Vector3(p.x, 0, p.z); }), cu = new THREE.CatmullRomCurve3(pts, true), N = 260, up = [], g = new THREE.Group(); g.name = 'HallRail';
-      var rm = new THREE.MeshStandardMaterial({ color: 0x8a96a2, metalness: 0.9, roughness: 0.3 }), gm = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.16, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }), lm = new THREE.MeshBasicMaterial({ color: 0x9fd8ea, fog: false });
-      [rm, gm, lm].forEach(function (m) { m.userData.v8Skip = true; });
-      function lift(y) { return cu.getSpacedPoints(N).map(function (p) { return new THREE.Vector3(p.x, y, p.z); }); }
-      function tube(y, r, m) { var t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lift(y), true), N, r, 8, true), m); t.userData.v8Skip = true; t.userData.noCollide = true; g.add(t); }
-      tube(1.04, 0.028, rm); tube(0.06, 0.012, lm);
-      var sp = cu.getSpacedPoints(N), pos = [], idx = [], i; for (i = 0; i <= N; i++) { var q = sp[i % sp.length]; pos.push(q.x, 0.1, q.z, q.x, 1.0, q.z); if (i < N) { var b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
-      var gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); var gp = new THREE.Mesh(gg, gm); gp.userData.v8Skip = true; gp.userData.noCollide = true; g.add(gp);
-      var pg = new THREE.CylinderGeometry(0.022, 0.022, 1.0, 6); for (i = 0; i < N; i += 14) { var pq = sp[i], po = new THREE.Mesh(pg, rm); po.position.set(pq.x, 0.5, pq.z); po.userData.v8Skip = true; po.userData.noCollide = true; g.add(po); }
+      /* Dec 1 (user: "the railing is still lame"): proper balustrade — dark curb with a light line, framed glass panels between blade posts,
+         a thick steel handrail with an LED strip under it washing light down the glass. */
+      var L = cu.getLength(), sp = cu.getSpacedPoints(N), step = L / N, K = Math.max(2, Math.round(1.5 / step)), i;
+      var gun = new THREE.MeshStandardMaterial({ color: 0x2c343c, metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }),
+          steel = new THREE.MeshStandardMaterial({ color: 0x9aa6b2, metalness: 0.9, roughness: 0.25 }),
+          glass = new THREE.MeshStandardMaterial({ color: 0xbfe2f0, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 0.8 }),
+          led = new THREE.MeshBasicMaterial({ color: 0xc8f0ff, fog: false, toneMapped: false, side: THREE.DoubleSide });
+      var cv = document.createElement('canvas'); cv.width = 4; cv.height = 128; var cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(160,225,245,0.55)'); gr.addColorStop(0.4, 'rgba(110,190,225,0.15)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 4, 128);
+      var wash = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+      [gun, steel, glass, led, wash].forEach(function (m) { m.userData.v8Skip = true; });
+      function band(y0, y1, m, from, to, uv, name) { var pos = [], u = [], idx = [], n = 0; for (var k = from; k <= to; k++) { var q = sp[k % N]; pos.push(q.x, y0, q.z, q.x, y1, q.z); u.push(0, uv ? 0 : 0, 0, uv ? 1 : 1); if (k < to) idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); n += 2; }
+        var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); bg.setIndex(idx); bg.computeVertexNormals(); var o = new THREE.Mesh(bg, m); o.name = name; o.userData.v8Skip = true; o.userData.noCollide = true; g.add(o); return o; }
+      band(0.0, 0.16, gun, 0, N, false, 'RailCurb');                          // curb / kick plate
+      band(0.115, 0.13, led, 0, N, false, 'RailCurbLight');                   // light line along the curb
+      var ps = [];                                                             // glass panels between posts (6 cm gaps)
+      for (i = 0; i < N; i += K) { var e = Math.min(N, i + K); ps.push(i); var a = i + 1, b = e - 1; if (b > a) { band(0.2, 0.95, glass, a, b, false, 'RailGlass'); var w = band(0.62, 0.95, wash, a, b, true, 'RailWash'); w.renderOrder = 4; } }
+      function lift(y) { return sp.map(function (p) { return new THREE.Vector3(p.x, y, p.z); }); }
+      function tube(y, r, m, name) { var t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lift(y), true), N, r, 10, true), m); t.name = name; t.userData.v8Skip = true; t.userData.noCollide = true; g.add(t); }
+      tube(1.04, 0.045, steel, 'RailHandrail');                               // handrail
+      band(0.975, 0.99, led, 0, N, false, 'RailLED');                         // LED strip under the handrail
+      tube(0.965, 0.014, gun, 'RailGlassCap');                                // glass top clamp channel
+      tube(0.19, 0.014, gun, 'RailGlassShoe');                                // glass shoe
+      var pg = new THREE.BoxGeometry(0.05, 1.0, 0.11), up3 = new THREE.Vector3(0, 1, 0);       // blade posts, aligned to the rail
+      ps.forEach(function (k) { var q = sp[k % N], t = cu.getTangentAt(k / N), po = new THREE.Mesh(pg, gun); po.position.set(q.x, 0.52, q.z); po.rotation.y = Math.atan2(t.x, t.z); po.userData.v8Skip = true; po.userData.noCollide = true; g.add(po);
+        var cap = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), led); cap.position.set(q.x, 0.13, q.z); cap.userData.v8Skip = true; g.add(cap); });
       root.add(g); })();
     floorPass(); (function () { var n9 = 0, iv9 = setInterval(function () { floorPass(); if (++n9 > 16) clearInterval(iv9); }, 1500); })();
   }
