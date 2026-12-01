@@ -778,21 +778,22 @@ Lore: Halcyon is a Bexorg-style biotech-grown AI brain infused into the ship's s
 
 - [x] HIVEPORT LOADING ART (Nov 29, user's poster; images/loading/hiveport.webp 1284×1712 portrait; loadscreen.js ?v=20261129hp): ROOMIMG 'HIVEPORT' entry, so docking/travel to the Hiveport shows the poster (not the GIF). Not pushed.
 
-## OPEN BACKLOG (user, Nov 29 — the single list to work from next session; done items removed)
-XENOBIOLOGY: [grey FIXED Nov 30: xenolab already re-skins the live room; the GREY was the stale door preview images/portals/room-xeno.jpg captured before xenolab built — recaptured with WAIT=22000; xenolab poll now 90 s] giant Venus flytrap (built, verify look), more plants, no grey tiling, space windows, fogged hall windows toward atrium, hydroponics/pods.
-ATRIUM/CORE: [lower hall floor NOT black any more: Nov 30 renders at z -4/18/46 show grey-blue plates, foyer lit] ; stair thruster nacelles look right; Core front entrance touch-up; stair-foot cylinder + stairwell ceiling dressing; more detailed green pilasters; Core gallery polish (rail, conduits, roots, floor, red-brown column); underside of the Core; Core glass preview not real; Library tank see-through to lower deck.
-DOORS: door sign clipping; door clipping; AUDIT all door previews; recapture stale portal photos; black Library stairs door preview; MERGE origin branch claude/dreamy-volta-xd3c2j (fresh room-media/lounge/holodeck photos, keep own room-library.jpg); more room entrance animations.
-MOVEMENT: clipping into railings/geometry; shoe prints wrong (realism decals: heading from camera not movement, no left/right offset).
-HIVEPORT: redesign; more alien races with home planets; much more crowded.
-LIGHTING: reduce floor glare; better ambient shadows. LOADING: more in-between loading screens; far fewer lightspeed encounters.
-SPACE: ice/jungle/cyber-wasteland/lava landings; space defeat/hide; proper shields; more Flight Mode traffic + ship types + ships fighting; Bridge space combat; Wayfarer exterior jaw in Ship View/Flight Mode.
-PLAYER: on-foot combat + ammo + red hit edges; pass-out -> Medbay wake; real weapons; more animations (crouch/jump/interactions); first-person viewmodel; Character Engine V5 migration; Quarters wardrobe -> suit.
-CREW: [x Nov 30: crew in lower rooms] lower atrium via both staircases; crew on map live layer; cats in Quarters; more droids; repairs in new rooms; lower-deck daily goals; alien cast.
-ROOMS: Mess Hall design; Armory shell; engine.html stale; Medbay/Quarters crew use; Holodeck 3D house builder + saved placements; interactive objects; more props; Firefly hangar floor seams; rebake maps/deck.json if still used.
-AI/STORY: smart Halcyon (parked); story missions; more consoles.
-CONTENT: YouTube Media Nexus + Lounge (needs user's API key); real Obsidian notes in Library scrolls; Obsidian vault as walkable space.
-UI: real performance pass; Cardboard-specific work; keep Captain's Manual current.
-USER RULES: no iPhone/headless caveats in reports; push only when told "push"; reply format 🟠 / ✴ **CLAUDE:** / --- bullets ---.
+## OPEN BACKLOG (user, Nov 30 — remade list; done items removed; 17 of 78 old items were fully done)
+- XENOBIOLOGY: more plants; space windows; hydroponics + pods; verify flytrap look.
+- ATRIUM/CORE: verify stair nacelles in a render; Core front entrance; stair-foot cylinder; stairwell ceiling; green pilaster detail; Core gallery polish; Core underside; Core glass preview; Library tank see-through.
+- DOORS: sign clipping; door clipping; audit all previews; recapture portal photos (old plaques); black Library stairs preview; MERGE origin branch claude/dreamy-volta-xd3c2j; more entrance animations.
+- MOVEMENT: railing clipping; shoe prints (heading from camera, no left/right offset).
+- HIVEPORT: redesign; much more crowded; K'Vetar lore (no SPECLORE entry); K'Vetar caste variants on Vespera.
+- LIGHTING/LOADING: floor glare; ambient shadows; more loading screens; lightspeed still too frequent.
+- SPACE: space defeat/hide; proper shields; more traffic; more ship types; Bridge space combat; Wayfarer exterior jaw; Orinth gas-giant skimming; raider boss waves.
+- PLANETS: planet.html life.js PAGE entry; landing music/ambience; per-world collectibles beyond the shard; weather; day/night; taming pets; per-world stories.
+- PLAYER: on-foot combat + ammo; red hit edges; pass-out -> Medbay wake; real weapons with damage; more animations (crouch/jump/interact); first-person viewmodel; two-hand IK; Character Engine V5; Quarters wardrobe -> suit.
+- CREW: more droids; droids on stairs/lower rooms beyond inspections; Medbay/Quarters crew jobs.
+- ROOMS: Mess Hall design; Armory shell (glass loadout icons); stale engine.html; Holodeck house builder + saved placements; interactive objects; more props; Firefly hangar floor seams; rebake maps/deck.json; old emoji ROOMS table in life.js.
+- AI/STORY: smart Halcyon (parked); story missions; more consoles.
+- CONTENT: YouTube Media Nexus + Lounge (needs API key); real Obsidian notes in Library; Obsidian vault as walkable space.
+- UI: real performance pass; Cardboard-specific work; keep Captain's Manual current.
+USER RULES: no iPhone/headless caveats in reports; push only when told "push" (user has given blanket push permission after each step); reply format 🟠 / ✴ **CLAUDE:** / --- bullets ---.
 
 - [x] MAP CLOSE RESTORES MENU BAR (Nov 29, user: menu disappeared after exiting the map; life.js ?v=20261129l11): close() calls restoreBar() (scroll to 0, re-assert #wf-btns display/opacity/top, resize at 0/120/500 ms); open() scrolls to 0. Headless lounge open/close kept the bar, so suspected iOS viewport shift; unverified on device.
 
@@ -849,3 +850,5 @@ USER RULES: no iPhone/headless caveats in reports; push only when told "push"; r
 - [x] CYBER-WASTELAND LANDING: SELENITE DEAD GRID (Nov 30; planet.js ?v=20261130p14, minigame.html LANDABLE ×11): WORLDS.selenite (dark violet terrain/fog, plaza 0x1a1a2e, cyan 'data-shards'), scenery = black server monoliths with neon cyan/magenta light strips, antenna masts with glowing tips, glowing circuit traces on the ground; fauna Glitch sprite (hover) + Dead mule-bot (walk); 3 Serva-7 traders (treats/catnip, star chart, buys data-shards 40 cr). Headless: loads, 3 traders, 8 critters.
 
 - [x] PYRAXIS MAGMA TITANS (Nov 30; planet.js ?v=20261130p15): buildColossi/colossusPanel generalised via a COLO table (cryovale + pyraxis); Pyraxis has 2 thirty-metre basalt titans (Cindermaw, Slagback) with glowing magma bodies and yellow eyes; same behaviour as the glacier colossi (roam, tremor + roar within 26 m, treat calms 60 s, log +150 cr to wf-discoveries as 'Magma Titan'). Discovery id now 'fauna:<world>:<name>'. Headless: pyraxis + cryovale load, no new errors.
+
+- [x] MAP CLOSE MENU-BAR BUG, REAL CAUSE (Nov 30; life.js ?v=20261130ld6 on all pages): menubar.js hides #wf-btns with `body:has(#wf-log.bp) #wf-btns{display:none!important}`; close() only set display:none on the box and left the `bp` class, so the :has() rule kept the bar hidden (the earlier restoreBar() inline styles lost to !important). close() now removes `bp` (render() re-adds it on open). Headless: bar flex before, none while open, flex after close.
