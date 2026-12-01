@@ -724,7 +724,7 @@
       var g = new THREE.Group(); g.position.set(sd * 24.5, -1.4, 36 + 12); out.add(g);
       var body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), hullM); body.rotation.x = Math.PI / 2; body.position.z = -13.4; g.add(body); body.userData.v8Skip = true;
       for (var j = 0; j < 7; j++) { var ring = new THREE.Mesh(new THREE.TorusGeometry(1.66, 0.07, 6, 28), darkM); ring.position.z = -11.5 + j * 1.25; g.add(ring); }
-      [-8.5, -3.5].forEach(function (pz) { var wx = Math.sqrt(Math.max(0, SH_R * SH_R - Math.pow(36 + 12 + pz - CZ, 2))), len = 24.5 - wx + 0.2, py = new THREE.Mesh(new THREE.BoxGeometry(len, 0.9, 0.55), hullM); py.position.set(-sd * (len / 2 - 0.2) + 0, 0, pz); g.add(py); });   /* pylons: nacelle body back to the hull wall */
+      [-8.5, -3.5].forEach(function (pz) { var wx = Math.sqrt(Math.max(0, SH_R * SH_R - Math.pow(36 + 12 + pz - CZ, 2))), ex = -sd * (24.5 - wx + 0.4), ey = WY1 + 1.4 + 0.9, sx = 0, sy = 0.9, dx = ex - sx, dy = ey - sy, len = Math.sqrt(dx * dx + dy * dy), py = new THREE.Mesh(new THREE.BoxGeometry(len, 0.55, 0.5), hullM); py.position.set((sx + ex) / 2, (sy + ey) / 2, pz); py.rotation.z = Math.atan2(dy, dx); g.add(py); });   /* pylons: nacelle body back to the hull wall */
       var strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 8), glowM); strip.position.set(0, 1.64, -6.5); g.add(strip);
       var noz = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.18, 8, 32), glowM); noz.position.z = 0.1; g.add(noz);
       var pm = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1, 24, 1, true), darkM); pm.visible = false; g.add(pm);
