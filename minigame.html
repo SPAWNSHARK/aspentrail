@@ -173,6 +173,10 @@
     #fm-sheet{position:fixed;z-index:41;top:calc(64px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:min(250px,84vw);box-sizing:border-box;padding:6px;border-radius:22px;display:none;flex-direction:column;gap:2px}
     #fm-sheet.open{display:flex} #fm-sheet b{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;cursor:pointer;font:600 14px -apple-system,system-ui,sans-serif;color:#fff}
     #fm-sheet b:active{background:rgba(255,255,255,.14)} #fm-sheet .lb{flex:1} #fm-sheet .st{opacity:.7;font-weight:500;font-size:13px}
+    html body #fm-mode{position:fixed;z-index:40;top:calc(12px + env(safe-area-inset-top,0px));right:calc(66px + env(safe-area-inset-right,0px));height:44px;padding:0 12px;border-radius:22px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#fff!important;font:600 12px -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+      background:radial-gradient(ellipse at 14% 0%,rgba(var(--glass-a,110,200,230),.26),transparent 72%),rgba(var(--glass-fill,14,18,24),.55)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 5px 18px rgba(0,0,0,.28)}
+    #fm-mode svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} #fm-mode:active{transform:scale(.94)} body.docking #fm-mode{display:none!important}
+    @media (max-width:430px){ #fm-mode .st{display:none} #fm-mode{width:44px;padding:0;justify-content:center} }
     #nav i{color:#fff!important} #nav{border-radius:22px!important}
     /* the two pads: no slab, each its own glass circle in a bottom corner */
     html body #fm-bar{left:0;right:0;transform:none;width:auto;max-width:none;padding:0 calc(20px + env(safe-area-inset-right,0px)) 0 calc(20px + env(safe-area-inset-left,0px));box-sizing:border-box;background:none!important;border:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;align-items:flex-end;bottom:calc(22px + env(safe-area-inset-bottom,0px))}
@@ -240,9 +244,9 @@
 <div id="zoom-fade"></div>
 <button id="exit-x" aria-label="Back to the ship"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <button id="fm-set" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+<button id="fm-mode" aria-label="Flight mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="st">Explore</span></button>
 <div id="fm-sheet">
   <b id="fm-r-snd"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span class="lb">Sound</span><span class="st"></span></b>
-  <b id="fm-mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="lb">Flight mode</span><span class="st">Explore</span></b>
   <b id="fm-r-ship"><svg viewBox="0 0 24 24"><path d="M12 3l3 6h5l-4 5 2 7-6-3-6 3 2-7-4-5h5z"/></svg><span class="lb">Ship view</span><span class="st"></span></b>
   <b id="fm-r-glass"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="4"/><path d="M8 9h6"/></svg><span class="lb">Glass effects</span><span class="st"></span></b>
 </div>
@@ -1173,7 +1177,7 @@ function setMode(m) {
   mode = m; try { localStorage.setItem('wf-mode2', m); } catch (e) {}
   if (window.WF_SOUND && state === 'playing') WF_SOUND.music(m);
   document.body.classList.toggle('explore', m === 'explore');
-  const mb = document.querySelector('#fm-mode .st'); if (mb) mb.textContent = m === 'explore' ? 'Explore' : 'Combat';
+  const mb = document.querySelector('#fm-mode .st'); if (mb) mb.textContent = m === 'explore' ? 'Explore' : 'Combat'; const mi = document.querySelector('#fm-mode svg'); if (mi) mi.innerHTML = m === 'explore' ? '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>' : '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>';
   ['combat', 'explore'].forEach(k => { const b = document.getElementById('go-' + k); if (b) b.classList.toggle('sel', k === m); });
   if (state !== 'playing') return;
   if (m === 'explore') { enemies.forEach(e => scene.remove(e.mesh)); enemies.length = 0; enemyBolts.forEach(b => scene.remove(b.mesh)); enemyBolts.length = 0; waveLeft = 0; lockTarget = null; document.getElementById('boss').style.display = 'none'; announce('EXPLORE MODE'); }
