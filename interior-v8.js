@@ -12,7 +12,7 @@
   var BASE = 'arch-v8/textures/', TL = new THREE.TextureLoader(), cache = {};
   function tex(name, color) { if (cache[name]) return cache[name]; var t = TL.load(BASE + name + '.png'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (color) t.colorSpace = THREE.SRGBColorSpace; return (cache[name] = t); }
   function surf(kind) { return { map: tex(kind + '_base', true), normalMap: tex(kind + '_normal'), roughnessMap: tex(kind + '_rough') }; }
-  var PAL = { graphite: new THREE.Color(0x30363c), gunmetal: new THREE.Color(0x505960), charcoal: new THREE.Color(0x171c21), copper: new THREE.Color(0x6b7680), white: new THREE.Color(0xe0e5eb), blue: new THREE.Color(0x92cde8), neutral: new THREE.Color(0xf0f3f7) };
+  var PAL = { graphite: new THREE.Color(0x1a2c4d), gunmetal: new THREE.Color(0x2c4872), charcoal: new THREE.Color(0x0c1730), copper: new THREE.Color(0x6f95c9), white: new THREE.Color(0xe0e5eb), blue: new THREE.Color(0x92cde8), neutral: new THREE.Color(0xf0f3f7) };
   var hsl = {}, done = new WeakMap(), swapped = new WeakMap();
   function warm(c) { c.getHSL(hsl); return hsl.s > 0.18 && (hsl.h < 0.15 || hsl.h > 0.96); }
   function skip(o) { for (var q = o; q; q = q.parent) { var u = q.userData || {}; if (u.wfPortal || u.keepLook || u.v8Skip) return true; if (/^Exterior_Shell|^Gear_/.test(q.name || '')) return true; if (q.el && q.el.id === 'brain') return true; } return false; }
@@ -51,7 +51,7 @@
       var kb = swapped.get(m); if (kb) return kb; var nb = m.clone(); nb.userData = Object.assign({}, m.userData, { v8: true }); m.color.getHSL(hsl); var l = Math.max(0.55, hsl.l); nb.color = new THREE.Color().setHSL(0.55, 0.55, l); swapped.set(m, nb); return nb; }
     if (!m || !(m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial) || m.transparent && m.opacity < 0.95 || m.blending === THREE.AdditiveBlending) return m;
     if (m.userData && (m.userData.v8Paint || m.userData.v8Tint)) { var k0 = swapped.get(m); if (k0) return k0; var p0 = m.clone(); p0.userData = { v8: true };
-      if (m.userData.v8Paint) { p0.map = null; p0.color = PAL.gunmetal.clone(); p0.metalness = 0.6; p0.roughness = 0.55; } else { p0.color = new THREE.Color(0x8e979f); }   /* door frames gunmetal; leaves keep their tinted glass, metal desaturated */
+      if (m.userData.v8Paint) { p0.map = null; p0.color = PAL.gunmetal.clone(); p0.metalness = 0.6; p0.roughness = 0.55; } else { p0.color = new THREE.Color(0x6f8fc4); }   /* door frames gunmetal; leaves keep their tinted glass, metal desaturated */
       p0.needsUpdate = true; swapped.set(m, p0); return p0; }
     var canvasMap = m.map && m.map.isCanvasTexture;
     bb.setFromObject(mesh); bb.getSize(sz); var dims = [sz.x, sz.y, sz.z].sort(function (a, b) { return b - a; }), area = dims[0] * dims[1], thin = dims[1] < 0.16;
