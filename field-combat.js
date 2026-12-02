@@ -26,8 +26,8 @@
   function stop(e) { e.stopPropagation(); }
   function mkHud() {
     edge = css(document.createElement('div'), 'position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 48%,rgba(210,10,10,.72) 100%)');
-    hud = css(document.createElement('div'), 'position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:4px;align-items:center;width:124px;padding:10px 12px 9px;border-radius:20px;box-sizing:border-box;' + GLASS + ';font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85);');
-    hud.innerHTML = '<span id="wfc-wp" style="opacity:.75;font-size:9px"></span><span style="display:flex;align-items:baseline;gap:6px;line-height:1"><b id="wfc-am" style="font-size:34px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums"></b><i style="font-style:normal;opacity:.45;font-size:20px;font-weight:200">/</i><span id="wfc-rs" style="font-size:16px;font-weight:300;opacity:.7;font-variant-numeric:tabular-nums"></span></span><span id="wfc-pp" style="display:flex;gap:2px;height:7px;width:100%;justify-content:center"></span><span id="wfc-al" style="font-size:9px;letter-spacing:.3em;color:#8fd4ea;min-height:11px"></span><span id="wfc-hp" style="display:block;width:70%;height:2px;border-radius:1px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px"><i style="display:block;height:100%;width:100%;background:#7fe39a"></i></span>';
+    hud = css(document.createElement('div'), 'position:fixed;left:0;top:0;z-index:31;display:none;flex-direction:column;gap:3px;align-items:center;width:104px;padding:8px 8px 7px;border-radius:20px;box-sizing:border-box;' + GLASS + ';font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85);');
+    hud.innerHTML = '<span id="wfc-wp" style="opacity:.75;font-size:9px"></span><span style="display:flex;align-items:baseline;gap:6px;line-height:1"><b id="wfc-am" style="font-size:28px;font-weight:300;letter-spacing:0;font-variant-numeric:tabular-nums"></b><i style="font-style:normal;opacity:.45;font-size:16px;font-weight:200">/</i><span id="wfc-rs" style="font-size:13px;font-weight:300;opacity:.7;font-variant-numeric:tabular-nums"></span></span><span id="wfc-pp" style="display:flex;gap:2px;height:7px;width:100%;justify-content:center"></span><span id="wfc-al" style="font-size:9px;letter-spacing:.3em;color:#8fd4ea;min-height:11px"></span><span id="wfc-hp" style="display:block;width:70%;height:2px;border-radius:1px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px"><i style="display:block;height:100%;width:100%;background:#7fe39a"></i></span>';
     fireB = css(document.createElement('button'), 'position:fixed;right:calc(46px + env(safe-area-inset-right,0px));bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:31;width:74px;height:74px;border-radius:50%;display:none;place-items:center;padding:0;line-height:1;touch-action:none;' + GLASS);
     fireB.setAttribute('aria-label', 'Fire'); fireB.innerHTML = EMO.sidearm;
     var held = null;
@@ -53,7 +53,8 @@
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 360); svg.setAttribute('height', 360); svg.setAttribute('viewBox', '-180 -180 360 360'); svg.style.cssText = 'position:absolute;left:-180px;top:-180px;overflow:visible;pointer-events:none';
       box.appendChild(svg);
       var layer = css(document.createElement('div'), 'position:absolute;left:0;top:0;pointer-events:none'); box.appendChild(layer);
-      var R0 = 66, R1 = 100, band, slide, fire, knob, fireIc, ticks = [], held = null, drag = false, cur = 0, liveA = null;
+      var R0 = 66, R1 = 106, band, slide, fire, knob, fireIc, ticks = [], held = null, drag = false, cur = 0, liveA = null;
+      function rot(id, a) { return id === 'shield' ? 'rotate(0deg)' : 'rotate(' + Math.round(a) + 'deg)'; }   // muzzle / tip points radially OUTWARD from the stick
       function pt(a, r) { var t = a * Math.PI / 180; return [Math.cos(t) * r, Math.sin(t) * r]; }
       function sector(a0, a1) { var p = pt(a0, R1), q = pt(a1, R1), r = pt(a1, R0), u = pt(a0, R0); return 'M' + p[0] + ' ' + p[1] + 'A' + R1 + ' ' + R1 + ' 0 0 1 ' + q[0] + ' ' + q[1] + 'L' + r[0] + ' ' + r[1] + 'A' + R0 + ' ' + R0 + ' 0 0 0 ' + u[0] + ' ' + u[1] + 'Z'; }
       function mkPath(a0, a1, hit) { var d = document.createElementNS(NS, 'path'); d.setAttribute('d', sector(a0, a1)); d.setAttribute('stroke-linejoin', 'round'); d.style.cssText = 'pointer-events:' + (hit ? 'auto' : 'none') + ';touch-action:none;transition:fill .15s'; svg.appendChild(d); return d; }
@@ -68,9 +69,9 @@
         fire = mkPath(SPLIT + 4, END, true);                       // fire hit area (its own wedge, thin gap from the slider)
         var dv = document.createElementNS(NS, 'path'), a = pt(SPLIT, R0), b = pt(SPLIT, R1); dv.setAttribute('d', 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1]); dv.setAttribute('stroke', 'rgba(255,255,255,.35)'); dv.setAttribute('stroke-width', 1.2); svg.appendChild(dv);
         var tr = document.createElementNS(NS, 'path'), m0 = pt(T0, (R0 + R1) / 2), m1 = pt(T1, (R0 + R1) / 2), Rm = (R0 + R1) / 2; tr.setAttribute('d', 'M' + m0[0] + ' ' + m0[1] + 'A' + Rm + ' ' + Rm + ' 0 0 1 ' + m1[0] + ' ' + m1[1]); tr.setAttribute('fill', 'none'); tr.setAttribute('stroke', 'rgba(190,230,255,.35)'); tr.setAttribute('stroke-width', 2); tr.setAttribute('stroke-linecap', 'round'); svg.appendChild(tr);
-        DET.forEach(function (ang, k) { var m = pt(ang, Rm), id = IDS[k]; ticks.push(el('width:22px;height:22px;margin:-11px 0 0 -11px;left:' + m[0] + 'px;top:' + m[1] + 'px;opacity:.55;pointer-events:none', '<span style="display:block;transform:scale(.46)">' + EMO[id] + '</span>')); });
+        DET.forEach(function (ang, k) { var m = pt(ang, Rm), id = IDS[k]; ticks.push(el('width:22px;height:22px;margin:-11px 0 0 -11px;left:' + m[0] + 'px;top:' + m[1] + 'px;opacity:.55;pointer-events:none', '<span style="display:block;transform:' + rot(id, ang) + ' scale(.46)">' + EMO[id] + '</span>')); });
         knob = el('width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;pointer-events:none;border:1.5px solid rgba(127,214,255,.95);background:rgba(60,150,200,.5);box-shadow:0 0 14px rgba(127,214,255,.55)', '<span style="display:block;transform:scale(.62)">' + EMO.sidearm + '</span>');
-        var fm = pt((SPLIT + END) / 2 + 2, Rm); fireIc = el('width:34px;height:34px;margin:-17px 0 0 -17px;left:' + fm[0] + 'px;top:' + fm[1] + 'px;pointer-events:none', '<span style="display:block;transform:scale(.7)">' + EMO.sidearm + '</span>');
+        var fm = pt((SPLIT + END) / 2 + 2, Rm); fireIc = el('width:34px;height:34px;margin:-17px 0 0 -17px;left:' + fm[0] + 'px;top:' + fm[1] + 'px;pointer-events:none', '<span style="display:block;transform:rotate(' + Math.round((SPLIT + END) / 2 + 2) + 'deg) scale(.7)">' + EMO.sidearm + '</span>');
         slide.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); drag = true; try { slide.setPointerCapture(e.pointerId); } catch (x) {} liveA = angOf(e); cur = nearest(liveA); paint(); });
         slide.addEventListener('pointermove', function (e) { if (!drag) return; e.stopPropagation(); liveA = angOf(e); cur = nearest(liveA); paint(); });
         function end(e) { if (!drag) return; drag = false; e.stopPropagation(); liveA = null; var act = ar ? ar.snapshot().active : null; if (act !== IDS[cur]) C.equip(IDS[cur]); else if (e.type === 'pointerup' && !e.moved) setAim(!aim); paint(); }
@@ -86,15 +87,16 @@
         var act = ar ? ar.snapshot().active : null, k = act ? IDS.indexOf(act) : -1; if (!drag && k >= 0) cur = k;
         band.setAttribute('fill', 'rgba(16,22,34,.55)'); band.setAttribute('stroke', 'rgba(255,255,255,.3)'); band.setAttribute('stroke-width', 1.3);
         var dn = fire.hasAttribute('data-down'); fire.setAttribute('fill', dn ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.07)'); slide.setAttribute('fill', 'rgba(0,0,0,0)');
-        var ang = drag && liveA != null ? liveA : DET[cur], m = pt(ang, (R0 + R1) / 2); knob.style.left = m[0] + 'px'; knob.style.top = m[1] + 'px'; knob.firstChild.innerHTML = EMO[IDS[cur]]; knob.style.transition = drag ? 'none' : 'left .12s,top .12s';
+        var ang = drag && liveA != null ? liveA : DET[cur], m = pt(ang, (R0 + R1) / 2); knob.style.left = m[0] + 'px'; knob.style.top = m[1] + 'px'; knob.firstChild.innerHTML = EMO[IDS[cur]]; knob.firstChild.style.transform = rot(IDS[cur], ang) + ' scale(.62)'; knob.style.transition = drag ? 'none' : 'left .12s,top .12s';
         ticks.forEach(function (t, i) { t.style.opacity = i === cur ? 0 : .55; });
-        if (fireIc) fireIc.firstChild.innerHTML = EMO[act || IDS[cur]];
+        if (fireIc) { var fid = act || IDS[cur]; fireIc.firstChild.innerHTML = EMO[fid]; fireIc.firstChild.style.transform = rot(fid, (SPLIT + END) / 2 + 2) + ' scale(.7)'; }
       }
       function place() {
         var st = document.getElementById('wf-stick'), r = st ? st.getBoundingClientRect() : null, cx, cy, rad;
         if (r && r.width > 20) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; rad = r.width / 2; } else { cx = innerWidth - 77; cy = innerHeight - 77; rad = 59; }
         box.style.left = cx + 'px'; box.style.top = cy + 'px';
-        var n0 = Math.round(rad + 7); if (n0 !== R0) { R0 = n0; R1 = R0 + 34; build(); }
+        hud.style.width = '104px'; var hh = hud.offsetHeight || 70; hud.style.left = Math.round(Math.min(innerWidth - 112, cx - 78)) + 'px'; hud.style.top = Math.round(cy - R1 - 12 - hh) + 'px';
+        var n0 = Math.round(rad + 7); if (n0 !== R0) { R0 = n0; R1 = R0 + 40; build(); }
       }
       build(); document.body.appendChild(box);
       setInterval(function () { var act = ar ? ar.snapshot().active : null; box.style.display = act ? 'block' : 'none'; if (act) { place(); if (!drag) paint(); } }, 250);

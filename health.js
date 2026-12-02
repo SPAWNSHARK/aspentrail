@@ -32,4 +32,21 @@
   };
   setInterval(function () { if (!H.dead && H.hp < H.max && now() - H.last > 8) H.heal(1.5); }, 500);
   mount();
+
+  /* HEALTH DIAL (Dec 2, user): on touch devices the HP bar is replaced by a ring round the left thumbstick */
+  (function () {
+    var st2 = document.createElement('style'); st2.textContent = 'html.touch #wf-hpbar{display:none!important}#wf-hpring{position:fixed;left:0;top:0;z-index:16;pointer-events:none;display:none}html.touch #wf-hpring{display:block}body.wf-cine #wf-hpring,body.reading #wf-hpring{opacity:0}#wf-hpring.low{animation:wfhpl2 1s infinite}@keyframes wfhpl2{50%{filter:drop-shadow(0 0 8px rgba(255,70,70,.9))}}';
+    (document.head || document.documentElement).appendChild(st2);
+    var NS = 'http://www.w3.org/2000/svg', ring = document.createElementNS(NS, 'svg'); ring.id = 'wf-hpring'; ring.style.overflow = 'visible';
+    ring.innerHTML = '<circle class="t" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="6"/><circle class="f" fill="none" stroke="#7fe39a" stroke-width="6" stroke-linecap="round" transform="rotate(-90)" style="transition:stroke-dashoffset .25s,stroke .25s"/><text class="l" text-anchor="middle" fill="#fff" font-size="9" font-family="-apple-system,system-ui,sans-serif" font-weight="600" letter-spacing="1.4" style="paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2px"></text>';
+    function mount() { if (document.body) document.body.appendChild(ring); else document.addEventListener('DOMContentLoaded', mount); } mount();
+    setInterval(function () {
+      var j = document.getElementById('wf-joy'); if (!j || !document.documentElement.classList.contains('touch')) return; var r = j.getBoundingClientRect(); if (r.width < 20) return;
+      var rad = r.width / 2 + 9, sz = Math.ceil(rad * 2 + 14), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      ring.setAttribute('width', sz); ring.setAttribute('height', sz); ring.setAttribute('viewBox', -sz / 2 + ' ' + -sz / 2 + ' ' + sz + ' ' + sz); ring.style.left = (cx - sz / 2) + 'px'; ring.style.top = (cy - sz / 2) + 'px';
+      var c = 2 * Math.PI * rad, t = ring.querySelector('.t'), f = ring.querySelector('.f'), l = ring.querySelector('.l');
+      t.setAttribute('r', rad); f.setAttribute('r', rad); f.setAttribute('stroke-dasharray', c); f.setAttribute('stroke-dashoffset', c * (1 - Math.max(0, Math.min(1, H.hp / H.max)))); f.setAttribute('stroke', H.hp > 55 ? '#7fe39a' : H.hp > 28 ? '#ffc86b' : '#ff6b6b');
+      l.setAttribute('y', -rad - 9); l.textContent = 'HP ' + Math.round(H.hp); ring.classList.toggle('low', H.hp < 30);
+    }, 250);
+  })();
 })();
