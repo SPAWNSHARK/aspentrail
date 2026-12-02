@@ -5,11 +5,13 @@
     var T = window.THREE || (window.AFRAME && AFRAME.THREE); if (!T) return;
     var RJ = window.WF_ROOMJOBS, shipRoot = RJ && RJ.jobs && RJ.jobs.models && RJ.jobs.models.ship && RJ.jobs.models.ship.scene;
     sc.object3D.traverse(function (o) {
-      if (shipRoot) { var inS = false, inI = false; for (var q = o; q; q = q.parent) { if (q === shipRoot) inS = true; if (/Interior|Cabin/i.test(q.name || '')) inI = true; } if (inS && !inI) return; }   /* the Firefly keeps its copper hull */
+      var inI = false;
+      if (shipRoot) { var inS = false; for (var q = o; q; q = q.parent) { if (q === shipRoot) inS = true; if (/Interior|Cabin/i.test(q.name || '')) inI = true; } if (inS && !inI) return; }   /* the Firefly keeps its copper hull */
       if (FF && o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.userData.ffFloor) { var bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3()); if (sz.x * sz.z > 60 && sz.y < 1.5 && bb.max.y < 0.2) { o.userData.ffFloor = true; o.material = new T.MeshLambertMaterial({ color: 0x151a20, side: o.material.side }); o.material.userData.rpDone = true; o.material.userData.ffd = true; o.material.userData.ffL = true; } }
       if (o.userData && o.userData.ffFloor && o.material && o.material.userData && o.material.userData.ffL) { o.material.color.setHex(0x151a20); return; }
       if (!o.isMesh || !o.material || (o.userData && o.userData.wfPortal)) return;
       var ms = Array.isArray(o.material) ? o.material : [o.material];
+      if (inI) { ms.forEach(function (m) { if (!m || !m.isMeshStandardMaterial || m.userData.cabD || /^ui_|glass|canopy|cyan|amber|teal|blue/i.test(m.name || '')) return; m.userData.cabD = true; m.map = null; m.normalMap = m.normalMap; m.color.setHSL(0.58, 0.14, /seat|leather/i.test(m.name) ? 0.02 : 0.05); m.metalness = 0.3; m.roughness = 0.6; m.envMapIntensity = 0.12; m.needsUpdate = true; }); }
       ms.forEach(function (m) {
         if (!m || (m.userData.rpDone && !(m.color && lum(m.color) > 0.08) && !(FF && !m.userData.ffd)) || m.isShaderMaterial || m.isMeshBasicMaterial || m.isPointsMaterial || m.transparent) return;
         if (m.color) {
