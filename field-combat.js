@@ -41,11 +41,34 @@
     holsterB.addEventListener('click', function (e) { e.stopPropagation(); });
     reticle = css(document.createElement('div'), 'position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:29;display:none;pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))');
     reticle.innerHTML = '<svg viewBox="0 0 46 46" width="46" height="46" fill="none" stroke="#bfe9f7" stroke-width="1.6" stroke-linecap="round"><path d="M23 3v10M23 33v10M3 23h10M33 23h10"/><circle cx="23" cy="23" r="1.4" fill="#bfe9f7"/></svg>';
+    wheelB = css(document.createElement('button'), 'position:fixed;right:calc(58px + env(safe-area-inset-right,0px));bottom:calc(256px + env(safe-area-inset-bottom,0px));z-index:31;width:48px;height:48px;border-radius:50%;display:none;place-items:center;padding:0;touch-action:none;' + GLASS);
+    wheelB.setAttribute('aria-label', 'Weapons'); wheelB.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>';
+    ['pointerdown', 'touchstart', 'click'].forEach(function (n) { wheelB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') openWheel(); }, { passive: false }); });
+    document.body.appendChild(wheelB);
     document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(holsterB); document.body.appendChild(reticle);
+  }
+  var wheelB, wheelEl;
+  function closeWheel() { if (wheelEl) { wheelEl.remove(); wheelEl = null; } }
+  function openWheel() {
+    if (wheelEl) { closeWheel(); return; }
+    var ids = ['sidearm', 'rifle', 'baton', 'shield'], cur = ar ? ar.snapshot().active : null;
+    wheelEl = css(document.createElement('div'), 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,8,14,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:none');
+    var box = css(document.createElement('div'), 'position:relative;width:260px;height:260px;border-radius:50%;border:1px solid rgba(160,220,255,.35);background:radial-gradient(circle,rgba(20,34,48,.8),rgba(10,18,28,.6));box-shadow:0 0 40px rgba(80,170,230,.25)');
+    var mid = css(document.createElement('div'), 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#cfeaff;font:600 11px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-align:center'); mid.textContent = 'WEAPONS'; box.appendChild(mid);
+    ids.forEach(function (id, i) {
+      var ang = -Math.PI / 2 + i * Math.PI / 2, b = document.createElement('button'), w = W[id];
+      css(b, 'position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;left:' + (130 + Math.cos(ang) * 92) + 'px;top:' + (130 + Math.sin(ang) * 92) + 'px;border-radius:50%;display:grid;place-items:center;align-content:center;gap:2px;padding:0;color:#fff;font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.08em;' + GLASS + (id === cur ? ';box-shadow:0 0 0 2px #7fd6ff,0 0 18px rgba(127,214,255,.6)' : ''));
+      b.innerHTML = '<span style="display:block;line-height:0">' + EMO[id] + '</span><span>' + (w ? w.n.toUpperCase() : id.toUpperCase()) + '</span>';
+      ['pointerdown', 'touchstart'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') { C.equip(id); closeWheel(); } }, { passive: false }); });
+      box.appendChild(b);
+    });
+    wheelEl.appendChild(box);
+    ['pointerdown', 'touchstart'].forEach(function (n) { wheelEl.addEventListener(n, function (e) { if (e.target === wheelEl) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); closeWheel(); } }, { passive: false }); });
+    document.body.appendChild(wheelEl);
   }
   function refresh() {
     if (!hud) return; var s = ar ? ar.snapshot() : { active: null, selected: 'sidearm' }, a = s.active;
-    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
+    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; if (wheelB) wheelB.style.display = a ? 'grid' : 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
     hud.querySelector('#wfc-wp').textContent = w.n.toUpperCase();
     var am = hud.querySelector('#wfc-am'), rs = hud.querySelector('#wfc-rs'), pp = hud.querySelector('#wfc-pp');
     if (w.clip) { var cl = clipOf(a); am.textContent = cl; rs.textContent = cells(); var h = ''; for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;max-width:8px;background:' + (i < cl ? '#e8f6ff' : 'rgba(255,255,255,.18)') + ';text-decoration:none;display:block"></u>'; pp.innerHTML = h; }
