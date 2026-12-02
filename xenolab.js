@@ -25,11 +25,11 @@
         '  cf += vec3(.05, .35, .2) * smoothstep(.93, 1., xn(vWP.xz * 3.3)) * .6;\n' +
         '  vec3 cc = vec3(.07, .17, .14) + vec3(.03, .06, .05) * xf(vWP.xz * 1.1);\n' +
         '  float gs = smoothstep(.12, .0, abs(fract(vWP.z / 2.4 + .5) - .5)) * smoothstep(.9, .5, abs(fract(vWP.x / 3.1) - .5) * 2.); xe += ce * gs * vec3(1., .3, .8) * .9;\n' +
-        '  vec3 cw = mix(vec3(.2, .36, .31), vec3(.32, .5, .42), xf(vec2(al * .6, hh * .9)));\n' +
+        '  vec3 cw = mix(vec3(.028, .04, .042), vec3(.06, .08, .08), xf(vec2(al * .6, hh * .9)));\n' +
         '  cw *= .92 + .08 * xn(vec2(al * 11., hh * 11.));\n' +
-        '  float drip = step(.92, xh(vec2(floor(al * 7.), 3.))) * smoothstep(0., 1., xf(vec2(al * 7., hh * .8 - 4.))) * smoothstep(2.6, 1.0, hh) * .22; cw += drip;\n' +
+        '  float drip = step(.92, xh(vec2(floor(al * 7.), 3.))) * smoothstep(0., 1., xf(vec2(al * 7., hh * .8 - 4.))) * smoothstep(2.6, 1.0, hh) * .22; cw += drip * .15;\n' +
         '  cw = mix(vec3(.04, .12, .1), cw, smoothstep(.92, 1.02, hh));\n' +
-        '  cw = mix(cw, vec3(.55, .42, .18), smoothstep(.04, .0, abs(hh - .97)));\n' +
+        '  cw = mix(cw, vec3(.12, .3, .42), smoothstep(.04, .0, abs(hh - .97)));\n' +
         '  xe += wl * vec3(.15, 1., .7) * smoothstep(.03, .0, abs(hh - 2.62)) * .8;\n' +
         '  diffuseColor.rgb = fl * cf + ce * cc + wl * cw;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += xe;');
