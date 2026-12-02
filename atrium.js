@@ -614,7 +614,7 @@
       rail(sg, ST_RI + 0.045, ST_T0, ST_T1, 'StairHandrailI'); rail(sg, ST_RO - 0.045, ST_T0, ST_TE - 0.05, 'StairHandrailO');
       ribbon(sg, ST_RI + 0.02, function (t) { return yLine(t) + 2.5; }, 0.05, ST_T0, ST_T1 - 0.2, 22, lineM, 'StairLineI');
       ribbon(sg, ST_RO - 0.02, function (t) { return yLine(t) + 2.5; }, 0.05, ST_T0, ST_TE - 0.03, 28, lineM, 'StairLineO');
-      [0.12, 0.45, 0.78].forEach(function (f) { var t = ST_T0 + (ST_T1 - ST_T0) * f, l = new THREE.PointLight(0xe4f0ff, 1.1, 11, 1.5); l.position.set(sg * 13.1 * Math.sin(t), yLine(t) + 2.2, 36 + 13.1 * Math.cos(t)); root.add(l); });
+      [0.12, 0.45, 0.78].forEach(function (f) { var t = ST_T0 + (ST_T1 - ST_T0) * f, l = new THREE.PointLight(0xcfe6ff, 1.1, 11, 1.5); l.position.set(sg * 13.1 * Math.sin(t), yLine(t) + 2.2, 36 + 13.1 * Math.cos(t)); root.add(l); });
     });
     // lower foyer: one wide floor between the two feet, lit, with the Core door in its wall (the lower core wall r 9.4 is raised to the roof in buildLowerCore)
     sector(1, 9.4, ST_RO, -ST_T0 - 0.02, ST_T0 + 0.02, LOW + 0.012, 4, 12, flrM, 'Floor_foyer', true);
