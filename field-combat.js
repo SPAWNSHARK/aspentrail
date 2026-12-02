@@ -81,6 +81,18 @@
   function saveClip() { try { localStorage.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
   function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
+  var ammoEl;
+  function closeAmmo() { if (ammoEl) { ammoEl.remove(); ammoEl = null; } }
+  function openAmmo() { closeAmmo(); if (!L()) return;
+    ammoEl = document.createElement('div'); ammoEl.className = 'wf-ctl'; ammoEl.style.cssText = 'position:fixed;inset:0;z-index:70;background:rgba(2,6,12,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,system-ui,sans-serif;color:#fff';
+    var card = document.createElement('div'); card.style.cssText = 'width:min(92vw,420px);margin-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:16px;border-radius:28px;background:linear-gradient(160deg,rgba(26,40,58,.9),rgba(10,18,30,.9));border:1px solid rgba(160,220,255,.28);box-shadow:0 14px 40px rgba(0,0,0,.55)';
+    function draw() { var h = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="letter-spacing:.2em;font-size:12px">AMMUNITION</b><span style="font-size:12px;color:#8fd2f2">RESERVE <b style="color:#fff;font-size:18px">' + cells() + '</b> CELLS</span></div>';
+      ['sidearm', 'rifle'].forEach(function (id) { var w = W[id], c = clipOf(id), pct = Math.round(c / w.clip * 100);
+        h += '<div style="padding:10px 12px;margin-bottom:8px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(160,220,255,.16)"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + w.n + '</span><b>' + c + ' / ' + w.clip + '</b></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin:8px 0"><div style="height:100%;width:' + pct + '%;border-radius:3px;background:linear-gradient(90deg,#4fc3f7,#e8f6ff);box-shadow:0 0 8px #4fc3f7"></div></div><button data-r="' + id + '" style="width:100%;padding:9px;border-radius:14px;border:1px solid rgba(160,220,255,.3);background:rgba(120,200,255,.14);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.14em">RELOAD</button></div>'; });
+      h += '<div style="font-size:11px;color:#8fd2f2;margin:6px 2px 12px;line-height:1.4">Free refills at the ammo dispensers beside ship doors (to 90 cells). Planet traders sell cells in the field.</div><button data-x="1" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(160,220,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.16em">CLOSE</button>'; card.innerHTML = h; }
+    draw(); ammoEl.appendChild(card); document.body.appendChild(ammoEl);
+    ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 1300); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
+  C.ammo = function () { openAmmo(); };
   C.wheel = function () { openWheel(); };
   C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); toast('Equipped: ' + W[id].n); return true; };
 

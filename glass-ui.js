@@ -81,6 +81,7 @@
     ['Halcyon','ai',function(){window.WF_AI&&WF_AI.open();}],
     ['Manual','man',function(){window.WF_MANUAL&&WF_MANUAL.open();}],
     ['Weapons','gun',function(){window.WF_COMBAT&&WF_COMBAT.wheel&&WF_COMBAT.wheel();}],
+    ['Ammo','gun',function(){window.WF_COMBAT&&WF_COMBAT.ammo&&WF_COMBAT.ammo();}],
     ['Settings','set',function(){var b=btn('Settings');b&&b.click();}]];
   function close(){if(hub){hub.remove();hub=null;}}
   function open(){
