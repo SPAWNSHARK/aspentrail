@@ -68,10 +68,10 @@
       var pb = mk('b', GLASS); pb.setAttribute('aria-label', 'Precision aim'); pb.innerHTML = sv('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', 24);
       var rb = mk('b', GLASS); rb.setAttribute('aria-label', 'Reload');
       rb.innerHTML = '<svg class="pg" viewBox="0 0 44 44" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" fill="none"><circle cx="22" cy="22" r="20.5" stroke="rgba(255,255,255,.14)" stroke-width="2"/><circle class="pc" cx="22" cy="22" r="20.5" stroke="#7fd6ff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="128.8" transform="rotate(-90 22 22)"/></svg><span class="ri" style="position:relative;display:block">' + sv('<path d="M20 11a8 8 0 1 0 1 6"/><path d="M20.5 5v6h-6"/>', 22) + '</span>';
-      var stack = mk('stack', 'display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:#fff;font-family:-apple-system,system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.85);');
-      stack.innerHTML = '<span class="n" style="font-size:8.5px;font-weight:600;letter-spacing:.3em;opacity:.7;white-space:nowrap"></span><b class="m" style="font-size:36px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0"></b><span class="r" style="font-size:15px;font-weight:300;opacity:.55;line-height:1;font-variant-numeric:tabular-nums;min-height:15px"></span><span class="bar" style="display:flex;gap:1.5px;height:5px;width:100%;margin-top:2px"></span>';
+      var stack = mk('stack', GLASS + 'display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:#fff;font-family:-apple-system,system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.85);box-sizing:border-box;padding:8px 6px 7px;border-radius:22px;overflow:hidden;');
+      stack.innerHTML = '<span class="n" style="font-size:8px;font-weight:600;letter-spacing:.14em;opacity:.75;white-space:nowrap"></span><b class="m" style="font-size:36px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0"></b><span class="r" style="font-size:15px;font-weight:300;opacity:.55;line-height:1;font-variant-numeric:tabular-nums;min-height:15px"></span><span class="bar" style="display:flex;gap:1.5px;height:5px;width:100%;margin-top:2px"></span>';
       var cap = mk('cap', GLASS + 'display:flex;align-items:center;gap:3px;padding:3px;border-radius:22px;box-sizing:border-box;'); var slots = IDS.map(function (id) { var s = mk('b sl', 'position:relative;width:34px;height:34px;pointer-events:auto;background:none;border:1px solid transparent;'); s.className = 'sl'; s.style.cssText = 'display:grid;place-items:center;width:34px;height:34px;border-radius:50%;padding:0;line-height:0;pointer-events:auto;touch-action:none'; s.setAttribute('aria-label', W[id].n); s.innerHTML = ico(id, 20); cap.appendChild(s); return s; });
-      var albl = mk('albl', 'font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.16em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.9);white-space:nowrap;transform:translateX(-50%)');
+      var albl = mk('albl', GLASS + 'font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.16em;color:#fff;white-space:nowrap;transform:translateX(-50%);padding:4px 11px;border-radius:14px;box-sizing:border-box;');
       var ring = document.createElementNS(NS, 'svg'); ring.style.cssText = 'position:fixed;left:0;top:0;z-index:16;pointer-events:none;overflow:visible;opacity:0;transition:opacity .2s';
       [fb, pb, rb].forEach(function (b) { ['touchstart', 'touchend', 'click'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); }); });
       document.body.appendChild(stack); document.body.appendChild(cap); document.body.appendChild(albl); document.body.appendChild(ring); document.body.appendChild(pb); document.body.appendChild(rb); document.body.appendChild(fb);
@@ -94,7 +94,8 @@
       var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(probe);
       var segs = [], lastRad = 0, laKey = '', LAY = null, sizes = { fs: 0 };
       function mkRing(rad) { var sz = Math.ceil(rad * 2 + 14); ring.setAttribute('width', sz); ring.setAttribute('height', sz); ring.setAttribute('viewBox', -sz / 2 + ' ' + -sz / 2 + ' ' + sz + ' ' + sz); ring.style.marginLeft = ring.style.marginTop = (-sz / 2) + 'px'; ring.innerHTML = ''; segs = [];
-        for (var i = 0; i < NSEG; i++) { var a0 = (-90 + i * 360 / NSEG + 2.2) * Math.PI / 180, a1 = (-90 + (i + 1) * 360 / NSEG - 2.2) * Math.PI / 180, d = document.createElementNS(NS, 'path'); d.setAttribute('d', 'M' + Math.cos(a0) * rad + ' ' + Math.sin(a0) * rad + 'A' + rad + ' ' + rad + ' 0 0 1 ' + Math.cos(a1) * rad + ' ' + Math.sin(a1) * rad); d.setAttribute('fill', 'none'); d.setAttribute('stroke-width', 5); d.setAttribute('stroke-linecap', 'round'); ring.appendChild(d); segs.push(d); } lastRad = rad; }
+        var mkc = function (w, stroke, cap) { var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', rad); c.setAttribute('fill', 'none'); c.setAttribute('stroke-width', w); c.setAttribute('pathLength', 100); c.setAttribute('transform', 'rotate(-90)'); c.setAttribute('stroke', stroke); if (cap) c.setAttribute('stroke-linecap', 'round'); return c; };
+        var hl = mkc(12.5, 'rgba(255,255,255,.22)'), tr = mkc(11, 'rgba(14,22,34,.55)'), tr2 = mkc(9.5, 'rgba(255,255,255,.10)'), fl = mkc(6, AMB, true); [hl, tr, tr2, fl].forEach(function (d) { ring.appendChild(d); }); segs = [fl]; lastRad = rad; }
       function circRect(x, y, r, q) { var nx = Math.max(q.x0, Math.min(x, q.x1)), ny = Math.max(q.y0, Math.min(y, q.y1)); return Math.hypot(x - nx, y - ny) < r; }
       function place() {
         var cs = getComputedStyle(probe), sa = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 }, W_ = innerWidth, H_ = innerHeight;
@@ -102,12 +103,12 @@
         if (!(lr && lr.width > 20)) lr = { left: 18 + sa.l, right: 136 + sa.l, top: H_ - 136 - sa.b, bottom: H_ - 18 - sa.b, width: 118 };
         if (!(rr && rr.width > 20)) rr = { left: W_ - 136 - sa.r, right: W_ - 18 - sa.r, top: H_ - 136 - sa.b, bottom: H_ - 18 - sa.b, width: 118 };
         var key = [W_, H_, Math.round(lr.right), Math.round(rr.left), Math.round(rr.top), Math.round(rr.width), sa.t, sa.r, sa.b, sa.l, act()].join('|'); if (key === laKey && LAY) return; laKey = key;
-        var sw = rr.width, rad = Math.round(sw / 2 + 9), cx = rr.left + sw / 2, cy = rr.top + sw / 2, fs = Math.round(Math.max(58, Math.min(92, sw * 0.66))), ps = Math.round(fs * 0.56), rs = ps;
+        var sw = rr.width, rad = Math.round(sw / 2 + 9), cx = rr.left + sw / 2, cy = rr.top + sw / 2, fs = Math.round(Math.max(50, Math.min(68, sw * 0.5))), ps = Math.round(fs * 0.56), rs = ps;
         var mL = sa.l + 6, mR = sa.r + 6, mT = sa.t + 64, mB = sa.b + 6, gap = rr.left - lr.right, land = gap >= 150, dw = Math.round(Math.max(96, Math.min(210, gap - 14))), cxm = (lr.right + rr.left) / 2;
         // weapon display: stack at the bottom centre; capsule under it (landscape) or floating above the stick tops (portrait)
-        var sh = 84, capW = land ? 4 * 34 + 3 * 3 + 6 : Math.min(dw + 24, 150), capH = 40, bottom = Math.min(rr.bottom, H_ - mB + 2), stackTop = bottom - sh - (land ? capH + 6 : 0);
+        var sh = 96, capW = land ? 4 * 34 + 3 * 3 + 6 : Math.min(dw + 24, 150), capH = 40, bottom = Math.min(rr.bottom, H_ - mB + 2), stackTop = bottom - sh - (land ? capH + 6 : 0);
         var stackR = { x0: cxm - dw / 2, x1: cxm + dw / 2, y0: stackTop, y1: stackTop + sh }, capY = land ? stackTop + sh + 6 : Math.min(lr.top, rr.top) - 16 - capH, capR = { x0: cxm - capW / 2, x1: cxm + capW / 2, y0: capY, y1: capY + capH };
-        var alR = { x0: cx - 44, x1: cx + 44, y0: cy - rad - 26, y1: cy - rad - 4 };
+        var alR = { x0: cx - 50, x1: cx + 50, y0: cy - rad - 32, y1: cy - rad - 4 };
         var obst = [stackR, capR, alR];
         function ok(x, y, r, placed) { if (x - r < mL || x + r > W_ - mR || y - r < mT || y + r > H_ - mB) return false; if (Math.hypot(x - cx, y - cy) < rad + 4 + r) return false; if (Math.hypot(x - (lr.left + lr.width / 2), y - (lr.top + lr.width / 2)) < lr.width / 2 + 12 + r) return false;
           for (var i = 0; i < obst.length; i++) if (circRect(x, y, r + 5, obst[i])) return false; for (var j = 0; j < placed.length; j++) if (Math.hypot(x - placed[j].x, y - placed[j].y) < r + placed[j].r + 7) return false; return true; }
@@ -119,14 +120,14 @@
         box(fb, F, F.r); box(rb, RL, RL.r); box(pb, PR, PR.r); sizes.ic = 0;
         stack.style.left = Math.round(stackR.x0) + 'px'; stack.style.top = Math.round(stackR.y0) + 'px'; stack.style.width = Math.round(dw) + 'px';
         cap.style.left = Math.round(capR.x0) + 'px'; cap.style.top = Math.round(capR.y0) + 'px'; cap.style.width = Math.round(capW) + 'px'; var sz = Math.floor((capW - 6 - 9) / 4); slots.forEach(function (s) { s.style.width = s.style.height = Math.min(34, sz) + 'px'; });
-        if (rad !== lastRad) mkRing(rad); ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; albl.style.left = cx + 'px'; albl.style.top = Math.round(cy - rad - 22) + 'px';
+        if (rad !== lastRad) mkRing(rad); ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; albl.style.left = cx + 'px'; albl.style.top = Math.round(cy - rad - 28) + 'px';
       }
       var ck = '', rpk = '';
       function paint() {
         var a = act(), w = a ? W[a] : null; if (!w || !LAY) return;
         var f = w.clip ? clipOf(a) : 0, p = 0; if (reloading) { p = Math.min(1, (performance.now() - rl0) / 1150); f = rlFrom + (rlTo - rlFrom) * p; } f = Math.round(f * 100) / 100;
         var lit = w.clip ? Math.ceil(f / w.clip * NSEG - 1e-6) : NSEG, col = w.clip && !clipOf(a) && !reloading ? '#ff6b3d' : AMB;
-        segs.forEach(function (d, i) { d.setAttribute('stroke', i < lit ? (w.clip ? col : 'rgba(255,255,255,.35)') : 'rgba(255,255,255,.16)'); });
+        var frac = w.clip ? Math.max(0, Math.min(1, f / w.clip)) * 100 : 100; segs[0].setAttribute('stroke', w.clip ? col : 'rgba(255,255,255,.35)'); segs[0].setAttribute('stroke-dasharray', frac + ' ' + (100 - frac)); segs[0].style.filter = w.clip ? 'drop-shadow(0 0 4px ' + col + ')' : 'none';
         var res = cells(), m = w.clip ? String(Math.round(f)) : '∞', key = [a, m, res, reloading].join('|');
         if (key !== ck) { ck = key; stack.querySelector('.n').textContent = w.n.toUpperCase(); stack.querySelector('.m').textContent = m; stack.querySelector('.r').textContent = w.clip ? String(res) : '';
           var h = ''; if (w.clip) for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;border-radius:1px;text-decoration:none;display:block;background:' + (i < Math.round(f) ? 'rgba(235,246,255,.92)' : 'rgba(255,255,255,.17)') + '"></u>'; stack.querySelector('.bar').innerHTML = h;
