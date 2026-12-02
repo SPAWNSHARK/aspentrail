@@ -26,7 +26,7 @@
   function stop(e) { e.stopPropagation(); }
   function mkHud() {
     edge = css(document.createElement('div'), 'position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 48%,rgba(210,10,10,.72) 100%)');
-    hud = css(document.createElement('div'), 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:4px;align-items:center;width:min(34vw,150px);font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85);');
+    hud = css(document.createElement('div'), 'position:fixed;left:calc(50% - 26px);transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:4px;align-items:center;width:min(30vw,118px);font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85);');
     hud.innerHTML = '<span id="wfc-wp" style="opacity:.75;font-size:9px"></span><span style="display:flex;align-items:baseline;gap:6px;line-height:1"><b id="wfc-am" style="font-size:34px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums"></b><i style="font-style:normal;opacity:.45;font-size:20px;font-weight:200">/</i><span id="wfc-rs" style="font-size:16px;font-weight:300;opacity:.7;font-variant-numeric:tabular-nums"></span></span><span id="wfc-pp" style="display:flex;gap:2px;height:7px;width:100%;justify-content:center"></span><span id="wfc-al" style="font-size:9px;letter-spacing:.3em;color:#8fd4ea;min-height:11px"></span><span id="wfc-hp" style="display:block;width:70%;height:2px;border-radius:1px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px"><i style="display:block;height:100%;width:100%;background:#7fe39a"></i></span>';
     fireB = css(document.createElement('button'), 'position:fixed;right:calc(46px + env(safe-area-inset-right,0px));bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:31;width:74px;height:74px;border-radius:50%;display:none;place-items:center;padding:0;line-height:1;touch-action:none;' + GLASS);
     fireB.setAttribute('aria-label', 'Fire'); fireB.innerHTML = EMO.sidearm;
@@ -45,28 +45,51 @@
     wheelB.setAttribute('aria-label', 'Weapons'); wheelB.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>';
     ['pointerdown', 'touchstart', 'click'].forEach(function (n) { wheelB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') openWheel(); }, { passive: false }); });
 
-    /* WEAPON DIAL (Dec 2, user): a ring-arc around the right thumbstick; drag its knob along the arc to spin to another weapon (no taps = no accidents) */
+    /* WEAPON ARCS (Dec 2, user sketch): curved wedge keys hugging the right thumbstick — weapon slots up-left (tap = equip, tap the lit one = aim on/off), one FIRE wedge up-right (hold = auto-fire). Old round FIRE / holster buttons are hidden stubs. */
     (function () {
-      var R = 98, ANG = [194, 210, 226, 242], IDS = ['sidearm', 'rifle', 'baton', 'shield'], cur = 0, drag = false;
-      var box = css(document.createElement('div'), 'position:fixed;right:calc(77px + env(safe-area-inset-right,0px));bottom:calc(77px + env(safe-area-inset-bottom,0px));width:0;height:0;z-index:30;display:none;pointer-events:none');
-      var track = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); track.setAttribute('width', 240); track.setAttribute('height', 240); track.setAttribute('viewBox', '-120 -120 240 240'); track.style.cssText = 'position:absolute;left:-120px;top:-120px;overflow:visible';
+      ['position:fixed', 'width:0', 'height:0', 'overflow:hidden', 'opacity:0', 'pointer-events:none', 'padding:0', 'border:0'].forEach(function (x) { var k = x.split(':'); fireB.style[k[0].replace(/-(\w)/g, function (m, c) { return c.toUpperCase(); })] = k[1]; holsterB.style[k[0].replace(/-(\w)/g, function (m, c) { return c.toUpperCase(); })] = k[1]; });
+      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle', 'baton', 'shield'], WA = [200, 266], FA = [282, 352], GAP = 2.4;
+      var box = css(document.createElement('div'), 'position:fixed;left:0;top:0;width:0;height:0;z-index:31;display:none;pointer-events:none;touch-action:none');
+      var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 360); svg.setAttribute('height', 360); svg.setAttribute('viewBox', '-180 -180 360 360'); svg.style.cssText = 'position:absolute;left:-180px;top:-180px;overflow:visible;pointer-events:none';
+      box.appendChild(svg);
+      var icons = css(document.createElement('div'), 'position:absolute;left:0;top:0;pointer-events:none'); box.appendChild(icons);
+      var lab = css(document.createElement('div'), 'position:absolute;width:100px;margin-left:-50px;text-align:center;font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.16em;color:#bfe9f7;pointer-events:none;text-shadow:0 1px 3px #000');
+      box.appendChild(lab);
+      var paths = [], ic = [], firePath, fireIc, R0 = 66, R1 = 98, held = null, cd = 0;
       function pt(a, r) { var t = a * Math.PI / 180; return [Math.cos(t) * r, Math.sin(t) * r]; }
-      var p0 = pt(186, R), p1 = pt(250, R); track.innerHTML = '<path d="M' + p0[0] + ' ' + p0[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + p1[0] + ' ' + p1[1] + '" fill="none" stroke="rgba(190,230,255,.28)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>';
-      box.appendChild(track);
-      var dots = IDS.map(function (id, i) { var d = css(document.createElement('div'), 'position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(190,230,255,.35);pointer-events:none'); var q = pt(ANG[i], R); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; box.appendChild(d); return d; });
-      var knob = css(document.createElement('div'), 'position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;touch-action:none;pointer-events:auto;' + GLASS + ';transition:left .12s,top .12s');
-      var lab = css(document.createElement('div'), 'position:absolute;width:80px;margin:0 0 0 -40px;text-align:center;font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.14em;color:#bfe9f7;pointer-events:none;text-shadow:0 1px 3px #000'); box.appendChild(lab);
-      function place(i, live) { var q = pt(live == null ? ANG[i] : live, R); knob.style.left = q[0] + 'px'; knob.style.top = q[1] + 'px'; var id = IDS[i], w = W[id]; knob.innerHTML = '<span style="display:block;line-height:0;transform:scale(.62)">' + EMO[id] + '</span>'; lab.style.left = (q[0] - 26) + 'px'; lab.style.top = (q[1] - 42) + 'px'; lab.textContent = (w ? w.n : id).toUpperCase(); dots.forEach(function (d, k) { d.style.background = k === i ? 'rgba(127,214,255,.95)' : 'rgba(190,230,255,.35)'; }); }
-      function nearest(a) { var b = 0, bd = 1e9; ANG.forEach(function (x, i) { var d = Math.abs(x - a); if (d < bd) { bd = d; b = i; } }); return b; }
-      knob.style.transition = 'none'; place(0);
-      function angOf(e) { var r = box.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top, e.clientX - r.left) * 180 / Math.PI; if (a < 0) a += 360; return Math.max(ANG[0], Math.min(ANG[3], a)); }
-      knob.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); drag = true; knob.style.transition = 'none'; try { knob.setPointerCapture(e.pointerId); } catch (x) {} }, { passive: false });
-      knob.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
-      knob.addEventListener('pointermove', function (e) { if (!drag) return; e.stopPropagation(); var a = angOf(e), i = nearest(a); place(i, a); cur = i; });
-      function end(e) { if (!drag) return; drag = false; e.stopPropagation(); knob.style.transition = 'left .12s,top .12s'; place(cur); if (!ar || ar.snapshot().active !== IDS[cur]) C.equip(IDS[cur]); }
-      knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
-      box.appendChild(knob); document.body.appendChild(box);
-      setInterval(function () { var a = !!(ar && ar.snapshot().active) || (wheelB && wheelB.style.display !== 'none' && false); var act = ar ? ar.snapshot().active : null; box.style.display = (act || fireB.style.display === 'grid') ? 'block' : 'none'; if (!drag && act) { var i = IDS.indexOf(act); if (i >= 0 && i !== cur) { cur = i; place(i); } } }, 300);
+      function sector(a0, a1) { var p = pt(a0, R1), q = pt(a1, R1), r = pt(a1, R0), u = pt(a0, R0); return 'M' + p[0] + ' ' + p[1] + 'A' + R1 + ' ' + R1 + ' 0 0 1 ' + q[0] + ' ' + q[1] + 'L' + r[0] + ' ' + r[1] + 'A' + R0 + ' ' + R0 + ' 0 0 0 ' + u[0] + ' ' + u[1] + 'Z'; }
+      function mkPath(a0, a1) { var d = document.createElementNS(NS, 'path'); d.setAttribute('d', sector(a0, a1)); d.setAttribute('stroke-linejoin', 'round'); d.style.cssText = 'pointer-events:auto;touch-action:none;cursor:pointer;transition:fill .15s,stroke .15s'; svg.appendChild(d); return d; }
+      function mkIcon(a0, a1, html) { var m = pt((a0 + a1) / 2, (R0 + R1) / 2), e = css(document.createElement('div'), 'position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;line-height:0;left:' + m[0] + 'px;top:' + m[1] + 'px'); e.innerHTML = '<span style="display:block;transform:scale(.62)">' + html + '</span>'; icons.appendChild(e); return e; }
+      var step = (WA[1] - WA[0]) / IDS.length;
+      function build() {
+        svg.innerHTML = ''; icons.innerHTML = ''; paths = []; ic = [];
+        IDS.forEach(function (id, k) {
+          var a0 = WA[0] + k * step + GAP / 2, a1 = WA[0] + (k + 1) * step - GAP / 2, d = mkPath(a0, a1); paths.push(d); ic.push(mkIcon(a0, a1, EMO[id]));
+          function go(e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); var act = ar ? ar.snapshot().active : null; if (act === id) setAim(!aim); else C.equip(id); }
+          d.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; go(e); });
+          ['touchstart', 'touchend', 'click'].forEach(function (n) { d.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); });
+        });
+        firePath = mkPath(FA[0], FA[1]); fireIc = mkIcon(FA[0], FA[1], EMO.sidearm);
+        function stopHold() { if (held) { clearInterval(held); held = null; } firePath.style.transform = ''; }
+        firePath.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); try { firePath.setPointerCapture(e.pointerId); } catch (x) {} firePath.setAttribute('data-down', '1'); fire(); stopHold(); var a = ar ? ar.snapshot().active : null; cd = (a && W[a] ? W[a].cd : 0.4) * 1000; held = setInterval(fire, cd + 10); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { firePath.addEventListener(n, function (e) { e.stopPropagation(); firePath.removeAttribute('data-down'); stopHold(); }); });
+        ['touchstart', 'touchend', 'click'].forEach(function (n) { firePath.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); });
+        paint();
+      }
+      function paint() {
+        var act = ar ? ar.snapshot().active : null;
+        paths.forEach(function (d, k) { var on = IDS[k] === act; d.setAttribute('fill', on ? 'rgba(60,150,200,.55)' : 'rgba(16,22,34,.58)'); d.setAttribute('stroke', on ? 'rgba(127,214,255,.95)' : 'rgba(255,255,255,.28)'); d.setAttribute('stroke-width', on ? 2 : 1.2); });
+        if (firePath) { var dn = firePath.hasAttribute('data-down'); firePath.setAttribute('fill', dn ? 'rgba(255,255,255,.4)' : 'rgba(16,22,34,.58)'); firePath.setAttribute('stroke', 'rgba(255,255,255,.4)'); firePath.setAttribute('stroke-width', 1.4); if (act && fireIc) fireIc.firstChild.innerHTML = EMO[act]; }
+        lab.textContent = '';
+      }
+      function place() {
+        var st = document.getElementById('wf-stick'), r = st ? st.getBoundingClientRect() : null, cx, cy, rad;
+        if (r && r.width > 20) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; rad = r.width / 2; } else { cx = innerWidth - 77; cy = innerHeight - 77; rad = 59; }
+        box.style.left = cx + 'px'; box.style.top = cy + 'px';
+        var n0 = Math.round(rad + 7); if (n0 !== R0) { R0 = n0; R1 = R0 + 32; build(); }
+      }
+      build(); document.body.appendChild(box);
+      setInterval(function () { var act = ar ? ar.snapshot().active : null; box.style.display = act ? 'block' : 'none'; if (act) { place(); paint(); } }, 250);
     })();
     document.body.appendChild(wheelB);
     document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(holsterB); document.body.appendChild(reticle);
@@ -221,14 +244,13 @@
   // ───────── boot ─────────
   function boot() {
     var V = window.WAYFARER && WAYFARER.avatar && WAYFARER.avatar.visuals && WAYFARER.avatar.visuals(), sc = scene();
-    var armedFlag = false; try { armedFlag = localStorage.getItem('wf-armed') === '1'; } catch (e) {}
-    if (!armedFlag && !/maint|planet/.test(location.pathname)) return;   // weapons only load where you can get them, or once you carry one
+    try { if (localStorage.getItem('wf-armed') === null) localStorage.setItem('wf-armed', '1'); } catch (e) {}   // first run: you start with the sidearm equipped (user Dec 2: no fire button / dial showed)
     if (!sc || !sc.object3D || !sc.camera || !document.querySelector('[camera]') || !V) return setTimeout(boot, 600);
     root = new THREE.Group(); root.name = 'FieldCombat'; sc.object3D.add(root); mkHud();
     try { if (!localStorage.getItem('wf-cells0')) { L() && L().give('cell', 30); localStorage.setItem('wf-cells0', '1'); } } catch (e) {}
     import('./' + BASE + 'armory-runtime.mjs?v=f4').then(function (M) {
       C.M = M; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
-      return ar.init().then(function () { ar.setRoom('field'); try { if (localStorage.getItem('wf-armed') === '1') ar.draw(); } catch (e) {} refresh(); });
+      return ar.init().then(function () { ar.setRoom('field'); try { if (localStorage.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} refresh(); });
     }).catch(function (e) { console.warn('field combat: ' + (e && e.message || e)); });
     var last = performance.now(); (function loop() { requestAnimationFrame(loop); var n = performance.now(); try { tick(Math.min(0.1, (n - last) / 1000), n); } catch (e) {} last = n; })();
     addEventListener('keydown', function (e) { if (e.code === 'KeyF') fire(); });
