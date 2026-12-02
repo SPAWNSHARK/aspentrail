@@ -26,7 +26,7 @@
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261202l12"></script>
   <script src="manual.js?v=20261129m4"></script>
-  <script src="glass-ui.js?v=20261202g14"></script>
+  <script src="glass-ui.js?v=20261202g15"></script>
   <script src="menubar.js?v=20261201mq"></script>
   <script src="ai.js?v=20261201mb"></script>
   <script src="sound.js?v=20261201f6"></script>
@@ -551,7 +551,11 @@
     }
     var mode = 'standing', ph = 0, side = 1, path = [], entry = null, saved = null, cine = null, after = null, navFrom = null, navSaved = null, preMode = null;
     var hud = document.getElementById('cmd-hud');
-    function setMode(m) { mode = m; ph = 0; hud.style.display = m === 'seated' ? 'flex' : 'none'; }
+    var cst = document.createElement('div'); cst.id = 'cmd-status'; cst.className = 'wf-ctl'; document.body.appendChild(cst);
+    function cstFill() { var cr = 0, nr = 'VARKESH', md = 'EXPLORE', up = {}; try { cr = (window.WF_LIFE && WF_LIFE.credits) ? WF_LIFE.credits() : 0; } catch (e) {} try { nr = (localStorage.getItem('wf-near') || nr).toUpperCase(); } catch (e) {} try { md = localStorage.getItem('wf-mode2') === 'combat' ? 'COMBAT' : 'EXPLORE'; up = JSON.parse(localStorage.getItem('wf-upgrades') || '{}'); } catch (e) {}
+      var f = JSON.parse(localStorage.getItem('wf-faults') || '[]').length, sh = 1 + (up.shield || 0);
+      cst.innerHTML = [['LOCATION', nr], ['MODE', md], ['SHIELDS', sh + ' BAR' + (sh > 1 ? 'S' : '')], ['SYSTEMS', f ? f + ' FAULT' + (f > 1 ? 'S' : '') : 'NOMINAL'], ['CREDITS', cr]].map(function (k) { return '<div><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join(''); }
+    function setMode(m) { mode = m; ph = 0; hud.style.display = m === 'seated' ? 'flex' : 'none'; cst.style.display = m === 'seated' ? 'flex' : 'none'; if (m === 'seated') cstFill(); }
     function camPose() { var r = camRig(); return { p: wpos(r.o), q: wquat(r.o) }; }
     function putCam(p, q) { var r = camRig(); PLAYER.object3D.position.set(0, 0, 0); PLAYER.object3D.rotation.set(0, 0, 0); r.o.position.copy(p); r.o.quaternion.copy(q); }
     function cinePose() {                                      // front-side view of the chair: you see yourself walk up and sit

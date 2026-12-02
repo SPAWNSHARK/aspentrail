@@ -994,3 +994,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] DECK-MAP LEGEND (Dec 2, UI inspo; life.js ?v=20261202l12, glass-ui ?g13): glass legend chip row under the map (You / Droid / Cat / Fault / Route). Next UI items: WayfarerOS hub, captain's-chair panel.
 
 - [x] WAYFARER OS HUB (Dec 2, UI inspo; glass-ui.js/css ?v=20261202g14, field-combat ?f8): tap the clock time (or key O) → glass bottom-sheet app grid (Deck Map, Ship Log, Halcyon, Manual, Weapons wheel via WF_COMBAT.wheel, Settings). WF_OS.open/close. Next UI item: captain's-chair console panel.
+
+- [x] CAPTAIN'S-CHAIR CONSOLE (Dec 2, UI inspo; bridge.html cmd-status, glass-ui ?g15): when seated, a glass status strip above the command HUD shows LOCATION (wf-near) / MODE / SHIELDS / SYSTEMS (open faults) / CREDITS; HUD tiles restyled. Next UI: ammo management panel.
