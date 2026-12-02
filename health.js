@@ -22,7 +22,7 @@
   H.heal = function (n) { H.set(H.hp + n); };
   H.hurt = function (n, src) {
     if (H.dead) return; H.hp = Math.max(0, H.hp - n); H.last = now(); fx.classList.remove('on', 'low'); void fx.offsetWidth; fx.classList.add('on'); setTimeout(function () { fx.classList.remove('on'); draw(); }, 920);
-    if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap(); if (window.navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} if (window.WF_LIFE && WF_LIFE.event) WF_LIFE.event('hurt'); draw(); if (H.hp <= 0) H.passOut();
+    if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap(); if (window.navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} if (window.WF_LIFE && WF_LIFE.event) WF_LIFE.event('hurt'); if (H.pulse) H.pulse(); draw(); if (H.hp <= 0) H.passOut();
   };
   H.passOut = function () {
     if (H.dead) return; H.dead = true; if (window.WAYFARER) WAYFARER.frozen = true;
@@ -35,11 +35,12 @@
 
   /* HEALTH DIAL (Dec 2, user): on touch devices the HP bar is replaced by a ring round the left thumbstick */
   (function () {
-    var st2 = document.createElement('style'); st2.textContent = 'html.touch #wf-hpbar{display:none!important}#wf-hpring{position:fixed;left:0;top:0;z-index:16;pointer-events:none;display:none}html.touch #wf-hpring{display:block}body.wf-cine #wf-hpring,body.reading #wf-hpring{opacity:0}#wf-hpring.low{animation:wfhpl2 1s infinite}@keyframes wfhpl2{50%{filter:drop-shadow(0 0 8px rgba(255,70,70,.9))}}';
+    var st2 = document.createElement('style'); st2.textContent = 'html.touch #wf-hpbar{display:none!important}#wf-hpring{position:fixed;left:0;top:0;z-index:16;pointer-events:none;display:none}html.touch #wf-hpring{display:block}body.wf-cine #wf-hpring,body.reading #wf-hpring{opacity:0}#wf-hpring{transition:opacity .2s}#wf-hpring.hit{filter:drop-shadow(0 0 7px rgba(255,90,90,.95))}#wf-hpring.hit path{animation:wfhph .45s ease-out}@keyframes wfhph{40%{stroke-width:9}}#wf-hpring.low{animation:wfhpl2 1s infinite}@keyframes wfhpl2{50%{filter:drop-shadow(0 0 8px rgba(255,70,70,.9))}}';
     (document.head || document.documentElement).appendChild(st2);
     var NS = 'http://www.w3.org/2000/svg', ring = document.createElementNS(NS, 'svg'); ring.id = 'wf-hpring'; ring.style.overflow = 'visible';
-    ring.innerHTML = '<text class="l" text-anchor="middle" fill="#fff" font-size="9" font-family="-apple-system,system-ui,sans-serif" font-weight="600" letter-spacing="1.4" style="paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2px"></text>'; var hsegs = [], hrad = 0, HN = 20;
+    ring.innerHTML = '<g class="lab"><path class="hh" d="M6 10.5C1 7 0 4.5 0 3a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 1.5-1 4-6 7.5z" transform="translate(-33,-9)" fill="#7fe39a"/><text class="l" x="7" text-anchor="middle" fill="#fff" font-size="10" font-family="-apple-system,system-ui,sans-serif" font-weight="700" letter-spacing="1.2" style="paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2px"></text></g>'; var hsegs = [], hrad = 0, HN = 20;
     function mount() { if (document.body) document.body.appendChild(ring); else document.addEventListener('DOMContentLoaded', mount); } mount();
+    H.pulse = function () { ring.classList.remove('hit'); void ring.getBoundingClientRect(); ring.classList.add('hit'); setTimeout(function () { ring.classList.remove('hit'); }, 480); };
     setInterval(function () {
       var j = document.getElementById('wf-joy'); if (!j || !document.documentElement.classList.contains('touch')) return; var r = j.getBoundingClientRect(); if (r.width < 20) return;
       var rad = r.width / 2 + 9, sz = Math.ceil(rad * 2 + 14), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -47,7 +48,7 @@
       if (rad !== hrad) { hrad = rad; hsegs.forEach(function (d) { d.remove(); }); hsegs = []; for (var q = 0; q < HN; q++) { var a0 = (-90 + q * 360 / HN + 2.6) * Math.PI / 180, a1 = (-90 + (q + 1) * 360 / HN - 2.6) * Math.PI / 180, d = document.createElementNS(NS, 'path'); d.setAttribute('d', 'M' + Math.cos(a0) * rad + ' ' + Math.sin(a0) * rad + 'A' + rad + ' ' + rad + ' 0 0 1 ' + Math.cos(a1) * rad + ' ' + Math.sin(a1) * rad); d.setAttribute('fill', 'none'); d.setAttribute('stroke-width', 6); ring.insertBefore(d, ring.firstChild); hsegs.push(d); } }
       var litH = Math.ceil(Math.max(0, Math.min(1, H.hp / H.max)) * HN - 1e-6), colH = H.hp > 55 ? '#7fe39a' : H.hp > 28 ? '#ffc86b' : '#ff6b6b', l = ring.querySelector('.l');
       hsegs.forEach(function (d, q) { d.setAttribute('stroke', q < litH ? colH : 'rgba(255,255,255,.18)'); });
-      l.setAttribute('y', -rad - 9); l.textContent = 'HP'; ring.classList.toggle('low', H.hp < 30);
+      var lab = ring.querySelector('.lab'); lab.setAttribute('transform', 'translate(0,' + (-rad - 10) + ')'); l.textContent = 'HP ' + Math.round(H.hp) + '%'; ring.querySelector('.hh').setAttribute('fill', colH); ring.classList.toggle('low', H.hp < 30);
     }, 250);
   })();
 })();

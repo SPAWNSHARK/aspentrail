@@ -290,7 +290,7 @@
         var c = this.el.querySelector('[camera]'), lc = c && c.components['look-controls'];
         if (lc && lc.pitchObject) {
           var P = lc.pitchObject.rotation, Y = lc.yawObject.rotation;
-          if (lk.x || lk.y) { Y.y += lk.x * 1.3 * s; P.x = Math.max(-1.3, Math.min(1.3, P.x + lk.y * 1.0 * s)); }
+          if (lk.x || lk.y) { var ls = window.WAYFARER.lookScale || 1; Y.y += lk.x * 1.3 * ls * s; P.x = Math.max(-1.3, Math.min(1.3, P.x + lk.y * 1.0 * ls * s)); }   /* lookScale < 1 = precision aim (field-combat.js) */
           else if (lk.level) { P.x *= Math.max(0, 1 - 6 * s); if (Math.abs(P.x) < 0.004) { P.x = 0; lk.level = false; } }
         }
       }
