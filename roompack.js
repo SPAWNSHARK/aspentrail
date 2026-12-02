@@ -51,7 +51,7 @@
   function quarters(sc) {
     window.WAYFARER.bounds = rect(-4.75, -3.75, 4.75, 3.85);
     lights(sc, [[0, 2.7, 0, 2.6], [-3, 2.5, 1.2, 1.6], [3, 2.5, -2, 1.6]]); stars(sc, 1400);
-    Promise.all([import('./rooms/quarters/runtime/captains-quarters.mjs?v=1')]).then(function (L) {
+    Promise.all([import('./rooms/quarters/runtime/captains-quarters.mjs?v=20261202q1')]).then(function (L) {
       var loader = new THREE.GLTFLoader();
       return L[0].installCaptainsQuarters({ THREE: THREE, loader: loader, scene: sc.object3D, camera: sc.camera, renderer: sc.renderer,
         baseURL: new URL('rooms/quarters/', location.href),

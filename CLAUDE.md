@@ -1000,3 +1000,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] AMMO PANEL (Dec 2, UI inspo; field-combat.js ?v=20261202f9, glass-ui ?g16): WF_COMBAT.ammo() opens a glass bottom sheet — reserve cells, per-weapon clip bars + RELOAD buttons (sidearm, carbine), dispenser hint. Reached from the WayfarerOS hub 'Ammo' tile. UI inspo list complete; next: Hiveport theme, Firefly floor, overlook, portal photo recapture.
 
 - [x] PORTAL PHOTOS RECAPTURED (Dec 2): all 12 room-*/corr-* door previews regenerated (WAIT 14–18 s) after the gunmetal theme, new doors and signs.
+
+- [x] QUARTERS PANELS GLASS (Dec 2, user screenshot: 'Personal galaxy table' panel still copper-bordered/tan; rooms/quarters/runtime/captains-quarters.mjs show(); roompack.js ?v=20261202q1): panel + buttons + journal textarea now the glass material (blur, white hairline, pill buttons, white title). Firefly floor probe (/tmp/chk/ff3.js) found only dark floor meshes + PadRing/pad MeshBasic; pale cause still open.
