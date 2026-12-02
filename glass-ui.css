@@ -270,3 +270,8 @@ html :is(#wf-log, #wf-man, #wf-manual, #wf-wp, #wf-scroll) button.x:not(.mapx):a
 #wf-log .goal.done{opacity:.7!important;border-color:rgba(120,240,190,.35)!important}
 #wf-log .goal.done small{color:#8cf5c8!important;background:rgba(80,230,170,.16)}
 #wf-log p.sub{color:#9db4c6!important}
+
+/* deck-map legend (Dec 2) */
+#wf-log .maplegend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:6px 14px;margin:4px 14px;border-radius:14px;background:rgba(10,20,34,.55);border:1px solid rgba(160,220,255,.22);font:600 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cfeaff}
+#wf-log .maplegend span{display:inline-flex;align-items:center;gap:5px}
+#wf-log .maplegend i{width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 6px currentColor}

@@ -990,3 +990,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] UI INSPO PASS 1 (Dec 2, user: after the rooms go to the UI upgrades; glass-ui.css): ship-log goal cards = glass cards with cyan pill counter, glowing progress bar, mint done state. HIVEPORT interior deliberately NOT given the gunmetal pass (K'Vetar/alien materials would be darkened); needs its own pass. NOT built yet: unified 'WayfarerOS' app hub, captain's-chair panel, weapon wheel, deck-map legend.
 
 - [x] WEAPON WHEEL (Dec 2, UI inspo; field-combat.js ?v=20261202f7): round glass WEAPONS button above FIRE (shown while armed) opens a radial glass wheel (sidearm / rifle / baton / shield, current ringed in cyan); tap one = C.equip(id), tap outside = close. Next UI items: WayfarerOS hub, captain's-chair panel, deck-map legend.
+
+- [x] DECK-MAP LEGEND (Dec 2, UI inspo; life.js ?v=20261202l12, glass-ui ?g13): glass legend chip row under the map (You / Droid / Cat / Fault / Route). Next UI items: WayfarerOS hub, captain's-chair panel.
