@@ -166,6 +166,10 @@
   function launch() {
     clearTimeout(JOBS.menuT); chip(false); closeP(); var J = JOBS.models.jaw, S = JOBS.models.ship; if (!J || !S) { location.href = 'minigame.html?ship=firefly'; return; }
     window.WAYFARER.frozen = true; if (window.WF_SOUND) WF_SOUND.alarm && WF_SOUND.alarm(); speak('Hangar control. Bow doors opening. Good hunting, Captain.');
+    if (window.WF_LAUNCHCINE && !JOBS.cineBusy) { JOBS.cineBusy = true; L() && L().event('launch'); var scn = document.querySelector('a-scene');   /* Dec 2: exterior launch cinematic replaces the first-person ride */
+      WF_LAUNCHCINE.run(scn, { onEnd: function () { blackout(900, function () {}); setTimeout(function () { location.href = 'minigame.html?ship=firefly'; }, 800); } }).then(function () { JOBS.cine = true; }).catch(function (e) { console.warn('launch cine', e); JOBS.cineBusy = false; JOBS.cine = false; launchOld(); }); return; }
+    launchOld(); }
+  function launchOld() { var J = JOBS.models.jaw, S = JOBS.models.ship;
     var mix = new THREE.AnimationMixer(J.scene), clip = THREE.AnimationClip.findByName(J.animations, 'Jaw_Open'); if (clip) { var a = mix.clipAction(clip); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play(); }
     var gear = S.animations && THREE.AnimationClip.findByName(S.animations, 'Landing_Gear_Retract'), smix = new THREE.AnimationMixer(S.scene); if (gear) { var g = smix.clipAction(gear); g.setLoop(THREE.LoopOnce); g.clampWhenFinished = true; g.play(); }
     if (JOBS.bow) JOBS.bow.visible = false; JOBS.launchT = 0; JOBS.mix = mix; JOBS.smix = smix; L() && L().event('launch');
@@ -227,6 +231,7 @@
     });
   };
   JOBS.tick = function (t, dt) {
+    if (this.cine && window.WF_LAUNCHCINE) { WF_LAUNCHCINE.tick(dt); return; }
     boardTick(dt); if (this.aboard && !this.walkIn && !window.WAYFARER.frozen && document.getElementById('cam').object3D.position.z > -33.0) board(false);
     if (this.cabin) this.cabin.update(Math.min(dt, 50) / 1000);
     this.hangTick(t, dt, this.launchT != null);

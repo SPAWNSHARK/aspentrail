@@ -44,6 +44,30 @@
     wheelB = css(document.createElement('button'), 'position:fixed;right:calc(58px + env(safe-area-inset-right,0px));bottom:calc(256px + env(safe-area-inset-bottom,0px));z-index:31;width:48px;height:48px;border-radius:50%;display:none;place-items:center;padding:0;touch-action:none;' + GLASS);
     wheelB.setAttribute('aria-label', 'Weapons'); wheelB.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>';
     ['pointerdown', 'touchstart', 'click'].forEach(function (n) { wheelB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') openWheel(); }, { passive: false }); });
+
+    /* WEAPON DIAL (Dec 2, user): a ring-arc around the right thumbstick; drag its knob along the arc to spin to another weapon (no taps = no accidents) */
+    (function () {
+      var R = 98, ANG = [194, 210, 226, 242], IDS = ['sidearm', 'rifle', 'baton', 'shield'], cur = 0, drag = false;
+      var box = css(document.createElement('div'), 'position:fixed;right:calc(77px + env(safe-area-inset-right,0px));bottom:calc(77px + env(safe-area-inset-bottom,0px));width:0;height:0;z-index:30;display:none;pointer-events:none');
+      var track = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); track.setAttribute('width', 240); track.setAttribute('height', 240); track.setAttribute('viewBox', '-120 -120 240 240'); track.style.cssText = 'position:absolute;left:-120px;top:-120px;overflow:visible';
+      function pt(a, r) { var t = a * Math.PI / 180; return [Math.cos(t) * r, Math.sin(t) * r]; }
+      var p0 = pt(186, R), p1 = pt(250, R); track.innerHTML = '<path d="M' + p0[0] + ' ' + p0[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + p1[0] + ' ' + p1[1] + '" fill="none" stroke="rgba(190,230,255,.28)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>';
+      box.appendChild(track);
+      var dots = IDS.map(function (id, i) { var d = css(document.createElement('div'), 'position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(190,230,255,.35);pointer-events:none'); var q = pt(ANG[i], R); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; box.appendChild(d); return d; });
+      var knob = css(document.createElement('div'), 'position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;touch-action:none;pointer-events:auto;' + GLASS + ';transition:left .12s,top .12s');
+      var lab = css(document.createElement('div'), 'position:absolute;width:80px;margin:0 0 0 -40px;text-align:center;font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.14em;color:#bfe9f7;pointer-events:none;text-shadow:0 1px 3px #000'); box.appendChild(lab);
+      function place(i, live) { var q = pt(live == null ? ANG[i] : live, R); knob.style.left = q[0] + 'px'; knob.style.top = q[1] + 'px'; var id = IDS[i], w = W[id]; knob.innerHTML = '<span style="display:block;line-height:0;transform:scale(.62)">' + EMO[id] + '</span>'; lab.style.left = (q[0] - 26) + 'px'; lab.style.top = (q[1] - 42) + 'px'; lab.textContent = (w ? w.n : id).toUpperCase(); dots.forEach(function (d, k) { d.style.background = k === i ? 'rgba(127,214,255,.95)' : 'rgba(190,230,255,.35)'; }); }
+      function nearest(a) { var b = 0, bd = 1e9; ANG.forEach(function (x, i) { var d = Math.abs(x - a); if (d < bd) { bd = d; b = i; } }); return b; }
+      knob.style.transition = 'none'; place(0);
+      function angOf(e) { var r = box.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top, e.clientX - r.left) * 180 / Math.PI; if (a < 0) a += 360; return Math.max(ANG[0], Math.min(ANG[3], a)); }
+      knob.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); drag = true; knob.style.transition = 'none'; try { knob.setPointerCapture(e.pointerId); } catch (x) {} }, { passive: false });
+      knob.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+      knob.addEventListener('pointermove', function (e) { if (!drag) return; e.stopPropagation(); var a = angOf(e), i = nearest(a); place(i, a); cur = i; });
+      function end(e) { if (!drag) return; drag = false; e.stopPropagation(); knob.style.transition = 'left .12s,top .12s'; place(cur); if (!ar || ar.snapshot().active !== IDS[cur]) C.equip(IDS[cur]); }
+      knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
+      box.appendChild(knob); document.body.appendChild(box);
+      setInterval(function () { var a = !!(ar && ar.snapshot().active) || (wheelB && wheelB.style.display !== 'none' && false); var act = ar ? ar.snapshot().active : null; box.style.display = (act || fireB.style.display === 'grid') ? 'block' : 'none'; if (!drag && act) { var i = IDS.indexOf(act); if (i >= 0 && i !== cur) { cur = i; place(i); } } }, 300);
+    })();
     document.body.appendChild(wheelB);
     document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(holsterB); document.body.appendChild(reticle);
   }
@@ -68,7 +92,7 @@
   }
   function refresh() {
     if (!hud) return; var s = ar ? ar.snapshot() : { active: null, selected: 'sidearm' }, a = s.active;
-    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; if (wheelB) wheelB.style.display = a ? 'grid' : 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
+    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; if (wheelB) wheelB.style.display = 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
     hud.querySelector('#wfc-wp').textContent = w.n.toUpperCase();
     var am = hud.querySelector('#wfc-am'), rs = hud.querySelector('#wfc-rs'), pp = hud.querySelector('#wfc-pp');
     if (w.clip) { var cl = clipOf(a); am.textContent = cl; rs.textContent = cells(); var h = ''; for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;max-width:8px;background:' + (i < cl ? '#e8f6ff' : 'rgba(255,255,255,.18)') + ';text-decoration:none;display:block"></u>'; pp.innerHTML = h; }
