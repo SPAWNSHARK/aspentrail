@@ -45,61 +45,62 @@
     wheelB.setAttribute('aria-label', 'Weapons'); wheelB.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>';
     ['pointerdown', 'touchstart', 'click'].forEach(function (n) { wheelB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') openWheel(); }, { passive: false }); });
 
-    /* WEAPON BAND (Dec 2, user: merge slider + fire): ONE curved glass band round the top of the right thumbstick. Left part = weapon SLIDER (drag the knob along the detents, or tap a detent), right part = FIRE (hold = auto-fire). Old round FIRE / holster buttons are hidden stubs. */
+    /* CONTROLS v3 (Dec 2, user: nothing off-screen; easier): the middle between the sticks = wide FIRE bar over a weapon SLIDER; right stick wears a segmented ORANGE AMMO ring (small badge = rounds in the clip); the left stick's green segmented HP ring lives in health.js. Old round FIRE / holster buttons + the ammo card are hidden data stubs. */
     (function () {
       ['width:0', 'height:0', 'overflow:hidden', 'opacity:0', 'pointer-events:none', 'padding:0', 'border:0'].forEach(function (x) { var k = x.split(':'); fireB.style[k[0]] = k[1]; holsterB.style[k[0]] = k[1]; });
-      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle', 'baton', 'shield'], T0 = 204, T1 = 262, SPLIT = 272, END = 352, DET = IDS.map(function (_, k) { return T0 + (T1 - T0) * k / (IDS.length - 1); });
-      var box = css(document.createElement('div'), 'position:fixed;left:0;top:0;width:0;height:0;z-index:31;display:none;pointer-events:none;touch-action:none');
-      var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 360); svg.setAttribute('height', 360); svg.setAttribute('viewBox', '-180 -180 360 360'); svg.style.cssText = 'position:absolute;left:-180px;top:-180px;overflow:visible;pointer-events:none';
-      box.appendChild(svg);
-      var layer = css(document.createElement('div'), 'position:absolute;left:0;top:0;pointer-events:none'); box.appendChild(layer);
-      var R0 = 66, R1 = 106, band, slide, fire, knob, fireIc, ticks = [], held = null, drag = false, cur = 0, liveA = null;
-      function rot(id, a) { return id === 'shield' ? 'rotate(0deg)' : 'rotate(' + Math.round(a) + 'deg)'; }   // muzzle / tip points radially OUTWARD from the stick
-      function pt(a, r) { var t = a * Math.PI / 180; return [Math.cos(t) * r, Math.sin(t) * r]; }
-      function sector(a0, a1) { var p = pt(a0, R1), q = pt(a1, R1), r = pt(a1, R0), u = pt(a0, R0); return 'M' + p[0] + ' ' + p[1] + 'A' + R1 + ' ' + R1 + ' 0 0 1 ' + q[0] + ' ' + q[1] + 'L' + r[0] + ' ' + r[1] + 'A' + R0 + ' ' + R0 + ' 0 0 0 ' + u[0] + ' ' + u[1] + 'Z'; }
-      function mkPath(a0, a1, hit) { var d = document.createElementNS(NS, 'path'); d.setAttribute('d', sector(a0, a1)); d.setAttribute('stroke-linejoin', 'round'); d.style.cssText = 'pointer-events:' + (hit ? 'auto' : 'none') + ';touch-action:none;transition:fill .15s'; svg.appendChild(d); return d; }
-      function el(css_, html) { var e = css(document.createElement('div'), 'position:absolute;display:grid;place-items:center;line-height:0;' + css_); if (html) e.innerHTML = html; layer.appendChild(e); return e; }
-      function angOf(e) { var r = box.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top, e.clientX - r.left) * 180 / Math.PI; if (a < 0) a += 360; return Math.max(T0, Math.min(T1, a)); }
-      function nearest(a) { var b = 0, bd = 1e9; DET.forEach(function (x, i) { var d = Math.abs(x - a); if (d < bd) { bd = d; b = i; } }); return b; }
+      hud.style.left = '-9999px'; hud.style.top = '0'; hud.style.visibility = 'hidden'; hud.style.pointerEvents = 'none';
+      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle', 'baton', 'shield'], held = null, drag = false, cur = 0, thumbX = null;
+      var pan = css(document.createElement('div'), 'position:fixed;left:0;top:0;width:86px;z-index:31;display:none;flex-direction:column;gap:6px;pointer-events:none;touch-action:none');
+      var fb = css(document.createElement('button'), 'pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:50px;border-radius:18px;padding:0;touch-action:none;font:700 12px -apple-system,system-ui,sans-serif;letter-spacing:.2em;' + GLASS);
+      fb.innerHTML = '<span style="display:flex;align-items:center;gap:6px;line-height:0"><span class="fi" style="display:block;transform:scale(.62);margin:-4px"></span><b style="font-weight:700">FIRE</b></span><i class="fn" style="font-style:normal;font-size:7px;letter-spacing:.12em;opacity:.7;max-width:96%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></i>';
+      var sl = css(document.createElement('div'), 'pointer-events:auto;position:relative;height:40px;border-radius:16px;touch-action:none;overflow:hidden;' + GLASS);
+      var th = css(document.createElement('div'), 'position:absolute;top:3px;bottom:3px;border-radius:13px;background:rgba(60,150,200,.5);border:1.5px solid rgba(127,214,255,.95);box-shadow:0 0 12px rgba(127,214,255,.5);pointer-events:none;transition:left .12s');
+      sl.appendChild(th);
+      var slots = IDS.map(function (id) { var e = css(document.createElement('div'), 'position:absolute;top:0;bottom:0;display:grid;place-items:center;line-height:0;pointer-events:none'); e.innerHTML = '<span style="display:block;transform:scale(.5)">' + EMO[id] + '</span>'; sl.appendChild(e); return e; });
+      pan.appendChild(fb); pan.appendChild(sl);
       function stopEv(n, t) { t.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); }
-      function build() {
-        svg.innerHTML = ''; layer.innerHTML = ''; ticks = [];
-        band = mkPath(T0 - 14, END, false);                       // the single glass band
-        slide = mkPath(T0 - 14, SPLIT - 4, true);                  // slider hit area
-        fire = mkPath(SPLIT + 4, END, true);                       // fire hit area (its own wedge, thin gap from the slider)
-        var dv = document.createElementNS(NS, 'path'), a = pt(SPLIT, R0), b = pt(SPLIT, R1); dv.setAttribute('d', 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1]); dv.setAttribute('stroke', 'rgba(255,255,255,.35)'); dv.setAttribute('stroke-width', 1.2); svg.appendChild(dv);
-        var tr = document.createElementNS(NS, 'path'), m0 = pt(T0, (R0 + R1) / 2), m1 = pt(T1, (R0 + R1) / 2), Rm = (R0 + R1) / 2; tr.setAttribute('d', 'M' + m0[0] + ' ' + m0[1] + 'A' + Rm + ' ' + Rm + ' 0 0 1 ' + m1[0] + ' ' + m1[1]); tr.setAttribute('fill', 'none'); tr.setAttribute('stroke', 'rgba(190,230,255,.35)'); tr.setAttribute('stroke-width', 2); tr.setAttribute('stroke-linecap', 'round'); svg.appendChild(tr);
-        DET.forEach(function (ang, k) { var m = pt(ang, Rm), id = IDS[k]; ticks.push(el('width:22px;height:22px;margin:-11px 0 0 -11px;left:' + m[0] + 'px;top:' + m[1] + 'px;opacity:.55;pointer-events:none', '<span style="display:block;transform:' + rot(id, ang) + ' scale(.46)">' + EMO[id] + '</span>')); });
-        knob = el('width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;pointer-events:none;border:1.5px solid rgba(127,214,255,.95);background:rgba(60,150,200,.5);box-shadow:0 0 14px rgba(127,214,255,.55)', '<span style="display:block;transform:scale(.62)">' + EMO.sidearm + '</span>');
-        var fm = pt((SPLIT + END) / 2 + 2, Rm); fireIc = el('width:34px;height:34px;margin:-17px 0 0 -17px;left:' + fm[0] + 'px;top:' + fm[1] + 'px;pointer-events:none', '<span style="display:block;transform:rotate(' + Math.round((SPLIT + END) / 2 + 2) + 'deg) scale(.7)">' + EMO.sidearm + '</span>');
-        slide.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); drag = true; try { slide.setPointerCapture(e.pointerId); } catch (x) {} liveA = angOf(e); cur = nearest(liveA); paint(); });
-        slide.addEventListener('pointermove', function (e) { if (!drag) return; e.stopPropagation(); liveA = angOf(e); cur = nearest(liveA); paint(); });
-        function end(e) { if (!drag) return; drag = false; e.stopPropagation(); liveA = null; var act = ar ? ar.snapshot().active : null; if (act !== IDS[cur]) C.equip(IDS[cur]); else if (e.type === 'pointerup' && !e.moved) setAim(!aim); paint(); }
-        slide.addEventListener('pointerup', end); slide.addEventListener('pointercancel', end);
-        ['touchstart', 'touchend', 'click'].forEach(function (n) { stopEv(n, slide); stopEv(n, fire); });
-        function stopHold() { if (held) { clearInterval(held); held = null; } fire.removeAttribute('data-down'); paint(); }
-        fire.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); try { fire.setPointerCapture(e.pointerId); } catch (x) {} fire.setAttribute('data-down', '1'); fireNow(); });
-        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { fire.addEventListener(n, function (e) { e.stopPropagation(); stopHold(); }); });
-        paint();
+      ['touchstart', 'touchend', 'click'].forEach(function (n) { stopEv(n, fb); stopEv(n, sl); });
+      // FIRE (hold = auto-fire)
+      function stopHold() { if (held) { clearInterval(held); held = null; } fb.style.transform = ''; }
+      fb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); try { fb.setPointerCapture(e.pointerId); } catch (x) {} fb.style.transform = 'scale(.96)'; fire(); stopHold(); fb.style.transform = 'scale(.96)'; var a = ar ? ar.snapshot().active : null; held = setInterval(fire, (a && W[a] ? W[a].cd : 0.4) * 1000 + 10); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { fb.addEventListener(n, function (e) { e.stopPropagation(); stopHold(); }); });
+      // WEAPON SLIDER (drag or tap; tap the lit one = aim on/off)
+      function pos(e) { var r = sl.getBoundingClientRect(); return Math.max(0, Math.min(r.width, e.clientX - r.left)) / r.width; }
+      function near(f) { return Math.max(0, Math.min(IDS.length - 1, Math.floor(f * IDS.length))); }
+      var moved = false;
+      sl.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); drag = true; moved = false; try { sl.setPointerCapture(e.pointerId); } catch (x) {} thumbX = pos(e); cur = near(thumbX); layout(); });
+      sl.addEventListener('pointermove', function (e) { if (!drag) return; e.stopPropagation(); moved = true; thumbX = pos(e); cur = near(thumbX); layout(); });
+      function end(e) { if (!drag) return; drag = false; e.stopPropagation(); thumbX = null; var act = ar ? ar.snapshot().active : null; if (act !== IDS[cur]) C.equip(IDS[cur]); else if (!moved && e.type === 'pointerup') setAim(!aim); layout(); }
+      sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end);
+      function layout() {
+        var w = sl.clientWidth || pan.clientWidth || 86, cw = w / IDS.length, act = ar ? ar.snapshot().active : null, k = act ? IDS.indexOf(act) : -1; if (!drag && k >= 0) cur = k;
+        th.style.width = (cw - 4) + 'px'; th.style.left = ((drag && thumbX != null ? Math.max(0, Math.min(w - cw, thumbX * w - cw / 2)) : cur * cw) + 2) + 'px'; th.style.transition = drag ? 'none' : 'left .12s';
+        slots.forEach(function (e, i) { e.style.left = (i * cw) + 'px'; e.style.width = cw + 'px'; e.style.opacity = i === cur ? 1 : .6; });
+        var a = act || IDS[cur]; fb.querySelector('.fi').innerHTML = EMO[a]; fb.querySelector('.fn').textContent = (W[a] ? W[a].n : a).toUpperCase();
       }
-      function fireNow() { fire(); if (held) clearInterval(held); var a = ar ? ar.snapshot().active : null; held = setInterval(fire, (a && W[a] ? W[a].cd : 0.4) * 1000 + 10); paint(); }
-      function paint() {
-        var act = ar ? ar.snapshot().active : null, k = act ? IDS.indexOf(act) : -1; if (!drag && k >= 0) cur = k;
-        band.setAttribute('fill', 'rgba(16,22,34,.55)'); band.setAttribute('stroke', 'rgba(255,255,255,.3)'); band.setAttribute('stroke-width', 1.3);
-        var dn = fire.hasAttribute('data-down'); fire.setAttribute('fill', dn ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.07)'); slide.setAttribute('fill', 'rgba(0,0,0,0)');
-        var ang = drag && liveA != null ? liveA : DET[cur], m = pt(ang, (R0 + R1) / 2); knob.style.left = m[0] + 'px'; knob.style.top = m[1] + 'px'; knob.firstChild.innerHTML = EMO[IDS[cur]]; knob.firstChild.style.transform = rot(IDS[cur], ang) + ' scale(.62)'; knob.style.transition = drag ? 'none' : 'left .12s,top .12s';
-        ticks.forEach(function (t, i) { t.style.opacity = i === cur ? 0 : .55; });
-        if (fireIc) { var fid = act || IDS[cur]; fireIc.firstChild.innerHTML = EMO[fid]; fireIc.firstChild.style.transform = rot(fid, (SPLIT + END) / 2 + 2) + ' scale(.7)'; }
-      }
+      // AMMO RING round the right stick (orange segments) + clip badge
+      var ring = document.createElementNS(NS, 'svg'); ring.style.cssText = 'position:fixed;left:0;top:0;z-index:16;pointer-events:none;display:none;overflow:visible';
+      var badge = css(document.createElement('div'), 'position:fixed;left:0;top:0;z-index:32;display:none;min-width:26px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;place-items:center;pointer-events:none;font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.04em;color:#ffd9a8;transform:translate(-50%,-50%);' + GLASS + 'border-color:rgba(255,166,61,.8)');
+      var segs = [], NSEG = 24, lastRad = 0;
+      function mkRing(rad) { var sz = Math.ceil(rad * 2 + 14); ring.setAttribute('width', sz); ring.setAttribute('height', sz); ring.setAttribute('viewBox', -sz / 2 + ' ' + -sz / 2 + ' ' + sz + ' ' + sz); ring.style.marginLeft = ring.style.marginTop = (-sz / 2) + 'px'; ring.innerHTML = ''; segs = [];
+        for (var i = 0; i < NSEG; i++) { var a0 = (-90 + i * 360 / NSEG + 2.2) * Math.PI / 180, a1 = (-90 + (i + 1) * 360 / NSEG - 2.2) * Math.PI / 180, d = document.createElementNS(NS, 'path'); d.setAttribute('d', 'M' + Math.cos(a0) * rad + ' ' + Math.sin(a0) * rad + 'A' + rad + ' ' + rad + ' 0 0 1 ' + Math.cos(a1) * rad + ' ' + Math.sin(a1) * rad); d.setAttribute('fill', 'none'); d.setAttribute('stroke-width', 6); ring.appendChild(d); segs.push(d); } lastRad = rad; }
+      document.body.appendChild(pan); document.body.appendChild(ring); document.body.appendChild(badge);
       function place() {
-        var st = document.getElementById('wf-stick'), r = st ? st.getBoundingClientRect() : null, cx, cy, rad;
-        if (r && r.width > 20) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; rad = r.width / 2; } else { cx = innerWidth - 77; cy = innerHeight - 77; rad = 59; }
-        box.style.left = cx + 'px'; box.style.top = cy + 'px';
-        hud.style.width = '104px'; var hh = hud.offsetHeight || 70; hud.style.left = Math.round(Math.min(innerWidth - 112, cx - 78)) + 'px'; hud.style.top = Math.round(cy - R1 - 12 - hh) + 'px';
-        var n0 = Math.round(rad + 7); if (n0 !== R0) { R0 = n0; R1 = R0 + 40; build(); }
+        var L = document.getElementById('wf-joy'), R = document.getElementById('wf-stick'), lr = L && L.getBoundingClientRect(), rr = R && R.getBoundingClientRect(), W_ = innerWidth, H_ = innerHeight;
+        if (!(lr && lr.width > 20)) lr = { left: 18, right: 136, bottom: H_ - 18, width: 118 };
+        if (!(rr && rr.width > 20)) rr = { left: W_ - 136, right: W_ - 18, top: H_ - 136, bottom: H_ - 18, width: 118 };
+        var m = 13, gap = (rr.left - m) - (lr.right + m) - 8, w = Math.max(80, Math.min(170, gap)), cxm = (lr.right + rr.left) / 2;
+        pan.style.width = w + 'px'; pan.style.left = Math.round(Math.max(4, Math.min(W_ - w - 4, cxm - w / 2))) + 'px'; pan.style.top = Math.round(Math.min(rr.bottom, H_ - 4) - (pan.offsetHeight || 96)) + 'px';
+        var rad = Math.round(rr.width / 2 + 9), cx = rr.left + rr.width / 2, cy = (rr.top != null ? rr.top : rr.bottom - rr.width) + rr.width / 2; if (rad !== lastRad) mkRing(rad);
+        ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+        var ba = 225 * Math.PI / 180; badge.style.left = (cx + Math.cos(ba) * rad) + 'px'; badge.style.top = (cy + Math.sin(ba) * rad) + 'px';
       }
-      build(); document.body.appendChild(box);
-      setInterval(function () { var act = ar ? ar.snapshot().active : null; box.style.display = act ? 'block' : 'none'; if (act) { place(); if (!drag) paint(); } }, 250);
+      function paint() {
+        var act = ar ? ar.snapshot().active : null, w = act ? W[act] : null, cl = w && w.clip ? clipOf(act) : null, res = cells(), tot = (cl || 0) + res, frac = Math.max(0, Math.min(1, tot / Math.max(90, tot))), lit = Math.ceil(frac * NSEG - 1e-6);
+        segs.forEach(function (d, i) { d.setAttribute('stroke', i < lit ? (cl === 0 ? '#ff6b3d' : '#ffa63d') : 'rgba(255,255,255,.16)'); });
+        badge.textContent = w && w.clip ? String(cl) : '∞';
+      }
+      setInterval(function () { var act = ar ? ar.snapshot().active : null; pan.style.display = act ? 'flex' : 'none'; ring.style.display = badge.style.display = act ? (badge.style.display === 'none' || !badge.style.display ? 'grid' : badge.style.display) : 'none'; if (act) { place(); layout(); paint(); } }, 200);
     })();
     document.body.appendChild(wheelB);
     document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(holsterB); document.body.appendChild(reticle);
