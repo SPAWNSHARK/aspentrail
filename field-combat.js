@@ -107,18 +107,18 @@
         var mL = sa.l + 6, mR = sa.r + 6, mT = sa.t + 64, mB = sa.b + 6, gap = rr.left - lr.right, land = gap >= 150, dw = Math.round(Math.max(96, Math.min(210, gap - 14))), cxm = (lr.right + rr.left) / 2;
         // weapon display: stack at the bottom centre; capsule under it (landscape) or floating above the stick tops (portrait)
         var sh = 96, capW = land ? 4 * 34 + 3 * 3 + 6 : Math.min(dw + 24, 150), capH = 40, bottom = Math.min(rr.bottom, H_ - mB + 2), stackTop = bottom - sh - (land ? capH + 6 : 0);
-        var stackR = { x0: cxm - dw / 2, x1: cxm + dw / 2, y0: stackTop, y1: stackTop + sh }, capY = land ? stackTop + sh + 6 : Math.min(lr.top, rr.top) - 16 - capH, capR = { x0: cxm - capW / 2, x1: cxm + capW / 2, y0: capY, y1: capY + capH };
+        var stackR = { x0: cxm - dw / 2, x1: cxm + dw / 2, y0: stackTop, y1: stackTop + sh }, capY = land ? bottom - capH : Math.min(lr.top, rr.top) - 16 - capH, capR = { x0: cxm - capW / 2, x1: cxm + capW / 2, y0: capY, y1: capY + capH };
         var alR = { x0: cx - 50, x1: cx + 50, y0: cy - rad - 32, y1: cy - rad - 4 };
-        var obst = [stackR, capR, alR];
+        var obst = [capR, alR];
         function ok(x, y, r, placed) { if (x - r < mL || x + r > W_ - mR || y - r < mT || y + r > H_ - mB) return false; if (Math.hypot(x - cx, y - cy) < rad + 4 + r) return false; if (Math.hypot(x - (lr.left + lr.width / 2), y - (lr.top + lr.width / 2)) < lr.width / 2 + 12 + r) return false;
           for (var i = 0; i < obst.length; i++) if (circRect(x, y, r + 5, obst[i])) return false; for (var j = 0; j < placed.length; j++) if (Math.hypot(x - placed[j].x, y - placed[j].y) < r + placed[j].r + 7) return false; return true; }
         function best(dx, dy, r, placed) { var bd = 1e9, bp = null; for (var gx = -240; gx <= 240; gx += 6) for (var gy = -300; gy <= 90; gy += 6) { var x = cx + gx, y = cy + gy; if (!ok(x, y, r, placed)) continue; var d = Math.hypot(x - dx, y - dy); if (d < bd) { bd = d; bp = { x: x, y: y, r: r }; } } return bp || { x: dx, y: dy, r: r }; }
         var an = -45 * Math.PI / 180, fd = rad + fs / 2 + 6, F = best(cx + Math.cos(an) * fd, cy + Math.sin(an) * fd, fs / 2, []), placed = [F];
-        var RL = best(F.x, F.y + fs / 2 + rs / 2 + 8, rs / 2, placed); placed.push(RL); var PR = best(F.x - fs / 2 - ps / 2 - 8, F.y + 4, ps / 2, placed);
+        var RL = best(F.x, F.y + fs / 2 + rs / 2 + 8, rs / 2, placed); placed.push(RL); var PR = best(F.x + 4, F.y - fs / 2 - ps / 2 - 8, ps / 2, placed);
         LAY = { F: F, RL: RL, PR: PR, cx: cx, cy: cy, rad: rad, fs: fs, stackR: stackR, capR: capR, dw: dw, capW: capW, capH: capH }; sizes.fs = fs;
         function box(e, o, r) { e.style.left = Math.round(o.x - r) + 'px'; e.style.top = Math.round(o.y - r) + 'px'; e.style.width = e.style.height = Math.round(r * 2) + 'px'; }
         box(fb, F, F.r); box(rb, RL, RL.r); box(pb, PR, PR.r); sizes.ic = 0;
-        stack.style.left = Math.round(stackR.x0) + 'px'; stack.style.top = Math.round(stackR.y0) + 'px'; stack.style.width = Math.round(dw) + 'px';
+        stack.style.display = 'none'; stack.style.left = Math.round(stackR.x0) + 'px'; stack.style.top = Math.round(stackR.y0) + 'px'; stack.style.width = Math.round(dw) + 'px';
         cap.style.left = Math.round(capR.x0) + 'px'; cap.style.top = Math.round(capR.y0) + 'px'; cap.style.width = Math.round(capW) + 'px'; var sz = Math.floor((capW - 6 - 9) / 4); slots.forEach(function (s) { s.style.width = s.style.height = Math.min(34, sz) + 'px'; });
         if (rad !== lastRad) mkRing(rad); ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; albl.style.left = cx + 'px'; albl.style.top = Math.round(cy - rad - 28) + 'px';
       }
