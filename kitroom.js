@@ -368,7 +368,7 @@
   AFRAME.registerComponent('wf-kitroom', {
     init: function () { var self = this, sc = this.el.sceneEl; if (sc.hasLoaded) this.build(sc); else sc.addEventListener('loaded', function () { self.build(sc); }); },
     build: function (sc) {
-      var K = window.WF_KIT; if (ID !== 'firefly' && ID !== 'engine') K.ceilLift = LIFT; var M = K.mats(K.envMap(sc.renderer)); M.floor.roughness = 0.42; M.floor.envMapIntensity = 0.7; var root = new THREE.Group(), self = this; root.position.y = -R.fy; this.el.object3D.add(root);
+      var K = window.WF_KIT; if (ID !== 'firefly' && ID !== 'engine') K.ceilLift = LIFT; var M = K.mats(K.envMap(sc.renderer)); M.floor.roughness = 0.42; M.floor.envMapIntensity = 0.7; if (ID === 'firefly') { M.floor.color.setHex(0x14181d); M.floor.roughness = 0.55; M.floor.metalness = 0.3; M.floor.envMapIntensity = 0.22; if (M.floor.map) M.floor.map = null; } var root = new THREE.Group(), self = this; root.position.y = -R.fy; this.el.object3D.add(root);
       var walk = [], loader = new THREE.GLTFLoader(), list = [[R.glb, 0, 0, 0]].concat(R.extra || []), left = list.length, failed = [];
       list.forEach(function (q) {
         loader.load('models/atrium/' + q[0] + '.glb?v=1', function (g) {
