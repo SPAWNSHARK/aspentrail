@@ -81,6 +81,7 @@
   function saveClip() { try { localStorage.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
   function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
+  C.wheel = function () { openWheel(); };
   C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); toast('Equipped: ' + W[id].n); return true; };
 
   // ───────── hostiles ─────────

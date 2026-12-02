@@ -992,3 +992,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] WEAPON WHEEL (Dec 2, UI inspo; field-combat.js ?v=20261202f7): round glass WEAPONS button above FIRE (shown while armed) opens a radial glass wheel (sidearm / rifle / baton / shield, current ringed in cyan); tap one = C.equip(id), tap outside = close. Next UI items: WayfarerOS hub, captain's-chair panel, deck-map legend.
 
 - [x] DECK-MAP LEGEND (Dec 2, UI inspo; life.js ?v=20261202l12, glass-ui ?g13): glass legend chip row under the map (You / Droid / Cat / Fault / Route). Next UI items: WayfarerOS hub, captain's-chair panel.
+
+- [x] WAYFARER OS HUB (Dec 2, UI inspo; glass-ui.js/css ?v=20261202g14, field-combat ?f8): tap the clock time (or key O) → glass bottom-sheet app grid (Deck Map, Ship Log, Halcyon, Manual, Weapons wheel via WF_COMBAT.wheel, Settings). WF_OS.open/close. Next UI item: captain's-chair console panel.
