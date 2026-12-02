@@ -138,7 +138,9 @@
   function burst(p, col, n) { for (var i = 0; i < (n || 8); i++) { var s = new THREE.Mesh(new THREE.SphereGeometry(0.06, 5, 4), new THREE.MeshBasicMaterial({ color: col, transparent: true })); s.position.copy(p); root.add(s); fx.push({ m: s, v: new THREE.Vector3((Math.random() - 0.5) * 4, Math.random() * 3, (Math.random() - 0.5) * 4), t: 0.5 }); } }
   function beam(a, b, col) { var g = new THREE.BufferGeometry().setFromPoints([a, b]), l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: col, transparent: true })); root.add(l); fx.push({ m: l, v: null, t: 0.14 }); }
   function hurt(n) {
-    if (passed) return; if (shieldUp > 0) n *= 0.2; C.hp -= n; lastHit = performance.now() / 1000; edge.style.opacity = Math.min(1, 0.55 + (100 - C.hp) / 120);
+    if (passed) return; if (shieldUp > 0) n *= 0.2; lastHit = performance.now() / 1000;
+    if (window.WF_HEALTH) { WF_HEALTH.hurt(n, 'field'); C.hp = WF_HEALTH.hp; refresh(); if (C.hp <= 0) passed = true; return; }
+    C.hp -= n; edge.style.opacity = Math.min(1, 0.55 + (100 - C.hp) / 120);
     setTimeout(function () { edge.style.opacity = C.hp < 35 ? 0.35 : 0; }, 260); if (window.WF_SOUND && WF_SOUND.zap) WF_SOUND.zap(); refresh(); if (C.hp <= 0) passOut();
   }
   function passOut() {
@@ -189,7 +191,7 @@
   function tick(dt, t) {
     var c = cam(); if (!c || !root) return; var PL = window.WF_PLANET, pp = pos(c), P = (PL && PL.PAD) || { x: 0, z: -22 }, now = t / 1000;
     if (shieldUp > 0) shieldUp -= dt;
-    if (!passed && C.hp < C.max && now - lastHit > 6) { C.hp = Math.min(C.max, C.hp + 3 * dt); if (Math.random() < 0.05) refresh(); }
+    if (window.WF_HEALTH && !passed) { if (Math.abs(C.hp - WF_HEALTH.hp) > 0.5) { C.hp = WF_HEALTH.hp; refresh(); } } else if (!passed && C.hp < C.max && now - lastHit > 6) { C.hp = Math.min(C.max, C.hp + 3 * dt); if (Math.random() < 0.05) refresh(); }
     if (ar) ar.update();
     if (raised && !aim && now - lastFire > 1.3) lower();
     var cm = scene().camera; if (cm) { if (!baseFov) baseFov = cm.fov; var tf = (aim && ar && /sidearm|rifle/.test(ar.snapshot().active || '')) ? baseFov * 0.62 : baseFov; if (Math.abs(cm.fov - tf) > 0.05) { cm.fov += (tf - cm.fov) * Math.min(1, dt * 9); cm.updateProjectionMatrix(); } }

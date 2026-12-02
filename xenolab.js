@@ -151,10 +151,8 @@
       for (var k = 0; k < 4; k++) { var vein = new THREE.Mesh(new THREE.TorusGeometry(1.002, .012, 5, 30, Math.PI), M(0x2f8a2a, { r: .5 })); vein.position.y = 1; vein.rotation.set(0, Math.PI / 2 - (k - 1.5) * .35, 0); vein.userData.v8Skip = true; lobe.add(vein); }
       var tg = new THREE.ConeGeometry(.045, .62, 6); tg.translate(0, .31, 0); var nT = 22; for (k = 0; k < nT; k++) { var tt = (k + .5) / nT * Math.PI, tc = new THREE.Mesh(tg, tooth); tc.position.set(Math.cos(tt) * .98, 1 + Math.sin(tt) * 1.0, 0); tc.rotation.set(-sg * Math.PI / 2, 0, 0); tc.rotation.z = -(tt - Math.PI / 2) * .35; tc.scale.set(1, .8 + .4 * Math.sin(tt), 1); tc.userData.v8Skip = true; lobe.add(tc); }
       jaws.push(piv); });
-    var eye = new THREE.Mesh(new THREE.SphereGeometry(.2, 14, 12), M(0xfff0c0, { e: 0xffd36a, ei: .9, r: .3 })); eye.position.set(0, .95, 0); eye.userData.v8Skip = true; tilt.add(eye);
-    var pupil = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8), new THREE.MeshBasicMaterial({ color: 0x050505, fog: false })); pupil.userData.v8Skip = true; eye.add(pupil);
     var gl = new THREE.PointLight(0xff3a6a, 1.6, 5, 1.6); gl.position.set(0, .9, .3); tilt.add(gl);
-    trap = { grp: grp, head: head, tilt: tilt, jaws: jaws, eye: eye, pupil: pupil, open: .5, snap: 0, yaw: 0, next: 0 };
+    trap = { grp: grp, head: head, tilt: tilt, jaws: jaws, open: .5, snap: 0, yaw: 0, next: 0, near: 0, bite: 0, lunge: 0 };
     // vines + a few small snappers on the pot rim
     for (i = 0; i < 3; i++) { var sm = flytrapMini(); sm.position.set(Math.cos(i * 2.1 + .4) * 1.2, 0, Math.sin(i * 2.1 + .4) * 1.2); sm.scale.setScalar(.38 + i * .08); sm.rotation.y = i * 2; grp.add(sm); }
   }
@@ -168,10 +166,14 @@
     if (!trap) return; var cam = sceneEl.camera; if (!cam) return; var cp = new THREE.Vector3(); cam.getWorldPosition(cp); var hp = new THREE.Vector3(); trap.head.getWorldPosition(hp);
     var dx = cp.x - hp.x, dz = cp.z - hp.z, dist = Math.hypot(dx, dz), want = Math.atan2(dx, dz), d = Math.atan2(Math.sin(want - trap.yaw), Math.cos(want - trap.yaw)); trap.yaw += d * Math.min(1, dt * 1.6); trap.head.rotation.y = trap.yaw - trap.grp.rotation.y;
     var py = Math.atan2(cp.y - hp.y, dist); trap.tilt.rotation.x = 1.25 - Math.max(-.3, Math.min(.5, py * .6));
-    trap.snap -= dt; if (dist < 3.2 && trap.snap < -4 && Math.random() < dt * .6) trap.snap = .5;
+    /* Dec 2: the head follows you; come within reach and it lunges — stay and it bites (damage after ~3 s, repeating) */
+    var reach = dist < 3.0 && Math.abs(cp.y - hp.y) < 2.6; trap.near = reach ? trap.near + dt : Math.max(0, trap.near - dt * 2);
+    trap.lunge += ((reach ? 1 : 0) - trap.lunge) * Math.min(1, dt * 3); trap.tilt.rotation.x -= trap.lunge * .35; trap.head.position.y = 2.2 - trap.lunge * .25;
+    if (trap.near > 3 && trap.snap < -0.6) { trap.snap = .45; trap.near = 1.8; if (window.WF_HEALTH) WF_HEALTH.hurt(12, 'flytrap'); }
+    else if (reach && trap.near > .8 && trap.snap < -1.4) { trap.snap = .35; if (window.WF_SOUND && WF_SOUND.droid) WF_SOUND.droid('negative', 0, .4); }
+    trap.snap -= dt; if (!reach && dist < 4.5 && trap.snap < -4 && Math.random() < dt * .3) trap.snap = .5;
     var tgt = trap.snap > 0 ? .06 : (.85 + .12 * Math.sin(t * .0013) + (dist < 7 ? .15 : 0)); trap.open += (tgt - trap.open) * Math.min(1, dt * (trap.snap > 0 ? 14 : 2.2));
     trap.jaws[0].rotation.x = trap.open; trap.jaws[1].rotation.x = -trap.open;
-    var wp = new THREE.Vector3(); trap.eye.getWorldPosition(wp); var lp = trap.eye.worldToLocal(cp.clone()).normalize(); trap.pupil.position.copy(lp).multiplyScalar(.17);
   }
 
   function bigMeshes(sc) { var out = [], bb = new THREE.Box3(), sz = new THREE.Vector3(); sc.object3D.traverse(function (o) { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || (o.userData && (o.userData.wfPortal || o.userData.v8Skip))) return; if (!o.geometry) return; bb.setFromObject(o); bb.getSize(sz); if (Math.max(sz.x, sz.z) > 7 && sz.y < 12 && bb.max.x < 0 && bb.min.x > -20) out.push(o); }); return out; }
