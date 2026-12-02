@@ -998,3 +998,5 @@ White/cream rounded moulded wall panels, dark blue-grey structural arch ribs, OR
 - [x] CAPTAIN'S-CHAIR CONSOLE (Dec 2, UI inspo; bridge.html cmd-status, glass-ui ?g15): when seated, a glass status strip above the command HUD shows LOCATION (wf-near) / MODE / SHIELDS / SYSTEMS (open faults) / CREDITS; HUD tiles restyled. Next UI: ammo management panel.
 
 - [x] AMMO PANEL (Dec 2, UI inspo; field-combat.js ?v=20261202f9, glass-ui ?g16): WF_COMBAT.ammo() opens a glass bottom sheet — reserve cells, per-weapon clip bars + RELOAD buttons (sidearm, carbine), dispenser hint. Reached from the WayfarerOS hub 'Ammo' tile. UI inspo list complete; next: Hiveport theme, Firefly floor, overlook, portal photo recapture.
+
+- [x] PORTAL PHOTOS RECAPTURED (Dec 2): all 12 room-*/corr-* door previews regenerated (WAIT 14–18 s) after the gunmetal theme, new doors and signs.
