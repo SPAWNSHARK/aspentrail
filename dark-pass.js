@@ -6,7 +6,8 @@
     var RJ = window.WF_ROOMJOBS, shipRoot = RJ && RJ.jobs && RJ.jobs.models && RJ.jobs.models.ship && RJ.jobs.models.ship.scene;
     sc.object3D.traverse(function (o) {
       if (shipRoot) { for (var q = o; q; q = q.parent) if (q === shipRoot) return; }   /* the Firefly keeps its copper hull */
-      if (FF && o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.userData.ffFloor) { var bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3()); if (sz.x * sz.z > 60 && sz.y < 1.5 && bb.max.y < 0.2) { o.userData.ffFloor = true; o.material.color.setHex(0x090c0f); o.material.roughness = 0.9; o.material.metalness = 0; o.material.needsUpdate = true; } }
+      if (FF && o.isMesh && o.material && o.material.isMeshStandardMaterial && !o.userData.ffFloor) { var bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3()); if (sz.x * sz.z > 60 && sz.y < 1.5 && bb.max.y < 0.2) { o.userData.ffFloor = true; o.material = new T.MeshLambertMaterial({ color: 0x151a20, side: o.material.side }); o.material.userData.rpDone = true; o.material.userData.ffd = true; o.material.userData.ffL = true; } }
+      if (o.userData && o.userData.ffFloor && o.material && o.material.userData && o.material.userData.ffL) { o.material.color.setHex(0x151a20); return; }
       if (!o.isMesh || !o.material || (o.userData && o.userData.wfPortal)) return;
       var ms = Array.isArray(o.material) ? o.material : [o.material];
       ms.forEach(function (m) {
