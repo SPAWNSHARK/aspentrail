@@ -26,7 +26,7 @@
   function stop(e) { e.stopPropagation(); }
   function mkHud() {
     edge = css(document.createElement('div'), 'position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 48%,rgba(210,10,10,.72) 100%)');
-    hud = css(document.createElement('div'), 'position:fixed;left:calc(50% - 26px);transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:4px;align-items:center;width:min(30vw,118px);font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85);');
+    hud = css(document.createElement('div'), 'position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:31;display:none;flex-direction:column;gap:4px;align-items:center;width:124px;padding:10px 12px 9px;border-radius:20px;box-sizing:border-box;' + GLASS + ';font:600 10px -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85);');
     hud.innerHTML = '<span id="wfc-wp" style="opacity:.75;font-size:9px"></span><span style="display:flex;align-items:baseline;gap:6px;line-height:1"><b id="wfc-am" style="font-size:34px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums"></b><i style="font-style:normal;opacity:.45;font-size:20px;font-weight:200">/</i><span id="wfc-rs" style="font-size:16px;font-weight:300;opacity:.7;font-variant-numeric:tabular-nums"></span></span><span id="wfc-pp" style="display:flex;gap:2px;height:7px;width:100%;justify-content:center"></span><span id="wfc-al" style="font-size:9px;letter-spacing:.3em;color:#8fd4ea;min-height:11px"></span><span id="wfc-hp" style="display:block;width:70%;height:2px;border-radius:1px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px"><i style="display:block;height:100%;width:100%;background:#7fe39a"></i></span>';
     fireB = css(document.createElement('button'), 'position:fixed;right:calc(46px + env(safe-area-inset-right,0px));bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:31;width:74px;height:74px;border-radius:50%;display:none;place-items:center;padding:0;line-height:1;touch-action:none;' + GLASS);
     fireB.setAttribute('aria-label', 'Fire'); fireB.innerHTML = EMO.sidearm;
@@ -45,51 +45,59 @@
     wheelB.setAttribute('aria-label', 'Weapons'); wheelB.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>';
     ['pointerdown', 'touchstart', 'click'].forEach(function (n) { wheelB.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') openWheel(); }, { passive: false }); });
 
-    /* WEAPON ARCS (Dec 2, user sketch): curved wedge keys hugging the right thumbstick — weapon slots up-left (tap = equip, tap the lit one = aim on/off), one FIRE wedge up-right (hold = auto-fire). Old round FIRE / holster buttons are hidden stubs. */
+    /* WEAPON BAND (Dec 2, user: merge slider + fire): ONE curved glass band round the top of the right thumbstick. Left part = weapon SLIDER (drag the knob along the detents, or tap a detent), right part = FIRE (hold = auto-fire). Old round FIRE / holster buttons are hidden stubs. */
     (function () {
-      ['position:fixed', 'width:0', 'height:0', 'overflow:hidden', 'opacity:0', 'pointer-events:none', 'padding:0', 'border:0'].forEach(function (x) { var k = x.split(':'); fireB.style[k[0].replace(/-(\w)/g, function (m, c) { return c.toUpperCase(); })] = k[1]; holsterB.style[k[0].replace(/-(\w)/g, function (m, c) { return c.toUpperCase(); })] = k[1]; });
-      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle', 'baton', 'shield'], WA = [200, 266], FA = [282, 352], GAP = 2.4;
+      ['width:0', 'height:0', 'overflow:hidden', 'opacity:0', 'pointer-events:none', 'padding:0', 'border:0'].forEach(function (x) { var k = x.split(':'); fireB.style[k[0]] = k[1]; holsterB.style[k[0]] = k[1]; });
+      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle', 'baton', 'shield'], T0 = 204, T1 = 262, SPLIT = 272, END = 352, DET = IDS.map(function (_, k) { return T0 + (T1 - T0) * k / (IDS.length - 1); });
       var box = css(document.createElement('div'), 'position:fixed;left:0;top:0;width:0;height:0;z-index:31;display:none;pointer-events:none;touch-action:none');
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', 360); svg.setAttribute('height', 360); svg.setAttribute('viewBox', '-180 -180 360 360'); svg.style.cssText = 'position:absolute;left:-180px;top:-180px;overflow:visible;pointer-events:none';
       box.appendChild(svg);
-      var icons = css(document.createElement('div'), 'position:absolute;left:0;top:0;pointer-events:none'); box.appendChild(icons);
-      var lab = css(document.createElement('div'), 'position:absolute;width:100px;margin-left:-50px;text-align:center;font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.16em;color:#bfe9f7;pointer-events:none;text-shadow:0 1px 3px #000');
-      box.appendChild(lab);
-      var paths = [], ic = [], firePath, fireIc, R0 = 66, R1 = 98, held = null, cd = 0;
+      var layer = css(document.createElement('div'), 'position:absolute;left:0;top:0;pointer-events:none'); box.appendChild(layer);
+      var R0 = 66, R1 = 100, band, slide, fire, knob, fireIc, ticks = [], held = null, drag = false, cur = 0, liveA = null;
       function pt(a, r) { var t = a * Math.PI / 180; return [Math.cos(t) * r, Math.sin(t) * r]; }
       function sector(a0, a1) { var p = pt(a0, R1), q = pt(a1, R1), r = pt(a1, R0), u = pt(a0, R0); return 'M' + p[0] + ' ' + p[1] + 'A' + R1 + ' ' + R1 + ' 0 0 1 ' + q[0] + ' ' + q[1] + 'L' + r[0] + ' ' + r[1] + 'A' + R0 + ' ' + R0 + ' 0 0 0 ' + u[0] + ' ' + u[1] + 'Z'; }
-      function mkPath(a0, a1) { var d = document.createElementNS(NS, 'path'); d.setAttribute('d', sector(a0, a1)); d.setAttribute('stroke-linejoin', 'round'); d.style.cssText = 'pointer-events:auto;touch-action:none;cursor:pointer;transition:fill .15s,stroke .15s'; svg.appendChild(d); return d; }
-      function mkIcon(a0, a1, html) { var m = pt((a0 + a1) / 2, (R0 + R1) / 2), e = css(document.createElement('div'), 'position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;line-height:0;left:' + m[0] + 'px;top:' + m[1] + 'px'); e.innerHTML = '<span style="display:block;transform:scale(.62)">' + html + '</span>'; icons.appendChild(e); return e; }
-      var step = (WA[1] - WA[0]) / IDS.length;
+      function mkPath(a0, a1, hit) { var d = document.createElementNS(NS, 'path'); d.setAttribute('d', sector(a0, a1)); d.setAttribute('stroke-linejoin', 'round'); d.style.cssText = 'pointer-events:' + (hit ? 'auto' : 'none') + ';touch-action:none;transition:fill .15s'; svg.appendChild(d); return d; }
+      function el(css_, html) { var e = css(document.createElement('div'), 'position:absolute;display:grid;place-items:center;line-height:0;' + css_); if (html) e.innerHTML = html; layer.appendChild(e); return e; }
+      function angOf(e) { var r = box.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top, e.clientX - r.left) * 180 / Math.PI; if (a < 0) a += 360; return Math.max(T0, Math.min(T1, a)); }
+      function nearest(a) { var b = 0, bd = 1e9; DET.forEach(function (x, i) { var d = Math.abs(x - a); if (d < bd) { bd = d; b = i; } }); return b; }
+      function stopEv(n, t) { t.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); }
       function build() {
-        svg.innerHTML = ''; icons.innerHTML = ''; paths = []; ic = [];
-        IDS.forEach(function (id, k) {
-          var a0 = WA[0] + k * step + GAP / 2, a1 = WA[0] + (k + 1) * step - GAP / 2, d = mkPath(a0, a1); paths.push(d); ic.push(mkIcon(a0, a1, EMO[id]));
-          function go(e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); var act = ar ? ar.snapshot().active : null; if (act === id) setAim(!aim); else C.equip(id); }
-          d.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; go(e); });
-          ['touchstart', 'touchend', 'click'].forEach(function (n) { d.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); });
-        });
-        firePath = mkPath(FA[0], FA[1]); fireIc = mkIcon(FA[0], FA[1], EMO.sidearm);
-        function stopHold() { if (held) { clearInterval(held); held = null; } firePath.style.transform = ''; }
-        firePath.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); try { firePath.setPointerCapture(e.pointerId); } catch (x) {} firePath.setAttribute('data-down', '1'); fire(); stopHold(); var a = ar ? ar.snapshot().active : null; cd = (a && W[a] ? W[a].cd : 0.4) * 1000; held = setInterval(fire, cd + 10); });
-        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { firePath.addEventListener(n, function (e) { e.stopPropagation(); firePath.removeAttribute('data-down'); stopHold(); }); });
-        ['touchstart', 'touchend', 'click'].forEach(function (n) { firePath.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); });
+        svg.innerHTML = ''; layer.innerHTML = ''; ticks = [];
+        band = mkPath(T0 - 14, END, false);                       // the single glass band
+        slide = mkPath(T0 - 14, SPLIT - 4, true);                  // slider hit area
+        fire = mkPath(SPLIT + 4, END, true);                       // fire hit area (its own wedge, thin gap from the slider)
+        var dv = document.createElementNS(NS, 'path'), a = pt(SPLIT, R0), b = pt(SPLIT, R1); dv.setAttribute('d', 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1]); dv.setAttribute('stroke', 'rgba(255,255,255,.35)'); dv.setAttribute('stroke-width', 1.2); svg.appendChild(dv);
+        var tr = document.createElementNS(NS, 'path'), m0 = pt(T0, (R0 + R1) / 2), m1 = pt(T1, (R0 + R1) / 2), Rm = (R0 + R1) / 2; tr.setAttribute('d', 'M' + m0[0] + ' ' + m0[1] + 'A' + Rm + ' ' + Rm + ' 0 0 1 ' + m1[0] + ' ' + m1[1]); tr.setAttribute('fill', 'none'); tr.setAttribute('stroke', 'rgba(190,230,255,.35)'); tr.setAttribute('stroke-width', 2); tr.setAttribute('stroke-linecap', 'round'); svg.appendChild(tr);
+        DET.forEach(function (ang, k) { var m = pt(ang, Rm), id = IDS[k]; ticks.push(el('width:22px;height:22px;margin:-11px 0 0 -11px;left:' + m[0] + 'px;top:' + m[1] + 'px;opacity:.55;pointer-events:none', '<span style="display:block;transform:scale(.46)">' + EMO[id] + '</span>')); });
+        knob = el('width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;pointer-events:none;border:1.5px solid rgba(127,214,255,.95);background:rgba(60,150,200,.5);box-shadow:0 0 14px rgba(127,214,255,.55)', '<span style="display:block;transform:scale(.62)">' + EMO.sidearm + '</span>');
+        var fm = pt((SPLIT + END) / 2 + 2, Rm); fireIc = el('width:34px;height:34px;margin:-17px 0 0 -17px;left:' + fm[0] + 'px;top:' + fm[1] + 'px;pointer-events:none', '<span style="display:block;transform:scale(.7)">' + EMO.sidearm + '</span>');
+        slide.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; e.stopPropagation(); e.preventDefault(); drag = true; try { slide.setPointerCapture(e.pointerId); } catch (x) {} liveA = angOf(e); cur = nearest(liveA); paint(); });
+        slide.addEventListener('pointermove', function (e) { if (!drag) return; e.stopPropagation(); liveA = angOf(e); cur = nearest(liveA); paint(); });
+        function end(e) { if (!drag) return; drag = false; e.stopPropagation(); liveA = null; var act = ar ? ar.snapshot().active : null; if (act !== IDS[cur]) C.equip(IDS[cur]); else if (e.type === 'pointerup' && !e.moved) setAim(!aim); paint(); }
+        slide.addEventListener('pointerup', end); slide.addEventListener('pointercancel', end);
+        ['touchstart', 'touchend', 'click'].forEach(function (n) { stopEv(n, slide); stopEv(n, fire); });
+        function stopHold() { if (held) { clearInterval(held); held = null; } fire.removeAttribute('data-down'); paint(); }
+        fire.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); try { fire.setPointerCapture(e.pointerId); } catch (x) {} fire.setAttribute('data-down', '1'); fireNow(); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { fire.addEventListener(n, function (e) { e.stopPropagation(); stopHold(); }); });
         paint();
       }
+      function fireNow() { fire(); if (held) clearInterval(held); var a = ar ? ar.snapshot().active : null; held = setInterval(fire, (a && W[a] ? W[a].cd : 0.4) * 1000 + 10); paint(); }
       function paint() {
-        var act = ar ? ar.snapshot().active : null;
-        paths.forEach(function (d, k) { var on = IDS[k] === act; d.setAttribute('fill', on ? 'rgba(60,150,200,.55)' : 'rgba(16,22,34,.58)'); d.setAttribute('stroke', on ? 'rgba(127,214,255,.95)' : 'rgba(255,255,255,.28)'); d.setAttribute('stroke-width', on ? 2 : 1.2); });
-        if (firePath) { var dn = firePath.hasAttribute('data-down'); firePath.setAttribute('fill', dn ? 'rgba(255,255,255,.4)' : 'rgba(16,22,34,.58)'); firePath.setAttribute('stroke', 'rgba(255,255,255,.4)'); firePath.setAttribute('stroke-width', 1.4); if (act && fireIc) fireIc.firstChild.innerHTML = EMO[act]; }
-        lab.textContent = '';
+        var act = ar ? ar.snapshot().active : null, k = act ? IDS.indexOf(act) : -1; if (!drag && k >= 0) cur = k;
+        band.setAttribute('fill', 'rgba(16,22,34,.55)'); band.setAttribute('stroke', 'rgba(255,255,255,.3)'); band.setAttribute('stroke-width', 1.3);
+        var dn = fire.hasAttribute('data-down'); fire.setAttribute('fill', dn ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.07)'); slide.setAttribute('fill', 'rgba(0,0,0,0)');
+        var ang = drag && liveA != null ? liveA : DET[cur], m = pt(ang, (R0 + R1) / 2); knob.style.left = m[0] + 'px'; knob.style.top = m[1] + 'px'; knob.firstChild.innerHTML = EMO[IDS[cur]]; knob.style.transition = drag ? 'none' : 'left .12s,top .12s';
+        ticks.forEach(function (t, i) { t.style.opacity = i === cur ? 0 : .55; });
+        if (fireIc) fireIc.firstChild.innerHTML = EMO[act || IDS[cur]];
       }
       function place() {
         var st = document.getElementById('wf-stick'), r = st ? st.getBoundingClientRect() : null, cx, cy, rad;
         if (r && r.width > 20) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; rad = r.width / 2; } else { cx = innerWidth - 77; cy = innerHeight - 77; rad = 59; }
         box.style.left = cx + 'px'; box.style.top = cy + 'px';
-        var n0 = Math.round(rad + 7); if (n0 !== R0) { R0 = n0; R1 = R0 + 32; build(); }
+        var n0 = Math.round(rad + 7); if (n0 !== R0) { R0 = n0; R1 = R0 + 34; build(); }
       }
       build(); document.body.appendChild(box);
-      setInterval(function () { var act = ar ? ar.snapshot().active : null; box.style.display = act ? 'block' : 'none'; if (act) { place(); paint(); } }, 250);
+      setInterval(function () { var act = ar ? ar.snapshot().active : null; box.style.display = act ? 'block' : 'none'; if (act) { place(); if (!drag) paint(); } }, 250);
     })();
     document.body.appendChild(wheelB);
     document.body.appendChild(edge); document.body.appendChild(hud); document.body.appendChild(fireB); document.body.appendChild(holsterB); document.body.appendChild(reticle);
