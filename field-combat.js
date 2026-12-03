@@ -193,9 +193,9 @@
     hud.querySelector('#wfc-al').textContent = reloading ? 'RELOADING' : (w.clip && !clipOf(a) && !cells() ? 'NO AMMO' : (a === 'shield' ? 'BLOCK' : ''));
     var f = hud.querySelector('#wfc-hp i'); f.style.width = Math.max(0, C.hp) + '%'; f.style.background = C.hp > 50 ? '#7fe39a' : C.hp > 25 ? '#ffc86b' : '#ff6b6b';
   }
-  var clip = {}, reloading = false; try { clip = JSON.parse(localStorage.getItem('wf-clip') || '{}') || {}; } catch (e) {}
+  var clip = {}, reloading = false; try { clip = JSON.parse(WF_STORE.local.getItem('wf-clip') || '{}') || {}; } catch (e) {}
   function clipOf(id) { return clip[id] || 0; }
-  function saveClip() { try { localStorage.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
+  function saveClip() { try { WF_STORE.local.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
   function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } rl0 = performance.now(); rlFrom = clipOf(id); rlTo = Math.min(w.clip, clipOf(id) + cells()); reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
   var ammoEl;
@@ -211,7 +211,7 @@
     ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 1300); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
   C.ammo = function () { openAmmo(); };
   C.wheel = function () { openWheel(); };
-  C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { localStorage.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); toast('Equipped: ' + W[id].n); return true; };
+  C.equip = function (id) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); toast('Equipped: ' + W[id].n); return true; };
 
   // ───────── hostiles ─────────
   function mkSentry(p) {
@@ -314,13 +314,13 @@
   // ───────── boot ─────────
   function boot() {
     var V = window.WAYFARER && WAYFARER.avatar && WAYFARER.avatar.visuals && WAYFARER.avatar.visuals(), sc = scene();
-    try { if (localStorage.getItem('wf-armed') === null) localStorage.setItem('wf-armed', '1'); } catch (e) {}   // first run: you start with the sidearm equipped (user Dec 2: no fire button / dial showed)
+    try { if (WF_STORE.local.getItem('wf-armed') === null) WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {}   // first run: you start with the sidearm equipped (user Dec 2: no fire button / dial showed)
     if (!sc || !sc.object3D || !sc.camera || !document.querySelector('[camera]') || !V) return setTimeout(boot, 600);
     root = new THREE.Group(); root.name = 'FieldCombat'; sc.object3D.add(root); mkHud();
-    try { if (!localStorage.getItem('wf-cells0')) { L() && L().give('cell', 30); localStorage.setItem('wf-cells0', '1'); } } catch (e) {}
-    import('./' + BASE + 'armory-runtime.mjs?v=f4').then(function (M) {
+    try { if (!WF_STORE.local.getItem('wf-cells0')) { L() && L().give('cell', 30); WF_STORE.local.setItem('wf-cells0', '1'); } } catch (e) {}
+    import('./' + BASE + 'armory-runtime.mjs?v=20261203st1').then(function (M) {
       C.M = M; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
-      return ar.init().then(function () { ar.setRoom('field'); try { if (localStorage.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} refresh(); });
+      return ar.init().then(function () { ar.setRoom('field'); try { if (WF_STORE.local.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} refresh(); });
     }).catch(function (e) { console.warn('field combat: ' + (e && e.message || e)); });
     var last = performance.now(); (function loop() { requestAnimationFrame(loop); var n = performance.now(); try { tick(Math.min(0.1, (n - last) / 1000), n); } catch (e) {} last = n; })();
     addEventListener('keydown', function (e) { if (e.code === 'KeyF') fire(); });

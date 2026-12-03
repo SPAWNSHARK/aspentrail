@@ -17,7 +17,7 @@ export const colliderBoxes=[
  {id:'holo',center:[0,.4,-.65],size:[1.56,.8,1.56]},{id:'desk',center:[2.66,.42,2.57],size:[2.1,.84,.95]},{id:'chair',center:[2.66,.55,1.58],size:[.74,1.1,.72]},
  {id:'refresh',center:[-3.64,.5,-3.4],size:[2.15,1,.7]},{id:'display',center:[.45,1.22,-3.63],size:[1.6,2.44,.48]},{id:'wardrobe',center:[-1.63,1.13,3.57],size:[1.32,2.26,.58]},{id:'arcade',center:[4.5,.65,-.08],size:[.55,1.6,.77]},{id:'cat_tree',center:[-2.01,.6,-2.95],size:[.76,1.2,.76]}
 ];
-export async function installCaptainsQuarters({THREE,loader,scene,camera,renderer,baseURL=new URL('../',import.meta.url),hooks={},storage=globalThis.localStorage,position=[0,0,0],yaw=0}){
+export async function installCaptainsQuarters({THREE,loader,scene,camera,renderer,baseURL=new URL('../',import.meta.url),hooks={},storage=globalThis.WF_STORE?.local,position=[0,0,0],yaw=0}){
  if(!THREE||!loader||!scene||!camera||!renderer)throw Error('THREE, loader, scene, camera and renderer required');
  const url=new URL('models/captains_quarters_assembled.glb',baseURL);const gltf=await loader.loadAsync(url.href);const room=gltf.scene;room.name='SS_Wayfarer_Captains_Quarters';room.position.set(...position);room.rotation.y=yaw;scene.add(room);room.updateMatrixWorld(true);
  const worldPoint=p=>room.localToWorld(new THREE.Vector3(...p)).toArray();const {state,save}=createState(storage);state.visits++;save();

@@ -12,27 +12,28 @@
   <meta name="apple-mobile-web-app-title" content="SS WAYFARER">
   <link rel="apple-touch-icon" sizes="180x180" href="/aspentrail/icons/apple-touch-icon.png?v=4">
   <link rel="icon" href="/aspentrail/icons/favicon.ico?v=4">
+  <script src="store.js?v=20261203st1"></script>
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script>if (/[?&]from=dock/.test(location.search)) document.documentElement.className += ' from-dock';</script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="mobile.js?v=20261203bt1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
-  <script src="life.js?v=20261202l13"></script>
+  <script src="life.js?v=20261203st1"></script>
   <script src="manual.js?v=20261129m4"></script>
-  <script src="glass-ui.js?v=20261203sb1"></script>
-  <script src="menubar.js?v=20261203sb1"></script>
-  <script src="perf.js?v=20261203pf1"></script>
+  <script src="glass-ui.js?v=20261203st1"></script>
+  <script src="menubar.js?v=20261203st1"></script>
+  <script src="perf.js?v=20261203st1"></script>
   <script src="health.js?v=20261202h7"></script>
-  <script src="sound.js?v=20261201f6"></script>
-  <script src="avatar.js?v=20261201f4"></script>
-  <script src="field-combat.js?v=20261202f27"></script>
+  <script src="sound.js?v=20261203st1"></script>
+  <script src="avatar.js?v=20261203st1"></script>
+  <script src="field-combat.js?v=20261203st1"></script>
   <script src="ammo-console.js?v=20261201am2"></script>
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
   <script src="hiveport-merge.js?v=20261203hv1"></script>
   <script src="lcars.js?v=20261201lc1"></script>
-  <script src="missions.js?v=20261127s"></script>
+  <script src="missions.js?v=20261203st1"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { overflow: hidden; background: #000; }
@@ -261,8 +262,8 @@
   //    CHITIN & THRUST (ship upgrades + hull paint → localStorage 'wf-upgrades', read by minigame.html and shipskin.js) ·
   //    PURR & PLENTY (cat treats, catnip) · ODDS & ENDS (curios → trophies for the Captain's quarters). Wallet = WF_LIFE.
   var UPG_KEY = 'wf-upgrades';
-  function upg() { try { return JSON.parse(localStorage.getItem(UPG_KEY) || '{}'); } catch (e) { return {}; } }
-  function setUpg(u) { try { localStorage.setItem(UPG_KEY, JSON.stringify(u)); } catch (e) {} }
+  function upg() { try { return JSON.parse(WF_STORE.local.getItem(UPG_KEY) || '{}'); } catch (e) { return {}; } }
+  function setUpg(u) { try { WF_STORE.local.setItem(UPG_KEY, JSON.stringify(u)); } catch (e) {} }
   var PAINT_NAMES = { copper: 'Copper (stock)', gunmetal: 'Gunmetal', verdigris: 'Verdigris', gold: 'Gold leaf', crimson: 'Crimson' };
   var SHOPS = [
     { id: 'ship', name: 'CHITIN & THRUST', sub: 'Shipwright', z: -8.5, col: '#7fffb0', caste: 'orange_commander', line: 'Your hull sings of copper, Captain. Shall we make it sing louder?' },
@@ -410,7 +411,7 @@
       drink: 'Coolant, lightly flavoured. It is a joke the bartender and I share. I am told it is funny.',
       work: 'I have a delivery that is slightly late and very important. If you fly it, I will vouch for you. The board has details.' }
   };
-  function speciesVisited(home) { try { return JSON.parse(localStorage.getItem('wf-visited') || '[]').indexOf(home) >= 0; } catch (x) { return false; } }
+  function speciesVisited(home) { try { return JSON.parse(WF_STORE.local.getItem('wf-visited') || '[]').indexOf(home) >= 0; } catch (x) { return false; } }
   function speciesAnswer(e, q) {
     var L = SPECLORE[e.species]; if (!L) return null;
     if (/where are you from/i.test(q)) return speciesVisited(L.home) && L.visited ? L.visited : pick(L.from);
@@ -520,7 +521,7 @@
   });
   // arriving from the ship: the docking flash fades into the Hiveport; a docking contract completes here
   if (/from=dock/.test(location.search) && window.WF_LIFE) WF_LIFE.event('dock');
-  try { var V0 = JSON.parse(localStorage.getItem('wf-visited') || '[]'); if (V0.indexOf('HIVEPORT') < 0) { V0.push('HIVEPORT'); localStorage.setItem('wf-visited', JSON.stringify(V0)); } } catch (e) {}
+  try { var V0 = JSON.parse(WF_STORE.local.getItem('wf-visited') || '[]'); if (V0.indexOf('HIVEPORT') < 0) { V0.push('HIVEPORT'); WF_STORE.local.setItem('wf-visited', JSON.stringify(V0)); } } catch (e) {}
   if (/from=dock/.test(location.search) && window.WF_MISSIONS) { var res = WF_MISSIONS.progress('dock'); if (res && res.done && window.WF_LIFE) WF_LIFE.event('contract'); if (res) setTimeout(function () { toast(res.text); }, 1600); }
   if (document.documentElement.classList.contains('from-dock')) {
     var fade = function () { sfx('security_chime', 0.5); jump.style.transition = 'opacity 1.2s ease-out'; requestAnimationFrame(function () { document.documentElement.classList.remove('from-dock'); jump.style.opacity = '1'; requestAnimationFrame(function () { jump.style.opacity = '0'; }); }); };
@@ -528,6 +529,6 @@
   }
 }());
 </script>
-<script src="hiveport-games.js?v=20261127s"></script>
+<script src="hiveport-games.js?v=20261203st1"></script>
 </body>
 </html>

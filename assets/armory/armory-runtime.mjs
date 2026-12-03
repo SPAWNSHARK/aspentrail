@@ -4,7 +4,7 @@ export const CATALOG={sidearm:'pulse-sidearm',rifle:'plasma-carbine',baton:'shoc
 const READY={sidearm:'SidearmReady',rifle:'RifleReady',baton:'BatonReady',shield:'ShieldHold'};
 const ACTION={sidearm:'SidearmPulse',rifle:'RiflePulse',baton:'BatonSwing',shield:'ShieldRaise'};
 export class Armory {
- constructor({THREE,loader,visuals,onChange=()=>{},onPractice=()=>{},storage=globalThis.localStorage}){
+ constructor({THREE,loader,visuals,onChange=()=>{},onPractice=()=>{},storage=globalThis.WF_STORE?.local}){
   Object.assign(this,{THREE,loader,visuals,onChange,onPractice,storage});this.items=new Map();this.active=null;this.practice=false;this.transition=0;this.room='';this.selected='sidearm';
   try{let s=storage?.getItem('wf-armory-selected');if(READY[s])this.selected=s;}catch{}
   this.finished=e=>{if(e.action.getClip().name===this.pending){this.pending=null;this.visuals.lock=false;if(this.active&&this.armed)this.hold();}};

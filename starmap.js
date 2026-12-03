@@ -15,7 +15,7 @@
     x.fillStyle = col || '#e8ecff'; x.textBaseline = 'middle'; x.fillText(text, 20, 34);
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(w / 64 * 0.32, 0.32, 1); s.renderOrder = 5; return s;
   }
-  function nearSys(G) { var n = 'VARKESH'; try { n = localStorage.getItem('wf-near') || 'VARKESH'; } catch (e) {} var id = /HIVEPORT/.test(n) ? 'Hiveport' : n.toLowerCase().split(' ').map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join('_'); return (G.systems.filter(function (s) { return s.destinations.indexOf(id) >= 0; })[0] || G.systems[0]).id; }
+  function nearSys(G) { var n = 'VARKESH'; try { n = WF_STORE.local.getItem('wf-near') || 'VARKESH'; } catch (e) {} var id = /HIVEPORT/.test(n) ? 'Hiveport' : n.toLowerCase().split(' ').map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join('_'); return (G.systems.filter(function (s) { return s.destinations.indexOf(id) >= 0; })[0] || G.systems[0]).id; }
   function build(G) {
     var D = dot(); root = new THREE.Group(); root.position.set(CFG.cx || 0, Y, CFG.cz || 0); root.scale.setScalar(CFG.S || 1); root.userData.noCollide = true; sc.object3D.add(root);
     gal = new THREE.Group(); root.add(gal);

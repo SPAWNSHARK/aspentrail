@@ -97,7 +97,7 @@
       var W = { VARKESH: ['varkesh', '#e0864c'], AURALIS: ['auralis', '#4099ee'], ORINTH: ['orinth', '#c8a0ff'], CRYOVALE: ['cryovale', '#51bdf5'], PYRAXIS: ['pyraxis', '#ff6a2e', 1],
         MYCELION: ['mycelion', '#8aff9a', 1], NYXARA: ['nyxara', '#a946f7', 1], 'FERRUM PRIME': ['ferrum_prime', '#44aeff', 1], THALASSA: ['thalassa', '#27b4eb'], VESPERA: ['vespera', '#d8d040'],
         SELENITE: ['selenite', '#b48aff', 1], 'KHARON FRACTURE': ['kharon_fracture', '#ff6a2e', 1], HIVEPORT: ['varkesh', '#e0864c'] };
-      var near = 'VARKESH'; try { near = localStorage.getItem('wf-near') || 'VARKESH'; } catch (e) {}
+      var near = 'VARKESH'; try { near = WF_STORE.local.getItem('wf-near') || 'VARKESH'; } catch (e) {}
       var P = W[near] || W.VARKESH, TL = new THREE.TextureLoader(), ptex = TL.load('images/planets/' + P[0] + '.jpg'); if (THREE.SRGBColorSpace) ptex.colorSpace = THREE.SRGBColorSpace;
       var gtex = P[2] ? TL.load('images/planets/' + P[0] + '_glow.jpg') : ptex;
       var pm = new THREE.ShaderMaterial({ uniforms: { map: { value: ptex }, glow: { value: gtex }, hasGlow: { value: P[2] ? 1 : 0 }, atm: { value: new THREE.Color(P[1]) }, sun: { value: new THREE.Vector3(-0.6, 0.5, 0.6).normalize() }, op: { value: 1 } }, transparent: true, depthWrite: false, fog: false, toneMapped: false,
@@ -108,9 +108,9 @@
     }());
     var warpCur = 1, warpWant = 1, mode = o.mode || 'schedule', lastT = null;
     function scheduled() {                                  // shared across pages: { until, next } in localStorage
-      var now = Date.now(), w = null; try { w = JSON.parse(localStorage.getItem('wf-warp') || 'null'); } catch (e) {}
-      if (!w) { w = { until: 0, next: now + (4 + Math.random() * 8) * 60000 }; try { localStorage.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
-      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if (now > w.next && now > gr) { w = { until: now + 75000, next: now + (7 + Math.random() * 6) * 60000, at: now }; try { localStorage.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
+      var now = Date.now(), w = null; try { w = JSON.parse(WF_STORE.local.getItem('wf-warp') || 'null'); } catch (e) {}
+      if (!w) { w = { until: 0, next: now + (4 + Math.random() * 8) * 60000 }; try { WF_STORE.local.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
+      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if (now > w.next && now > gr) { w = { until: now + 75000, next: now + (7 + Math.random() * 6) * 60000, at: now }; try { WF_STORE.local.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
       return now < w.until;
     }
     if (mode === 'schedule') warpCur = warpWant = scheduled() ? 1 : 0; else warpCur = warpWant = o.warp ? 1 : 0;

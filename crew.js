@@ -291,7 +291,7 @@
           if (!this.home(n)) n.next = this.time + 5;
         }
       }
-      var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      var saved = null; try { saved = JSON.parse(WF_STORE.local.getItem(KEY) || 'null'); } catch (e) {}
       var eng = this.eng = new ShipCrew({ layout: LAYOUT, seed: (Math.random() * 4294967296) >>> 0, adapter: {
         player: function () { var c = sc.camera && sc.camera.el; if (!c) return null; c.object3D.getWorldPosition(self.tmp); return { x: self.tmp.x + OFF[PAGE] * 100, y: 0, z: self.tmp.z, radius: 0.3 }; },
         canMove: function (n, p) { return self.canMove(n, p); },
@@ -310,7 +310,7 @@
       W.crew = { engine: eng, save: function () { self.save(); }, talkTo: function (id) { self.tap(id); }, layout: LAYOUT, page: PAGE };
       W.crewBump = function (id) { var t = performance.now(); if (self._bumpAt && t - self._bumpAt < 700) return; self._bumpAt = t; eng.bump(id); };
       this.placeConsoles();
-      this.order = null; try { this.order = JSON.parse(localStorage.getItem('wf-order') || 'null'); } catch (e) {}
+      this.order = null; try { this.order = JSON.parse(WF_STORE.local.getItem('wf-order') || 'null'); } catch (e) {}
       if (this.order) this.applyOrder(this.order.kind, true);
       if (window.WF_LIFE) {
         WF_LIFE.addGoals('orders', [{ id: 'order1', text: 'Give your crew an order from the Bridge', ev: 'order', n: 1 }]);
@@ -332,8 +332,8 @@
     },
     // ── CREW SOCIAL INTELLIGENCE V3 + behaviours on the SAME engine (crew/social-controller.mjs, crew/social-behaviours.mjs) ──
     attachSocial: function (SC, BH) {
-      var eng = this.eng; if (!eng) return; var saved = {}; try { saved = JSON.parse(localStorage.getItem('wf-social-v3') || '{}'); } catch (e) {}
-      var social = SC.attachSocial(eng, { saved: saved, hooks: { end: function () { try { localStorage.setItem('wf-social-v3', JSON.stringify(social.snapshot())); } catch (e) {} } } });
+      var eng = this.eng; if (!eng) return; var saved = {}; try { saved = JSON.parse(WF_STORE.local.getItem('wf-social-v3') || '{}'); } catch (e) {}
+      var social = SC.attachSocial(eng, { saved: saved, hooks: { end: function () { try { WF_STORE.local.setItem('wf-social-v3', JSON.stringify(social.snapshot())); } catch (e) {} } } });
       this.behaviours = BH.attachBehaviours(eng, { social: social, bowlNode: 'l_bowl' }); W.crew.social = social; W.crew.behaviours = this.behaviours;
       if (eng.ship.alert) this.behaviours.shelter();
     },
@@ -352,8 +352,8 @@
     },
     applyOrder: function (kind, quiet) {
       var e = this.eng, self = this;
-      if (kind === 'standdown') { this.order = null; try { localStorage.removeItem('wf-order'); } catch (er) {} }
-      else { this.order = { kind: kind, at: Date.now() }; try { localStorage.setItem('wf-order', JSON.stringify(this.order)); } catch (er) {} }
+      if (kind === 'standdown') { this.order = null; try { WF_STORE.local.removeItem('wf-order'); } catch (er) {} }
+      else { this.order = { kind: kind, at: Date.now() }; try { WF_STORE.local.setItem('wf-order', JSON.stringify(this.order)); } catch (er) {} }
       e.setShip({ alert: kind === 'redalert' });
       e.npcs.forEach(function (n) { if (n.kind !== 'droid' || n.state === 'CONVERSATION') return;
         if (kind === 'standdown') { n.next = Math.min(n.next, e.time + 3 + Math.random() * 8); return; }
@@ -370,7 +370,7 @@
       }
     },
     setShip: function () {
-      var near = null; try { near = localStorage.getItem('wf-near'); } catch (e) {}
+      var near = null; try { near = WF_STORE.local.getItem('wf-near'); } catch (e) {}
       var nm = near ? near.charAt(0) + near.slice(1).toLowerCase() : null; if (nm && /hiveport/i.test(nm)) nm = 'the Hiveport';
       this.eng.setShip({ mode: 'cruise', destination: nm, alert: false, fault: null });
     },
@@ -383,7 +383,7 @@
         s.npcs.push({ id: n.id, node: n.node, pos: n.pos, yaw: n.yaw, state: n.state === 'TOY' ? 'IDLE' : n.state, clip: n.clip, until: n.until, next: n.next, route: n.route, goal: n.goal, station: n.station,
           memory: n.memory, needs: n.needs, nextSound: n.nextSound, lastSocial: n.lastSocial, xferAt: n.xferAt || 0, xferFrom: n.xferFrom || null });
       });
-      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (err) {}
+      try { WF_STORE.local.setItem(KEY, JSON.stringify(s)); } catch (err) {}
     },
     restore: function (s) {
       var e = this.eng, ok = true;
@@ -634,9 +634,9 @@
     // 20 s before each jump: RED ALERT on every deck (#wf-redalert + klaxon), and every droid not already in its Bridge chair runs
     // (×2.6 speed) back to it. The red light holds until 6 s into the jump, then everyone goes back to work.
     warpAlert: function () {
-      var now = Date.now(), w = null; try { w = JSON.parse(localStorage.getItem('wf-warp') || 'null'); } catch (e) {}
-      if (!w) { w = { until: 0, next: now + (4 + Math.random() * 8) * 60000 }; try { localStorage.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
-      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if (now > w.next && now > gr) { w = { until: now + 75000, next: now + (7 + Math.random() * 6) * 60000, at: now }; try { localStorage.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
+      var now = Date.now(), w = null; try { w = JSON.parse(WF_STORE.local.getItem('wf-warp') || 'null'); } catch (e) {}
+      if (!w) { w = { until: 0, next: now + (4 + Math.random() * 8) * 60000 }; try { WF_STORE.local.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
+      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if (now > w.next && now > gr) { w = { until: now + 75000, next: now + (7 + Math.random() * 6) * 60000, at: now }; try { WF_STORE.local.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
       var jumpAt = w.at || (w.until - 75000), pre = now > w.next - 20000 && now < w.next, during = now >= jumpAt && now < jumpAt + 6000 && now < w.until;
       var on = (pre || during) && !(this.order && this.order.kind === 'standdown'), e = this.eng, self = this;
       var ra = document.getElementById('wf-redalert'); if (!ra) { ra = document.createElement('div'); ra.id = 'wf-redalert'; document.body.appendChild(ra); }

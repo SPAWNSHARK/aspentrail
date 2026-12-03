@@ -8,8 +8,8 @@
 (function () {
   var PLANETS = ['VARKESH', 'AURALIS', 'ORINTH', 'CRYOVALE', 'PYRAXIS', 'MYCELION', 'NYXARA', 'FERRUM PRIME', 'THALASSA', 'VESPERA', 'SELENITE', 'KHARON FRACTURE'];
   var RANKS = [[0, 'Ensign'], [600, 'Lieutenant'], [1800, 'Lt. Commander'], [4000, 'Commander'], [8000, 'Captain'], [15000, 'Commodore']];
-  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = WF_STORE.local.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
 
   function offers() {

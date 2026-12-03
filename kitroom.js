@@ -22,8 +22,8 @@
   function toast(t) { var e = document.getElementById('room-prompt'); if (!e) return; e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.opacity = 0; }, 4200); }
 
   function reskin(root, M) { root.traverse(function (o) { if (o.isMesh) o.material = M[(o.material && o.material.name) || 'steel'] || M.steel; }); }
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = JSON.parse(WF_STORE.local.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function L() { return window.WF_LIFE; }
 
   // ───────── ROOM JOBS (user, Nov 26: "Finish"): tap a piece of furniture (≤ 3.5 m) — a glowing ring on the deck marks each one ─────────

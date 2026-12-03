@@ -9,8 +9,8 @@
 // The deck map draws the ship from above with the live crew (localStorage 'wf-crew' + crew.js's layout) and you-are-here;
 // tap a room to walk straight there. Goals only come from the pool of things that exist right now (POOL[].ok).
 (function () {
-  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = WF_STORE.local.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DAY = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);   // local calendar day
   var PAGE = { '': 'corridor', 'index.html': 'corridor', 'quarters.html': 'quarters', 'medbay.html': 'medbay', 'xeno.html': 'xeno', 'mess.html': 'mess', 'maint.html': 'maint', 'firefly.html': 'firefly', 'engine.html': 'engine', 'core.html': 'core', 'bridge.html': 'bridge', 'holodeck.html': 'holodeck', 'lounge.html': 'lounge', 'media.html': 'media',
                'library.html': 'library', 'station.html': 'hiveport', 'minigame.html': 'flight' }[(location.pathname.split('/').pop() || '')] || 'other';
@@ -624,8 +624,8 @@
     ['core','Engine Room','lower','core.html','engine-room','Halcyon power core.'],
     ['hiveport','Hive Port','offship','station.html',null,'K’Vetar station; use flight navigation.']
   ].map(([id,name,deck,page,img,desc])=>({id,name,deck,page,img,desc}));
-  function read(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
-  function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function read(k,d){try{const v=JSON.parse(WF_STORE.local.getItem(k));return v==null?d:v;}catch(e){return d;}}
+  function write(k,v){try{WF_STORE.local.setItem(k,JSON.stringify(v));}catch(e){}}
   const get=id=>rooms.find(r=>r.id===(id==='engine'?'core':id));
   function armory(){return document.documentElement.dataset.wfArmory==='true'||window.WF_UX_ARMORY===true;}
   function room(id){let r=get(id);if(!r)return null;return r.id==='maint'&&armory()?{...r,name:'Armory & Workshop',img:'armory-workshop',desc:'Equipment, diagnostics and spare parts.'}:r;}

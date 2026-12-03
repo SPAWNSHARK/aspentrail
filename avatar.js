@@ -81,10 +81,10 @@
         self2.bones = new Map(); m.traverse(function (o) { if (o.isBone) self2.bones.set(o.name, o); });   // ARMORY V1: sockets (hand_R, forearm_L …)
       });
       sc.appendChild(holder);
-      try { this.outfit = localStorage.getItem('wayfarer.player.outfit') || 'uniform'; this.helmet = localStorage.getItem('wayfarer.player.helmet') === '1'; } catch (e) { this.outfit = 'uniform'; }
+      try { this.outfit = WF_STORE.local.getItem('wayfarer.player.outfit') || 'uniform'; this.helmet = WF_STORE.local.getItem('wayfarer.player.helmet') === '1'; } catch (e) { this.outfit = 'uniform'; }
       if (['uniform', 'explorer', 'eva'].indexOf(this.outfit) < 0) this.outfit = 'uniform';
       this.phase = 0; this.speed = 0; this.yaw = 0; this.stepClock = 0; this._camProbeAt = -1; this._camScanAt = -1; this.last = null; this.hidden = false; this.dist = 0;
-      var v = 'first'; try { v = localStorage.getItem('wf-view') || 'first'; } catch (e) {} this.view = v;
+      var v = 'first'; try { v = WF_STORE.local.getItem('wf-view') || 'first'; } catch (e) {} this.view = v;
       // the toggle: in the touch button row if there is one, else its own small glass button
       var b = document.createElement('b'); b.id = 'wf-view'; b.setAttribute('aria-label', 'Camera view');
       b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M3 9l2-2M21 9l-2-2" /></svg>';
@@ -125,11 +125,11 @@
     setOutfit: function (o, opt) {
       if (['uniform', 'explorer', 'eva'].indexOf(o) < 0) o = 'uniform';
       this.outfit = o; this.helmet = o === 'eva' || (o === 'explorer' && !!(opt && opt.helmet));
-      try { localStorage.setItem('wayfarer.player.outfit', o); localStorage.setItem('wayfarer.player.helmet', this.helmet ? '1' : '0'); } catch (e) {}
+      try { WF_STORE.local.setItem('wayfarer.player.outfit', o); WF_STORE.local.setItem('wayfarer.player.helmet', this.helmet ? '1' : '0'); } catch (e) {}
       var P = this.parts; if (!P) return;
       for (var k in P) P[k].visible = k === o || (k === 'face' && !this.helmet) || (k === o + '_helmet' && this.helmet);
     },
-    toggle: function () { this.view = this.view === 'third' ? 'first' : 'third'; try { localStorage.setItem('wf-view', this.view); } catch (e) {} this.apply(); },
+    toggle: function () { this.view = this.view === 'third' ? 'first' : 'third'; try { WF_STORE.local.setItem('wf-view', this.view); } catch (e) {} this.apply(); },
     apply: function () { if (this.btn) this.btn.classList.toggle('sel', this.view === 'third'); },
     cameraEl: function () { return this.el.camera && this.el.camera.el; },
     // WAYFARER_PLAYER_MK2: follow the actual room geometry, not the legacy corridor rectangle.

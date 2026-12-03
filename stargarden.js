@@ -106,13 +106,13 @@
     save: function () {
       try {
         var d = this.stars.map(function (s) { return [+(s.p.x / R).toFixed(3), +(s.p.y / R).toFixed(3), +(s.p.z / R).toFixed(3), +s.v.x.toFixed(3), +s.v.y.toFixed(3), +s.v.z.toFixed(3), s.ci]; });
-        localStorage.setItem(KEY, JSON.stringify({ v: 1, saved: Date.now(), stars: d }));
+        WF_STORE.local.setItem(KEY, JSON.stringify({ v: 1, saved: Date.now(), stars: d }));
         this.say('Saved on this device · ' + d.length + ' stars. It will be here when you come back.');
       } catch (e) { this.say('Could not save here (storage blocked in this browser mode).'); }
     },
     load: function () {
       try {
-        var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!j || !j.stars) return null;
+        var j = JSON.parse(WF_STORE.local.getItem(KEY) || 'null'); if (!j || !j.stars) return null;
         return j.stars.slice(0, MAXN).map(function (a) { return { p: new THREE.Vector3(a[0] * R, a[1] * R, a[2] * R), v: new THREE.Vector3(a[3], a[4], a[5]), ci: (a[6] | 0) % PALETTE.length, age: 0.4, turn: 0, w: new THREE.Vector3(0, 1, 0), hist: [] }; });
       } catch (e) { return null; }
     },

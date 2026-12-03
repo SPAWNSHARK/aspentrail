@@ -2,13 +2,12 @@
    Arrive by LAND in Flight Mode: a short descent cutscene (the Firefly drops onto the pad, gear out, dust ring), then you walk the outpost:
    dune terrain, a trader market with three species, a fire pit, wind-blown dust, desert-glass shards to collect and sell, and the ship to take off again.
    All procedural (no new art); the traders are the hiveport species GLBs. Terrain height follows the player; WAYFARER.bounds is a circle. */
-(function(){try{var o=localStorage.getItem('wf-glass');if(o!==null&&/^\d+$/.test(o)){if(localStorage.getItem('wf-glass-count')===null)localStorage.setItem('wf-glass-count',o);localStorage.removeItem('wf-glass');}}catch(e){}})();
 (function () {
   'use strict';
   var THREE = window.THREE, PHONE = /iPhone|iPad|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 700;
   var $ = function (id) { return document.getElementById(id); };
-  function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = WF_STORE.local.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var L = function () { return window.WF_LIFE; };
   function speak(t, v) { if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(t, v || 'intercom'); }
   var R_OUT = 120, PAD = { x: 0, z: -22 };
@@ -214,7 +213,7 @@
   }
   function colossusPanel(c) {
     L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('yowl', 0, 0.2);
-    var disc = []; try { disc = JSON.parse(localStorage.getItem('wf-discoveries') || '[]'); } catch (e) {}
+    var disc = []; try { disc = JSON.parse(WF_STORE.local.getItem('wf-discoveries') || '[]'); } catch (e) {}
     var did = 'fauna:' + WK + ':' + c.name, logged = disc.some(function (d) { return d.id === did; });
     var CO = c.co, note = CO.note;
     var btns = [['Offer a cat treat (−1)', function () {
@@ -223,7 +222,7 @@
     }]];
     if (!logged) btns.push(['Log it in the Science log (+150 cr)', function () {
       disc.push({ id: did, kind: 'fauna', name: CO.title + ' — ' + c.name, note: note, facts: [note, 'Observed on ' + W.dest], when: new Date().toLocaleDateString() });
-      localStorage.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(150, 'Colossus logged: ' + c.name); L() && L().event('scan');
+      WF_STORE.local.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(150, 'Colossus logged: ' + c.name); L() && L().event('scan');
     }]);
     openPanel(CO.title.toUpperCase() + ' · ' + c.name.toUpperCase(), note + (c.tame > 0 ? ' It is watching you calmly.' : ''), btns);
   }
@@ -261,7 +260,7 @@
   }
   function critterPanel(c) {
     var sp = c.sp; L() && L().event('wildlife'); if (window.WF_SOUND && WF_SOUND.cat) WF_SOUND.cat('chirp', 0, 0.3);
-    var disc = []; try { disc = JSON.parse(localStorage.getItem('wf-discoveries') || '[]'); } catch (e) {}
+    var disc = []; try { disc = JSON.parse(WF_STORE.local.getItem('wf-discoveries') || '[]'); } catch (e) {}
     var did = 'fauna:' + WK + ':' + sp.name, logged = disc.some(function (d) { return d.id === did; });
     var btns = [['Offer a cat treat (−1)', function () {
       if (!L() || !L().take('treat', 1)) { L() && L().toast('No treats in cargo.'); return; }
@@ -269,7 +268,7 @@
     }]];
     if (!logged) btns.push(['Log it in the Science log (+60 cr)', function () {
       disc.push({ id: did, kind: 'fauna', name: sp.name, note: sp.note, facts: [sp.note, 'Observed on ' + WK.replace(/_/g, ' ').toUpperCase()], when: new Date().toLocaleDateString() });
-      localStorage.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(60, 'Fauna logged: ' + sp.name); L() && L().event('scan');
+      WF_STORE.local.setItem('wf-discoveries', JSON.stringify(disc)); L() && L().add(60, 'Fauna logged: ' + sp.name); L() && L().event('scan');
     }]);
     openPanel(sp.name.toUpperCase(), sp.note + (c.tame > 0 ? ' It is watching you calmly.' : ''), btns);
   }

@@ -6,8 +6,8 @@
 (function () {
   if (!window.AFRAME) return;
   var THREE = AFRAME.THREE, sc, cam, G = null, root = null, ray = new THREE.Raycaster(), V = new THREE.Vector2(), DOT = null;
-  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = WF_STORE.local.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function best() { return load('wf-holo-best', {}); }
   function dot() { if (DOT) return DOT; var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); DOT = new THREE.CanvasTexture(c); return DOT; }
   function glowMat(col, op) { return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op == null ? 0.85 : op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); }

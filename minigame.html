@@ -20,15 +20,16 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The copper SS Wayfarer, its teal library dome glowing, cruising above a night-side planet.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="glass-ui.js?v=20261203sb1"></script>
+  <script src="store.js?v=20261203st1"></script>
+  <script src="glass-ui.js?v=20261203st1"></script>
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="shipskin.js?v=20261127s"></script>
-  <script src="missions.js?v=20261127s"></script>
-  <script src="sound.js?v=20261201f6"></script>
+  <script src="shipskin.js?v=20261203st1"></script>
+  <script src="missions.js?v=20261203st1"></script>
+  <script src="sound.js?v=20261203st1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
-  <script src="life.js?v=20261202l13"></script>
+  <script src="life.js?v=20261203st1"></script>
   <script>if (/[?&]from=(bridge|station)/.test(location.search)) document.documentElement.className += ' from-bridge';</script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -477,7 +478,7 @@ const SHIPS = [   // species traffic: each ship plies station <-> its people's h
   { name: 'NETHRAK ASH-CLIPPER', sp: 'Nethrak', home: 'PYRAXIS', col: 0xd0603a, lines: ['Pyraxis burns bright. So do we.', 'Ember-chitin cargo. Hot. Do not touch.', 'Fast ships live. Slow ships trade.'] },
   { name: 'SERVA-7 FOUNDRY TENDER', sp: 'Serva-7', home: 'FERRUM PRIME', col: 0xb0b8c0, lines: ['Unit Serva-7 acknowledges your transponder.', 'Alloy ingots in transit. Efficiency: 94 percent.', 'Greetings, organic. Hull integrity advisory: fine.'] }
 ];
-function shipHail(S) { let vis = []; try { vis = JSON.parse(localStorage.getItem('wf-visited') || '[]'); } catch (e) {} const seen = vis.some(v => String(v).toUpperCase().replace(/_/g, ' ') === S.home); const L = S.lines.slice(); if (seen) L.push('You have walked ' + S.home + '. Our people noticed, Captain.'); else L.push('Have you set foot on ' + S.home + ' yet? You should.'); return L[Math.floor(Math.random() * L.length)]; }
+function shipHail(S) { let vis = []; try { vis = JSON.parse(WF_STORE.local.getItem('wf-visited') || '[]'); } catch (e) {} const seen = vis.some(v => String(v).toUpperCase().replace(/_/g, ' ') === S.home); const L = S.lines.slice(); if (seen) L.push('You have walked ' + S.home + '. Our people noticed, Captain.'); else L.push('Have you set foot on ' + S.home + ' yet? You should.'); return L[Math.floor(Math.random() * L.length)]; }
 const friendlies = [];
 for (let i = 0; i < 6; i++) {
   const f = new THREE.Group(), hull = new THREE.MeshStandardMaterial({ color: SHIPS[i].col, metalness: 0.7, roughness: 0.45 });
@@ -656,8 +657,8 @@ const SCAN_FACTS = {
 };
 const ANOM_KINDS = [['GRAVITATIONAL LENS', 0x9a7aff, 'Space folds light round a hidden mass'], ['ION STORM', 0x40e8ff, 'A charged plasma cloud, crackling'], ['DERELICT BEACON', 0xffb040, 'An unknown ship’s distress signal, centuries old'],
                     ['CRYSTAL SHOAL', 0x8affd0, 'Free-floating crystals singing in the solar wind'], ['DARK-MATTER EDDY', 0xb060ff, 'Something invisible bends the dust lanes']];
-function scanLoad() { try { return JSON.parse(localStorage.getItem('wf-discoveries') || '[]'); } catch (e) { return []; } }
-function scanSave(d) { try { localStorage.setItem('wf-discoveries', JSON.stringify(d.slice(-80))); } catch (e) {} scanDone = d.map(q => q.id); }
+function scanLoad() { try { return JSON.parse(WF_STORE.local.getItem('wf-discoveries') || '[]'); } catch (e) { return []; } }
+function scanSave(d) { try { WF_STORE.local.setItem('wf-discoveries', JSON.stringify(d.slice(-80))); } catch (e) {} scanDone = d.map(q => q.id); }
 let scanDone = scanLoad().map(d => d.id);
 const SCAN_DAY = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const anomalies = (() => {
@@ -1056,8 +1057,8 @@ const shipPos = new THREE.Vector3();
 const camPos    = new THREE.Vector3(0, 2.5, 10);
 const CAM_OFFSET = new THREE.Vector3(0, 5.2, 26);   // zoomed out (user, Nov 25): small ship, lots of space; portrait pulls back further (camK)
 // ZOOM (user, Nov 26): mouse wheel, two-finger pinch, keys Z (in) / X (out); 0.4–2.6×, remembered in 'wf-zoom'
-let zoom = (() => { try { return Math.max(0.4, Math.min(2.6, +localStorage.getItem('wf-zoom') || 1)); } catch (e) { return 1; } })();
-function setZoom(z) { zoom = Math.max(0.4, Math.min(2.6, z)); try { localStorage.setItem('wf-zoom', zoom.toFixed(2)); } catch (e) {} }
+let zoom = (() => { try { return Math.max(0.4, Math.min(2.6, +WF_STORE.local.getItem('wf-zoom') || 1)); } catch (e) { return 1; } })();
+function setZoom(z) { zoom = Math.max(0.4, Math.min(2.6, z)); try { WF_STORE.local.setItem('wf-zoom', zoom.toFixed(2)); } catch (e) {} }
 addEventListener('wheel', e => { if (state !== 'playing') return; setZoom(zoom * Math.pow(1.0015, e.deltaY)); }, { passive: true });
 addEventListener('keydown', e => { if (e.code === 'KeyZ') setZoom(zoom / 1.15); if (e.code === 'KeyX') setZoom(zoom * 1.15); });
 (() => { let d0 = 0, z0 = 1; const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
@@ -1071,7 +1072,7 @@ const bullets    = [];
 const explosions = [];
 
 // SHIP UPGRADES (user, Nov 26) bought at the Hiveport shipwright: localStorage 'wf-upgrades' {engine 0-3, shield 0-2, gun 0-2, paint}
-const UPG = (() => { try { return JSON.parse(localStorage.getItem('wf-upgrades') || '{}'); } catch (e) { return {}; } })();
+const UPG = (() => { try { return JSON.parse(WF_STORE.local.getItem('wf-upgrades') || '{}'); } catch (e) { return {}; } })();
 const SHIP_SPEED   = 18 * (1 + 0.12 * (UPG.engine || 0));
 const TURN_SPD     = 1.45;
 const BULLET_SPD   = 85;
@@ -1138,8 +1139,8 @@ const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2();
 function showObjective() { const m = window.WF_MISSIONS && WF_MISSIONS.active(), o = document.getElementById('objective'); if (!o) return; o.style.display = m && state === 'playing' ? 'block' : 'none'; if (m) o.textContent = WF_MISSIONS.status(m); }
 function missionEvent(ev) { if (window.WF_LIFE) WF_LIFE.event(ev); if (!window.WF_MISSIONS) return; const r = WF_MISSIONS.progress(ev); if (!r) return; if (r.done) { if (window.WF_LIFE) WF_LIFE.event('contract'); announce('CONTRACT COMPLETE'); hail('HIVEPORT CONTROL', r.text); } else if (ev.indexOf('visit:') === 0 || ev === 'dock') hail('HIVEPORT CONTROL', r.text); showObjective(); }
 const visited = {}; let visitT = 0;
-function saveNear() { let best = null, bd = 1e12; NAV.forEach(P => { const d = shipPos.distanceTo(P.group.position) - (P.r || 0); if (d < bd) { bd = d; best = P; } }); if (best) try { localStorage.setItem('wf-near', best.name); } catch (e) {} }   // the ship's windows show this world
-function checkVisits(dt) { visitT -= dt; if (visitT > 0) return; visitT = 0.5; if (Math.random() < 0.25) saveNear(); planets.forEach(P => { const near = shipPos.distanceTo(P.group.position) < P.r * 1.8 + 80; if (near && !visited[P.name]) { visited[P.name] = true; missionEvent('visit:' + P.name); try { const V = JSON.parse(localStorage.getItem('wf-visited') || '[]'); if (!V.includes(P.name)) { V.push(P.name); localStorage.setItem('wf-visited', JSON.stringify(V)); } } catch (e) {} } else if (!near) visited[P.name] = false; }); }
+function saveNear() { let best = null, bd = 1e12; NAV.forEach(P => { const d = shipPos.distanceTo(P.group.position) - (P.r || 0); if (d < bd) { bd = d; best = P; } }); if (best) try { WF_STORE.local.setItem('wf-near', best.name); } catch (e) {} }   // the ship's windows show this world
+function checkVisits(dt) { visitT -= dt; if (visitT > 0) return; visitT = 0.5; if (Math.random() < 0.25) saveNear(); planets.forEach(P => { const near = shipPos.distanceTo(P.group.position) < P.r * 1.8 + 80; if (near && !visited[P.name]) { visited[P.name] = true; missionEvent('visit:' + P.name); try { const V = JSON.parse(WF_STORE.local.getItem('wf-visited') || '[]'); if (!V.includes(P.name)) { V.push(P.name); WF_STORE.local.setItem('wf-visited', JSON.stringify(V)); } } catch (e) {} } else if (!near) visited[P.name] = false; }); }
 function hail(who, text) { if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak(text, /HIVEPORT|K\u2019VETAR/i.test(who) ? 'kvetar' : /VESPER|FORGE|ASTER|ECHO|SENTINEL|PRISM/.test(who) ? 'intercom' : 'robot'); const h = document.getElementById('hail'); h.innerHTML = '<b>' + who + '</b><br>' + text; h.style.opacity = 1; clearTimeout(hail.t); hail.t = setTimeout(() => h.style.opacity = 0, 4200); }
 function tapShoot(cx, cy) {
   if (state !== 'playing' || (warp && !warp.arrive)) return;
@@ -1172,10 +1173,10 @@ function announce(text) {
 
 // ── MODES (user, Nov 25): COMBAT (waves, boss) or EXPLORE (no enemies — fly, warp between worlds). Remembered between visits,
 //    so the Bridge chair jump lands you in whichever you used last. Toggle in flight: the compass button or E.
-let mode = 'explore'; try { mode = localStorage.getItem('wf-mode2') === 'combat' ? 'combat' : 'explore'; } catch (e) {}
+let mode = 'explore'; try { mode = WF_STORE.local.getItem('wf-mode2') === 'combat' ? 'combat' : 'explore'; } catch (e) {}
 if (/[?&]ship=firefly/.test(location.search)) mode = 'explore';   // Firefly flights always start combat-free (user, Dec 2)   // EXPLORE is the default (user, Nov 25)
 function setMode(m) {
-  mode = m; try { localStorage.setItem('wf-mode2', m); } catch (e) {}
+  mode = m; try { WF_STORE.local.setItem('wf-mode2', m); } catch (e) {}
   if (window.WF_SOUND && state === 'playing') WF_SOUND.music(m);
   document.body.classList.toggle('explore', m === 'explore');
   const mb = document.querySelector('#fm-mode .st'); if (mb) mb.textContent = m === 'explore' ? 'Explore' : 'Combat'; const mi = document.querySelector('#fm-mode svg'); if (mi) mi.innerHTML = m === 'explore' ? '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>' : '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>';

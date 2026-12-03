@@ -11,8 +11,8 @@
 //  · FISTFIGHT: watch their stance — GUARD (wait) · OPEN! (PUNCH lands) · SWING! (BLOCK within 0.6 s or take a hit). You 5 HP.
 (function () {
   var H = null, THREE = AFRAME.THREE;
-  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = WF_STORE.local.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DAY = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
   function L() { return window.WF_LIFE; }
   function camP() { var p = new THREE.Vector3(); H.sc.camera.el.object3D.getWorldPosition(p); return p; }

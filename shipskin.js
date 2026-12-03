@@ -41,7 +41,7 @@
   // HULL PAINT (user, Nov 26 — ship upgrades): bought at the Hiveport shipwright, stored in localStorage 'wf-upgrades'.paint
   var PAINTS = { copper: [0.2, 0.07, 0.028, 0.34, 0.13, 0.05], gunmetal: [0.05, 0.055, 0.065, 0.13, 0.14, 0.16], verdigris: [0.035, 0.11, 0.085, 0.09, 0.24, 0.18],
                  gold: [0.32, 0.2, 0.035, 0.6, 0.4, 0.08], crimson: [0.17, 0.02, 0.02, 0.33, 0.045, 0.04] };
-  function paintName() { try { return (JSON.parse(localStorage.getItem('wf-upgrades') || '{}').paint) || 'copper'; } catch (e) { return 'copper'; } }
+  function paintName() { try { return (JSON.parse(WF_STORE.local.getItem('wf-upgrades') || '{}').paint) || 'copper'; } catch (e) { return 'copper'; } }
   function skinMaterial(THREE) {
     var m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.55, roughness: 0.5 });
     m.onBeforeCompile = function (sh) {

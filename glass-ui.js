@@ -38,7 +38,7 @@
     var p = (location.pathname.split('/').pop() || 'index.html').toLowerCase(), q = location.search;
     if (p === 'station.html') return 'hive';
     if (p === 'planet.html') return 'planet:' + ((q.match(/world=([a-z0-9_-]+)/i) || [])[1] || 'varkesh').toLowerCase();
-    if (p === 'minigame.html') { try { return localStorage.getItem('wf-mode2') === 'combat' ? 'combat' : 'space'; } catch (e) { return 'space'; } }
+    if (p === 'minigame.html') { try { return WF_STORE.local.getItem('wf-mode2') === 'combat' ? 'combat' : 'space'; } catch (e) { return 'space'; } }
     return 'wayfarer';
   }
 
@@ -51,7 +51,7 @@
   setInterval(checkAlert, 1000);
 
   // 3 — effects mode: saved choice > auto. Auto = lite on reduced-transparency or weak devices.
-  function saved() { try { var v = localStorage.getItem('wf-glass'); return v === 'lite' || v === 'full' ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function saved() { try { var v = WF_STORE.local.getItem('wf-glass'); return v === 'lite' || v === 'full' ? v : 'auto'; } catch (e) { return 'auto'; } }
   function weak() {
     try {
       if (window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches) return true;
@@ -62,7 +62,7 @@
   }
   function mode() { var s = saved(); return s === 'lite' || s === 'full' ? s : (weak() ? 'lite' : 'full'); }
   function applyMode() { root.classList.toggle('wf-glass-lite', mode() === 'lite'); }
-  function setMode(m) { try { if (m === 'auto') localStorage.removeItem('wf-glass'); else localStorage.setItem('wf-glass', m); } catch (e) {} applyMode(); }
+  function setMode(m) { try { if (m === 'auto') WF_STORE.local.removeItem('wf-glass'); else WF_STORE.local.setItem('wf-glass', m); } catch (e) {} applyMode(); }
 
   window.WF_GLASS = { env: env, mode: mode, setMode: setMode, ENV: ENV, WORLD: WORLD };
   applyMode(); env(detect());

@@ -13,8 +13,8 @@
   var OFF = { corridor: 0, bridge: 1, holodeck: 2, lounge: 3, media: 4, library: 5, core: 6, xeno: 7, medbay: 8, mess: 9, maint: 10, firefly: 11, quarters: 12 };
   var KINDS = { spark: { name: 'sparking conduit', col: 0xffa040 }, coolant: { name: 'coolant leak', col: 0x40e8d8 }, relay: { name: 'failing power relay', col: 0xb070ff } };
   var NAMES = { corridor: 'the atrium', bridge: 'the Bridge', holodeck: 'the Holodeck', lounge: 'the Crew Lounge', media: 'the Media Nexus', library: 'the Library', core: 'the Core', xeno: 'Xenobiology', medbay: 'the Medbay', mess: 'the Mess Hall', maint: 'the Armory and Workshop', firefly: 'the Firefly Hangar', quarters: "the Captain's Quarters" };
-  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = WF_STORE.local.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { WF_STORE.local.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function faults() { return load('wf-faults', []).filter(function (f) { return !(f.room === 'corridor' && (Math.abs(f.x) < 2.3 || Math.abs(f.z) > 22)); }); }   /* old-corridor faults would float over the atrium opening */
   function say(t) { if (window.WF_LIFE) WF_LIFE.toast(t); }
 

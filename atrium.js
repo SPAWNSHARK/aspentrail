@@ -388,7 +388,7 @@
         sh.traverse(function (o) { if (o.isMesh) { o.userData.v8Skip = true; o.userData.noCollide = true; } });
         gS.add(pivot);
         function skin() { try { if (window.WAYFARER_SHIPSKIN) WAYFARER_SHIPSKIN(sh); } catch (e) {} }
-        if (window.WAYFARER_SHIPSKIN) skin(); else { var sc = document.createElement('script'); sc.src = 'shipskin.js?v=20261127b'; sc.onload = skin; document.head.appendChild(sc); } }, undefined, function () {});
+        if (window.WAYFARER_SHIPSKIN) skin(); else { var sc = document.createElement('script'); sc.src = 'shipskin.js?v=20261203st1'; sc.onload = skin; document.head.appendChild(sc); } }, undefined, function () {});
       (function tick() { requestAnimationFrame(tick); if (document.hidden) return; var t = performance.now() * 0.001;
         items.forEach(function (it) { if (it[0] === 'brain') { it[1].rotation.y = Math.sin(t * 0.5) * 0.7; it[1].rotation.x = Math.sin(t * 0.37) * 0.12; var s = 0.92 * (1 + 0.025 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6)); it[1].scale.setScalar(s); it[1].userData.orb.rotation.z = t * 0.6; } }); })();
     })();
@@ -940,7 +940,7 @@
   // tunnel geometry exist anywhere else in the atrium scene. Bridge/room effects
   // remain untouched. Sync with the existing ship-wide wf-warp schedule.
   function buildSkylightView(root) {
-    var NEAR = 'VARKESH'; try { NEAR = (localStorage.getItem('wf-near') || 'VARKESH').toUpperCase(); } catch (e) {}
+    var NEAR = 'VARKESH'; try { NEAR = (WF_STORE.local.getItem('wf-near') || 'VARKESH').toUpperCase(); } catch (e) {}
     var PCOL = { VARKESH: [0.80, 0.46, 0.28], AURALIS: [0.35, 0.58, 0.78], ORINTH: [0.80, 0.70, 0.50], CRYOVALE: [0.75, 0.88, 0.95], PYRAXIS: [0.85, 0.32, 0.18], MYCELION: [0.45, 0.70, 0.40], NYXARA: [0.45, 0.35, 0.70], 'FERRUM PRIME': [0.62, 0.55, 0.50], THALASSA: [0.25, 0.50, 0.70], VESPERA: [0.85, 0.75, 0.30], SELENITE: [0.50, 0.40, 0.65], 'KHARON FRACTURE': [0.40, 0.25, 0.22] }, pc = PCOL[NEAR] || PCOL.VARKESH;
     var uniforms = { clock: {value:0}, warp: {value:0}, pc: {value: new THREE.Vector3(pc[0], pc[1], pc[2])} };
     var material = new THREE.ShaderMaterial({
@@ -1033,9 +1033,9 @@
     var last=null, nextCheck=-1, target=0, current=0, soundCheck=-1;
     function scheduled(){
       var now=Date.now(),w=null;
-      try{w=JSON.parse(localStorage.getItem('wf-warp')||'null');}catch(e){}
-      if(!w){w={until:0,next:now+(4+Math.random()*8)*60000};try{localStorage.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
-      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if(now>w.next&&now>gr){w={until:now+75000,next:now+(7+Math.random()*6)*60000,at:now};try{localStorage.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
+      try{w=JSON.parse(WF_STORE.local.getItem('wf-warp')||'null');}catch(e){}
+      if(!w){w={until:0,next:now+(4+Math.random()*8)*60000};try{WF_STORE.local.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
+      var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if(now>w.next&&now>gr){w={until:now+75000,next:now+(7+Math.random()*6)*60000,at:now};try{WF_STORE.local.setItem('wf-warp',JSON.stringify(w));}catch(e){}}
       return now<w.until?1:0;
     }
     current=target=scheduled(); uniforms.warp.value=current;

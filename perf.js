@@ -6,8 +6,8 @@
   var KEY = 'wf-perfhud', R = null, S = null, el = null, running = false, raf = 0;
   var frames = [], last = 0, acc = 0, nF = 0, worst = 0, lastRead = 0, samples = [], snap = {}, lightN = 0, lightAt = 0;
   var minFps = 999, started = 0;
-  function get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
-  function put(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
+  function get() { try { return WF_STORE.local.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function put(v) { try { WF_STORE.local.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
   function find() {
     if (R && S) return true;
     var sc = document.querySelector('a-scene');

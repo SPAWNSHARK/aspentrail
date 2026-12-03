@@ -20,32 +20,33 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The copper SS Wayfarer, its teal library dome glowing, cruising above a night-side planet.">
   <meta name="twitter:card" content="summary_large_image">
+  <script src="store.js?v=20261203st1"></script>
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="mobile.js?v=20261203bt1"></script>
   <script src="batch.js?v=20261203bt2"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
-  <script src="life.js?v=20261202l13"></script>
+  <script src="life.js?v=20261203st1"></script>
   <script src="manual.js?v=20261129m4"></script>
-  <script src="glass-ui.js?v=20261203sb1"></script>
-  <script src="menubar.js?v=20261203sb1"></script>
-  <script src="perf.js?v=20261203pf1"></script>
+  <script src="glass-ui.js?v=20261203st1"></script>
+  <script src="menubar.js?v=20261203st1"></script>
+  <script src="perf.js?v=20261203st1"></script>
   <script src="health.js?v=20261202h7"></script>
-  <script src="ai.js?v=20261201mb"></script>
-  <script src="sound.js?v=20261201f6"></script>
-  <script src="avatar.js?v=20261201f4"></script>
-  <script src="field-combat.js?v=20261202f27"></script>
+  <script src="ai.js?v=20261203st1"></script>
+  <script src="sound.js?v=20261203st1"></script>
+  <script src="avatar.js?v=20261203st1"></script>
+  <script src="field-combat.js?v=20261203st1"></script>
   <script src="ammo-console.js?v=20261201am2"></script>
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
   <script src="door.js?v=20261203pb4"></script>
-  <script src="hyperspace.js?v=20261129n1"></script>
-  <script src="shipskin.js?v=20261127s"></script>
+  <script src="hyperspace.js?v=20261203st1"></script>
+  <script src="shipskin.js?v=20261203st1"></script>
   <script src="lcars.js?v=20261201lc1"></script>
   <script src="hiveport-merge.js?v=20261203hv1"></script>
-  <script src="crew.js?v=20261203dm1"></script>
-  <script src="repairs.js?v=20261130r1"></script>
+  <script src="crew.js?v=20261203st1"></script>
+  <script src="repairs.js?v=20261203st1"></script>
   <script>if (/[?&]from=flight/.test(location.search)) document.documentElement.className += ' from-flight'; if (/[?&]from=fly/.test(location.search)) document.documentElement.className += ' from-fly';</script>
   <style>html.from-fly, html.from-fly body { background:#1a0e06; } #fly-fade { position:fixed; inset:0; z-index:59; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 50%, #ffb060 0%, #5a2a0c 45%, #120804 100%); } html.from-fly #fly-fade { opacity:1; }</style>
   <style>
@@ -567,8 +568,8 @@
     var mode = 'standing', ph = 0, side = 1, path = [], entry = null, saved = null, cine = null, after = null, navFrom = null, navSaved = null, preMode = null;
     var hud = document.getElementById('cmd-hud');
     var cst = document.createElement('div'); cst.id = 'cmd-status'; cst.className = 'wf-ctl'; document.body.appendChild(cst);
-    function cstFill() { var cr = 0, nr = 'VARKESH', md = 'EXPLORE', up = {}; try { cr = (window.WF_LIFE && WF_LIFE.credits) ? WF_LIFE.credits() : 0; } catch (e) {} try { nr = (localStorage.getItem('wf-near') || nr).toUpperCase(); } catch (e) {} try { md = localStorage.getItem('wf-mode2') === 'combat' ? 'COMBAT' : 'EXPLORE'; up = JSON.parse(localStorage.getItem('wf-upgrades') || '{}'); } catch (e) {}
-      var f = JSON.parse(localStorage.getItem('wf-faults') || '[]').length, sh = 1 + (up.shield || 0);
+    function cstFill() { var cr = 0, nr = 'VARKESH', md = 'EXPLORE', up = {}; try { cr = (window.WF_LIFE && WF_LIFE.credits) ? WF_LIFE.credits() : 0; } catch (e) {} try { nr = (WF_STORE.local.getItem('wf-near') || nr).toUpperCase(); } catch (e) {} try { md = WF_STORE.local.getItem('wf-mode2') === 'combat' ? 'COMBAT' : 'EXPLORE'; up = JSON.parse(WF_STORE.local.getItem('wf-upgrades') || '{}'); } catch (e) {}
+      var f = JSON.parse(WF_STORE.local.getItem('wf-faults') || '[]').length, sh = 1 + (up.shield || 0);
       cst.innerHTML = [['LOCATION', nr], ['MODE', md], ['SHIELDS', sh + ' BAR' + (sh > 1 ? 'S' : '')], ['SYSTEMS', f ? f + ' FAULT' + (f > 1 ? 'S' : '') : 'NOMINAL'], ['CREDITS', cr]].map(function (k) { return '<div><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join(''); }
     function setMode(m) { mode = m; ph = 0; hud.style.display = m === 'seated' ? 'flex' : 'none'; cst.style.display = m === 'seated' ? 'flex' : 'none'; if (m === 'seated') cstFill(); }
     function camPose() { var r = camRig(); return { p: wpos(r.o), q: wquat(r.o) }; }
@@ -597,16 +598,16 @@
       if (mode !== 'seated') return false; controls({ walk: false, look: false }); setMode('launch');
       saved = camPose(); after = dest || null;
       if (hyper) hyper.setWarp(true);
-      if (window.WF_SOUND) { WF_SOUND.music(localStorage.getItem('wf-mode2') === 'combat' ? 'combat' : 'explore'); WF_SOUND.warpRise(); }
+      if (window.WF_SOUND) { WF_SOUND.music(WF_STORE.local.getItem('wf-mode2') === 'combat' ? 'combat' : 'explore'); WF_SOUND.warpRise(); }
       snd('jump_charge'); return true;
     }
 
     // ── the galactic map (navigation kit's galaxy-map.mjs, its own lightweight renderer, opened over the Bridge) ──
     var MAP = null, mapLoading = null;
-    function nearId() { var n = 'VARKESH'; try { n = localStorage.getItem('wf-near') || 'VARKESH'; } catch (e) {} if (/HIVEPORT/.test(n)) return 'Hiveport'; return n.toLowerCase().split(' ').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join('_'); }
+    function nearId() { var n = 'VARKESH'; try { n = WF_STORE.local.getItem('wf-near') || 'VARKESH'; } catch (e) {} if (/HIVEPORT/.test(n)) return 'Hiveport'; return n.toLowerCase().split(' ').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join('_'); }
     function loadMap() {
       if (mapLoading) return mapLoading;
-      mapLoading = Promise.all([import('./nav/galaxy-map.mjs?v=4'), fetch('nav/galaxy.json?v=2').then(function (r) { return r.json(); })]).then(function (res) {
+      mapLoading = Promise.all([import('./nav/galaxy-map.mjs?v=20261203st1'), fetch('nav/galaxy.json?v=2').then(function (r) { return r.json(); })]).then(function (res) {
         MAP = res[0].createGalaxyMap({ THREE: T3, GLTFLoader: T3.GLTFLoader || function () {}, galaxy: res[1], assetBase: '', initialDestination: nearId(),
           sound: snd, save: function () {},
           onClose: function () { closeNav(); },
@@ -715,7 +716,7 @@
     sc.setAttribute('wf-cmd', '');
     chair.addEventListener('click', function () { if (mode === 'standing') sit(); });
     // the chair's menu (user, Nov 26): Cruising = peaceful flight · Hunting = combat · Ship = Ship View · Navigate = the galactic map
-    function fly(m) { try { localStorage.setItem('wf-mode2', m); } catch (er) {} launch(null); }
+    function fly(m) { try { WF_STORE.local.setItem('wf-mode2', m); } catch (er) {} launch(null); }
     document.getElementById('cmd-cruise').addEventListener('click', function (e) { e.stopPropagation(); fly('explore'); });
     document.getElementById('cmd-hunt').addEventListener('click', function (e) { e.stopPropagation(); fly('combat'); });
     document.getElementById('cmd-inspect').addEventListener('click', function (e) { e.stopPropagation(); jump.style.transition = 'opacity .5s'; jump.style.opacity = 1; setTimeout(function () { location.href = 'hangar.html?from=bridge'; }, 520); });
