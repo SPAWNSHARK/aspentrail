@@ -54,6 +54,8 @@ Lower-deck room pages (Step 3), Unified Core/Library on mezzanine (superseded by
 
 # Security & Authentication Roadmap (ARCHITECTURE REVIEW — NOT APPROVED, DO NOT IMPLEMENT)
 
+> **BUDGET CONSTRAINT (user, Dec 3): $0 until further notice.** Anything that costs money is `blocked: funds` and waits for the user's next income. Plan = free tiers only, no custom domain, no paid plans, no paid AI API. Free-only path below is the default; the paid items are listed so nothing is lost.
+
 Status: `planned — awaiting user approval of this architecture`. Nothing below may be built until the user approves it. Added Dec 3 2026.
 Hard constraints: GitHub Pages stays the host; public gameplay never requires sign-in; approved UI/gameplay unchanged (a sign-in affordance goes in Settings only); no duplicate systems (one storage module, one auth module, one backend); no mobile perf regression; **no credentials or confidential research in this public repo** (repo spawnshark/aspentrail is PUBLIC — everything committed, including these docs, is world-readable).
 
@@ -79,7 +81,7 @@ Both fit "lightweight, secure". Costs are indicative and MUST be re-verified on 
 | Cost (single user) | Free tier expected sufficient (daily request cap in the 100k range); paid ≈ $5/mo | Free tier expected sufficient but free projects pause after inactivity (bad for a daily-use app); Pro ≈ $25/mo |
 | Cold start / mobile | Edge, very low latency | Regional; fine |
 | Lock-in / complexity | Low code footprint, more DIY security review | Less auth code, bigger surface, more to learn |
-Decision needed from the user: **A** Cloudflare Workers + D1 (DIY passkeys) · **B** Supabase · **C** Workers for the edge/OAuth/AI proxy + Supabase for auth/DB. (No recommendation recorded here.) Shared dependency either way: **a custom domain** (≈ $10–15/yr) so the site and API share a registrable domain; GitHub Pages supports custom domains. Without it the API lives on a different site (workers.dev / supabase.co) and Safari's third-party-cookie/ITP rules force bearer tokens in JS memory instead of HttpOnly cookies.
+Decision needed from the user: **A** Cloudflare Workers + D1 (DIY passkeys) · **B** Supabase · **C** Workers for the edge/OAuth/AI proxy + Supabase for auth/DB. (No recommendation recorded here.) Shared dependency either way: **a custom domain** (`blocked: funds`) (≈ $10–15/yr) so the site and API share a registrable domain; GitHub Pages supports custom domains. Without it the API lives on a different site (workers.dev / supabase.co) and Safari's third-party-cookie/ITP rules force bearer tokens in JS memory instead of HttpOnly cookies.
 
 ## 3. Authentication: personal passkey sign-in (Face ID)
 - [ ] `planned` Depends on: backend choice, custom domain decision, WF_STORE.
@@ -120,3 +122,9 @@ Decision needed from the user: **A** Cloudflare Workers + D1 (DIY passkeys) · *
 - Privacy: collect nothing beyond the owner's own data; no analytics; account deletion = wipe server data.
 - Order of work once approved: (1) secret scan of the remaining branch + CI hook → (2) WF_STORE → (3) backend skeleton + health endpoint → (4) passkeys → (5) sync → (6) Google/YouTube → (7) vault → (8) AI interface. Each step ships behind the Settings sign-in row and can be switched off without affecting public play.
 - Costs summary (indicative, re-verify): $0–5/mo infrastructure on free/low tiers (Supabase Pro $25 only if chosen and needed), ≈$10–15/yr domain, $0 Google Cloud for personal quota, AI provider usage pay-per-use only when Halcyon is reopened.
+
+## 9. $0 plan vs funds-gated items (Dec 3)
+Free now (can proceed after approval): secret-scan hook + `.gitignore` (step 1) · WF_STORE (step 2, pure code) · Cloudflare Workers + D1/KV free tier (no card required for the free plan, to be verified) · passkeys on RP ID `spawnshark.github.io` · bearer/in-memory session tokens (no cookies, because there is no shared domain) · sync · Google OAuth in "In production/unverified" mode (free) · YouTube Data API free quota · Obsidian option (c) manual export or (b) private GitHub repo (free private repos).
+`blocked: funds` (wait for income): custom domain (cookie sessions, security headers, stable RP ID independent of GitHub); Supabase Pro / any paid backend tier (Supabase FREE projects pause after inactivity, so option B is a poor free fit — Workers + D1 is the free default); paid AI provider usage for Halcyon (parked anyway); optional paid Cloudflare plan.
+Consequences to accept on the free path: (1) passkeys are tied to `spawnshark.github.io`; buying a domain later means re-enrolling them (single user → enrol on the new domain, keep recovery code); (2) no HttpOnly cookies → tokens live in memory and the user re-authenticates with Face ID per launch (fast; acceptable); (3) no response-header hardening (CSP via `<meta>` only) until a domain exists.
+Recommended work order under $0: 1 secret scan → 2 WF_STORE → (stop and wait for approval of the Workers architecture) → 3–8 as listed. Steps 1–2 are useful regardless of backend and cost nothing.
