@@ -112,6 +112,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { try { sc.exitVR(); } catch (er) {} document.body.classList.remove('wf-vr'); } }); }
       var pfB = setRow('battery', 'Performance', function () { try { localStorage.setItem('wf-perf', pfGet() ? 'full' : 'saver'); } catch (e) {} pfApply(); }); function pfGet() { try { var v = localStorage.getItem('wf-perf'); return v ? v === 'saver' : (window.devicePixelRatio > 2 || /iPhone|Android/i.test(navigator.userAgent)); } catch (e) { return false; } }
       function pfApply() { var sc = document.querySelector('a-scene'), on = pfGet(); pfB.querySelector('.st').textContent = on ? 'Saver' : 'Full'; if (sc && sc.renderer) { sc.renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio || 1, 2)); } if (window.WF_REALISM && WF_REALISM.group) WF_REALISM.group.visible = !on; document.documentElement.classList.toggle('wf-saver', on); if (sc && sc.renderer) { sc.renderer.shadowMap.enabled = !on; } window.WF_SAVER = on; if (sc && sc.object3D) sc.object3D.traverse(function (o) { if (o.isLight && o.shadow) o.castShadow = !on; }); } pfApply(); setTimeout(pfApply, 4000);
+      var dgB = setRow('level', 'Diagnostics', function () { if (window.WF_PERF) WF_PERF.toggle(); dgSt(); }); function dgSt() { dgB.querySelector('.st').textContent = window.WF_PERF && WF_PERF.running() ? 'On' : 'Off'; } dgSt();
       setRow('cardboard', 'Cardboard VR', function () { var sc = document.querySelector('a-scene'); try { vrWire(sc); if (sc && sc.enterVR) sc.enterVR(); } catch (e) { alert('VR mode is not available in this browser. Try Chrome on Android with a Cardboard viewer.'); } });
       if (/maint\.html|planet\.html/.test(location.pathname)) setRow('person', 'Loadout', function () { if (window.WF_ARMORY) WF_ARMORY.open(); });
     }
@@ -156,7 +157,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(loop, 300); }); else setTimeout(loop, 300);
   setInterval(loop, 700);       // buttons arrive late (sound.js 500 ms, avatar.js 400 ms) and re-render on toggles — keep them dressed
   // Settings grouping (user, Nov 30): Sound / Ship Hub / Manual tiles removed (duplicates of Volume + the bar's log); the rest grouped AUDIO · CONTROLS · DISPLAY · PLAYER
-  var GROUPS = [['Audio', ['volume']], ['Display', ['thumbstick size', 'thumbstick opacity', 'glass effects', 'performance']], ['Gaming mode', ['vr / gyro', 'cardboard vr', '1st / 3rd', 'level the', 'loadout']]];
+  var GROUPS = [['Audio', ['volume']], ['Display', ['thumbstick size', 'thumbstick opacity', 'glass effects', 'performance', 'diagnostics']], ['Gaming mode', ['vr / gyro', 'cardboard vr', '1st / 3rd', 'level the', 'loadout']]];
   function groupSet() {
     var set = document.getElementById('wf-set'); if (!set) return; var kids = set.children, n = 0;
     for (var i = 0; i < kids.length; i++) { var k = kids[i]; if (k.classList.contains('t')) continue; var tx = (k.textContent || '').toLowerCase().replace(/\s+/g, ' ').trim();
