@@ -250,8 +250,8 @@
       });
     }
     var dp = doorPaint(0x6fb8d8), leafM = new THREE.MeshStandardMaterial({ map: dp.map, bumpMap: dp.bump, bumpScale: 3, roughnessMap: dp.rough, roughness: 1, metalness: 0.4, color: 0x9aa6b0, envMap: R.env, envMapIntensity: 0.1 });
-    leafM.userData.v8Tint = true; var lL = new THREE.Mesh(R.leafL, [leafM, R.side]), lR = new THREE.Mesh(R.leafR, [leafM, R.side]); lL.position.z = lR.position.z = -0.27; g.add(lL); g.add(lR);
-    var hub = new THREE.Mesh(R.hub, R.side); hub.position.set(0, HUB_Y, 0.06); lR.add(hub);
+    leafM.userData.v8Tint = true; var lL = new THREE.Mesh(R.leafL, [leafM, R.side]), lR = new THREE.Mesh(R.leafR, [leafM, R.side]); lL.position.z = lR.position.z = -0.27; lL.userData.wfMoves = lR.userData.wfMoves = true; g.add(lL); g.add(lR);   /* wfMoves = rigid mover: the atrium batch follows it */
+    var hub = new THREE.Mesh(R.hub, R.side); hub.position.set(0, HUB_Y, 0.06); hub.userData.wfMoves = true; lR.add(hub);
 
     // portal
     var pm = portalMaterial(), portal = new THREE.Mesh(R.opening, pm); portal.position.z = PORTAL_Z; portal.visible = false; portal.userData.wfPortal = true; g.add(portal);
