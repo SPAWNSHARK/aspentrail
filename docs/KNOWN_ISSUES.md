@@ -4,7 +4,7 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 
 ## Open / unverified on device
 - **Home Screen app menu bar ghosted/dim** (open): looked right in Safari, dim in standalone over WebGL. backdrop-filter was removed Nov 27, then glass material re-added Nov 29. Fallback: Settings → Glass effects = Lite; consider making standalone default to Lite. Repro: add to Home Screen, open atrium.
-- **Standalone black band / viewport height** (user reports bottom band fixed; top offset tuned several times): `fitH()` in menubar.js sets `--wf-h`; A-Frame's drawing buffer still follows innerHeight. If it returns try manifest `display: standalone` or screen.height sizing.
+- **Standalone black band** (device-unverified; fix Dec 3, ?v=20261203sb1): causes found headless: A-Frame's `html.a-fullscreen .a-canvas{height:100%!important}` outranked the menubar.js canvas rule (844 px buffer squeezed into 800 px); Flight Mode and Ship View sized to innerHeight. `--wf-h` now lives in glass-ui.js (`WF_VH()`); full-screen three.js canvases must use it.
 - **Intro/launch behaviour on relaunch** (open): whether iOS resumes vs reloads a backgrounded Home Screen app decides if the intro repeats; fresh = no 'wf-opened' or no same-origin referrer.
 - **No iPhone frame-rate numbers exist** (open): Library renders <5 fps in swiftshader; atrium/Core/stairs were only counted by draw calls. See BACKLOG P0.
 - **Firefly hangar floor seams** (open): black gaps between floor meshes; a subfloor plane was tried and REMOVED (it covered the kit floor).
