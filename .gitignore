@@ -1,3 +1,11 @@
 .previews/
 .wf-tv-v10-backup/
 .interaction-v11-backup/
+
+# secrets and private exports (never commit)
+.env*
+*.pem
+*.key
+exports/
+*.export.json
+*.export.zip
