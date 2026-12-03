@@ -17,7 +17,7 @@
     var slot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0x05080b })); slot.position.set(0, 0.5, 0.185); g.add(slot);
     var strip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.02), new THREE.MeshBasicMaterial({ color: 0x9fd8ea })); strip.position.set(0, 1.58, 0.19); g.add(strip);
     var fr = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.92, 0.01), new THREE.MeshBasicMaterial({ color: 0x6fdcff })); fr.position.set(0, 1.1, 0.183); g.add(fr); var lt = new THREE.PointLight(0x9fd8ea, 0.8, 4); lt.position.set(0, 1.1, 0.7); g.add(lt);
-    [body, scr, slot].forEach(function (m) { m.userData.ammo = g; tapM.push(m); }); g.userData.noCollide = false; return g;
+    [body, scr, slot].forEach(function (m) { m.userData.ammo = g; tapM.push(m); }); g.userData.noCollide = false; g.userData.wfBody = true; return g;
   }
   function put(sc, x, y, z, rotDeg) { var g = make(); g.position.set(x, y, z); g.rotation.y = rotDeg * Math.PI / 180; sc.object3D.add(g); return g; }
   function place() {

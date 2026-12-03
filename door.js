@@ -232,7 +232,7 @@
     var g = new THREE.Group(); g.position.set(o.frame.x, o.frame.y || 0, o.frame.z); g.rotation.y = o.frame.rot * Math.PI / 180; (o.parent || o.sc.object3D).add(g);
     g.userData.noCollide = true;   // doorways stay walkable (mobile.js obstacle scan skips this subtree)
     var depth = o.depth || 0.1;
-    var fr = new THREE.Mesh(soft(frameShape(), depth, 0.025), [R.frame, R.side]); fr.position.z = 0.12 - depth; fr.userData.wfStatic = true; g.add(fr);   /* wfStatic = never moves: safe for the atrium's batching */
+    var fr = new THREE.Mesh(soft(frameShape(), depth, 0.025), [R.frame, R.side]); fr.position.z = 0.12 - depth; fr.userData.wfStatic = true; fr.userData.wfBody = true; g.add(fr);   /* wfStatic = never moves: safe for the atrium's batching */
     // a dark recess behind every doorway (user, Nov 26: the sky showed round the frames): back plate + sides + top, behind the portal
     var rb = R.recess || (R.recess = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: 0.9 }));
     (o.noRecess ? [] : [[0, 1.3, -0.9, 1.94, 2.6, 0.05], [-0.94, 1.3, -0.45, 0.05, 2.6, 0.9], [0.94, 1.3, -0.45, 0.05, 2.6, 0.9], [0, 2.6, -0.45, 1.94, 0.05, 0.9]]).forEach(function (q) {   // noRecess (Nov 27): doors set in front of a solid wall (Library stairs doors) showed the box as a dark frame

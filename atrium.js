@@ -352,7 +352,7 @@
         for (var yy = y0 + 0.8, k = 0; yy < y1 - 0.8; yy += 0.7, k++) put(node, ni++, sd * 4.29, yy, z, 0.035, 0.12, 0.2);
       });
       node.count = ni;
-      [body, strip, node].forEach(function (m) { m.name = 'TechnoPillars'; m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; root.add(m); });
+      [body, strip, node].forEach(function (m) { m.name = 'TechnoPillars'; m.userData.v8Skip = true; m.userData.wfBody = m === body; m.userData.noCollide = m !== body; m.frustumCulled = false; root.add(m); });
     })();
     (function () { // Dec 1 (user): giant 3D emblems over the two end doors — the Halcyon BRAIN over THE LIBRARY, the SHIP over the COMMAND BRIDGE
       var ringM = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, fog: false, toneMapped: false }), plateM = new THREE.MeshStandardMaterial({ color: 0x14191e, roughness: 0.45, metalness: 0.7 });
@@ -438,6 +438,7 @@
       var capM = new THREE.MeshBasicMaterial({ color: 0xcdf3ff, fog: false, toneMapped: false }); capM.userData.v8Skip = true;
       seg(unit(0.1, 0.05), nav, 0.3, 'RailLowRail');                       /* lower guide rail */
       seg(unit(0.1, 0.05), nav, 0.7, 'RailMidRail');                       /* mid rail */
+      g.children.forEach(function (c) { if (c.name === 'RailMidRail') c.userData.wfBody = true; });
       seg(unit(0.012, 0.012), led, 0.7 + 0.03, 'RailMidLED');
       /* Dec 1 v3 (user: fewer, more elaborate posts that actually reach the handrail; no glass band on top): one DESIGNED post every ~3.2 m along the outline
          (instanced parts, each in the post's own frame): foot block, tapered column up THROUGH the handrail, twin side fins, rail collars at the low/mid/top rails,
@@ -463,7 +464,7 @@
       var pd = new THREE.Object3D(), ld = new THREE.Object3D();
       P.forEach(function (pp) { var im = new THREE.InstancedMesh(pp[0], pp[1], posts.length);
         posts.forEach(function (q, k) { pd.position.set(q[0], 0, q[1]); pd.rotation.set(0, q[2], 0); pd.updateMatrix(); ld.position.set(pp[2], pp[3], pp[4]); ld.rotation.set(0, 0, 0); ld.updateMatrix(); im.setMatrixAt(k, pd.matrix.clone().multiply(ld.matrix)); });
-        im.name = 'RailPost'; im.userData.v8Skip = true; im.userData.noCollide = true; im.frustumCulled = false; g.add(im); });
+        im.name = 'RailPost'; im.userData.v8Skip = true; im.userData.wfBody = true; im.frustumCulled = false; g.add(im); });
       var bal = new THREE.BoxGeometry(0.022, 0.72, 0.022), nb = 0, BS = 0.42;
       for (var i = 0; i < n; i++) { var a2 = pts[i], b2 = pts[(i + 1) % n]; nb += Math.max(1, Math.round(Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) / BS)) - 1; }
       var balI = new THREE.InstancedMesh(bal, nav, Math.max(nb, 1)), bm4 = new THREE.Matrix4(), bi2 = 0;
@@ -1091,9 +1092,9 @@
   }
 
   // ── Nov 28 BODY + HEAD COLLISION (the floor ray alone knew nothing about the player's volume) ──
-  // solids: procedural wall/shaft/door-reveal meshes; ceils: roofs. Checked per 9 cm sub-step with horizontal rays at knee/chest/head height
-  // (movement direction ± 45°) and an upward ray for head clearance. Treads/risers/floors are NOT solids (they are the walk surface).
-  var solids = [], ceils = [], rayH = new THREE.Raycaster(), rayU = new THREE.Raycaster(), HV = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), BODY_R = SPEC.bodyRadius, HEAD = SPEC.headroom;
+  // Dec 3: walls, rails and furniture are handled by the shared body capsule (WF_CAPSULE, mobile.js) on every non-walk mesh; ceils (roofs)
+  // keep an upward ray for head clearance. Treads/risers/floors are the walk surface.
+  var solids = [], ceils = [], rayU = new THREE.Raycaster(), UP = new THREE.Vector3(0, 1, 0), BODY_R = SPEC.bodyRadius, HEAD = SPEC.headroom;
   function collectSolids(g) {
     g.traverse(function (o) {
       if (!o.isMesh || !o.name) return;
@@ -1101,15 +1102,9 @@
       else if (/^(ShaftRoof|CoreLid|TunnelRoof|HallCeiling)/.test(o.name)) { o.material.side = THREE.DoubleSide; ceils.push(o); }
     });
   }
-  function bodyBlocked(x0, z0, x1, z1, fy) {
-    var dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < 1e-6) return false;
-    var hs = [0.4, 1.0, 1.7], a, h, k, base = Math.atan2(dz, dx), offs = [0, 0.8, -0.8];
-    if (solids.length) for (h = 0; h < hs.length; h++) for (k = 0; k < offs.length; k++) {
-      a = base + offs[k]; HV.set(Math.cos(a), 0, Math.sin(a)); O.set(x0, fy + hs[h], z0); rayH.set(O, HV); rayH.far = BODY_R + L;
-      var hit = rayH.intersectObjects(solids, false); if (hit.length && hit[0].distance < BODY_R + L * 0.5) return true;
-    }
-    if (ceils.length) { O.set(x1, fy + 0.3, z1); rayU.set(O, UP); rayU.far = HEAD - 0.3; if (rayU.intersectObjects(ceils, false).length) return true; }
-    return false;
+  function bodyBlocked(x1, z1, fy) {                          // head clearance only; walls, rails and furniture are WF_CAPSULE (mobile.js)
+    if (!ceils.length) return false;
+    O.set(x1, fy + 0.3, z1); rayU.set(O, UP); rayU.far = HEAD - 0.3; return rayU.intersectObjects(ceils, false).length > 0;
   }
 
   AFRAME.registerComponent('wf-atrium', {
@@ -1138,7 +1133,9 @@
       if(y===null){this.loadFailed=true;window.WAYFARER.frozen=true;say('ATRIUM: NO SAFE SPAWN','#ff8f70');return;}
       if (window.WF_FURN) [[4.55, 0, 2, -Math.PI / 2], [-4.55, 0, 3.5, Math.PI / 2], [4.55, -5.95, 2, -Math.PI / 2], [-4.55, -5.95, 3.5, Math.PI / 2]].forEach(function (q) { WF_FURN.place('wall_service_terminal', { position: [q[0], q[1], q[2]], yaw: q[3] }); });   /* Furniture 01: service terminals on both decks */
       this.floorY=y; this.player.object3D.position.y=y; this.last={x:p.x,z:p.z}; this.walkReady=true;
-      var me = this; staticBatch(this.el, function (follow) { me.followDoors = follow; });
+      var me = this, body = function () { me.caps = WF_CAPSULE.build(me.el.object3D, null, function (o) { return walk.indexOf(o) >= 0; }, me.caps); };
+      body(); setTimeout(body, 6000); setTimeout(body, 15000);                 // again once furniture/garden props have streamed in
+      staticBatch(this.el, function (follow) { me.followDoors = follow; });
       try { var gg = JSON.parse(sessionStorage.getItem('wf-goto') || 'null'); if (gg && gg.page === 'corridor' && Date.now() - gg.t < 90000) { sessionStorage.removeItem('wf-goto'); if (this.gotoSpot(gg.x, gg.z, gg.y || 0)) y = this.floorY; } } catch (e) {}   /* arrived from a map tap */
       say(this.spawnFallback?'SAFE SPAWN · UPPER DECK':(y < -3 ? 'LOWER DECK':'UPPER DECK'));
     },
@@ -1181,15 +1178,20 @@
           // Sweep short segments to prevent skipping treads or jumping across holes at low FPS.
           var dx = p.x - this.last.x, dz = p.z - this.last.z;
           var n = Math.max(1, Math.ceil(Math.hypot(dx,dz) / 0.09));
-          var sx = this.last.x, sz = this.last.z;
-          for (var i=1;i<=n;i++) {
-            var x=sx+dx*i/n, z=sz+dz*i/n, y=floorAt(x,z,this.floorY);
-            var radius = this.floorY < -3 ? 9.4 : 10.2;
+          var self = this, lowerDoor = doors.filter(function (q) { return q.d.id === 'lowerhall'; })[0];
+          var step = function (tx, tz) {                          // one sub-step from this.last; false = refused
+            var q = self.caps ? WF_CAPSULE.move(self.caps, self.last.x, self.last.z, tx, tz, self.floorY) : [tx, tz], x = q[0], z = q[1];
+            if (Math.abs(x - self.last.x) + Math.abs(z - self.last.z) < 1e-6) return false;
+            var y = floorAt(x, z, self.floorY);
+            var radius = self.floorY < -3 ? 9.4 : 10.2;
             var insideCore = Math.hypot(x,z-36) < radius && z > 25.5;
-            if (this.floorY >= -3) { var u0 = Math.hypot(this.last.x, this.last.z - 36), u1 = Math.hypot(x, z - 36), th = Math.atan2(x, z - 36); insideCore = (u0 - 10.2) * (u1 - 10.2) < 0 && !((Math.abs(x) < 0.95 && z < 36) || Math.abs(Math.abs(th) - 2.02) < 0.1); }   // upper deck: the Library wall is crossed only at the hall gap and the two stair doorways
-            if (this.floorY < -3) { var rr0 = Math.hypot(this.last.x, this.last.z - 36), rr1 = Math.hypot(x, z - 36); insideCore = (rr0 - 9.4) * (rr1 - 9.4) < 0 && !(Math.abs(x) < 0.95 && z < 36); }   // lower deck: the core is the open engineering gallery, entered only by the old Engine doorway
-            if (y===null || insideCore || bodyBlocked(this.last.x, this.last.z, x, z, this.floorY) || wallBlocked(this.floorY, this.last.x, this.last.z, x, z, doors.filter(function (q) { return q.d.id === 'lowerhall'; })[0])) break;
-            this.floorY=y; this.last.x=x; this.last.z=z;
+            if (self.floorY >= -3) { var u0 = Math.hypot(self.last.x, self.last.z - 36), u1 = Math.hypot(x, z - 36), th = Math.atan2(x, z - 36); insideCore = (u0 - 10.2) * (u1 - 10.2) < 0 && !((Math.abs(x) < 0.95 && z < 36) || Math.abs(Math.abs(th) - 2.02) < 0.1); }   // upper deck: the Library wall is crossed only at the hall gap and the two stair doorways
+            if (self.floorY < -3) { var rr0 = Math.hypot(self.last.x, self.last.z - 36), rr1 = Math.hypot(x, z - 36); insideCore = (rr0 - 9.4) * (rr1 - 9.4) < 0 && !(Math.abs(x) < 0.95 && z < 36); }   // lower deck: the core is the open engineering gallery, entered only by the old Engine doorway
+            if (y === null || insideCore || bodyBlocked(x, z, self.floorY) || wallBlocked(self.floorY, self.last.x, self.last.z, x, z, lowerDoor)) return false;
+            self.floorY = y; self.last.x = x; self.last.z = z; return true;
+          };
+          for (var i = 1; i <= n; i++) {
+            if (!step(this.last.x + dx / n, this.last.z + dz / n) && !step(this.last.x + dx / n, this.last.z) && !step(this.last.x, this.last.z + dz / n)) break;   // slide along an edge
           }
           p.x=this.last.x; p.z=this.last.z;
         }

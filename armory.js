@@ -89,10 +89,10 @@
     var g = new THREE.Group(); g.name = 'ArmoryWindows'; root.add(g); var tex = starTex();
     var frame = new THREE.MeshStandardMaterial({ color: 0x39434b, metalness: 0.8, roughness: 0.4 }); frame.userData.v8Skip = true; var strip = lit(0x8fd4ea, { opacity: 0.85 });
     [[4.2, 5.2], [11.0, 5.2], [17.6, 5.2]].forEach(function (w, i) {
-      var x = 11.93, y0 = 1.15, h = 1.9, pane = new THREE.Mesh(new THREE.PlaneGeometry(w[1], h), new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false })); pane.rotation.y = -Math.PI / 2; pane.position.set(x, y0 + h / 2, w[0]); pane.userData.noCollide = true; g.add(pane);
+      var x = 11.93, y0 = 1.15, h = 1.9, pane = new THREE.Mesh(new THREE.PlaneGeometry(w[1], h), new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false })); pane.rotation.y = -Math.PI / 2; pane.position.set(x, y0 + h / 2, w[0]); g.add(pane);
       if (i === 0) pane.material.map = tex; 
-      [[0, y0 - 0.06, w[1] + 0.3, 0.12], [0, y0 + h + 0.06, w[1] + 0.3, 0.12]].forEach(function (b) { var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, b[3], b[2]), frame); m.position.set(x - 0.03, b[1], w[0]); m.userData.noCollide = true; g.add(m); });
-      [-1, 0, 1].forEach(function (k) { var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, h + 0.2, 0.12), frame); m.position.set(x - 0.03, y0 + h / 2, w[0] + k * (w[1] / 2 + 0.0)); m.userData.noCollide = true; g.add(m); });
+      [[0, y0 - 0.06, w[1] + 0.3, 0.12], [0, y0 + h + 0.06, w[1] + 0.3, 0.12]].forEach(function (b) { var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, b[3], b[2]), frame); m.position.set(x - 0.03, b[1], w[0]); g.add(m); });
+      [-1, 0, 1].forEach(function (k) { var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, h + 0.2, 0.12), frame); m.position.set(x - 0.03, y0 + h / 2, w[0] + k * (w[1] / 2 + 0.0)); g.add(m); });
       var s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, w[1]), strip); s.position.set(x - 0.08, y0 + h + 0.13, w[0]); g.add(s);
     });
   }

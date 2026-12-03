@@ -60,7 +60,7 @@
   function Fronds(cap) {
     var pg = new THREE.PlaneGeometry(0.5, 1.2, 1, 6), p = pg.attributes.position, i; for (i = 0; i < p.count; i++) { var t = (p.getY(i) + 0.6) / 1.2; p.setZ(i, 0.4 * t * t); p.setY(i, p.getY(i) + 0.6); } pg.computeVertexNormals();
     var mat = new THREE.MeshStandardMaterial({ map: frondTex(), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x0a2a10, emissiveIntensity: 0.6, color: 0xffffff });
-    var im = new THREE.InstancedMesh(pg, mat, cap); im.userData.v8Skip = true; im.userData.noCollide = true; im.frustumCulled = false; im.count = 0; im.name = 'XenoFronds';
+    var im = new THREE.InstancedMesh(pg, mat, cap); im.userData.v8Skip = true; im.userData.wfBody = true; im.frustumCulled = false; im.count = 0; im.name = 'XenoFronds';
     var o = new THREE.Object3D(), c = new THREE.Color();
     return { mesh: im, add: function (x, y, z, s, ry, tilt, col) { if (im.count >= cap) return; o.position.set(x, y, z); o.rotation.set(tilt || 0, ry || 0, 0, 'YXZ'); o.scale.set(s, s, s); o.updateMatrix(); im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count, c.set(col || 0x4fbf5a)); im.count++; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; },
       tuft: function (x, y, z, s, n, cols, R) { for (var k = 0; k < n; k++) this.add(x + (R() - .5) * .08, y, z + (R() - .5) * .08, s * (.7 + R() * .6), R() * 6.28, -(.3 + R() * .7), cols[Math.floor(R() * cols.length)]); } };

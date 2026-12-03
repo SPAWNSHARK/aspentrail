@@ -80,7 +80,7 @@
       var pr = []; for (k = 0; k <= 40; k++) { var yy = k / 40 * WH, rr = 0.2 + 0.05 * Math.sin(k * 1.6) + (k < 3 ? 0.08 * (3 - k) : 0) + (k > 37 ? 0.07 * (k - 37) : 0); pr.push(new THREE.Vector2(rr, yy - WH / 2)); }
       var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), bio, NB + 1), M = new THREE.Matrix4();
       for (i = 0; i <= NB; i++) { var ta = TH0 + i * DT; M.makeTranslation(Math.sin(ta) * (WR - 0.2), WH / 2, Math.cos(ta) * (WR - 0.2)); if (i === 11) M.makeScale(0, 0, 0); pil.setMatrixAt(i, M); }   /* i 11 sits in the north doorway */
-      pil.userData.v8Skip = true; g.add(pil);
+      pil.userData.v8Skip = true; pil.userData.wfBody = true; g.add(pil);
       // glowing organic interface pods (squashed ellipsoids on the ledge) – soft translucent green, pulse with the same heartbeat
       var podM = new THREE.MeshStandardMaterial({ color: 0x3f8a68, roughness: 0.25, metalness: 0.05, emissive: 0x20d98a, emissiveIntensity: 0.7, transparent: true, opacity: 0.88 }); podM.userData.v8Skip = true; window.__corePod = podM;
       var pg = new THREE.SphereGeometry(0.3, 14, 10); pg.scale(1.5, 0.5, 0.8);

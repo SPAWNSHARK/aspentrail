@@ -7,7 +7,94 @@
 //  • tap-to-interact: reuses the page's gaze-cursor selector as a mouse/touch ray
 //  • gaze reticle + fuse are switched on only in VR (Cardboard) mode
 //  • optional round-room bounds so you can't walk through the walls
+/* WF_CAPSULE (Dec 3): the one player body. A 0.28 m radius capsule from step height to head height against every near-vertical triangle
+   of the room, so openings stay open, big walls/hulls are solid and anything under 0.45 m is stepped over. Skipped: userData.noCollide,
+   .no-collide, the player rig, door portals, crew, instanced (unless wfBody) or skinned meshes, hidden, faint or additive (hologram) materials.
+   build(root, rig, extraSkip, previousIndex) -> index; move(index, fromX, fromZ, toX, toZ, floorY) -> [x, z] (slides along surfaces; never shoves you
+   out of something you are leaving). Used by wayfarer-mobile here and by atrium.js. */
 (function () {
+  var R = 0.28, STEP = 0.45, TOP = 1.75, CELL = 1, cache = new WeakMap();
+  function triangles(o) {                                    // world-space steep triangles of one mesh (all its instances) as XZ segments [x0,z0,x1,z1,yMin,yMax]
+    var e = o.matrixWorld.elements, key = e[0] + ',' + e[2] + ',' + e[5] + ',' + e[12] + ',' + e[13] + ',' + e[14], c = cache.get(o), N = o.isInstancedMesh ? o.count : 1;
+    if (o.isInstancedMesh) key += ',' + N + ',' + o.instanceMatrix.version;
+    if (c && c.key === key && c.geo === o.geometry) return c.s;
+    var g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : (P ? P.count : 0), s = [], v = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], M = new AFRAME.THREE.Matrix4();
+    var from = g.drawRange.start, to = Math.min(n, from + g.drawRange.count);
+    for (var inst = 0; inst < N; inst++) {
+    if (o.isInstancedMesh) { o.getMatrixAt(inst, M); e = M.premultiply(o.matrixWorld).elements; }
+    for (var t = from; t + 2 < to; t += 3) {
+      for (var k = 0; k < 3; k++) {
+        var i = I ? I.getX(t + k) : t + k, x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = v[k];
+        q[0] = e[0] * x + e[4] * y + e[8] * z + e[12]; q[1] = e[1] * x + e[5] * y + e[9] * z + e[13]; q[2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      var a = v[0], b = v[1], d = v[2], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
+      var nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, L = Math.hypot(nx, ny, nz);
+      if (!L || Math.abs(ny) / L > 0.7) continue;              // floors, ceilings and walkable slopes are not walls
+      var lo = Math.min(a[1], b[1], d[1]), hi = Math.max(a[1], b[1], d[1]), best = -1, p0, p1;
+      for (var m = 0; m < 3; m++) { var f = v[m], h = v[(m + 1) % 3], len = (f[0] - h[0]) * (f[0] - h[0]) + (f[2] - h[2]) * (f[2] - h[2]); if (len > best) { best = len; p0 = f; p1 = h; } }
+      s.push(p0[0], p0[2], p1[0], p1[2], lo, hi);
+    }
+    }
+    cache.set(o, { key: key, geo: g, s: s });
+    return s;
+  }
+  function build(root, rig, extra, prev) {                   // prev returned unchanged when nothing moved or streamed in (rescans are then cheap)
+    var grid = new Map(), S = [], parts = [];
+    function skip(o) {
+      var body = false;                                      // userData.wfBody = solid even inside a noCollide group (door frames, rails)
+      for (var q = o; q; q = q.parent) {
+        var u = q.userData; body = body || !!u.wfBody;
+        if (q === rig || u.wfPortal || (q.visible === false && !u.wfBatched) || /^crew_/.test(q.name) || (!body && (u.noCollide || (q.el && q.el.classList && q.el.classList.contains('no-collide'))))) return true;
+      }
+      if (o.isInstancedMesh && !body) return true;
+      return !!(extra && extra(o));
+    }
+    root.updateMatrixWorld(true);
+    root.traverse(function (o) {
+      if (!o.isMesh || o.isSkinnedMesh || o.userData.wfBatch || !o.geometry) return;
+      var m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (!m || m.visible === false || (m.transparent && (m.opacity < 0.15 || m.blending === 2)) || skip(o)) return;
+      parts.push(triangles(o));
+    });
+    if (prev && prev.parts.length === parts.length && parts.every(function (p, n) { return p === prev.parts[n]; })) return prev;
+    parts.forEach(add);
+    function add(s) {
+      for (var i = 0; i < s.length; i += 6) {
+        var id = S.length; S.push(s[i], s[i + 1], s[i + 2], s[i + 3], s[i + 4], s[i + 5]);
+        var x0 = Math.floor(Math.min(s[i], s[i + 2]) / CELL), x1 = Math.floor(Math.max(s[i], s[i + 2]) / CELL), z0 = Math.floor(Math.min(s[i + 1], s[i + 3]) / CELL), z1 = Math.floor(Math.max(s[i + 1], s[i + 3]) / CELL);
+        if ((x1 - x0 + 1) * (z1 - z0 + 1) > 4000) continue;
+        for (var cx = x0; cx <= x1; cx++) for (var cz = z0; cz <= z1; cz++) { var k = cx * 4096 + cz, c = grid.get(k); if (!c) grid.set(k, c = []); c.push(id); }
+      }
+    }
+    return { s: S, grid: grid, parts: parts };
+  }
+  function near(s, i, x, z) {                                 // closest point of segment i to (x, z)
+    var ax = s[i], az = s[i + 1], dx = s[i + 2] - ax, dz = s[i + 3] - az, L = dx * dx + dz * dz, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0;
+    var cx = ax + dx * t, cz = az + dz * t; return [Math.hypot(x - cx, z - cz), cx, cz];
+  }
+  function move(ix, ox, oz, x, z, fy) {
+    var s = ix.s, lo = fy + STEP, hi = fy + TOP;
+    for (var pass = 0; pass < 3; pass++) {
+      var hit = false;
+      for (var cx = Math.floor((x - R) / CELL); cx <= Math.floor((x + R) / CELL); cx++) for (var cz = Math.floor((z - R) / CELL); cz <= Math.floor((z + R) / CELL); cz++) {
+        var c = ix.grid.get(cx * 4096 + cz); if (!c) continue;
+        for (var j = 0; j < c.length; j++) {
+          var i = c[j]; if (s[i + 5] < lo || s[i + 4] > hi) continue;
+          var n = near(s, i, x, z); if (n[0] >= R) continue;
+          var was = near(s, i, ox, oz); if (n[0] >= was[0] - 1e-6) continue;      // sliding along or leaving it
+          var want = Math.min(R, was[0]), ux = x - n[1], uz = z - n[2], d = n[0];
+          if (d < 1e-5) { ux = ox - n[1]; uz = oz - n[2]; d = Math.hypot(ux, uz); if (d < 1e-5) { x = ox; z = oz; continue; } }
+          x = n[1] + ux / d * want; z = n[2] + uz / d * want; hit = true;
+        }
+      }
+      if (!hit) return [x, z];
+    }
+    return [ox, oz];                                          // wedged in a corner: stay put
+  }
+  window.WF_CAPSULE = { R: R, STEP: STEP, TOP: TOP, build: build, move: move };
+}());
+(function () {
+  var CAP = window.WF_CAPSULE;
   var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
   var small = Math.min(screen.width, screen.height) <= 1024;
   var mobile = AFRAME.utils.device.isMobile() || (touch && small);
@@ -229,38 +316,25 @@
       if (sc.hasLoaded) ready(); else sc.addEventListener('loaded', ready);
     },
 
-    // ── furniture collision (user, Nov 25: "you can run straight into couches, chairs, robots"): scan the room for solid
-    //    things at body height and keep the player's 0.28 m circle out of their footprints (axis-aligned boxes in XZ).
-    //    Skipped: floors/rugs/steps (top < 0.45 m), ceiling fittings (bottom > 1.4 m), walls/shells (footprint > 12 m²), invisible hit
-    //    targets, points/sprites/lines, instanced books, doorways (userData.noCollide) and the player rig. Rescanned while
-    //    GLB props stream in. Only resolves while you're moving, so a seat you land in never shoves you.
+    // ── collision (Dec 3): one shared body capsule (WF_CAPSULE, top of this file) against the room's real steep surfaces, plus
+    //    footprint boxes pages add (extraSolids: Hiveport layout, room packs) and the living crew (dynSolids). Rescanned while GLB props stream in.
     scanSolids: function () {
-      var T = AFRAME.THREE, sc = this.el, rig = this.mover && this.mover.parentNode && this.mover.parentNode.object3D, out = [], bb = new T.Box3();
-      function skip(o) { for (var q = o; q; q = q.parent) { if (q.userData && q.userData.noCollide) return true; if (rig && q === rig) return true; if (q.el && q.el.classList && q.el.classList.contains('no-collide')) return true; } return false; }
-      sc.object3D.updateMatrixWorld(true);
-      sc.object3D.traverse(function (o) {
-        if (!o.isMesh || o.isInstancedMesh || !(o.visible || o.userData.wfBatched) || !o.geometry) return;
-        var m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || (m.transparent && m.opacity < 0.15) || m.visible === false) return;
-        for (var q = o; q; q = q.parent) if (q.visible === false && !q.userData.wfBatched) return;
-        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        var w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z;
-        var fb = (window.WAYFARER && window.WAYFARER.scanBase) || 0;
-        if (bb.max.y < fb + 0.45 || bb.min.y > fb + 1.4 || w * d > 12 || w > 7 || d > 7 || w * d < 0.0004) return;
-        if (skip(o)) return;
-        out.push([bb.min.x, bb.min.z, bb.max.x, bb.max.z]);
-      });
-      this.solids = out.concat(window.WAYFARER.extraSolids || []);   // pages can add footprint boxes (Hiveport walls/props from layout.json)
+      var sc = this.el, rig = this.mover && this.mover.parentNode && this.mover.parentNode.object3D;
+      this.caps = CAP.build(sc.object3D, rig, null, this.caps);
+      this.solids = (window.WAYFARER.extraSolids || []).slice();
     },
     collide: function (m, lp) {
-      var S = (this.data.collide && this.solids) || [], DS = window.WAYFARER.dynSolids;
+      var on = this.data.collide, S = (on && this.solids) || [], DS = window.WAYFARER.dynSolids, caps = on && this.caps;
       if (DS && DS.length) S = S.concat(DS);                 /* droids + cats: 5th entry = crew id, reported to WAYFARER.crewBump */
-      if (!S.length) return;
+      if (!S.length && !caps) return;
       var T = AFRAME.THREE, wp = this._cw || (this._cw = new T.Vector3()); m.getWorldPosition(wp);
-      var R = 0.28, px = wp.x - (m.position.x - lp.x), pz = wp.z - (m.position.z - lp.z);   // where we were last frame (world)
-      var tx = wp.x, tz = wp.z, n = Math.max(1, Math.ceil(Math.hypot(tx - px, tz - pz) / 0.08)), x = px, z = pz;
+      var R = CAP.R, px = wp.x - (m.position.x - lp.x), pz = wp.z - (m.position.z - lp.z);   // where we were last frame (world)
+      var fy = window.WAYFARER.scanBase;
+      if (!fy) { var rg = m.parent || m; fy = (this._rw || (this._rw = new T.Vector3())).setFromMatrixPosition(rg.matrixWorld).y; }
+      var tx = wp.x, tz = wp.z, n = Math.max(1, Math.ceil(Math.hypot(tx - px, tz - pz) / 0.08)), x = px, z = pz, sx = (tx - px) / n, sz = (tz - pz) / n;
       for (var k = 1; k <= n; k++) {                         // sub-steps: a fast move can't hop over a thin sofa segment
-        var ox = x, oz = z; x = px + (tx - px) * k / n; z = pz + (tz - pz) * k / n;
+        var ox = x, oz = z; x += sx; z += sz;
+        if (caps) { var q = CAP.move(caps, ox, oz, x, z, fy); x = q[0]; z = q[1]; }
         for (var pass = 0; pass < 3; pass++) for (var i = 0; i < S.length; i++) {
           var b = S[i], x0 = b[0] - R, z0 = b[1] - R, x1 = b[2] + R, z1 = b[3] + R;
           if (x <= x0 || x >= x1 || z <= z0 || z >= z1) continue;
