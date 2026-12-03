@@ -804,6 +804,21 @@
       var roof = new THREE.Mesh(g, cm2); roof.name = 'ShaftRoof'; roof.userData.v8Skip = true; root.add(roof);
       var lid = new THREE.Mesh(new THREE.CircleGeometry(10.25, 72), cm2); lid.rotation.x = Math.PI / 2; lid.position.set(0, SH_TOP, 36); lid.name = 'CoreLid'; lid.userData.v8Skip = true; root.add(lid);   /* the Library wall r 10.2 had no roof: looking up from the stairs showed the void */
     })();
+    // Dec 3 (stairwell ceiling): the shaft roof was a flat black slab — radial ribs, two concentric light rings and glowing panel pairs on its underside
+    (function () {
+      var ribs = [], pans = [], k, n = 13, ya = SH_TOP - 0.03;
+      function strip(ang, r0, r1, w, out) { var c = Math.cos(ang), sn = Math.sin(ang), px = -sn * w / 2, pz = c * w / 2, x0 = r0 * c, z0 = 36 + r0 * sn, x1 = r1 * c, z1 = 36 + r1 * sn;
+        out.push([x0 - px, z0 - pz, x0 + px, z0 + pz, x1 + px, z1 + pz, x1 - px, z1 - pz]); }
+      for (k = 0; k <= n; k++) { var an = (a0 + (180 - 2 * a0) * k / n) * Math.PI / 180; strip(an, 10.4, SH_R - 0.2, 0.22, ribs);
+        if (k < n) { var am = (a0 + (180 - 2 * a0) * (k + 0.5) / n) * Math.PI / 180; strip(am, 11.8, 12.6, 0.55, pans); strip(am, 14.0, 14.8, 0.55, pans); } }
+      function mk(list, hex, y, nm) { var pos = []; list.forEach(function (q) { pos.push(q[0], y, q[1], q[2], y, q[3], q[4], y, q[5], q[0], y, q[1], q[4], y, q[5], q[6], y, q[7]); });
+        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide, toneMapped: false })); m.name = nm; m.userData.v8Skip = true; m.userData.noCollide = true; root.add(m); }
+      mk(ribs, 0x1b2026, ya, 'ShaftRoofRibs'); mk(pans, 0x6fa6c8, ya - 0.005, 'ShaftRoofPanels');
+      [11.2, 15.6].forEach(function (R, i) { var rg = new THREE.RingGeometry(R - 0.025, R + 0.025, 96, 1, (a0 * Math.PI / 180), ((180 - 2 * a0) * Math.PI / 180)); rg.rotateX(Math.PI / 2);
+        /* ring lies in x/y of the shape → after rotateX it is in x/z about the origin; recentre on the Library axis */ rg.translate(0, ya - 0.01, 36);
+        var rm = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0x3f86ad, side: THREE.DoubleSide, toneMapped: false })); rm.name = 'ShaftRoofRing' + i; rm.userData.v8Skip = true; rm.userData.noCollide = true; root.add(rm); });
+    })();
     // upper-deck lintel over the hall mouth + lower-deck partition with its doorway (door 'lowerhall' at z 24.9)
     var pm = mat;
     polyWall(root, pm, [[-2.62, 24.9], [-1.05, 24.9]], LOW, -0.23, 3, 'PartL'); polyWall(root, pm, [[1.05, 24.9], [2.62, 24.9]], LOW, -0.23, 3, 'PartR');
