@@ -195,7 +195,7 @@
       }
 
       // glowing filaments from the underside down to the tank floor / ring
-      var fm = new THREE.MeshStandardMaterial({ color: 0x2a1204, emissive: new THREE.Color(0xff9a3a), emissiveIntensity: 1.0, transparent: true, opacity: 0.8, roughness: 0.4 });
+      var fm = new THREE.MeshStandardMaterial({ color: 0x0a2a22, emissive: new THREE.Color(0x6fe8c4), emissiveIntensity: 1.0, transparent: true, opacity: 0.8, roughness: 0.4 });
       this.filMat = fm;
       for (i = 0; i < nFil; i++) {
         var a = (i / nFil) * Math.PI * 2 + noise(i * 1.7, 3, 9) * 0.6;
@@ -219,7 +219,7 @@
       }
       var mg = new THREE.BufferGeometry();
       mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
-      this.motes = new THREE.Points(mg, new THREE.PointsMaterial({ color: 0xffd9a8, size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0.5, depthWrite: false }));
+      this.motes = new THREE.Points(mg, new THREE.PointsMaterial({ color: 0xbfffe8, size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0.5, depthWrite: false }));
       this.motes.frustumCulled = false;
       grp.add(this.motes);
 
