@@ -43,5 +43,8 @@ life.js `drawDeck` draws baked top-down renders (maps/deck-*.jpg, from tools/ren
 ## Atrium static batching
 atrium.js `staticBatch` runs 36 s after the atrium is ready. Flags: `userData.wfNoBatch` (subtree excluded, e.g. doors), `wfStatic` (part under such a subtree that never moves), `wfMoves` (rigid mover whose batch vertices are rewritten each frame; original kept on camera layer 31). Anything that must change material or visibility after 36 s needs `wfNoBatch`.
 
+## Hiveport mesh merging
+`hiveport-merge.js` (station.html only): `WF_HMERGE.actor(root, radius)` merges an alien's parts per texture set (skinned rigs share their skeleton; node-animated species use each part node as a rigid bone, originals kept on camera layer 31) and sets a fixed cull sphere. `WF_HMERGE.prop(root)` bakes still objects. Colour, glow, roughness and metalness are per-vertex: changing a source material after merging does nothing.
+
 ## Tests
 `node --test tests/*.test.mjs` (15 pass: storage-keys, pages, doors, droid-v2, social, secret-scan). Secret scan: `node tools/secret-scan.mjs --tree|--history|--staged`. Headless harness lives in /tmp (rebuild per session): serve with `python3 -m http.server 8765`, Playwright from /opt/npm-tools. Gotchas: spare-camera screenshots need `canvas.toDataURL` in the same evaluate as `renderer.render`; `Object3D.getWorldDirection` returns +Z but `Camera` returns the look direction; set look via `a-camera` look-controls yawObject/pitchObject; swiftshader runs the Library <5 fps so wasd never moves there — move the camera directly.
