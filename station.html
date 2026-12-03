@@ -212,7 +212,7 @@
       ['amber_resin', 'voidfruit', 'neural_mist', 'crimson_spore', 'luminous_brew', 'quorum_blend'].forEach(function (id) { load('hiveport/props/drink_' + id + '.glb').then(function (g) { DRINKS[id] = g.scene; }); });
       // the crowd
       CROWD = new Crowd(LAYOUT);
-      Promise.all([load('hiveport/characters/Kvetar_male_rigged.glb?v=1'), load('hiveport/characters/Kvetar_female_rigged.glb?v=1')]).then(function (G) {
+      Promise.all([load('hiveport/characters/Kvetar_male_rigged.glb?v=2'), load('hiveport/characters/Kvetar_female_rigged.glb?v=2')]).then(function (G) {
         return Promise.all([variantKit(G[0]), variantKit(G[1])]).then(function (K) {
           var N = MOB ? 12 : 20, grid = [], tries = 0;
           for (var z = -18; z < 20; z += 2.5) for (var x = -44; x < 46; x += 2.5) if (CROWD.free([x, z]) && (Math.abs(x) < 21 || Math.random() < 0.35)) grid.push([x, z]);

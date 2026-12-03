@@ -441,7 +441,7 @@
     loadTraders: function (root) {
       var loader = new THREE.GLTFLoader(), list = ({ auralis: TRADERS_AU, kharon_fracture: TRADERS_KH, thalassa: TRADERS_TH, mycelion: TRADERS_MY, pyraxis: TRADERS_PY, ferrum_prime: TRADERS_FP, cryovale: TRADERS_CR, nyxara: TRADERS_NY, vespera: TRADERS_VE, selenite: TRADERS_SE }[WK] || TRADERS).slice(0, 3);
       list.forEach(function (T) {
-        loader.load(T.id === 'kvetar' ? 'hiveport/characters/Kvetar_male_rigged.glb' : 'hiveport/species/' + T.id + '_v2_01.glb', function (g) {
+        loader.load(T.id === 'kvetar' ? 'hiveport/characters/Kvetar_male_rigged.glb?v=2' : 'hiveport/species/' + T.id + '_v2_01.glb', function (g) {
           var m = g.scene, st = S.stalls[T.stall], sx = st.x + Math.sin(st.ry) * -1.4, sz = st.z - Math.cos(st.ry) * 1.4;
           // stand behind the table (stall counter faces the centre), looking at the fire pit
           var ox = st.x + Math.sin(st.ry + Math.PI) * -1.5, oz = st.z + Math.cos(st.ry + Math.PI) * -1.5; ox = st.x - Math.sin(st.ry) * 1.6; oz = st.z + Math.cos(st.ry) * 1.6; ox = st.x; oz = st.z + 0.9 * (st.z > 0 ? 1 : 0);
