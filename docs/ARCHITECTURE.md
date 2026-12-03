@@ -40,5 +40,8 @@ wf-credits, wf-inv, wf-goals, wf-done, wf-mission, wf-visited, wf-near, wf-disco
 ## Deck map & portals
 life.js `drawDeck` draws baked top-down renders (maps/deck-*.jpg, from tools/render-room-top.js + tools/assemble-deck.py) with live SVG (you, crew, faults, routes via walkGrid/A*). Tap = pin + route + GO (loading screen teleport). Door previews = 360° photos images/portals/*.jpg from tools/capture-portals.js (static; recapture after any room/door change).
 
+## Atrium static batching
+atrium.js `staticBatch` runs 36 s after the atrium is ready. Flags: `userData.wfNoBatch` (subtree excluded, e.g. doors), `wfStatic` (part under such a subtree that never moves), `wfMoves` (rigid mover whose batch vertices are rewritten each frame; original kept on camera layer 31). Anything that must change material or visibility after 36 s needs `wfNoBatch`.
+
 ## Tests
 `node --test tests/*.test.mjs` (15 pass: storage-keys, pages, doors, droid-v2, social, secret-scan). Secret scan: `node tools/secret-scan.mjs --tree|--history|--staged`. Headless harness lives in /tmp (rebuild per session): serve with `python3 -m http.server 8765`, Playwright from /opt/npm-tools. Gotchas: spare-camera screenshots need `canvas.toDataURL` in the same evaluate as `renderer.render`; `Object3D.getWorldDirection` returns +Z but `Camera` returns the look direction; set look via `a-camera` look-controls yawObject/pitchObject; swiftshader runs the Library <5 fps so wasd never moves there — move the camera directly.
