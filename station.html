@@ -30,6 +30,7 @@
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
+  <script src="hiveport-merge.js?v=20261203hv1"></script>
   <script src="lcars.js?v=20261201lc1"></script>
   <script src="missions.js?v=20261127s"></script>
   <style>
@@ -171,7 +172,7 @@
     var m = cloneSkinned(base.scene); if (kit) kit.apply(m, vi); m.userData.noCollide = true;
     m.traverse(function (o) { if (o.isMesh) { o.frustumCulled = false; o.userData.noCollide = true; } });
     var mx = new THREE.AnimationMixer(m), acts = {}; base.animations.forEach(function (c) { acts[c.name] = mx.clipAction(c); });
-    sc.object3D.add(m);
+    sc.object3D.add(m); WF_HMERGE.actor(m);
     return { model: m, mixer: mx, actions: acts, hand: m.getObjectByName('R_hand'), current: null, drink: null };
   }
   function play(e, name, once) {
@@ -204,17 +205,20 @@
         g.scene.traverse(function (o) { if (o.isMesh) { o.userData.noCollide = true; [].concat(o.material).forEach(function (m) { m.envMapIntensity = 0.8; }); } }); g.scene.userData.noCollide = true; sc.object3D.add(g.scene);
         var cc = document.createElement('canvas'); cc.width = cc.height = 256; var x = cc.getContext('2d'); x.fillStyle = '#0d120c'; x.fillRect(0, 0, 256, 256);
         for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++) { x.beginPath(); for (var k = 0; k <= 6; k++) { var a = k / 6 * Math.PI * 2; x[k ? 'lineTo' : 'moveTo'](i * 43 + 21 + Math.cos(a) * 18, j * 43 + 21 + Math.sin(a) * 18); } x.strokeStyle = 'rgba(200,150,60,0.35)'; x.lineWidth = 2; x.stroke(); }
-        LAYOUT.rooms.forEach(function (r) { var b = r.bounds, w = b[2] - b[0], d = b[3] - b[1], t = new THREE.CanvasTexture(cc); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 6, d / 6);
-          var c = new THREE.Mesh(new THREE.PlaneGeometry(w, d, 4, 4), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, metalness: 0.3, side: THREE.DoubleSide, emissive: 0x2a1a06, emissiveIntensity: 0.6 }));
-          c.rotation.x = Math.PI / 2; c.position.set((b[0] + b[2]) / 2, r.height + 0.02, (b[1] + b[3]) / 2); c.userData.noCollide = true; sc.object3D.add(c); });
+        var ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace; ct.wrapS = ct.wrapT = THREE.RepeatWrapping;
+        var cm = new THREE.MeshStandardMaterial({ map: ct, roughness: 0.8, metalness: 0.3, side: THREE.DoubleSide, emissive: 0x2a1a06, emissiveIntensity: 0.6 }), ceil = new THREE.Group(); sc.object3D.add(ceil); ceil.userData.noCollide = true;
+        LAYOUT.rooms.forEach(function (r) { var b = r.bounds, w = b[2] - b[0], d = b[3] - b[1], pg = new THREE.PlaneGeometry(w, d, 4, 4), uv = pg.attributes.uv;
+          for (var q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) * w / 6, uv.getY(q) * d / 6);   /* tiling baked in, so all ceilings share one draw call */
+          var c = new THREE.Mesh(pg, cm); c.rotation.x = Math.PI / 2; c.position.set((b[0] + b[2]) / 2, r.height + 0.02, (b[1] + b[3]) / 2); ceil.add(c); });
+        WF_HMERGE.prop(ceil);
         document.getElementById('loading').style.opacity = 0;
       });
-      ['amber_resin', 'voidfruit', 'neural_mist', 'crimson_spore', 'luminous_brew', 'quorum_blend'].forEach(function (id) { load('hiveport/props/drink_' + id + '.glb').then(function (g) { DRINKS[id] = g.scene; }); });
+      ['amber_resin', 'voidfruit', 'neural_mist', 'crimson_spore', 'luminous_brew', 'quorum_blend'].forEach(function (id) { load('hiveport/props/drink_' + id + '.glb').then(function (g) { DRINKS[id] = WF_HMERGE.prop(g.scene); }); });
       // the crowd
       CROWD = new Crowd(LAYOUT);
       Promise.all([load('hiveport/characters/Kvetar_male_rigged.glb?v=2'), load('hiveport/characters/Kvetar_female_rigged.glb?v=2')]).then(function (G) {
         return Promise.all([variantKit(G[0]), variantKit(G[1])]).then(function (K) {
-          var N = MOB ? 12 : 20, grid = [], tries = 0;
+          var N = MOB ? 9 : 20, grid = [], tries = 0;
           for (var z = -18; z < 20; z += 2.5) for (var x = -44; x < 46; x += 2.5) if (CROWD.free([x, z]) && (Math.abs(x) < 21 || Math.random() < 0.35)) grid.push([x, z]);
           while (NPCS.length < N && grid.length && tries++ < 200) {
             var p = grid.splice(Math.floor(Math.random() * grid.length), 1)[0], a = CROWD.add('npc' + NPCS.length, p); if (!a) continue;
@@ -230,9 +234,9 @@
           var SPEC = [['khorath', 'Khorath', 'Stone-skinned miners from the deep rifts. Says little; tips well.'], ['velari', 'Velari', 'Winged diplomats. Every sentence is a negotiation.'], ['thalassari', 'Thalassari', 'Ocean-world traders. Smells faintly of brine and money.'],
                       ['morren', 'Morren', 'Fungal scholars who remember everything — including your debts.'], ['nethrak', 'Nethrak', 'Chitin-armoured bounty hunters. Do not spill their drink.'], ['serva-7', 'Serva-7', 'A synthetic courier unit on shore leave. It is enjoying itself, statistically.']];
           SPEC.slice(0, MOB ? 3 : 6).forEach(function (sp) {
-            load('hiveport/species/' + sp[0] + '_v2_01.glb?v=1').then(function (g) {
+            load('hiveport/species/' + sp[0] + '_v2_01.glb?v=2').then(function (g) {
               var p = grid.splice(Math.floor(Math.random() * grid.length), 1)[0]; if (!p) return; var a = CROWD.add('sp_' + sp[0], p); if (!a) return;
-              var m = g.scene; m.userData.noCollide = true; m.traverse(function (o) { o.userData.noCollide = true; if (o.isMesh) o.frustumCulled = false; }); sc.object3D.add(m);
+              var m = g.scene; m.userData.noCollide = true; m.traverse(function (o) { o.userData.noCollide = true; if (o.isMesh) o.frustumCulled = false; }); sc.object3D.add(m); WF_HMERGE.actor(m);
               var mx = new THREE.AnimationMixer(m), acts = {}; g.animations.forEach(function (c) { acts[c.name] = mx.clipAction(c); }); if (acts.Walk && !acts.Walk_InPlace) acts.Walk_InPlace = acts.Walk;
               var e = { model: m, mixer: mx, actions: acts, hand: null, current: null, drink: null, a: a, caste: 'blue_civilian_male', species: sp[1], blurb: sp[2] };
               e.hit = hitBox(e); NPCS.push(e);
@@ -241,8 +245,8 @@
         });
       });
       // the violet holographic performer on the stage
-      load('hiveport/characters/Kvetar_holographic_performer.glb?v=1').then(function (g) {
-        g.scene.position.fromArray(LAYOUT.hologram); g.scene.traverse(function (o) { o.userData.noCollide = true; if (o.isMesh) o.frustumCulled = false; }); sc.object3D.add(g.scene);
+      load('hiveport/characters/Kvetar_holographic_performer.glb?v=2').then(function (g) {
+        g.scene.position.fromArray(LAYOUT.hologram); g.scene.traverse(function (o) { o.userData.noCollide = true; if (o.isMesh) o.frustumCulled = false; }); sc.object3D.add(g.scene); WF_HMERGE.actor(g.scene, 3.8);
         var mx = new THREE.AnimationMixer(g.scene), c = THREE.AnimationClip.findByName(g.animations, 'Dance'); if (c) mx.clipAction(c).play(); HOLO = { s: g.scene, mx: mx };
       });
       buildAirlockAndBoard();
@@ -309,10 +313,12 @@
   function buildShops(base, kit) {
     window.HIVE.male = { base: base, kit: kit };
     var chit = new THREE.MeshStandardMaterial({ color: 0x1d3a2a, roughness: 0.45, metalness: 0.4 }), brass = new THREE.MeshStandardMaterial({ color: 0xc09048, roughness: 0.3, metalness: 0.9 });
+    var counters = new THREE.Group(); counters.userData.noCollide = true; sc.object3D.add(counters);
     SHOPS.forEach(function (S) {
       var g = new THREE.Group(); g.position.set(-45.9, 0, S.z); g.rotation.y = Math.PI / 2; g.userData.noCollide = true; sc.object3D.add(g);   // faces +x
-      var top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.7), brass); top.position.y = 1.05; g.add(top);
-      var body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 0.6), chit); body.position.y = 0.5; g.add(body);
+      var cg = new THREE.Group(); cg.position.copy(g.position); cg.rotation.y = g.rotation.y; counters.add(cg);
+      var top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.7), brass); top.position.y = 1.05; cg.add(top);
+      var body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 0.6), chit); body.position.y = 0.5; cg.add(body);
       var c = document.createElement('canvas'); c.width = 512; c.height = 160; var x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 512, 160);
       x.fillStyle = S.col; x.shadowColor = S.col; x.shadowBlur = 16; x.font = '800 54px -apple-system, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText(S.name, 256, 78); x.shadowBlur = 0; x.font = '600 30px -apple-system, Helvetica, sans-serif'; x.fillStyle = '#fff'; x.fillText(S.sub, 256, 124);
       var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -324,6 +330,7 @@
       var hit = document.createElement('a-entity'); hit.setAttribute('class', 'clickable'); hit.setObject3D('mesh', invisibleBox(2.4, 3.2, 1.8)); hit.object3D.position.set(-46.4, 1.6, S.z); sc.appendChild(hit);
       hit.addEventListener('click', function () { var p = sc.camera.el.object3D.position; if (Math.hypot(p.x + 46, p.z - S.z) > 6) { toast('Walk up to ' + S.name.toLowerCase() + ' in the Trade Lounge (west side)'); return; } openShop(S); });
     });
+    WF_HMERGE.prop(counters);
     window.WAYFARER.extraSolids = (window.WAYFARER.extraSolids || []).concat(SHOPS.map(function (S) { return [-46.3, S.z - 1.15, -45.5, S.z + 1.15]; }));
     var mob = sc.components['wayfarer-mobile']; if (mob && mob.scanSolids) mob.scanSolids();
   }
