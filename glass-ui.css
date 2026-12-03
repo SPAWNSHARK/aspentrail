@@ -293,3 +293,24 @@ html :is(#wf-log, #wf-man, #wf-manual, #wf-wp, #wf-scroll) button.x:not(.mapx):a
 html #cmd-hud{border-radius:24px!important;gap:10px!important;padding:8px!important;border:1px solid rgba(160,220,255,.28)!important}
 html #cmd-hud button{border:1px solid rgba(160,220,255,.2)!important;border-radius:18px!important;min-width:62px!important}
 html #cmd-hud button:active{background:rgba(120,200,255,.3)!important}
+
+/* VIEWPORT PASS (Dec 3): short landscape screens (phones sideways) — deck map = controls left, map fills the rest */
+@media (orientation: landscape) and (max-height: 520px) {
+  html #wf-log.bp { display: grid !important; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 12px; padding-left: max(14px, env(safe-area-inset-left)) !important; padding-right: max(14px, env(safe-area-inset-right)) !important; padding-top: 10px !important; padding-bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+  html #wf-log.bp .hd { grid-column: 1 / -1; grid-row: 1; margin: 0 !important; }
+  html #wf-log.bp > p.sub { display: none !important; }
+  html #wf-log.bp .mc.mtop { grid-column: 1; grid-row: 2 / 4; display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 !important; align-content: start; }
+  html #wf-log.bp .mc.mtop .mr { display: contents !important; }
+  html #wf-log.bp .mc.mtop button { padding: 9px 4px !important; font-size: 10px !important; letter-spacing: .6px !important; min-width: 0; }
+  html #wf-log.bp svg.map { grid-column: 2; grid-row: 2 / 6; height: 100% !important; min-height: 0; }
+  html #wf-log.bp .maplegend { grid-column: 1; grid-row: 4; align-self: end; flex-wrap: wrap; margin: 0 !important; }
+  html #wf-log.bp .go { grid-column: 1; grid-row: 4; }
+  html #wf-log.bp .mbar { grid-column: 1; grid-row: 5; margin: 0 !important; padding: 0 !important; flex-wrap: wrap; }
+  html #wf-log.bp .mbar .x { width: 44px !important; height: 44px !important; }
+  html #wf-log.bp .mbar button { padding-top: 9px !important; padding-bottom: 9px !important; }
+}
+/* Settings + OS hub on short landscape: use the width, not the height */
+@media (orientation: landscape) and (max-height: 520px) {
+  html #wf-set { max-height: calc(100dvh - 84px) !important; overflow-y: auto; }
+  html #wf-set > .wf-tile, html #wf-set > * { min-width: 0; }
+}
