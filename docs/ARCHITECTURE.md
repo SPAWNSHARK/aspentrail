@@ -40,8 +40,8 @@ wf-credits, wf-inv, wf-goals, wf-done, wf-mission, wf-visited, wf-near, wf-disco
 ## Deck map & portals
 life.js `drawDeck` draws baked top-down renders (maps/deck-*.jpg, from tools/render-room-top.js + tools/assemble-deck.py) with live SVG (you, crew, faults, routes via walkGrid/A*). Tap = pin + route + GO (loading screen teleport). Door previews = 360° photos images/portals/*.jpg from tools/capture-portals.js (static; recapture after any room/door change).
 
-## Atrium static batching
-atrium.js `staticBatch` runs 36 s after the atrium is ready. Flags: `userData.wfNoBatch` (subtree excluded, e.g. doors), `wfStatic` (part under such a subtree that never moves), `wfMoves` (rigid mover whose batch vertices are rewritten each frame; original kept on camera layer 31). Anything that must change material or visibility after 36 s needs `wfNoBatch`.
+## Static batching (batch.js)
+Shared by the atrium and the Library. `WF_BATCH.run(host, roots, done, cell)` samples at 31 and 33.5 s and builds at 36 s; `done(follow)` returns the per-frame updater for movers; `cell(centre, radius, material)` optionally keeps regions apart so they cull separately. `WF_BATCH.local(group)` merges parts that never move relative to a moving group (Library scrolls). Flags: `userData.wfNoBatch` (subtree excluded, e.g. doors), `wfStatic` (part under such a subtree that never moves), `wfMoves` (rigid mover whose batch vertices are rewritten each frame; original kept on camera layer 31). Originals are hidden and marked `wfBatched` (mobile.js still collides with them). Anything that must change material or visibility after 36 s must stay out of the roots or carry `wfNoBatch`.
 
 ## Hiveport mesh merging
 `hiveport-merge.js` (station.html only): `WF_HMERGE.actor(root, radius)` merges an alien's parts per texture set (skinned rigs share their skeleton; node-animated species use each part node as a rigid bone, originals kept on camera layer 31) and sets a fixed cull sphere. `WF_HMERGE.prop(root)` bakes still objects. Colour, glow, roughness and metalness are per-vertex: changing a source material after merging does nothing.

@@ -33,7 +33,7 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 ## Current architecture (1-minute version; detail in docs/ARCHITECTURE.md)
 - Split-level ship: upper deck (Bridge bow · Holodeck/Quarters port · Lounge/Media starboard · atrium hall · Library aft) and lower deck (Firefly hangar · Medbay · Xeno · Mess · Armory · Core) joined by two stair flights in the Library-end shaft. Bow = −Z; upper floor y 0, lower y −5.95.
 - Pages: `index.html` (atrium.js) is home; rooms are separate pages joined by door.js portals + loading screens; also Flight Mode (minigame.html, three r128), Ship View (hangar.html), Hiveport (station.html), planets (planet.html?world=).
-- Shared systems: door.js, mobile.js (controls/collision), avatar.js, crew.js (+crew/ engine), repairs.js, life.js (economy/goals/ship log/deck map), menubar.js + glass-ui, field-combat.js + health.js, interior-v8.js, loadscreen.js, sound.js, ship-spec.js (stair/door geometry constants).
+- Shared systems: door.js, mobile.js (controls/collision), avatar.js, crew.js (+crew/ engine), repairs.js, life.js (economy/goals/ship log/deck map), menubar.js + glass-ui, batch.js (static batching), field-combat.js + health.js, interior-v8.js, loadscreen.js, sound.js, ship-spec.js (stair/door geometry constants).
 - Persistence is localStorage (key list in docs/ARCHITECTURE.md; new keys must be added to tests/storage-keys.test.mjs).
 
 ## Visual direction (detail in docs/DESIGN.md)
