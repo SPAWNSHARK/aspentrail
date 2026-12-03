@@ -1,0 +1,42 @@
+# SS Wayfarer — Known Issues, Pitfalls & Failed Approaches
+
+Add new entries at the top of the relevant section. Mark each `open` / `device-unverified` / `fixed (keep as pitfall)`. Headless = Playwright + swiftshader, which is NOT representative of iPhone frame rate or Safari quirks.
+
+## Open / unverified on device
+- **Home Screen app menu bar ghosted/dim** (open): looked right in Safari, dim in standalone over WebGL. backdrop-filter was removed Nov 27, then glass material re-added Nov 29. Fallback: Settings → Glass effects = Lite; consider making standalone default to Lite. Repro: add to Home Screen, open atrium.
+- **Standalone black band / viewport height** (user reports bottom band fixed; top offset tuned several times): `fitH()` in menubar.js sets `--wf-h`; A-Frame's drawing buffer still follows innerHeight. If it returns try manifest `display: standalone` or screen.height sizing.
+- **Intro/launch behaviour on relaunch** (open): whether iOS resumes vs reloads a backgrounded Home Screen app decides if the intro repeats; fresh = no 'wf-opened' or no same-origin referrer.
+- **No iPhone frame-rate numbers exist** (open): Library renders <5 fps in swiftshader; atrium/Core/stairs were only counted by draw calls. See BACKLOG P0.
+- **Firefly hangar floor seams** (open): black gaps between floor meshes; a subfloor plane was tried and REMOVED (it covered the kit floor).
+- **Lower-deck floor near the stair foot reads near-black in some swiftshader renders** (cause unknown; light-neutralise + flrM fixes cured live renders).
+- **Xeno/Mess floors blow out** pale mint/grey under hangar-style light levels (fixed per room with Lambert/low env; the trap recurs for any new floor).
+- **Unverified features:** Bridge chair sit/stand alignment with the new player rig (`SEAT_ADJ [0.2, 0.5]` judged from a screenshot), V11 reach/crouch on the new rig, armory practice, stair nacelles (never seen in a render), Medbay recovery/pass-out flow on device, door emblems, Mess detail window.
+- **Deck map** is static top-down renders: rebake after any room change; medbay footprint approximate; garden bed footprint absent.
+
+## Recurring pitfalls (fixed once, will recur)
+- **Safari/Home Screen caching:** forgetting to bump `?v=` tags on ALL pages ships stale builds (atrium.js was on 3 different tags). Users must fully close/reopen the Home Screen app.
+- **Floors/walls look pale or pink:** warm hex lights tint reflective floors; point lights with `castShadow` overflow 32 texture units and walls render BLACK (pool lights must be forced `castShadow=false`); hangar-style light stacks overexpose any standard material even at near-black colour (use MeshLambert + low env, scale lights while aboard).
+- **THREE HSL/lum are linear:** sRGB 0x79 ≈ 0.19, so "lit colour" thresholds (>0.3) never match; use ~0.08.
+- **Z-fighting / thin-surface bugs:** kit landings +1.2 cm, skylight pane y 3.40, apron ceiling clipped with polygonOffset, camera near 0.12; big single-fan floors leave holes; stale doubled geometry (kit Roof_shoulder + new ceiling) shows grid bars.
+- **Door black bars:** door.js recess/`shallow` slabs must stay inside the ±1.1 × 2.9 frame; wall lintels follow the frame's rounded corners; trim lines (sill/cove) must be segmented around door gaps. Recapture portal photos with `WAIT=` long enough or you record the pre-restyle room.
+- **Stair work:** root cause of "stairs still wrong" Nov 27–28 was `railRadii()` running after the rails were deleted, so the tunnel never built; later the kit Aft_Transition GLBs carried full-width walkable slabs. Always read `WF_SPEC` and the log line 'stair tunnel …' / run the ray audit; don't re-add kit stair GLBs.
+- **Storage collisions:** 'wf-glass' once held both the Lite/Full setting and the planet shard count (shards now 'wf-glass-count'). New keys must go in tests/storage-keys.test.mjs.
+- **A-Frame lifecycle:** never name a component method `play`/`pause`; a stray `}` in menubar.js dress() silently broke every later pass (errors now log once as MBERR).
+- **Tap handlers in loops:** closures over a shared `var` hit the last item (planet wildlife) — use an IIFE/`let`.
+- **iOS audio:** silent switch mutes Web Audio until an `<audio>` plays; unlock on touchend/click, not pointerdown; autoplay video needs muted fallback.
+- **Cache of selector rules:** `body:has(#wf-log.bp) #wf-btns{display:none!important}` — close() must remove the `bp` class or the menu bar stays hidden.
+- **Look/pose:** per-frame set of `rotation` on the camera fights look-controls; move `#player` or drive yawObject/pitchObject. `scanBase` must be set when the floor is raised (Firefly cabin) or collision misses.
+- **Interior passes:** interior-v8 and dark-pass skip `userData.v8Skip/wfPortal/keepLook`; flag new objects (crew, cats, avatar, emblems, signage) or they get recoloured. Do not run them on the Hiveport or on ship exteriors.
+- **Headless harness:** spare-camera screenshots need `toDataURL` in the same evaluate; page screenshots may lag; Bash cwd resets between calls; long node runs need `nohup … &`.
+
+## Failed / abandoned approaches (don't retry blindly)
+- Baked AI textures on kit ship GLBs (scrambled) → shader plating (shipskin.js, launch-cine platingShader).
+- Wall trimTex "bevelled drawer" plating (user disliked) · cream hall scheme · orange accents · stained-glass stair windows · thruster-panel windows (looked fake) → one space pane.
+- backdrop-filter on the bar in standalone (ghosting) · position:fixed 100% alone for the black band.
+- Orbital-kit station wheel · Ember Room club (kept unlinked) · kit Planet_Selector GLB · Twin_Curved_Stairs GLB.
+- Adding a real PMREM env to wayfarer_mobile.glb on r128 (renders black).
+- A hall-wide subfloor plane in the Firefly hangar.
+- Per-room copies of the glass material (use selector lists in glass-ui.css).
+
+## Known scope gaps (by design, not bugs)
+Weapons have damage only on planets, in the Armory holo range and vs skirmish raiders; Run/Stair clips wired, crouch/jump/interact not; Library scrolls hold placeholder text; Media Nexus channels are placeholders (no API key); Halcyon is offline rules (smart AI parked); engine.html and corridor-old.html are stale.
