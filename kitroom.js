@@ -105,6 +105,8 @@
     var sc = document.querySelector('a-scene').object3D, g = sc.getObjectByName('CabinCeiling');
     if (g) { g.parent.remove(g); }
     window.WAYFARER.scanBase = on ? FLOOR_IN : 0;
+    /* cabin exposure: hangar lights overexpose the dark cabin to pale grey — dim them while aboard */
+    sc.traverse(function (o) { if (!o.isLight) return; if (on) { if (o.userData.cabBase === undefined) o.userData.cabBase = o.intensity; o.intensity = o.userData.cabBase * (o.isHemisphereLight ? 0.45 : 0.3); } else if (o.userData.cabBase !== undefined) { o.intensity = o.userData.cabBase; } });
   if (on) { var bx = new THREE.Box3(); sc.updateMatrixWorld(true); sc.traverse(function (o) { if (!o.isMesh || !o.geometry) return; for (var q = o, ok = false; q; q = q.parent) if (q.name === 'Firefly_Single_Room_Interior') ok = true; if (!ok) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bx.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (bx.max.x - bx.min.x > 1.8 || bx.max.z - bx.min.z > 2.5) o.userData.noCollide = true; }); }
     if (on) { g = new THREE.Group(); g.name = 'CabinCeiling'; var CY = 3.36, zc = (CAB[0][1] + CAB[2][1]) / 2, L = Math.abs(CAB[0][1] - CAB[2][1]) + 0.4;
       var pm = new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.7, metalness: 0.4 }); pm.userData = { v8Skip: true };
