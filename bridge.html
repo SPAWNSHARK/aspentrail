@@ -23,6 +23,7 @@
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="mobile.js?v=20261203bt1"></script>
+  <script src="batch.js?v=20261203bt2"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261202l13"></script>
   <script src="manual.js?v=20261129m4"></script>
@@ -42,7 +43,8 @@
   <script src="hyperspace.js?v=20261129n1"></script>
   <script src="shipskin.js?v=20261127s"></script>
   <script src="lcars.js?v=20261201lc1"></script>
-  <script src="crew.js?v=20261201lc2"></script>
+  <script src="hiveport-merge.js?v=20261203hv1"></script>
+  <script src="crew.js?v=20261203dm1"></script>
   <script src="repairs.js?v=20261130r1"></script>
   <script>if (/[?&]from=flight/.test(location.search)) document.documentElement.className += ' from-flight'; if (/[?&]from=fly/.test(location.search)) document.documentElement.className += ' from-fly';</script>
   <style>html.from-fly, html.from-fly body { background:#1a0e06; } #fly-fade { position:fixed; inset:0; z-index:59; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 50%, #ffb060 0%, #5a2a0c 45%, #120804 100%); } html.from-fly #fly-fade { opacity:1; }</style>
@@ -315,9 +317,12 @@
       [-1, 1].forEach(function (s) { var tl = new THREE.PointLight(0x3fd8d0, 0.6, 4.5, 2); tl.position.copy(polar(s * 0.7, 5.3, 1.3)); root.add(tl); });
 
       // light speed through the window: the ship flies bow-first (−Z here), streaks rush toward you
+      var before = root.children.length;
       hyper = window.WAYFARER.hyperspace(root, { fwd: -1, arc: [-180, 180], count: MOB ? 1100 : 1900, core: true, seed: 101, minR: 14, center: [0, 2.3], mode: 'manual', warp: false, planetDir: [0.35, 0.1, -1], lights: [win], spill: [{ p: [-4.5, 2.6, -4.5], i: 0.6, d: 9 }, { p: [4.5, 2.6, -4.5], i: 0.6, d: 9 }] });
+      root.children.slice(before).forEach(function (o) { o.userData.wfNoBatch = true; });   /* streaks and planet move */
 
       bake();
+      batchBridge();
     }
     function radialRing() { var c = cv(256, 4), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 4); var t = new THREE.CanvasTexture(c); return t; }
 
@@ -388,7 +393,7 @@
       mesh(lathe([[0, 0], [0.95, 0], [0.98, 0.05], [0.7, 0.16], [0.42, 0.34], [0.36, 0.62], [0.48, 0.7], [0, 0.7]], 64), M.bronze, base);
       var lens = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 48), add(dot, 0xb08cff, 0.9), base, 0, 0.72, 0);
       var rimL = mesh(new THREE.TorusGeometry(0.97, 0.025, 8, 96), M.amber, base, 0, 0.03, 0); rimL.rotation.x = Math.PI / 2;
-      var fx = new THREE.Group(); fx.position.copy(NAV_C); root.add(fx);
+      var fx = new THREE.Group(); fx.position.copy(NAV_C); fx.userData.wfNoBatch = true; root.add(fx);
       var gal = new THREE.Group(); gal.rotation.x = 0.78; fx.add(gal);   /* tipped toward the helm so you see the spiral face-on */
       var N = MOB ? 6000 : 14000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), r = rng(11), R = 3.3;
       for (var i = 0; i < N; i++) {
@@ -451,7 +456,15 @@
         var clips = m.animations || (e.components['gltf-model'] && e.components['gltf-model'].model && e.components['gltf-model'].model.animations) || [];
         if (clip) { var c = THREE.AnimationClip.findByName(clips, clip); if (c) { var mx = new THREE.AnimationMixer(m), a = mx.clipAction(c); a.play(); mx.setTime(offset || 0); mixers.push(mx); } }
       });
-      sc.appendChild(e); return e;
+      sc.appendChild(e); kits.push(e); return e;
+    }
+    var kits = [];
+    // Dec 3 perf: the room, consoles and operator chairs merge once settled (batch.js); the commander's chair merges per moving node
+    function batchBridge() {
+      if (!window.WF_BATCH) return;
+      WF_BATCH.run(sc.object3D, function () { return [root].concat(kits.filter(function (e) { return e !== window.__chairEl; }).map(function (e) { return e.object3D; })); }, function () {
+        var m = window.__chairEl && window.__chairEl.getObject3D('mesh'); if (m) WF_BATCH.rigid(m, /^(Swivel|Armrest_[LR])$/);
+      });
     }
     function robot(station, si) {
       var g = new THREE.Group(); g.position.set(0, 0, 0.95); station.add(g);           // seated just behind the console, facing −Z

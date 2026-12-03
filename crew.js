@@ -412,6 +412,7 @@
         var root = new THREE.Group(); root.name = 'crew_' + id; root.userData.noCollide = true; root.userData.wfPortal = true;
         g.scene.traverse(function (o) { o.userData.noCollide = true; if (o.isMesh) { o.castShadow = false; [].concat(o.material).forEach(function (m) { if (m && m.envMapIntensity !== undefined) m.envMapIntensity = 0.9; }); } });
         if (n.kind === 'cat') g.scene.scale.setScalar(0.6);
+        if (PAGE === 'bridge' && n.kind === 'droid' && window.WF_HMERGE) WF_HMERGE.actor(g.scene, 2.4);   /* Dec 3 perf: each rigid part becomes a bone of a few merged meshes */
         root.add(g.scene); self.el.object3D.add(root); self.objs[id] = root; root.visible = false;
         var mx = new THREE.AnimationMixer(g.scene), acts = {}; g.animations.forEach(function (c) { acts[c.name] = mx.clipAction(c); });
         self.mix[id] = mx; self.acts[id] = acts; self.cur[id] = null;

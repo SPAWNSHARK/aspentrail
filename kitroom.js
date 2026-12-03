@@ -354,16 +354,10 @@
     if (!window.WF_BATCH) return;
     var jaw = JOBS.models.jaw && JOBS.models.jaw.scene; if (jaw) jaw.userData.wfNoBatch = true;   /* holds the ship too */
     WF_BATCH.run(sc.object3D, function () { return [el.object3D, JOBS.enclosure]; }, function () {
-      function rigid(root, moving, keep) {   /* one merge per node that moves or hides on its own */
-        if (!root) return; var units = [root];
-        root.traverse(function (o) { if (keep && keep.test(o.name)) o.userData.wfNoBatch = true; else if (o !== root && moving.test(o.name)) units.push(o); });
-        units.forEach(function (u) { u.userData.wfNoBatch = true; });
-        units.forEach(function (u) { u.userData.wfNoBatch = false; WF_BATCH.local(u); u.userData.wfNoBatch = true; });
-      }
       JOBS.bow.userData.wfNoBatch = false; WF_BATCH.local(JOBS.bow);
-      if (jaw) rigid(jaw.getObjectByName('Wayfarer_Lower_Jaw_Hinge'), /(?!)/, /^Firefly_Docking_Anchor$/);
+      if (jaw) WF_BATCH.rigid(jaw.getObjectByName('Wayfarer_Lower_Jaw_Hinge'), /(?!)/, /^Firefly_Docking_Anchor$/);
       var ship = JOBS.models.ship && JOBS.models.ship.scene;
-      if (ship) rigid(ship, /^(Exterior_Shell|Gear_(Nose|Port|Starboard)|Firefly_Single_Room_Interior|(Boarding_Hatch|Locker_\d|Mission_Display|Work_Tray)_Hinge|Quarantine_Door)$/, /^Display_(NAV|SYSTEMS|MISSION|QUARANTINE|HATCH|COMMS)$/);
+      if (ship) WF_BATCH.rigid(ship, /^(Exterior_Shell|Gear_(Nose|Port|Starboard)|Firefly_Single_Room_Interior|(Boarding_Hatch|Locker_\d|Mission_Display|Work_Tray)_Hinge|Quarantine_Door)$/, /^Display_(NAV|SYSTEMS|MISSION|QUARANTINE|HATCH|COMMS)$/);
     });
   }
 

@@ -2,6 +2,7 @@
 //   WF_BATCH.run(host, roots, done)  roots() -> objects to batch; batch meshes are added to host. done(follow) gets the per-frame
 //                                    updater for userData.wfMoves parts (call it from a tick).
 //   WF_BATCH.local(group)            merge, at once, parts that never move relative to `group` (the group itself may move).
+//   WF_BATCH.rigid(root, moving, keep)  local() per rigid node of a jointed model; `keep` names stay unmerged.
 (function () {
   var THREE = AFRAME.THREE;
   // ── Dec 3 perf: static batching. Once the delayed material passes (interior-v8, floor passes) have settled, meshes that share a look
@@ -135,5 +136,11 @@
     setTimeout(function () { done(batchBuild(host, batchScan(roots()).filter(function (q) { return first.get(q[0]) === q[1] && second.get(q[0]) === q[1]; }).map(function (q) { return q[0]; }), cell)); }, 36000);
   }
   function local(group) { group.updateWorldMatrix(true, true); batchBuild(group, batchScan([group]).map(function (q) { return q[0]; })); }
-  window.WF_BATCH = { run: run, local: local };
+  function rigid(root, moving, keep) {   /* one merge per node that moves or hides on its own: root, plus descendants whose name matches `moving` */
+    if (!root) return; var units = [root];
+    root.traverse(function (o) { if (keep && keep.test(o.name)) o.userData.wfNoBatch = true; else if (o !== root && moving.test(o.name)) units.push(o); });
+    units.forEach(function (u) { u.userData.wfNoBatch = true; });
+    units.forEach(function (u) { u.userData.wfNoBatch = false; local(u); u.userData.wfNoBatch = true; });
+  }
+  window.WF_BATCH = { run: run, local: local, rigid: rigid };
 }());
