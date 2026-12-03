@@ -500,21 +500,21 @@
     // hover: TV
     const tvEl = document.querySelector('#tv-screen');
 
-    // stars behind the window
-    for (let i = 0; i < 280; i++) {
-      const star = document.createElement('a-sphere');
-      const ang  = Math.random() * Math.PI * 2;
-      const dist = Math.random() * Math.random() * 18;
-      const sx   = Math.cos(ang) * dist;
-      const sy   = 2.6 + (Math.random() - 0.5) * 9;
-      const sz   = -(10 + Math.random() * 55);
-      star.setAttribute('radius', 0.04 + Math.random() * 0.1);
-      star.setAttribute('position', sx + ' ' + sy + ' ' + sz);
-      star.setAttribute('material', 'color: #ffffff; emissive: #ffffff; emissiveIntensity: ' + (0.35 + Math.random() * 0.65) + '; roughness: 1');
-      star.setAttribute('segments-height', '3');
-      star.setAttribute('segments-width', '4');
-      scene.appendChild(star);
-    }
+    // stars behind the window: ONE point cloud (was 280 a-sphere entities = 280 draw calls)
+    (function () {
+      const N = 280, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        const ang = Math.random() * Math.PI * 2, dist = Math.random() * Math.random() * 18, br = 0.35 + Math.random() * 0.65;
+        pos[i * 3] = Math.cos(ang) * dist; pos[i * 3 + 1] = 2.6 + (Math.random() - 0.5) * 9; pos[i * 3 + 2] = -(10 + Math.random() * 55);
+        col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = br;
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(0.5, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+      const m = new THREE.PointsMaterial({ size: 0.34, sizeAttenuation: true, map: new THREE.CanvasTexture(c), vertexColors: true, transparent: true, depthWrite: false, fog: false });
+      const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.userData.noCollide = true; pts.userData.v8Skip = true; pts.name = 'WindowStars';
+      scene.object3D.add(pts);
+    })();
   });
 
   // ===================== TV BROWSER =====================
