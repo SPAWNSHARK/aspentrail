@@ -21,7 +21,7 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 4. **Phone budget:** no post-processing, no big single-fan floors/walls, no real shadows, light pool in the atrium, instance repeated geometry, check draw calls/tris after big changes. Avoid new fixed lights.
 5. **Interiors:** graphite/gunmetal + pale-blue light, no copper/orange/white walls; exteriors/droids/captain stay copper; Hiveport keeps its own alien look.
 6. **No secrets in the repo** (API keys, tokens). Credential-dependent items are `blocked` in the backlog.
-7. **Test what you touch:** `node --test tests/*.test.mjs` (15 pass) plus a headless render of affected pages (see docs/ARCHITECTURE.md → Tests). Never claim device verification from headless tests.
+7. **Test what you touch:** `node --test tests/*.test.mjs` (20 pass) plus a headless render of affected pages (see docs/ARCHITECTURE.md → Tests). Never claim device verification from headless tests.
 8. **New pages** need the standard head (manifest, apple-mobile-web-app-capable, `defaultLightsEnabled:false`, device-orientation UI off) and entries in crew.js PAGE/OFF, life.js PAGE, loadscreen NAMES, door PORTALS as relevant.
 9. **Interior passes** (interior-v8, dark-pass) skip `userData.v8Skip/wfPortal`; flag new objects, don't run them on the Hiveport or ship exteriors.
 10. After changing a room or door: recapture portal photos (`tools/capture-portals.js`, `WAIT=` long enough) and rebake deck maps if layout changed.
@@ -34,7 +34,7 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 - Split-level ship: upper deck (Bridge bow · Holodeck/Quarters port · Lounge/Media starboard · atrium hall · Library aft) and lower deck (Firefly hangar · Medbay · Xeno · Mess · Armory · Core) joined by two stair flights in the Library-end shaft. Bow = −Z; upper floor y 0, lower y −5.95.
 - Pages: `index.html` (atrium.js) is home; rooms are separate pages joined by door.js portals + loading screens; also Flight Mode (minigame.html, three r128), Ship View (hangar.html), Hiveport (station.html), planets (planet.html?world=).
 - Shared systems: door.js, mobile.js (controls/collision), avatar.js, crew.js (+crew/ engine), repairs.js, life.js (economy/goals/ship log/deck map), menubar.js + glass-ui, batch.js (static batching), field-combat.js + health.js, interior-v8.js, loadscreen.js, sound.js, ship-spec.js (stair/door geometry constants).
-- Persistence is localStorage (key list in docs/ARCHITECTURE.md; new keys must be added to tests/storage-keys.test.mjs).
+- Persistence is localStorage through store.js (`WF_STORE`, first script on every page; never call localStorage directly; register new keys there).
 
 ## Visual direction (detail in docs/DESIGN.md)
 Dark gunmetal interiors with pale-blue/white light; copper exteriors, droids, captain; green hydrogel/biotech Core + brain; blue Holodeck grid; alien Hiveport; one glass UI material (menu bar v3, Control-Center settings, WayfarerOS hub); approved combat HUD (FIRE = selected weapon, arc dial, precision aim, reload, HP ring). Retired looks (amber/walnut, cream/orange, wooden Bridge, emoji UI) are listed there.
