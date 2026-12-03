@@ -39,6 +39,11 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 ## Visual direction (detail in docs/DESIGN.md)
 Dark gunmetal interiors with pale-blue/white light; copper exteriors, droids, captain; green hydrogel/biotech Core + brain; blue Holodeck grid; alien Hiveport; one glass UI material (menu bar v3, Control-Center settings, WayfarerOS hub); approved combat HUD (FIRE = selected weapon, arc dial, precision aim, reload, HP ring). Retired looks (amber/walnut, cream/orange, wooden Bridge, emoji UI) are listed there.
 
+## Security & auth decisions (proposed Dec 3 — NOT approved; do not implement; detail in docs/BACKLOG.md → Security & Authentication Roadmap)
+- Repo + Pages are PUBLIC: no credentials, tokens, vault notes or confidential research ever in git. Client code may hold only public IDs. Repo/history secret audit (Dec 3): clean.
+- Public gameplay stays anonymous; personal workspaces sit behind one Settings sign-in (passkey/Face ID, server-side sessions). Secrets and OAuth refresh tokens live server-side only (Cloudflare Workers vs Supabase = open user decision; custom domain needed for cookies + stable passkey RP ID).
+- All persistence goes through one registry module (`WF_STORE`, part of Wayfarer Core): scopes device / progress / session / private; local-first, offline-safe sync of progress keys only.
+
 ## Docs map
 - `docs/BACKLOG.md` — authoritative open work, P0–P3, status/dependencies/acceptance
 - `docs/ARCHITECTURE.md` — layout, scripts, collision, NPCs, storage, deployment, tests
