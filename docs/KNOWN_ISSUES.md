@@ -15,6 +15,9 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 - **Unverified features:** Bridge chair sit/stand alignment with the new player rig (`SEAT_ADJ [0.2, 0.5]` judged from a screenshot), V11 reach/crouch on the new rig, armory practice, stair nacelles (never seen in a render), Medbay recovery/pass-out flow on device, door emblems, Mess detail window.
 - **Deck map** is static top-down renders: rebake after any room change; medbay footprint approximate; garden bed footprint absent.
 
+- Capsule collision (Dec 3) is headless-only: walking feel, tight gaps and first-load collision need the phone.
+- Clip audit leftovers: one eye-close cell beside the atrium bow ammo console; Core door leaves just beyond the doorway trigger. Hiveport raycast audit not completed (walkable area measured identical to before).
+
 ## Recurring pitfalls (fixed once, will recur)
 - **Safari/Home Screen caching:** forgetting to bump `?v=` tags on ALL pages ships stale builds (atrium.js was on 3 different tags). Users must fully close/reopen the Home Screen app.
 - **Floors/walls look pale or pink:** warm hex lights tint reflective floors; point lights with `castShadow` overflow 32 texture units and walls render BLACK (pool lights must be forced `castShadow=false`); hangar-style light stacks overexpose any standard material even at near-black colour (use MeshLambert + low env, scale lights while aboard).
