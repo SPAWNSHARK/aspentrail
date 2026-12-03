@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The copper SS Wayfarer, its teal library dome glowing, cruising above a night-side planet.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="glass-ui.js?v=20261203vp1"></script>
+  <script src="glass-ui.js?v=20261203sb1"></script>
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -264,17 +264,17 @@
 const scene    = new THREE.Scene();
 scene.fog      = new THREE.FogExp2(0x00000a, 0.006);
 
-const camera   = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 40000);
+const camera   = new THREE.PerspectiveCamera(60, innerWidth / WF_VH(), 0.1, 40000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, WF_VH());
 renderer.setClearColor(0x00000a);
 document.body.insertBefore(renderer.domElement, document.getElementById('hud'));
 
 window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+  camera.aspect = innerWidth / WF_VH();
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, WF_VH());
 });
 
 // ----------------------------------------------------------------
@@ -1064,7 +1064,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyZ') setZoom(zoom / 1.15); 
   addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; } }, { passive: true });
   addEventListener('touchmove', e => { if (e.touches.length === 2 && d0) setZoom(z0 * d0 / dist(e.touches)); }, { passive: true });
   addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true }); })();
-let camK = 1; function fitCam() { const a = innerWidth / innerHeight; camK = a < 1 ? 1 + (1 - a) * 0.9 : 1; } fitCam(); addEventListener('resize', fitCam);   // pulled back: the ship sits small, low in the reticle (Starfield-style)
+let camK = 1; function fitCam() { const a = innerWidth / WF_VH(); camK = a < 1 ? 1 + (1 - a) * 0.9 : 1; } fitCam(); addEventListener('resize', fitCam);   // pulled back: the ship sits small, low in the reticle (Starfield-style)
 
 const enemies    = [];
 const bullets    = [];
@@ -1105,8 +1105,8 @@ if (navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: st
   document.getElementById('fm-mid').addEventListener('pointerup', () => { toBridge(); });
   // keep the ship and crosshair in the clear space above the bar: render the scene shifted up by the bar's height
   function frameAboveBar() {
-    const land = innerWidth > innerHeight && innerHeight <= 520, r = bar.getBoundingClientRect(), d = TOUCH && r.height && !land ? Math.round(innerHeight - r.top) : 0, ch = document.getElementById('crosshair');
-    if (d > 0) camera.setViewOffset(innerWidth, innerHeight + d, 0, d, innerWidth, innerHeight); else camera.clearViewOffset();
+    const land = innerWidth > innerHeight && innerHeight <= 520, r = bar.getBoundingClientRect(), d = TOUCH && r.height && !land ? Math.round(WF_VH() - r.top) : 0, ch = document.getElementById('crosshair');
+    if (d > 0) camera.setViewOffset(innerWidth, WF_VH() + d, 0, d, innerWidth, WF_VH()); else camera.clearViewOffset();
     document.getElementById('wave-announce').style.top = 'calc(50% - ' + d / 2 + 'px)';
   }
   addEventListener('resize', () => setTimeout(frameAboveBar, 50)); setTimeout(frameAboveBar, 0);

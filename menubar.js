@@ -10,7 +10,7 @@
   var css = document.createElement('style');
   css.textContent =
     'html,body{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%!important;height:max(var(--wf-h,0px),100lvh,100%)!important;min-height:max(var(--wf-h,0px),100lvh,100%)!important;overflow:hidden;background:#000}' +
-    'a-scene,a-scene .a-canvas,a-scene canvas.a-canvas{position:fixed!important;top:0!important;left:0!important;width:100%!important;height:max(var(--wf-h,0px),100lvh,100%)!important}' +
+    'a-scene,a-scene .a-canvas,a-scene canvas.a-canvas,html.a-fullscreen a-scene canvas.a-canvas{position:fixed!important;top:0!important;left:0!important;width:100%!important;height:max(var(--wf-h,0px),100lvh,100%)!important}' +
     '#wf-btns{justify-content:flex-end!important;gap:8px!important;box-sizing:border-box!important;height:calc(62px + env(safe-area-inset-top,0px))!important;padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important;' +
       'background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important;' +
       'padding-left:calc(14px + env(safe-area-inset-left,0px))!important;padding-right:calc(12px + env(safe-area-inset-right,0px))!important}' +
@@ -37,18 +37,7 @@
     '#wf-vrx{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;display:none;padding:14px 28px;border-radius:999px;border:1px solid #8fe0a8;background:rgba(20,40,30,.85);color:#fff;font:700 13px -apple-system,Helvetica,sans-serif;letter-spacing:2px}body.wf-vr #wf-vrx{display:block}' +
     '#wf-set .t{font:800 10.5px -apple-system,system-ui,sans-serif;letter-spacing:2.5px;color:rgba(255,255,255,.6);padding:4px 12px 6px}';
   document.head.appendChild(css);
-  // Standalone (Home Screen app) fix, Nov 27: iOS reports a layout viewport ~44 pt shorter than the screen, leaving a black band under the
-  // scene even with position:fixed 100%. Measure the real screen height and size everything in px.
-  function fitH() {
-    var sa = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
-    if (!sa) { document.documentElement.style.removeProperty('--wf-h'); return; }
-    var p = Math.abs(window.orientation) === 90 || innerWidth > innerHeight;
-    var sh = p ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    var h = Math.max(innerHeight, sh);
-    document.documentElement.style.setProperty('--wf-h', h + 'px');
-  }
-  fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', function () { setTimeout(fitH, 300); });
-
+  // Standalone height (--wf-h) is set by glass-ui.js, which every page loads, including the ones without this bar.
 
   // HUD line icons (24×24, stroke only) + each one's neon accent — space / digital / VR theme
   var ICONS = {

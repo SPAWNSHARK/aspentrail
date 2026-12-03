@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SS WAYFARER">
   <link rel="apple-touch-icon" sizes="180x180" href="/aspentrail/icons/apple-touch-icon.png?v=4">
   <link rel="icon" href="/aspentrail/icons/favicon.ico?v=4">
-  <script src="glass-ui.js?v=20261203vp1"></script>
+  <script src="glass-ui.js?v=20261203sb1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="shipskin.js?v=20261127s"></script>
@@ -51,13 +51,13 @@
 // planet. Drag to orbit, pinch to zoom. Plain three.js r128, same palette and lighting language as Flight Mode.
 if (navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches))) document.documentElement.classList.add('standalone');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, WF_VH());
 renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 document.body.prepend(renderer.domElement);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 2000);
-const FIT = () => Math.max(1, 1.25 / (innerWidth / innerHeight));   // narrow (portrait) screens need the camera further back
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, innerWidth / WF_VH(), 0.05, 2000);
+const FIT = () => Math.max(1, 1.25 / (innerWidth / WF_VH()));   // narrow (portrait) screens need the camera further back
 camera.position.set(9, 3.5, 9).multiplyScalar(FIT());
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / WF_VH(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, WF_VH()); });
 const SUN = new THREE.Vector3(-0.55, 0.45, -0.7).normalize();
 function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 const DOT = (() => { const c = cvs(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
