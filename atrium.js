@@ -91,6 +91,82 @@
     return out;
   }
 
+  // ── Dec 3 perf: static batching. Once the delayed material passes (interior-v8, floor passes) have settled, meshes that share a look
+  // are merged into one draw call. Originals stay in place, hidden, so floor rays, collision and taps are unchanged. A mesh is only
+  // taken if its transform, visibility and material read the same on three samples. Under a door (userData.wfNoBatch)
+  // only the parts door.js flags userData.wfStatic are taken.
+  function matSig(m) {
+    var t = function (x) { return x ? x.uuid : ''; }, c = function (x) { return x ? x.getHexString() : ''; };
+    return [m.type, c(m.color), c(m.emissive), m.emissiveIntensity, m.roughness, m.metalness, t(m.map), t(m.emissiveMap), t(m.bumpMap), t(m.normalMap), t(m.roughnessMap), t(m.alphaMap), t(m.envMap), m.envMapIntensity,
+      m.transparent, m.opacity, m.blending, m.side, m.depthWrite, m.depthTest, m.fog, m.toneMapped, m.flatShading, m.vertexColors, m.polygonOffset, m.polygonOffsetFactor, m.alphaTest, m.wireframe, m.visible].join(',');
+  }
+  function batchScan(roots) {
+    var list = [];
+    function plain(m) { return m && /^Mesh(Standard|Basic|Lambert)Material$/.test(m.type) && (!m.transparent || m.blending === THREE.AdditiveBlending); }
+    function walkTree(o, locked) {
+      if (!o.visible || o.userData.wfPortal || o.userData.wfBatch) return;
+      locked = locked || !!o.userData.wfNoBatch;
+      var g = o.geometry, mats = o.material && [].concat(o.material);
+      if ((!locked || o.userData.wfStatic) && o.isMesh && !o.isSkinnedMesh && !o.instanceColor && !o.children.length && mats && mats.every(plain) && g && g.attributes.position &&
+          !(g.morphAttributes && g.morphAttributes.position) && g.drawRange.count === Infinity && (!o.isInstancedMesh || o.count * g.attributes.position.count < 30000))
+        list.push([o, mats.map(matSig).join('/') + '|' + o.matrixWorld.elements.join(',') + '|' + g.attributes.position.version + (o.isInstancedMesh ? '|' + o.count + ',' + o.instanceMatrix.version : '')]);
+      o.children.forEach(function (c) { walkTree(c, locked); });
+    }
+    roots.forEach(function (r) { r.updateMatrixWorld(true); walkTree(r, false); });
+    return list;
+  }
+  function batchBuild(host, meshes) {
+    var inv = new THREE.Matrix4().copy(host.matrixWorld).invert(), wp = new THREE.Vector3(), made = 0;
+    var items = meshes.map(function (o) {   /* one piece per material group */
+      var g = o.geometry, arr = Array.isArray(o.material); g.computeBoundingSphere(); wp.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+      var names = Object.keys(g.attributes).filter(function (a) { return /^(position|normal|uv|color)$/.test(a); }).sort().join();
+      var parts = arr ? g.groups.map(function (gr) { return { m: o.material[gr.materialIndex], start: gr.start, count: gr.count }; }) : [{ m: o.material, start: 0, count: Infinity }];
+      parts.forEach(function (p) { p.o = o; p.key = [matSig(p.m), names, o.renderOrder].join('|'); });
+      return { o: o, parts: parts };
+    });
+    var buckets, n;
+    do {   /* only take a mesh if merging it really shares a draw call with another mesh */
+      n = items.length; buckets = {};
+      items.forEach(function (it) { it.parts.forEach(function (p) { (buckets[p.key] = buckets[p.key] || []).push(p); }); });
+      items = items.filter(function (it) { return it.parts.some(function (p) { return buckets[p.key].some(function (q) { return q.o !== it.o; }); }); });
+    } while (items.length !== n);
+    Object.keys(buckets).forEach(function (k) {
+      var list = buckets[k], names = k.split('|')[1].split(','), data = {}, sizes = {};
+      names.forEach(function (a) { data[a] = []; });
+      list.forEach(function (p) {
+        var o = p.o, g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, count = o.isInstancedMesh ? o.count : 1;
+        for (var c = 0; c < count; c++) {
+          var mt = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+          if (o.isInstancedMesh) { var im = new THREE.Matrix4(); o.getMatrixAt(c, im); mt.multiply(im); }
+          var flip = mt.determinant() < 0, nm = new THREE.Matrix3().getNormalMatrix(mt), v = new THREE.Vector3(), end = Math.min(g.attributes.position.count, p.start + p.count);
+          names.forEach(function (a) {
+            var at = g.attributes[a], sz = at.itemSize; sizes[a] = sz;
+            for (var i = p.start; i < end; i++) {
+              var r = i % 3, j = flip && r ? i + 3 - 2 * r : i;   /* mirrored meshes: swap two corners so the winding stays front-facing */
+              if (a === 'position') { v.fromBufferAttribute(at, j).applyMatrix4(mt); data[a].push(v.x, v.y, v.z); }
+              else if (a === 'normal') { v.fromBufferAttribute(at, j).applyMatrix3(nm).normalize(); data[a].push(v.x, v.y, v.z); }
+              else { data[a].push(at.getX(j), at.getY(j)); if (sz > 2) data[a].push(at.getZ(j)); if (sz > 3) data[a].push(at.getW(j)); }
+            }
+          });
+        }
+        if (g !== o.geometry) g.dispose();
+      });
+      var geo = new THREE.BufferGeometry(); names.forEach(function (a) { geo.setAttribute(a, new THREE.Float32BufferAttribute(data[a], sizes[a])); });
+      var mesh = new THREE.Mesh(geo, list[0].m); mesh.name = 'WFBatch'; mesh.renderOrder = list[0].o.renderOrder;
+      mesh.userData.wfBatch = mesh.userData.v8Skip = mesh.userData.noCollide = true; mesh.raycast = function () {};
+      host.add(mesh); made++;
+    });
+    items.forEach(function (it) { it.o.visible = false; });
+    console.log('atrium: static batch', items.length, 'meshes ->', made);
+  }
+  function staticBatch(el) {
+    function roots() { var r = [el.object3D]; el.sceneEl.object3D.traverse(function (o) { if (o.name === 'furniture:wall_service_terminal') r.push(o); }); return r; }
+    var first = null, second = null;
+    setTimeout(function () { first = new Map(batchScan(roots())); }, 31000);   /* interior-v8 runs its last pass at ~30 s */
+    setTimeout(function () { second = new Map(batchScan(roots())); }, 33500);
+    setTimeout(function () { batchBuild(el.object3D, batchScan(roots()).filter(function (q) { return first.get(q[0]) === q[1] && second.get(q[0]) === q[1]; }).map(function (q) { return q[0]; })); }, 36000);
+  }
+
   // ── walls: walnut panels along the hall outline (both decks), with gaps for every door and the open aft end ──
   function wallTex() {
     var L = window.TEX && window.TEX.library({ lite: MOB, wallOnly: true }), t = new THREE.TextureLoader().load(L.wall.albedo); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping;
@@ -1054,6 +1130,7 @@
   var promptEl, promptT; function say(msg, col) { promptEl = promptEl || document.getElementById('room-prompt'); promptEl.textContent = msg; promptEl.style.color = col || '#ffcc66'; promptEl.style.opacity = '1'; clearTimeout(promptT); promptT = setTimeout(function () { promptEl.style.opacity = '0'; }, 1800); }
   var doors = [], navigating = false;
   function buildDoors(sc, root) {
+    var before = root.children.length;
     var PT = window.WAYFARER.door.PORTALS, from = fromRoom();
     DOORS.forEach(function (d) {
       if (d.pass) return;   /* Nov 28 (user: black void behind this door): the lower-hall doorway is now an open archway, no door */
@@ -1063,6 +1140,7 @@
         page: d.wing ? 'library.html' : (P && !d.locked ? P.page : null), /* WF_INTERACTION_V11 */ autoPass: false, onPass: function () { go(d); }, startOpen: from === d.id, holdMs: from === d.id ? 900 : 8000, say: say });
       D.d = d; doors.push(D);
     });
+    root.children.slice(before).forEach(function (o) { o.userData.wfNoBatch = true; });   /* doors animate: never batch them */
     window.WAYFARER.corridorDoors = doors;
    /* crew.js waits on these when droids/cats pass a doorway */
   }
@@ -1131,6 +1209,7 @@
       if(y===null){this.loadFailed=true;window.WAYFARER.frozen=true;say('ATRIUM: NO SAFE SPAWN','#ff8f70');return;}
       if (window.WF_FURN) [[4.55, 0, 2, -Math.PI / 2], [-4.55, 0, 3.5, Math.PI / 2], [4.55, -5.95, 2, -Math.PI / 2], [-4.55, -5.95, 3.5, Math.PI / 2]].forEach(function (q) { WF_FURN.place('wall_service_terminal', { position: [q[0], q[1], q[2]], yaw: q[3] }); });   /* Furniture 01: service terminals on both decks */
       this.floorY=y; this.player.object3D.position.y=y; this.last={x:p.x,z:p.z}; this.walkReady=true;
+      staticBatch(this.el);
       try { var gg = JSON.parse(sessionStorage.getItem('wf-goto') || 'null'); if (gg && gg.page === 'corridor' && Date.now() - gg.t < 90000) { sessionStorage.removeItem('wf-goto'); if (this.gotoSpot(gg.x, gg.z, gg.y || 0)) y = this.floorY; } } catch (e) {}   /* arrived from a map tap */
       say(this.spawnFallback?'SAFE SPAWN · UPPER DECK':(y < -3 ? 'LOWER DECK':'UPPER DECK'));
     },

@@ -232,21 +232,21 @@
     var g = new THREE.Group(); g.position.set(o.frame.x, o.frame.y || 0, o.frame.z); g.rotation.y = o.frame.rot * Math.PI / 180; (o.parent || o.sc.object3D).add(g);
     g.userData.noCollide = true;   // doorways stay walkable (mobile.js obstacle scan skips this subtree)
     var depth = o.depth || 0.1;
-    var fr = new THREE.Mesh(soft(frameShape(), depth, 0.025), [R.frame, R.side]); fr.position.z = 0.12 - depth; g.add(fr);
+    var fr = new THREE.Mesh(soft(frameShape(), depth, 0.025), [R.frame, R.side]); fr.position.z = 0.12 - depth; fr.userData.wfStatic = true; g.add(fr);   /* wfStatic = never moves: safe for the atrium's batching */
     // a dark recess behind every doorway (user, Nov 26: the sky showed round the frames): back plate + sides + top, behind the portal
     var rb = R.recess || (R.recess = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: 0.9 }));
     (o.noRecess ? [] : [[0, 1.3, -0.9, 1.94, 2.6, 0.05], [-0.94, 1.3, -0.45, 0.05, 2.6, 0.9], [0.94, 1.3, -0.45, 0.05, 2.6, 0.9], [0, 2.6, -0.45, 1.94, 0.05, 0.9]]).forEach(function (q) {   // noRecess (Nov 27): doors set in front of a solid wall (Library stairs doors) showed the box as a dark frame
-      var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); g.add(b); });
+      var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); b.userData.wfStatic = true; g.add(b); });
     // Nov 28 (user: "you can see through the door"): a SHALLOW sealed reveal for doors set in a curved wall — back plate just behind the leaves + thin side/top slabs (no deep box: that z-fought the wall)
     if (o.shallow) { [[0, 1.4, -0.34, 2.0, 2.8, 0.03], [-0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0.95, 1.4, -0.17, 0.03, 2.8, 0.36], [0, 2.78, -0.17, 1.9, 0.03, 0.36]]   /* Nov 28: sized INSIDE the frame (opening ±0.86 x 2.55, frame top 2.9) - the old 2.4 x 3.3 slabs stuck out round it as black rails/posts */.forEach(function (q) {
-      var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); b.userData.v8Skip = true; g.add(b); }); }
+      var b = new THREE.Mesh(new THREE.BoxGeometry(q[3], q[4], q[5]), rb); b.position.set(q[0], q[1], q[2]); b.userData.v8Skip = b.userData.wfStatic = true; g.add(b); }); }
     var nm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: plate(o.name, 1024, 256), transparent: true, alphaTest: 0.02, fog: false, toneMapped: false }));
     nm.position.set(0, (DOOR_H + FR_TOP) / 2, 0.16); g.add(nm); (window.WAYFARER.signs = window.WAYFARER.signs || []).push(nm);
     if (depth > 0.2 && !o.noPockets) {  // free-standing (room) door: threshold, plus pocket housings the leaves slide into
-      var th = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, 0.02, depth), R.side); th.position.set(0, 0.01, 0.12 - depth / 2); g.add(th);
+      var th = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, 0.02, depth), R.side); th.position.set(0, 0.01, 0.12 - depth / 2); th.userData.wfStatic = true; g.add(th);
       [[-1.1, -1.9], [1.1, 2.2]].forEach(function (q) {
         var w = Math.abs(q[1] - q[0]), pk = new THREE.Mesh(soft(rrectShape(w, 2.62, 0.06), 0.16, 0.02), [R.frame, R.side]);
-        pk.position.set((q[0] + q[1]) / 2, 1.31, -0.35); g.add(pk);
+        pk.position.set((q[0] + q[1]) / 2, 1.31, -0.35); pk.userData.wfStatic = true; g.add(pk);
       });
     }
     var dp = doorPaint(0x6fb8d8), leafM = new THREE.MeshStandardMaterial({ map: dp.map, bumpMap: dp.bump, bumpScale: 3, roughnessMap: dp.rough, roughness: 1, metalness: 0.4, color: 0x9aa6b0, envMap: R.env, envMapIntensity: 0.1 });
