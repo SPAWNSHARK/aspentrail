@@ -15,7 +15,7 @@
       if (/maint/.test(FILE)) fx.addSmokeEmitter(new THREE.Vector3(9, 0.2, 12), { rate: 0.3, opacity: 0.07 });
       var meshes = [], scanned = -1;
       function floorHit(x, y, z) {   /* real meshes only (the pack's dust/smoke sprites can't be raycast without a camera) */
-        var now = performance.now(); if (now - scanned > 2000) { scanned = now; meshes = []; sc.object3D.traverse(function (o) { if (o.isMesh && !o.isSprite && !o.isInstancedMesh && o.visible && !(o.userData && o.userData.wfPortal)) meshes.push(o); }); }
+        var now = performance.now(); if (now - scanned > 2000) { scanned = now; meshes = []; sc.object3D.traverse(function (o) { if (o.isMesh && !o.isSprite && !o.isInstancedMesh && (o.visible || o.userData.wfBatched) && !(o.userData && o.userData.wfPortal)) meshes.push(o); }); }
         ray.set(new THREE.Vector3(x, y + 1.2, z), down); var h = ray.intersectObjects(meshes, false).filter(function (q) { return q.face; })[0]; return h || null; }
       setTimeout(function () {   // grime: a handful of marks near where you are, on real floor hits
         var kinds = ['grime', 'scuff', 'oil_smudge', 'dust_patch', 'microbe_film'], n = DIRTY ? 14 : 7;
