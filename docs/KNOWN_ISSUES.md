@@ -3,6 +3,7 @@
 Add new entries at the top of the relevant section. Mark each `open` / `device-unverified` / `fixed (keep as pitfall)`. Headless = Playwright + swiftshader, which is NOT representative of iPhone frame rate or Safari quirks.
 
 ## Open / unverified on device
+- **Stray file in repo root** (open): a tracked file named like a script fragment (`f-log button')]...textContent)));#`); not deleted, needs user approval.
 - **Home Screen app menu bar ghosted/dim** (open): looked right in Safari, dim in standalone over WebGL. backdrop-filter was removed Nov 27, then glass material re-added Nov 29. Fallback: Settings → Glass effects = Lite; consider making standalone default to Lite. Repro: add to Home Screen, open atrium.
 - **Standalone black band** (device-unverified; fix Dec 3, ?v=20261203sb1): causes found headless: A-Frame's `html.a-fullscreen .a-canvas{height:100%!important}` outranked the menubar.js canvas rule (844 px buffer squeezed into 800 px); Flight Mode and Ship View sized to innerHeight. `--wf-h` now lives in glass-ui.js (`WF_VH()`); full-screen three.js canvases must use it.
 - **Intro/launch behaviour on relaunch** (open): whether iOS resumes vs reloads a backgrounded Home Screen app decides if the intro repeats; fresh = no 'wf-opened' or no same-origin referrer.

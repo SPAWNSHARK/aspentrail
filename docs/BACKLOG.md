@@ -65,6 +65,8 @@ Hard constraints: GitHub Pages stays the host; public gameplay never requires si
 - Third-party endpoints in code: wp-console.js reads the PUBLIC WordPress.com REST API for sonsofnaphtali.wordpress.com (no auth). The only browser-held "secret-like" data today is gameplay state in localStorage (23 'wf-*' keys across 24 files) — none confidential.
 - Rule going forward: client code may only ever contain public identifiers (Google OAuth client ID, Worker URL, RP ID). Never client secrets, refresh tokens, API keys, vault content.
 
+Update Dec 3: pre-commit scan + `.gitignore` entries done; full history of both remote branches scanned (text only), clean. CI scan not set up.
+
 ## 1. Consolidate persistence into Wayfarer Core (`WF_STORE`) — prerequisite for sync
 - [ ] `planned` Depends on: "Shared Wayfarer Core module" (P1). One registry of every key: `{key, scope, schema version, merge rule, syncs?}`; scopes `device` (wf-glass, wf-perf, wf-perfhud, wf-stick2, wf-vol, wf-view, wf-mute — never synced), `progress` (credits, inv, goals, done, upgrades, discoveries, visited, near, crew, social, faults, armory/loadout, outfit, captain's log), `session` (sessionStorage: wf-goto, wf-loadscreen, wf-opened, wf-passout…), `private` (never persisted locally by default: vault/YouTube data).
 - API: `WF_STORE.get/set/update/subscribe/export/import`, try/catch around every access (Safari private mode + Home Screen quirks), versioned migrations, quota guard, debounce. Replace the ~24 direct `localStorage` users file by file (no big-bang); tests/storage-keys.test.mjs becomes "every key is in the registry" and fails on raw `localStorage` calls outside the module.
