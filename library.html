@@ -26,8 +26,9 @@
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script src="textures.js?v=20261127zu"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="batch.js?v=20261203bt1"></script>
   <script src="brain.js?v=20261203b1"></script>
-  <script src="mobile.js?v=20261202ms2"></script>
+  <script src="mobile.js?v=20261203bt1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261202l13"></script>
   <script src="manual.js?v=20261129m4"></script>
@@ -203,7 +204,7 @@
     </a-ring>
 
     <!-- CURVED WALLS — plated texture applied in script -->
-    <a-cylinder id="lib-walls" position="0 2.5 0" radius="11" height="5" open-ended="true" segments-radial="72"
+    <a-cylinder segments-height="1" id="lib-walls" position="0 2.5 0" radius="11" height="5" open-ended="true" segments-radial="72"
       material="side: back; color: #9a7a58; roughness: 0.7; metalness: 0.1">
     </a-cylinder>
     <!-- wall top / base trim -->
@@ -264,19 +265,19 @@
       data-title="SECOND BRAIN — INDEX"
       data-body="Your Obsidian vault lives here.\n\nMarkdown files will appear as physical scrolls once loaded.\nDrag your .md files into the repo and they will populate this room.\n\n[ PENDING: OBSIDIAN VAULT IMPORT ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
         material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
       <a-entity position="0 1.12 0"
         animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
         animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
+        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
           material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
         <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
       </a-entity>
@@ -288,19 +289,19 @@
       data-title="THE SONS OF NAPHTALI — BOOK I"
       data-body="Genetics, haplogroups, and the genetic trail of the tribe of Naphtali.\n\nBook 1 scope: comprehensive. Chapter structure in progress.\n\n[ PENDING: MANUSCRIPT FILES ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
         material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
       <a-entity position="0 1.12 0"
         animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
         animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
+        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
           material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
         <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
       </a-entity>
@@ -312,19 +313,19 @@
       data-title="JEWISH GENETIC HAPLOGROUPS — BOOK II"
       data-body="Spun off from Book I when the scope became too large to contain.\n\nFocuses on haplogroup distribution, migration patterns, and genetic markers across Jewish diaspora populations.\n\n[ PENDING: RESEARCH FILES ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
         material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
       <a-entity position="0 1.12 0"
         animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
         animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
+        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
           material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
         <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
       </a-entity>
@@ -336,19 +337,19 @@
       data-title="DAILY NOTES — ACTIVE VAULT"
       data-body="Neurodivergent idea capture. All the little things.\n\nEvery idea that lands here gets a home. Nothing lost.\n\n[ PENDING: DAILY NOTE FILES ]">
       <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
+      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
       <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
         material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
       <a-entity position="0 1.12 0"
         animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
         animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
+        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
           material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
+        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
           material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
         <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
       </a-entity>
@@ -370,7 +371,7 @@
     <a-entity wf-prop="src: microscope; accent: teal" position="-0.5 0.85 -9.3" rotation="0 20 0"></a-entity>
     <a-entity wf-prop="src: specimen_vial_rack; accent: teal" position="0.05 0.85 -9.45"></a-entity>
     <a-entity wf-prop="src: hourglass" position="0.52 0.85 -9.25"></a-entity>
-    <a-cylinder position="-5.9 0.45 -7.05" radius="0.32" height="0.9" segments-radial="32" material="color: #b07840; metalness: 0.8; roughness: 0.38"></a-cylinder><a-torus position="-5.9 0.9 -7.05" rotation="90 0 0" radius="0.33" radius-tubular="0.025" material="color: #ffa040; shader: flat"></a-torus>
+    <a-cylinder segments-height="1" position="-5.9 0.45 -7.05" radius="0.32" height="0.9" segments-radial="32" material="color: #b07840; metalness: 0.8; roughness: 0.38"></a-cylinder><a-torus position="-5.9 0.9 -7.05" rotation="90 0 0" radius="0.33" radius-tubular="0.025" material="color: #ffa040; shader: flat"></a-torus>
     <a-entity wf-prop="src: armillary_sphere; accent: teal; height: 0.6" position="-5.9 0.92 -7.05"></a-entity>
 </a-scene>
 
@@ -532,7 +533,7 @@
     // WALL ARCHITECTURE — walnut panels, bevelled bronze ribs between the bays, square amber lamps on the ribs above the
     // bookcases (same language as the corridor and Bridge). Lights stay where the old sconces were.
     function buildSconces() {
-      const root = new THREE.Group(); scene.object3D.add(root);
+      const root = new THREE.Group(); root.name = 'lib-static'; scene.object3D.add(root);
       const bz = (function () { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#8c6234'; x.fillRect(0, 0, 256, 256);
         for (let i = 0; i < 1400; i++) { const a = Math.random() * 0.18; x.fillStyle = Math.random() < 0.5 ? 'rgba(255,215,150,' + a * 0.5 + ')' : 'rgba(40,20,6,' + a * 0.5 + ')'; x.fillRect(0, Math.random() * 256, 256, 1); }
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }());
@@ -581,9 +582,9 @@
         const [x, z] = polar(deg, 8.6);
         const g = el('a-entity', { position: `${x.toFixed(3)} 0 ${z.toFixed(3)}` }, root);
         const brass = 'color: #b8903f; roughness: 0.35; metalness: 0.9; emissive: #2a1a06; emissiveIntensity: 0.6';
-        el('a-cylinder', { position: '0 0.05 0', radius: 0.26, height: 0.1, material: brass }, g);
-        el('a-cylinder', { position: '0 0.3 0', radius: 0.07, 'radius-top': 0.07, height: 0.5, material: brass }, g);
-        el('a-cylinder', { position: '0 0.58 0', radius: 0.2, height: 0.07, material: brass }, g);
+        el('a-cylinder', { 'segments-height': 1, position: '0 0.05 0', radius: 0.26, height: 0.1, material: brass }, g);
+        el('a-cylinder', { 'segments-height': 1, position: '0 0.3 0', radius: 0.07, 'radius-top': 0.07, height: 0.5, material: brass }, g);
+        el('a-cylinder', { 'segments-height': 1, position: '0 0.58 0', radius: 0.2, height: 0.07, material: brass }, g);
         el('a-sphere', { position: '0 0.86 0', radius: 0.25, material: 'color: #ffe0b0; emissive: #ffa648; emissiveIntensity: 2.2; shader: standard' }, g);
         el('a-sphere', { position: '0 0.86 0', radius: 0.6, material: 'color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.5; transparent: true; opacity: 0.10; shader: standard; depthWrite: false' }, g);
       });
@@ -596,7 +597,7 @@
     // CEILING + DOME — same architecture as the corridor and Bridge: bronze ribs, amber light ring, amber cove, dark panels.
     // The ship flies bow-first toward the corridor door (+Z here), so light speed streams aft (−Z) over the dome.
     function buildDome() {
-      const R0 = 7.62, Y0 = 5, SQ = 0.38, root = new THREE.Group(); scene.object3D.add(root);
+      const R0 = 7.62, Y0 = 5, SQ = 0.38, root = new THREE.Group(); root.name = 'lib-static'; scene.object3D.add(root);
       const bz = (function () { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#8c6234'; x.fillRect(0, 0, 256, 256);
         for (let i = 0; i < 1400; i++) { const a = Math.random() * 0.18; x.fillStyle = Math.random() < 0.5 ? 'rgba(255,215,150,' + a * 0.5 + ')' : 'rgba(40,20,6,' + a * 0.5 + ')'; x.fillRect(0, Math.random() * 256, 256, 1); }
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }());
@@ -681,10 +682,12 @@
       // Nov 27: the doors face the CENTRE of the round room (rot ±79.1°, not ±90° — the old frames sat skewed against the curved wall) and
       // preview the atrium landing they lead to (images/portals/lib-stairs-*.jpg, captured from the atrium by tools/capture-stairs.js)
       const wingSide = (location.search.match(/[?&]wing=(port|starboard)/) || [])[1];
+      const before = scene.object3D.children.length;
       const wings = [
         WAYFARER.door.create({ sc: scene, frame: { x: -10.42, z: -2, rot: 79.1 }, name: 'STAIRS · LOWER DECK', tint: 0xffb040, depth: 0.45, noPockets: true, noRecess: true, img: 'images/portals/lib-stairs-starboard.jpg', startOpen: wingSide === 'starboard', holdMs: wingSide === 'starboard' ? 900 : 8000, onPass: () => go('starboard'), say: say }),
         WAYFARER.door.create({ sc: scene, frame: { x: 10.42, z: -2, rot: -79.1 }, name: 'STAIRS · LOWER DECK', tint: 0x4f8cff, depth: 0.45, noPockets: true, noRecess: true, img: 'images/portals/lib-stairs-port.jpg', startOpen: wingSide === 'port', holdMs: wingSide === 'port' ? 900 : 8000, onPass: () => go('port'), say: say })
       ];
+      scene.object3D.children.slice(before).forEach(o => { o.userData.wfNoBatch = true; o.name = o.name || 'lib-static'; });   /* doors: only their flagged still and sliding parts batch */
       if (wingSide) {   // arriving from the stairs: one step inside that door, facing away from it
         const sgn = wingSide === 'starboard' ? -1 : 1, pl = document.getElementById('player'), camEl = pl && pl.querySelector('a-camera'), lc = camEl && camEl.components['look-controls'];
         if (pl) pl.setAttribute('position', (sgn * 9.14) + ' 0 -1.76');
@@ -692,9 +695,22 @@
         else setTimeout(() => { const l2 = camEl && camEl.components['look-controls']; if (l2 && l2.yawObject) l2.yawObject.rotation.y = (sgn < 0 ? -100.8 : 100.8) * Math.PI / 180; }, 600);
       }
       const wp = new THREE.Vector3();
+      let follow = null; batchLibrary(f => { follow = f; });
       AFRAME.registerComponent('wf-lib-wings', { tick: function (t, dt) { if (!scene.camera) return; scene.camera.getWorldPosition(wp);
-        wings.forEach((D, i) => { const lp = D.update(dt, wp); if (lp && D.p > 0.92 && Math.abs(lp.x) < 0.7 && lp.z < 0.45 && lp.z > -1.5) go(i ? 'port' : 'starboard'); }); } });
+        if (follow) follow(); wings.forEach((D, i) => { const lp = D.update(dt, wp); if (lp && D.p > 0.92 && Math.abs(lp.x) < 0.7 && lp.z < 0.45 && lp.z > -1.5) go(i ? 'port' : 'starboard'); }); } });
       scene.setAttribute('wf-lib-wings', '');
+    }
+
+    // Dec 3 perf: one draw call for parts that share a look (batch.js). The brain, sky and player are left alone.
+    function batchLibrary(done) {
+      const still = ['lib-walls', 'deck-ring', 'ceil-ring', 'gel-tank', 'bookcases', 'sconces', 'lamps'];
+      document.querySelectorAll('.scroll-entity [animation__spin]').forEach(e => setTimeout(() => WF_BATCH.local(e.object3D), 31000));   // each floating scroll moves as one piece
+      WF_BATCH.run(scene.object3D, () => {
+        const r = [];
+        scene.object3D.children.forEach(o => { const e = o.el; if (o.name === 'lib-static' || (e && e !== scene && (still.indexOf(e.id) >= 0 || /^A-(TORUS|CYLINDER|BOX)$/.test(e.tagName) || e.classList.contains('scroll-entity') || e.hasAttribute('wf-prop')))) r.push(o); });
+        scene.object3D.traverse(o => { if (o.name.indexOf('furniture:') === 0) r.push(o); });
+        return r;
+      }, done, (c, rad, m) => rad > 3 || m.map ? '' : 'q' + Math.floor((Math.atan2(c.x, c.z) + Math.PI) / (Math.PI / 2)) % 4);   // four quarters of the round room cull separately
     }
 
     scene.addEventListener('loaded', () => {
@@ -717,7 +733,7 @@
       // Deck ring: ring UVs span the whole 22 m disc -> 8 repeats = 2.75 m tiles
       const deck = document.getElementById('deck-ring');
       deck.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.3, metalness: 0.5, color: 0xa89e92 });
-      [[8.2, 0.025], [10.3, 0.03]].forEach(q => { const t = new THREE.Mesh(new THREE.RingGeometry(q[0] - q[1], q[0] + q[1], 160), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false })); t.rotation.x = -Math.PI / 2; t.position.y = 0.006; scene.object3D.add(t); });
+      [[8.2, 0.025], [10.3, 0.03]].forEach(q => { const t = new THREE.Mesh(new THREE.RingGeometry(q[0] - q[1], q[0] + q[1], 160), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false })); t.rotation.x = -Math.PI / 2; t.position.y = 0.006; t.name = 'lib-static'; scene.object3D.add(t); });
 
       const ceil = document.getElementById('ceil-ring');
       ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#5a4434', roughness: 0.8, metalness: 0.15, side: 'double' });

@@ -239,9 +239,9 @@
       function skip(o) { for (var q = o; q; q = q.parent) { if (q.userData && q.userData.noCollide) return true; if (rig && q === rig) return true; if (q.el && q.el.classList && q.el.classList.contains('no-collide')) return true; } return false; }
       sc.object3D.updateMatrixWorld(true);
       sc.object3D.traverse(function (o) {
-        if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry) return;
+        if (!o.isMesh || o.isInstancedMesh || !(o.visible || o.userData.wfBatched) || !o.geometry) return;
         var m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || (m.transparent && m.opacity < 0.15) || m.visible === false) return;
-        for (var q = o; q; q = q.parent) if (q.visible === false) return;
+        for (var q = o; q; q = q.parent) if (q.visible === false && !q.userData.wfBatched) return;
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
         var w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z;
