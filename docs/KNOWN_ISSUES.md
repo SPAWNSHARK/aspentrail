@@ -13,7 +13,7 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 - **Lower-deck floor near the stair foot reads near-black in some swiftshader renders** (cause unknown; light-neutralise + flrM fixes cured live renders).
 - **Xeno/Mess floors blow out** pale mint/grey under hangar-style light levels (fixed per room with Lambert/low env; the trap recurs for any new floor).
 - **Unverified features:** Bridge chair sit/stand alignment with the new player rig (`SEAT_ADJ [0.2, 0.5]` judged from a screenshot), V11 reach/crouch on the new rig, armory practice, stair nacelles (never seen in a render), Medbay recovery/pass-out flow on device, door emblems, Mess detail window.
-- **Deck map** is static top-down renders: rebake after any room change; medbay footprint approximate; garden bed footprint absent.
+- **Deck map** is static top-down renders plus baked footprints: rebake after any room change (order: bake-footprints.py, render-room-top.js with `WAIT=27`, assemble-deck.py; then bump the `?v=` on the map files in life.js).
 
 - Capsule collision (Dec 3) is headless-only: walking feel, tight gaps and first-load collision need the phone.
 - Clip audit leftovers: one eye-close cell beside the atrium bow ammo console; Core door leaves just beyond the doorway trigger. Hiveport raycast audit not completed (walkable area measured identical to before).
