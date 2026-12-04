@@ -45,3 +45,6 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 
 ## Known scope gaps (by design, not bugs)
 Weapons have damage only on planets, in the Armory holo range and vs skirmish raiders; Run/Stair clips wired, crouch/jump/interact not; Library scrolls hold placeholder text; Media Nexus channels are placeholders (no API key); Halcyon is offline rules (smart AI parked); engine.html and corridor-old.html are stale.
+
+## Noted Dec 4 (step 9)
+- wayfarer-core.js (moved from atrium.js): `vm` in the hall style detail pass is an accidental global; `glowM` in atrium.js is another.
