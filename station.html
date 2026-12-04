@@ -19,7 +19,7 @@
   <script src="mobile.js?v=20261203dm1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261203dm1"></script>
-  <script src="manual.js?v=20261204pl1"></script>
+  <script src="manual.js?v=20261204hu1"></script>
   <script src="glass-ui.js?v=20261203st1"></script>
   <script src="menubar.js?v=20261203st1"></script>
   <script src="perf.js?v=20261203st1"></script>
@@ -33,7 +33,7 @@
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
   <script src="hiveport-merge.js?v=20261203hv1"></script>
-  <script src="lcars.js?v=20261201lc1"></script>
+  <script src="hiveport-ui.js?v=20261204hu1"></script>
   <script src="missions.js?v=20261203st1"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -60,6 +60,7 @@
     @keyframes tipsy { 0%,100% { filter: hue-rotate(0deg) saturate(1.2); transform: rotate(0deg) scale(1.02); } 50% { filter: hue-rotate(40deg) saturate(1.6) blur(.6px); transform: rotate(.6deg) scale(1.03); } }
     #loading { position:fixed; left:50%; bottom:calc(120px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:40; color:#b8ffcc; font:600 12px -apple-system,system-ui,sans-serif; letter-spacing:2px; opacity:.85; transition:opacity .6s; pointer-events:none; }
   </style>
+  <link rel="stylesheet" href="hiveport-ui.css?v=20261204hu1">
 </head>
 <body>
 <div id="jump"></div>
@@ -191,6 +192,7 @@
   function build() {
     Promise.all([fetch('hiveport/layout.json').then(function (r) { return r.json(); }), fetch('hiveport/dialogue.json').then(function (r) { return r.json(); }), import('./hiveport/systems/crowd.mjs')]).then(function (R) {
       LAYOUT = R[0]; DLG = R[1]; var Crowd = R[2].Crowd;
+      WF_HUI.build(sc.object3D, LAYOUT);   // zone signs, bar / stage / airlock plates, job screen, directory, zone banner
       // walls/props as footprints for the player (mobile.js), the hall outline as the room bound
       window.WAYFARER.extraSolids = LAYOUT.obstacles.map(function (o) { return [o.min[0], o.min[1], o.max[0], o.max[1]]; });
       window.WAYFARER.bounds = [[-48, -22], [48, -22], [48, 22], [-48, 22]];
@@ -321,9 +323,7 @@
       var cg = new THREE.Group(); cg.position.copy(g.position); cg.rotation.y = g.rotation.y; counters.add(cg);
       var top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.7), brass); top.position.y = 1.05; cg.add(top);
       var body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 0.6), chit); body.position.y = 0.5; cg.add(body);
-      var c = document.createElement('canvas'); c.width = 512; c.height = 160; var x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 512, 160);
-      x.fillStyle = S.col; x.shadowColor = S.col; x.shadowBlur = 16; x.font = '800 54px -apple-system, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText(S.name, 256, 78); x.shadowBlur = 0; x.font = '600 30px -apple-system, Helvetica, sans-serif'; x.fillStyle = '#fff'; x.fillText(S.sub, 256, 124);
-      var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      var t = WF_HUI.plateTexture(512, 160, S.name, S.sub, S.col);
       var sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.75), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); sign.position.set(0, 2.95, -0.2); g.add(sign);
       var gl = new THREE.PointLight(new THREE.Color(S.col), 1.2, 6, 2); gl.position.set(0, 2.2, 0.6); g.add(gl);
       // the trader, behind the counter (x −47), with its caste's colours
@@ -344,14 +344,9 @@
     var arch = new THREE.Shape(); arch.moveTo(-1.4, 0); arch.lineTo(-1.4, 2.6); arch.absarc(0, 2.6, 1.4, Math.PI, 0, true); arch.lineTo(1.4, 0); arch.lineTo(1.1, 0); arch.lineTo(1.1, 2.6); arch.absarc(0, 2.6, 1.1, 0, Math.PI, false); arch.lineTo(-1.1, 0);
     var am = new THREE.Mesh(new THREE.ExtrudeGeometry(arch, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 }), cu); am.position.z = -0.15; al.add(am);
     var gl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.6), new THREE.MeshBasicMaterial({ color: 0x8affb0, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })); gl.position.set(0, 1.3, 0.02); al.add(gl);
-    var pc = document.createElement('canvas'); pc.width = 512; pc.height = 96; var px = pc.getContext('2d'); px.fillStyle = '#06100a'; px.fillRect(0, 0, 512, 96); px.strokeStyle = '#7a5530'; px.lineWidth = 4; px.strokeRect(3, 3, 506, 90);
-    px.fillStyle = '#f0c070'; px.font = '600 38px -apple-system, Helvetica, sans-serif'; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText('AIRLOCK  ·  SS WAYFARER', 256, 50);
-    var pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; var pl = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.38), new THREE.MeshBasicMaterial({ map: pt })); pl.position.set(0, 4.25, 0.05); al.add(pl);
     var ae = document.getElementById('airlock'); ae.setObject3D('mesh', invisibleBox(2.4, 3, 0.6)); ae.object3D.position.set(0, 1.5, 21.3);
     var jb = new THREE.Group(); jb.position.set(-4.2, 0, 21.5); jb.rotation.y = Math.PI; sc.object3D.add(jb);
     var fr = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.35, 0.1), cu); fr.position.set(0, 1.75, 0); jb.add(fr);
-    var lc = WAYFARER.lcars({ w: 512, h: 380, seed: 7, layout: 'keys', label: 'JOBS' }); ANIM.push(lc.update);
-    var s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 1.2), new THREE.MeshBasicMaterial({ map: lc.texture, toneMapped: false })); s2.position.set(0, 1.75, 0.06); jb.add(s2);
     var be = document.getElementById('board'); be.setObject3D('mesh', invisibleBox(1.9, 1.5, 0.5)); be.object3D.position.set(-4.2, 1.75, 21.3);
   }
 
@@ -530,6 +525,6 @@
   }
 }());
 </script>
-<script src="hiveport-games.js?v=20261203st1"></script>
+<script src="hiveport-games.js?v=20261204hu1"></script>
 </body>
 </html>

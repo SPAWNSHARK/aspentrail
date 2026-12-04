@@ -95,10 +95,10 @@
         var wh = el.querySelector('.wheel'), C = ['#ffb040', '#40d890', '#ffb040', '#40d890', '#ffb040', '#a060ff', '#40d890', '#ffb040', '#40d890', '#ffb040', '#40d890', '#a060ff'];
         C.forEach(function (c) { var s = document.createElement('span'); s.style.background = c; wh.appendChild(s); });
         [['amber', '#ffb040'], ['jade', '#40d890'], ['violet', '#a060ff']].forEach(function (q) { var b = document.createElement('button'); b.innerHTML = 'Bet on ' + q[0]; b.style.borderColor = q[1]; b.onclick = function () { spin(q[0], C, wh); }; acts.appendChild(b); });
-        var sw = document.createElement('button'); sw.textContent = '🎲 Switch to Hive Dice'; sw.onclick = function () { render('dice'); }; acts.appendChild(sw);
+        var sw = document.createElement('button'); sw.textContent = 'Switch to Hive Dice'; sw.onclick = function () { render('dice'); }; acts.appendChild(sw);
       } else {
-        var r = document.createElement('button'); r.textContent = '🎲 Roll for ' + bet + ' cr'; r.onclick = function () { roll(); }; acts.appendChild(r);
-        var sw2 = document.createElement('button'); sw2.textContent = '🍯 Switch to the Honey Wheel'; sw2.onclick = function () { render('wheel'); }; acts.appendChild(sw2);
+        var r = document.createElement('button'); r.textContent = 'Roll for ' + bet + ' cr'; r.onclick = function () { roll(); }; acts.appendChild(r);
+        var sw2 = document.createElement('button'); sw2.textContent = 'Switch to the Honey Wheel'; sw2.onclick = function () { render('wheel'); }; acts.appendChild(sw2);
       }
       el.querySelector('.close').onclick = function () { el.style.display = 'none'; document.body.classList.remove('reading'); };
     }
@@ -135,7 +135,7 @@
     fight = { e: e, me: 5, them: hpMax, max: hpMax, stance: 'guard', t: 0, next: 1.2, swingAt: 0, el: el, opts: opts, blocked: false };
     e.a.path = []; H.CROWD.release(e.a); e.a.wait = 999; e.a.state = 'Idle';
     el.innerHTML = '<h3>' + (opts.title || 'BAR FIGHT') + '</h3><div class="hp"><span>YOU</span><i><u class="me"></u></i></div><div class="hp"><span>' + (opts.name || 'K’VETAR') + '</span><i><u class="th"></u></i></div>' +
-      '<div class="st">GUARD</div><div class="row"><button class="pu">👊 PUNCH</button><button class="bl">🛡 BLOCK</button></div><p>Punch when they’re OPEN · Block when they SWING</p>';
+      '<div class="st">GUARD</div><div class="row"><button class="pu">PUNCH</button><button class="bl">BLOCK</button></div><p>Punch when they’re OPEN · Block when they SWING</p>';
     el.querySelector('.pu').onclick = function () { act('punch'); }; el.querySelector('.bl').onclick = function () { act('block'); };
     W().frozen = true; drawFight(); H.alienSay(e.a.p[0], e.a.p[1], 'growl', true); if (H.faceOff) H.faceOff(e);
   }
@@ -182,7 +182,7 @@
     var other = brawl.pair[0] === e ? brawl.pair[1] : brawl.pair[0], t = H.talking(); if (t) H.closeP('talk');
     var el = div('hg-brawl', 'panel'); el.style.display = 'block'; document.body.classList.add('reading');
     el.innerHTML = '<h2>BRAWL!</h2><p class="say">Two K’Vetar are trading shoves and the crowd is egging them on.</p>';
-    [['🕊 Break it up', function () { calm(e, other); }], ['👊 Join in', function () { var pr = brawl.pair; endBrawl('Toast'); pr.forEach(function (q) { if (q !== e) q.a.state = 'Toast'; }); startFight(e); }], ['🚶 Walk away', function () {}]].forEach(function (q) {
+    [['Break it up', function () { calm(e, other); }], ['Join in', function () { var pr = brawl.pair; endBrawl('Toast'); pr.forEach(function (q) { if (q !== e) q.a.state = 'Toast'; }); startFight(e); }], ['🚶 Walk away', function () {}]].forEach(function (q) {
       var b = document.createElement('button'); b.textContent = q[0]; b.onclick = function () { el.style.display = 'none'; document.body.classList.remove('reading'); q[1](); }; el.appendChild(b); });
   }
   function calm(e, other) {   // break it up: tap as the shrinking ring meets the circle, 4 times
@@ -219,8 +219,7 @@
   function broker() {
     if (!H.male) return; var kit = H.male.kit, vi = kit.names.findIndex(function (n) { return n.indexOf('red_general_king') >= 0 && n.indexOf('black eyes') >= 0; });
     var v = H.makeActor(H.male.base, kit, vi < 0 ? 0 : vi); v.model.position.set(4.2, 0, 20.6); v.model.rotation.y = Math.PI; H.play(v, 'Idle'); brokerNPC = v;
-    var c = document.createElement('canvas'); c.width = 512; c.height = 150; var x = c.getContext('2d'); x.fillStyle = '#ff5a3a'; x.shadowColor = '#ff5a3a'; x.shadowBlur = 16; x.font = '800 54px -apple-system, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText('BOUNTIES', 256, 80); x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '600 28px -apple-system, Helvetica, sans-serif'; x.fillText('wanted dead or embarrassed', 256, 124);
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; var sign = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.6), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); sign.position.set(4.2, 3.4, 21.3); sign.rotation.y = Math.PI; H.sc.object3D.add(sign);
+    var t = WF_HUI.plateTexture(512, 150, 'BOUNTIES', 'wanted dead or embarrassed', '#ff6a4a'); var sign = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.6), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); sign.position.set(4.2, 3.4, 21.3); sign.rotation.y = Math.PI; H.sc.object3D.add(sign);
     var hit = document.createElement('a-entity'); hit.setAttribute('class', 'clickable'); hit.setObject3D('mesh', H.invisibleBox(1.4, 3.2, 1.2)); hit.object3D.position.set(4.2, 1.6, 20.6); hit.addEventListener('click', brokerMenu); H.sc.appendChild(hit);
   }
   var brokerNPC = null;
@@ -256,7 +255,7 @@
       if (!started && H.male && H.CROWD) { started = true; broker(); spawnTarget(); }
       if (brokerNPC) brokerNPC.mixer.update(dt);
       var p = camP(), on = p.x > DZ.x0 && p.x < DZ.x1 && p.z > DZ.z0 && p.z < DZ.z1;
-      if (!danceBtn) { danceBtn = document.createElement('button'); danceBtn.className = 'hg-btn'; danceBtn.textContent = '💃 DANCE'; document.body.appendChild(danceBtn); stop(danceBtn); danceBtn.onclick = startDance; }
+      if (!danceBtn) { danceBtn = document.createElement('button'); danceBtn.className = 'hg-btn'; danceBtn.textContent = 'DANCE'; document.body.appendChild(danceBtn); stop(danceBtn); danceBtn.onclick = startDance; }
       danceBtn.style.display = on && !dance && !fight ? 'block' : 'none';
       if (dance) danceTick();
       if (fight) fightTick(dt);

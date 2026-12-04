@@ -91,6 +91,7 @@
       'Upgrades from the Hiveport shipwright: engines (+12 % speed each), shields (+1 hull bar), cannons (fire faster), hull paint (also shows in Ship View).']],
     ['The Hiveport', [
       'Resin Spire bar (tap the bartender) · Job board (contracts) · Airlock home (walk in).',
+      'FINDING YOUR WAY: every doorway has a sign, the zone name drops in at the top as you walk, and a DIRECTORY map hangs on the airlock wall.',
       'TRADE LOUNGE (west): Chitin & Thrust (ship upgrades + paint), Purr & Plenty (treats, catnip), Odds & Ends (curios for your future quarters).',
       'DANCE FLOOR in front of the hologram stage: step on it → DANCE, tap on the beat. Combos make the crowd cheer.',
       'THE COMB (gaming den, east): Hive Dice and the Honey Wheel. Bets 10 / 50 / 100.',
