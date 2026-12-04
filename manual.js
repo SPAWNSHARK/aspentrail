@@ -35,7 +35,9 @@
       'Top bar: clock and credits on the left; glowing HUD icons for deck map · Ship Log · Halcyon (brain) · settings (gear). The settings menu holds sound on/off, this manual (the ? row), thumbstick size (S / M / L) and opacity, VR / gyro look, level the view, and 1st / 3rd person.',
       'Doors: walk up and tap the glowing hub button, or just walk through an open one. The coloured half-round rug in front of each door matches its room.',
       'Ship Log ( or J): GOALS · DECK MAP (own button: upper / lower / cutaway, navigation or engineering view, pan and zoom, tap a spot to pin a destination: a route is planned over the walkable floor, via the stairs if it is on the other deck, then GO) · CARGO · SCIENCE · ORDERS.',
-      'Keys: J log · H this manual · I Halcyon · M mute · V view · Esc closes panels.']],
+      'Moves: two small glass buttons above the walk stick crouch (tap again to stand) and jump. Tapping something close makes your captain reach, use or pick it up.',
+      'Weapon view: in 1st person you see your gun and arms; the plasma carbine is held with both hands. It follows FIRE, precision aim and reload.',
+      'Keys: J log · H this manual · I Halcyon · M mute · V view · C crouch · Space jump · Esc closes panels.']],
     ['Settings: Performance & Cardboard VR', [
       'Settings (gear) > Performance: Saver drops render resolution to 1x and hides dirt decals and dust. It defaults on for phones; switch to Full for sharper pictures.',
       'Settings > Cardboard VR: enters VR split view where the browser supports it (Chrome on Android with a Cardboard viewer). iPhone Safari has no WebXR, so it may refuse.',

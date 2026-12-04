@@ -258,12 +258,15 @@
   function lower() { if (!raised) return; raised = false; try { ar.visuals.lock = false; ar.visuals.play('Idle'); } catch (e) {} }   // gun only comes up while shooting; carried at the hip otherwise
   function setAim(on) { if (!ar) return; var a = ar.snapshot().active; if (on && !a) return; aim = !!on; if (!aim) C.setPrecise(false); if (aim) raise(a); else lower(); refresh(); }
   C.setAim = setAim;
+  // read-only view of the weapon state for player-moves.js (first-person weapon view, two-hand grip)
+  C.runtime = function () { return ar; }; C.blocked = blocked; C.aiming = function () { return aim; }; C.baseFov = function () { return baseFov; };
+  C.reloadProgress = function () { return reloading ? Math.min(1, (performance.now() - rl0) / 1150) : -1; };
   function fire() {
     if (!ar || passed || blocked()) return; var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
-    if (s.active === 'shield') { shieldUp = 3.5; if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('shield', 0, 0.8); ar.pulse(); toast('Shield up'); return; }
+    if (s.active === 'shield') { shieldUp = 3.5; if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('shield', 0, 0.8); C.shotAt = performance.now(); ar.pulse(); toast('Shield up'); return; }
     if (now - lastFire < w.cd * 0.9) return; if (reloading) return;
     if (w.clip) { if (!clipOf(s.active)) { if (cells() <= 0) toast('Out of energy cells \u2014 buy more from a trader'); else reload(s.active); return; } clip[s.active]--; saveClip(); if (!clip[s.active]) setTimeout(function () { reload(s.active); }, 250); }
-    lastFire = now; if (!aim) setAim(true); if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster(s.active, 0, 0.9);
+    lastFire = now; C.shotAt = performance.now(); if (!aim) setAim(true); if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster(s.active, 0, 0.9);
     var r = eyeRay(), best = null, bd = 1e9, bp = null, cone = s.active === 'baton' ? 0.6 : 0.14;   // aim assist cone ~8 deg
     function cand(pos, h) { var to = pos.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < cone && dist < bd) { bd = dist; best = h; bp = pos.clone(); } }
     hostiles.forEach(function (h) { cand(h.g.position, h); });
