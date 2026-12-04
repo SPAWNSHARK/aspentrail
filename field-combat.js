@@ -7,7 +7,7 @@
   var SAFE = 36, PHONE = /iPhone|iPad|Android/.test(navigator.userAgent);
   // weapon stats: dmg per hit, cooldown (s), range (m), cell cost
   var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.38, r: 45, c: 1, clip: 12, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.22, r: 80, c: 1, clip: 30, col: 0x9a7bff },
-    baton: { n: 'Shock baton', d: 3, cd: 0.55, r: 2.8, c: 0, col: 0xfff08a }, shield: { n: 'Wrist shield', d: 0, cd: 0.4, r: 0, c: 0, col: 0x7fd0ff } };
+    shield: { n: 'Wrist shield', d: 0, cd: 0.4, r: 0, c: 0, col: 0x7fd0ff } };
   var shieldUp = 0, aim = false, baseFov = 0, holsterB, reticle, rl0 = 0, rlFrom = 0, rlTo = 0;
   C.precise = false;
   C.setPrecise = function (on) { on = !!on; if (C.precise === on) return; C.precise = on; window.WAYFARER.lookScale = on ? 0.35 : 1; };
@@ -21,7 +21,6 @@
   var EMO = {
     sidearm: SV('<path ' + FL + ' d="M6 14h29l4 3.2V23H6z"/><path ' + DT + ' d="M10 16.5v4M13.5 16.5v4M17 16.5v4"/><path ' + FL + ' d="M21 16.5h9v3.5h-9z"/><path d="M8 11.5h3.5V14M34 11.5h3.2V14"/><path d="M39 17.2h3.5v4.3H39"/><path ' + FL + ' d="M7 23l3 17.5h10.5L18.5 23"/><path ' + DT + ' d="M11.2 29h6.8M12 33h6.8M12.8 37h6.8"/><path d="M20 24v5h9l3-5"/><path d="M24 24.5v3.4"/><path ' + DT + ' d="M10 40.5h10.5"/>'),
     rifle: SV('<path ' + FL + ' d="M2.5 20l8.5-2v10.5L2.5 27z"/><path ' + FL + ' d="M11 17h17v9.5H11z"/><path ' + FL + ' d="M28 18.5h12.5v7H28z"/><path ' + DT + ' d="M31 21h7M31 23.5h7"/><path d="M40.5 21.5h5.5M44.2 19.6v3.8"/><path d="M13 14.5h13M15 14.5V17M24 14.5V17"/><path ' + FL + ' d="M15.5 10h8.5v4.5h-8.5z"/><path ' + FL + ' d="M18 26.5l-1.4 10H24l1.2-10"/><path ' + FL + ' d="M11.5 26.5l-2.6 9h4.6l2.4-9"/><path d="M26.5 26.5h-5"/><path ' + DT + ' d="M20 17v9.5"/><path ' + DT + ' d="M4.6 20.7v5.6"/>'),
-    baton: SV('<g transform="rotate(42 24 25)"><path ' + FL + ' d="M20.5 29.5h7V43a3.5 3.5 0 0 1-7 0z"/><path ' + DT + ' d="M20.5 33h7M20.5 36h7M20.5 39h7"/><path d="M18 29.5h12"/><path ' + FL + ' d="M21.8 29.5V11h4.4v18.5"/><path ' + DT + ' d="M21.8 15h4.4M21.8 19h4.4M21.8 23h4.4"/><path ' + FL + ' d="M20.5 11 24 5l3.5 6z"/></g><path d="M36 7l-4 5h5l-4.5 5.5"/><path ' + DT + ' d="M41 14l-2.5 2.5 2.5 1.5M31 3l-1 3"/>'),
     shield: SV('<path d="M24 5l15 6v11c0 9.5-6 16-15 20-9-4-15-10.5-15-20V11z"/><path d="M24 15v16M16 23h16"/>')
   };  C.targets = [];   // {pos: Vector3, r, hit(dmg)} — other pages register things to shoot (Armory holo targets)
   function pos(o) { var v = new THREE.Vector3(); o.object3D.getWorldPosition(v); return v; }
@@ -59,7 +58,7 @@
     (function () {
       ['width:0', 'height:0', 'overflow:hidden', 'opacity:0', 'pointer-events:none', 'padding:0', 'border:0'].forEach(function (x) { var k = x.split(':'); fireB.style[k[0]] = k[1]; holsterB.style[k[0]] = k[1]; });
       hud.style.left = '-9999px'; hud.style.top = '0'; hud.style.visibility = 'hidden'; hud.style.pointerEvents = 'none';
-      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle', 'baton'], ANG = [226, 264], held = null, NSEG = 24, AMB = '#ffa63d';
+      var NS = 'http://www.w3.org/2000/svg', IDS = ['sidearm', 'rifle'], ANG = [245], held = null, NSEG = 24, AMB = '#ffa63d';
       var st = document.createElement('style');
       st.textContent = '.wfh{position:fixed;left:0;top:0;z-index:31;transition:opacity .2s ease,transform .15s ease,border-color .2s;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;pointer-events:none}' +
         '.wfh.b{border-radius:50%;display:grid;place-items:center;padding:0;line-height:0;color:#fff;cursor:pointer}.wfh.b.pr{transform:scale(.92)}' +
@@ -101,7 +100,7 @@
       var segs = [], lastRad = 0, laKey = '', LAY = null, sizes = { fs: 0 };
       function mkRing(rad) { var sz = Math.ceil(rad * 2 + 14); ring.setAttribute('width', sz); ring.setAttribute('height', sz); ring.setAttribute('viewBox', -sz / 2 + ' ' + -sz / 2 + ' ' + sz + ' ' + sz); ring.style.marginLeft = ring.style.marginTop = (-sz / 2) + 'px'; ring.innerHTML = ''; segs = [];
         var mkc = function (w, stroke, cap) { var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', rad); c.setAttribute('fill', 'none'); c.setAttribute('stroke-width', w); c.setAttribute('pathLength', 100); c.setAttribute('transform', 'rotate(-90)'); c.setAttribute('stroke', stroke); if (cap) c.setAttribute('stroke-linecap', 'round'); return c; };
-        var TR0 = rad + 36, pt = function (g) { var r = g * Math.PI / 180; return (TR0 * Math.cos(r)).toFixed(1) + ' ' + (TR0 * Math.sin(r)).toFixed(1); }, tkd = 'M' + pt(ANG[0] - 17) + ' A' + TR0 + ' ' + TR0 + ' 0 0 1 ' + pt(ANG[1] + 17);
+        var TR0 = rad + 36, pt = function (g) { var r = g * Math.PI / 180; return (TR0 * Math.cos(r)).toFixed(1) + ' ' + (TR0 * Math.sin(r)).toFixed(1); }, tkd = 'M' + pt(ANG[0] - 17) + ' A' + TR0 + ' ' + TR0 + ' 0 0 1 ' + pt(ANG[ANG.length - 1] + 17);
         [['rgba(255,255,255,.22)', 53], ['rgba(14,22,34,.58)', 51], ['rgba(255,255,255,.07)', 49]].forEach(function (t) { var tp = document.createElementNS(NS, 'path'); tp.setAttribute('d', tkd); tp.setAttribute('fill', 'none'); tp.setAttribute('stroke', t[0]); tp.setAttribute('stroke-width', t[1]); tp.setAttribute('stroke-linecap', 'round'); ring.appendChild(tp); });
         var hl = mkc(12.5, 'rgba(255,255,255,.22)'), tr = mkc(11, 'rgba(14,22,34,.55)'), tr2 = mkc(9.5, 'rgba(255,255,255,.10)'), fl = mkc(6, AMB, true); [hl, tr, tr2, fl].forEach(function (d) { ring.appendChild(d); }); segs = [fl]; lastRad = rad; }
       function circRect(x, y, r, q) { var nx = Math.max(q.x0, Math.min(x, q.x1)), ny = Math.max(q.y0, Math.min(y, q.y1)); return Math.hypot(x - nx, y - ny) < r; }
@@ -168,12 +167,12 @@
   function closeWheel() { if (wheelEl) { wheelEl.remove(); wheelEl = null; } }
   function openWheel() {
     if (wheelEl) { closeWheel(); return; }
-    var ids = ['sidearm', 'rifle', 'baton'], cur = ar ? ar.snapshot().active : null;
+    var ids = ['sidearm', 'rifle'], cur = ar ? ar.snapshot().active : null;
     wheelEl = css(document.createElement('div'), 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,8,14,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:none');
     var box = css(document.createElement('div'), 'position:relative;width:260px;height:260px;border-radius:50%;border:1px solid rgba(160,220,255,.35);background:radial-gradient(circle,rgba(20,34,48,.8),rgba(10,18,28,.6));box-shadow:0 0 40px rgba(80,170,230,.25)');
     var mid = css(document.createElement('div'), 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#cfeaff;font:600 11px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-align:center'); mid.textContent = 'WEAPONS'; box.appendChild(mid);
     ids.forEach(function (id, i) {
-      var ang = -Math.PI / 2 + i * 2 * Math.PI / 3, b = document.createElement('button'), w = W[id];
+      var ang = -Math.PI / 2 + i * 2 * Math.PI / ids.length, b = document.createElement('button'), w = W[id];
       css(b, 'position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;left:' + (130 + Math.cos(ang) * 92) + 'px;top:' + (130 + Math.sin(ang) * 92) + 'px;border-radius:50%;display:grid;place-items:center;align-content:center;gap:2px;padding:0;color:#fff;font:600 9px -apple-system,system-ui,sans-serif;letter-spacing:.08em;' + GLASS + (id === cur ? ';box-shadow:0 0 0 2px #7fd6ff,0 0 18px rgba(127,214,255,.6)' : ''));
       b.innerHTML = '<span style="display:block;line-height:0">' + EMO[id] + '</span><span>' + (w ? w.n.toUpperCase() : id.toUpperCase()) + '</span>';
       ['pointerdown', 'touchstart'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (n === 'pointerdown') { C.equip(id); closeWheel(); } }, { passive: false }); });
@@ -253,7 +252,7 @@
     pbolts.push({ m: m, v: dir.clone().multiplyScalar(75), t: Math.min(1.1, len / 75) });
     var fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false })); fl.position.copy(from).addScaledVector(dir, 0.3); root.add(fl); fx.push({ m: fl, v: null, t: 0.1 });
   }
-  var READY = { sidearm: 'SidearmReady', rifle: 'RifleReady', baton: 'BatonReady', shield: 'ShieldHold' }, raised = false;
+  var READY = { sidearm: 'SidearmReady', rifle: 'RifleReady', shield: 'ShieldHold' }, raised = false;
   function raise(id) { if (!ar || !ar.visuals) return; if (!raised) { ar.visuals.lock = true; ar.visuals.play(READY[id]); raised = true; } }
   function lower() { if (!raised) return; raised = false; try { ar.visuals.lock = false; ar.visuals.play('Idle'); } catch (e) {} }   // gun only comes up while shooting; carried at the hip otherwise
   function setAim(on) { if (!ar) return; var a = ar.snapshot().active; if (on && !a) return; aim = !!on; if (!aim) C.setPrecise(false); if (aim) raise(a); else lower(); refresh(); }
@@ -266,14 +265,13 @@
     if (s.active === 'shield') { shieldUp = 3.5; if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('shield', 0, 0.8); C.shotAt = performance.now(); ar.pulse(); toast('Shield up'); return; }
     if (now - lastFire < w.cd * 0.9) return; if (reloading) return;
     if (w.clip) { if (!clipOf(s.active)) { if (cells() <= 0) toast('Out of energy cells \u2014 buy more from a trader'); else reload(s.active); return; } clip[s.active]--; saveClip(); if (!clip[s.active]) setTimeout(function () { reload(s.active); }, 250); }
-    lastFire = now; C.shotAt = performance.now(); if (!aim) setAim(true); if (s.active === 'baton') { try { ar.pulse(); } catch (e) {} } else raise(s.active); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster(s.active, 0, 0.9);
-    var r = eyeRay(), best = null, bd = 1e9, bp = null, cone = s.active === 'baton' ? 0.6 : 0.14;   // aim assist cone ~8 deg
+    lastFire = now; C.shotAt = performance.now(); if (!aim) setAim(true); raise(s.active); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster(s.active, 0, 0.9);
+    var r = eyeRay(), best = null, bd = 1e9, bp = null, cone = 0.14;   // aim assist cone ~8 deg
     function cand(pos, h) { var to = pos.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < cone && dist < bd) { bd = dist; best = h; bp = pos.clone(); } }
     hostiles.forEach(function (h) { cand(h.g.position, h); });
     C.targets.forEach(function (t) { cand(t.pos, t); });
     var end = best ? bp : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, 60)));
-    if (s.active !== 'baton') { var from = r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q)); shotFX(from, end, w.col, s.active === 'rifle'); }
-    else burst(end, w.col, 6);
+    { var from = r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q)); shotFX(from, end, w.col, s.active === 'rifle'); }
     if (best) { burst(end, w.col, 6); if (window.WF_SOUND && WF_SOUND.blaster) setTimeout(function () { WF_SOUND.blaster('hit', 0, 0.7); }, 60); if (best.g) { best.hp -= w.d; best.flash = 1; if (best.hp <= 0) kill(best); } else if (best.hit) best.hit(w.d); }
     refresh();
   }
@@ -321,7 +319,7 @@
     if (!sc || !sc.object3D || !sc.camera || !document.querySelector('[camera]') || !V) return setTimeout(boot, 600);
     root = new THREE.Group(); root.name = 'FieldCombat'; sc.object3D.add(root); mkHud();
     try { if (!WF_STORE.local.getItem('wf-cells0')) { L() && L().give('cell', 30); WF_STORE.local.setItem('wf-cells0', '1'); } } catch (e) {}
-    import('./' + BASE + 'armory-runtime.mjs?v=20261203st1').then(function (M) {
+    import('./' + BASE + 'armory-runtime.mjs?v=20261204nb1').then(function (M) {
       C.M = M; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
       return ar.init().then(function () { ar.setRoom('field'); try { if (WF_STORE.local.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} refresh(); });
     }).catch(function (e) { console.warn('field combat: ' + (e && e.message || e)); });

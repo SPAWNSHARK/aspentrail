@@ -66,11 +66,11 @@
     var disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 40), lit(0x6fb8d8, { opacity: 0.25 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.2; g.add(disc);
     var lt = new THREE.PointLight(0x8fd4ea, 0.9, 7); lt.position.y = 1.6; g.add(lt);
     var carousel = new THREE.Group(); carousel.position.y = 1.5; g.add(carousel);
-    var W = [['pulse-sidearm', 'sidearm', 0.75], ['plasma-carbine', 'rifle', 1.3], ['shock-baton', 'baton', 1.1], ['wrist-shield', 'shield', 0.7]], items = [];
+    var W = [['pulse-sidearm', 'sidearm', 0.75], ['plasma-carbine', 'rifle', 1.3], ['wrist-shield', 'shield', 0.7]], items = [];
     W.forEach(function (w, i) { load(w[0]).then(function (gl) {
       var o = gl.scene, bb = new THREE.Box3().setFromObject(o), sz = new THREE.Vector3(); bb.getSize(sz); var k = w[2] / Math.max(sz.x, sz.y, sz.z, 0.01); o.scale.setScalar(k);
       bb.setFromObject(o); var ctr = new THREE.Vector3(); bb.getCenter(ctr); o.position.sub(ctr);
-      var holder = new THREE.Group(), a = i / 4 * Math.PI * 2; holder.position.set(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9); holder.add(o); carousel.add(holder); items.push({ h: holder, ph: i });
+      var holder = new THREE.Group(), a = i / W.length * Math.PI * 2; holder.position.set(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9); holder.add(o); carousel.add(holder); items.push({ h: holder, ph: i });
       var hit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.userData.wid = w[1]; holder.add(hit); tapMeshes.push(hit);
       o.traverse(function (m) { if (m.isMesh) { m.userData.v8Skip = true; m.userData.wid = w[1]; tapMeshes.push(m); if (m.material && m.material.emissive) { m.material.emissive = new THREE.Color(0x1a4a5a); } } });
     }).catch(function () {}); });

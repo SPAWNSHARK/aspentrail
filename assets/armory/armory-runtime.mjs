@@ -1,15 +1,15 @@
 // Optional adapter. Use existing THREE/GLTFLoader; no second renderer or player controller.
 const BASE=new URL('./models/',import.meta.url);
-export const CATALOG={sidearm:'pulse-sidearm',rifle:'plasma-carbine',baton:'shock-baton',shield:'wrist-shield',cell:'energy-cell'};
-const READY={sidearm:'SidearmReady',rifle:'RifleReady',baton:'BatonReady',shield:'ShieldHold'};
-const ACTION={sidearm:'SidearmPulse',rifle:'RiflePulse',baton:'BatonSwing',shield:'ShieldRaise'};
+export const CATALOG={sidearm:'pulse-sidearm',rifle:'plasma-carbine',shield:'wrist-shield',cell:'energy-cell'};
+const READY={sidearm:'SidearmReady',rifle:'RifleReady',shield:'ShieldHold'};
+const ACTION={sidearm:'SidearmPulse',rifle:'RiflePulse',shield:'ShieldRaise'};
 export class Armory {
  constructor({THREE,loader,visuals,onChange=()=>{},onPractice=()=>{},storage=globalThis.WF_STORE?.local}){
   Object.assign(this,{THREE,loader,visuals,onChange,onPractice,storage});this.items=new Map();this.active=null;this.practice=false;this.transition=0;this.room='';this.selected='sidearm';
   try{let s=storage?.getItem('wf-armory-selected');if(READY[s])this.selected=s;}catch{}
   this.finished=e=>{if(e.action.getClip().name===this.pending){this.pending=null;this.visuals.lock=false;if(this.active&&this.armed)this.hold();}};
   visuals.mixer.addEventListener('finished',this.finished);
-  for(const n of ['WeaponDraw','WeaponHolster','SidearmPulse','RiflePulse','CellSwap','WeaponInspect','BatonSwing','ShieldRaise','ShieldLower'])visuals.once.add(n);
+  for(const n of ['WeaponDraw','WeaponHolster','SidearmPulse','RiflePulse','CellSwap','WeaponInspect','ShieldRaise','ShieldLower'])visuals.once.add(n);
  }
  async init(){for(const id of Object.keys(READY)){const g=await this.loader.loadAsync(new URL(CATALOG[id]+'.glb',BASE).href);this.items.set(id,g.scene);g.scene.visible=false;const bone=this.visuals.bones.get(id==='shield'?'forearm_L':'hand_R');if(!bone)throw Error('Missing weapon socket');bone.add(g.scene);g.scene.position.set(0,id==='shield'?-.09:-.045,id==='shield'?.05:.035);g.scene.rotation.x=id==='shield'?0:Math.PI/2;}this.onChange(this.snapshot());}
  get armed(){return this.practice||this.room==='field';}
@@ -27,4 +27,4 @@ export class Armory {
  dispose(){this.holster();this.visuals.mixer.removeEventListener('finished',this.finished);for(const x of this.items.values())x.removeFromParent();this.items.clear();}
 }
 // Standalone panel, called from existing menubar and equipment terminal. No global menu replacement.
-export function openLoadout(armory){document.getElementById('wf-armory-panel')?.remove();const el=document.createElement('section');el.id='wf-armory-panel';el.setAttribute('role','dialog');el.setAttribute('aria-label','Loadout');el.style.cssText='position:fixed;inset:auto 12px 20px;max-width:420px;margin:auto;padding:18px;background:#101b26ee;color:#e3f4ff;border:1px solid #779aac;border-radius:18px;z-index:100;font:15px system-ui;backdrop-filter:blur(18px)';const title=document.createElement('h3');title.textContent='ARMORY / LOADOUT';el.append(title);function button(label,fn){let b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;width:100%;padding:12px;margin:6px 0;background:#213140;color:white;border:1px solid #496372;border-radius:10px;text-align:left';b.onclick=fn;el.append(b);}for(const [id,name] of Object.entries({sidearm:'Pulse Sidearm',rifle:'Plasma Carbine',baton:'Shock Baton',shield:'Wrist Shield'}))button((armory.active===id?'\u25B6 ':'')+name,()=>{globalThis.WF_COMBAT?.equip?globalThis.WF_COMBAT.equip(id):(armory.select(id),armory.draw());el.remove()});button('Close',()=>el.remove());document.body.append(el);return el;}
+export function openLoadout(armory){document.getElementById('wf-armory-panel')?.remove();const el=document.createElement('section');el.id='wf-armory-panel';el.setAttribute('role','dialog');el.setAttribute('aria-label','Loadout');el.style.cssText='position:fixed;inset:auto 12px 20px;max-width:420px;margin:auto;padding:18px;background:#101b26ee;color:#e3f4ff;border:1px solid #779aac;border-radius:18px;z-index:100;font:15px system-ui;backdrop-filter:blur(18px)';const title=document.createElement('h3');title.textContent='ARMORY / LOADOUT';el.append(title);function button(label,fn){let b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;width:100%;padding:12px;margin:6px 0;background:#213140;color:white;border:1px solid #496372;border-radius:10px;text-align:left';b.onclick=fn;el.append(b);}for(const [id,name] of Object.entries({sidearm:'Pulse Sidearm',rifle:'Plasma Carbine',shield:'Wrist Shield'}))button((armory.active===id?'\u25B6 ':'')+name,()=>{globalThis.WF_COMBAT?.equip?globalThis.WF_COMBAT.equip(id):(armory.select(id),armory.draw());el.remove()});button('Close',()=>el.remove());document.body.append(el);return el;}

@@ -10,7 +10,7 @@
   var THREE = AFRAME.THREE, W = window.WAYFARER = window.WAYFARER || {};
   var S = { crouch: false, c: 0, jt: -1, jy: 0, it: -1, kind: 'ConsoleUse', last: 0, dt: 0.016, av: null };
   var JUMP = 0.58, HOP = 0.34, DUR = { ConsoleUse: 1.2, DoorInteract: 0.8, PickUp: 1.2 };
-  var GRIP = { sidearm: [0, -0.045, -0.04], rifle: [0, -0.035, -0.045], baton: [0, 0, -0.03] }, FORE = [0, -0.045, 0.14];
+  var GRIP = { sidearm: [0, -0.045, -0.04], rifle: [0, -0.035, -0.045] }, FORE = [0, -0.045, 0.14];
   var btnC, btnJ, saved = [], vm = null;
 
   function blocked() {
@@ -154,14 +154,13 @@
     var d = 0.74, hh = d * tb, hw = hh * cam3.aspect, aiming = !!(C && C.aiming && C.aiming()), wide = cam3.aspect > 1;
     V.lift = lerp(V.lift, aiming ? 1 : 0, Math.min(1, s * 11));
     var nx = lerp(wide ? 0.28 : 0.56, wide ? 0.14 : 0.3, V.lift), ny = lerp(wide ? -0.62 : -0.4, wide ? -0.42 : -0.27, V.lift);
-    if (id === 'baton') { nx = wide ? 0.28 : 0.55; ny = lerp(wide ? -0.6 : -0.38, wide ? -0.45 : -0.3, V.lift); }
     V.bob += s * (2 + (a.speed || 0) * 3.2); var bk = Math.min(1, (a.speed || 0) / 2.2) * (1 - 0.7 * V.lift);
-    var shot = C && C.shotAt ? (performance.now() - C.shotAt) / 1000 : 9, kick = shot < 0.16 ? 1 - shot / 0.16 : 0, swing = id === 'baton' && shot < 0.4 ? Math.sin(shot / 0.4 * Math.PI) : 0;
+    var shot = C && C.shotAt ? (performance.now() - C.shotAt) / 1000 : 9, kick = shot < 0.16 ? 1 - shot / 0.16 : 0;
     var rl = C && C.reloadProgress ? C.reloadProgress() : -1, dip = rl >= 0 ? Math.sin(rl * Math.PI) : 0, low = 1 - V.swap;
-    var sc = id === 'rifle' ? 0.66 : id === 'baton' ? 0.72 : 0.86;
+    var sc = id === 'rifle' ? 0.66 : 0.86;
     V.gun.scale.setScalar(sc);
-    V.pos.set(nx * hw + Math.sin(V.bob) * 0.008 * bk, ny * hh + Math.abs(Math.cos(V.bob)) * -0.011 * bk - dip * 0.09 - low * 0.22 + Math.sin(performance.now() / 620) * 0.002, -d + (id === 'baton' ? 0 : kick * 0.045) - swing * 0.1);
-    V.rot.set(lerp(-0.1, 0.02, V.lift) + (id === 'baton' ? 0.85 - swing * 1.5 : kick * 0.11) - dip * 0.5 - low * 0.8, lerp(0.24, 0.16, V.lift) + (id === 'baton' ? swing * 0.7 : 0), dip * 0.55, 'YXZ');
+    V.pos.set(nx * hw + Math.sin(V.bob) * 0.008 * bk, ny * hh + Math.abs(Math.cos(V.bob)) * -0.011 * bk - dip * 0.09 - low * 0.22 + Math.sin(performance.now() / 620) * 0.002, -d + kick * 0.045);
+    V.rot.set(lerp(-0.1, 0.02, V.lift) + kick * 0.11 - dip * 0.5 - low * 0.8, lerp(0.24, 0.16, V.lift), dip * 0.55, 'YXZ');
     // gun models point +Z and the camera looks −Z, so turn them round; positive rot.x = muzzle up
     V.gun.position.copy(V.pos); V.gun.rotation.set(-V.rot.x, V.rot.y + Math.PI, V.rot.z, 'YXZ'); V.gun.visible = !!id; V.gun.updateMatrix();
     function at(p) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(V.gun.matrix); return v; }
