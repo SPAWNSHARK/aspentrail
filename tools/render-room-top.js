@@ -22,7 +22,7 @@ const PPM = +(process.env.PPM || 60);          // pixels per metre
     const p = await b.newPage({ viewport: { width: 800, height: 600 } });
     await p.route('**/aframe.io/**', r => r.fulfill({ path: AF }));
     p.on('pageerror', e => console.log(room, 'page error:', e.message));
-    await p.goto(BASE + (C.page || room) + '.html?capture=1'); await p.waitForTimeout(C.wait || 12000);
+    await p.goto(BASE + (C.page || room) + '.html?capture=1'); await p.waitForTimeout(+process.env.WAIT * 1000 || C.wait || 12000);
     const LAY = JSON.parse(fs.readFileSync('reference/atrium-kit/layout.json'));
     const out = await p.evaluate(({ C, PPM0, LAY }) => {
       const PPM = C.PPM || PPM0, y0 = C.y0 || 0;
@@ -55,6 +55,7 @@ const PPM = +(process.env.PPM || 60);          // pixels per metre
       const cam = new THREE.OrthographicCamera(-(x1 - x0) / 2, (x1 - x0) / 2, (z1 - z0) / 2, -(z1 - z0) / 2, 0.1, 80);
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; cam.position.set(cx, y0 + 30, cz); cam.up.set(0, 0, -1); cam.lookAt(cx, y0, cz); cam.updateMatrixWorld(true);
       R.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), C.clip || C.hide)];   // slices off merged ceilings that share a mesh with the walls
+      const fill = new THREE.HemisphereLight(0xdcecff, 0x404858, +PPM0 && 1.6); scene.add(fill);   // map-only fill light: the dark interiors must stay readable from above
       R.setPixelRatio(1); R.setSize(W, H, false); scene.background = null; R.setClearColor(0x0a1428, 1); R.render(scene, cam);
       const c3 = document.createElement('canvas'); c3.width = W; c3.height = H; c3.getContext('2d').drawImage(R.domElement, 0, 0);
       const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');

@@ -195,7 +195,7 @@
   //    Every room is drawn in its true shape (Bridge guitar-pick outline, round rooms, the square Holodeck) with its REAL furniture
   //    footprints (maps/deck.json, baked from each page's collision scan), the corridor with its bookcases, doors and hull. A live
   //    layer redraws every 0.4 s: you (arrow = where you face), droids, cats (initials), faults ⚠. Tap a room to go there.
-  var DECK = null; function deckData(cb) { if (DECK) return cb(DECK); fetch('maps/deck.json?v=1').then(function (r) { return r.json(); }).then(function (d) { DECK = d; cb(d); }).catch(function () { cb(null); }); }
+  var DECK = null; function deckData(cb) { if (DECK) return cb(DECK); fetch('maps/deck.json?v=20261203dm1').then(function (r) { return r.json(); }).then(function (d) { DECK = d; cb(d); }).catch(function () { cb(null); }); }
   var SR = 7, KC = 1;                                      // px per metre inside rooms · the atrium maps itself (12 px/m across, 10.5 px/m along)
   var ROOMS = {   // map centre + how room-local metres turn on the map (each room's door faces its corridor doorway)
     bridge:   { c: [300, 183], m: function (x, z) { return [x, z]; }, page: 'bridge.html', name: 'COMMAND BRIDGE' },
@@ -346,10 +346,10 @@
     var n = 5; function done() { if (--n === 0) { fetch0(); } }
     function fetch0() { fixTrue(); fixQuarters(); cb(); }
     fetch('maps/rooms-true.json?v=1').then(function (r) { return r.json(); }).then(function (d) { TRUE_ROOMS = d; }).catch(function () {}).then(done);
-    fetch('maps/hull.json?v=1').then(function (r) { return r.json(); }).then(function (d) { HULL = d; }).catch(function () {}).then(done);
+    fetch('maps/hull.json?v=20261203dm1').then(function (r) { return r.json(); }).then(function (d) { HULL = d; }).catch(function () {}).then(done);
     if (LAYOUT) done(); else fetch('reference/atrium-kit/layout.json').then(function (r) { return r.json(); }).then(function (d) { LAYOUT = d; }).catch(function () {}).then(done);
     deckData(function () { done(); });
-    if (DECK2) done(); else fetch('maps/deck-lower.json?v=1').then(function (r) { return r.json(); }).then(function (d) { DECK2 = d; }).catch(function () { DECK2 = {}; }).then(done);
+    if (DECK2) done(); else fetch('maps/deck-lower.json?v=20261203dm1').then(function (r) { return r.json(); }).then(function (d) { DECK2 = d; }).catch(function () { DECK2 = {}; }).then(done);
   }
   function mapControls() {
     if (mapDeck === 'cut') mapDeck = null; var which = mapDeck || (onLower() ? 'lower' : 'upper'), wrap = el('div', 'mc', '');
@@ -387,7 +387,7 @@
     var vbW = Math.max(488, Math.min(900, 876 * (window.innerWidth - 24) / Math.max(300, window.innerHeight - 330))), M = mapSvg((300 - vbW / 2).toFixed(1) + ' 62 ' + vbW.toFixed(1) + ' 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
     var IMG = !eng, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py); ENGINEERING uses the vector blueprint
     var ptsS = function (a) { return a.map(function (q) { var p = P(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
-    var i0 = P(-30, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261201a', x: i0[0], y: i0[1], width: 60 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
+    var i0 = P(-30, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261203dm1', x: i0[0], y: i0[1], width: 60 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
     // exterior hull = the widest of both deck profiles at each station (+ plating); each deck's own outline sits inside it (taper per elevation)
     var env = [], z; for (z = -52; z <= 52; z += 2) env.push([z, Math.max(hullHW(up, z), hullHW(lo, z))]); env = env.filter(function (q) { return q[1] > 0; });
     if (!IMG) add('polygon', { points: ptsS(profPoly(env, 0.9)), fill: 'none', stroke: C_HULL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
@@ -495,7 +495,7 @@
       var R = LAYOUT.rooms[r.k]; if (!R) return; if (R.center) circs.push({ x: R.center[0], z: R.center[2], r: R.radius, hole: r.id === 'core' ? 5.85 : 0 }); else polys.push(R.polygon);
       var s = SRC[r.id], xf = XF[r.id]; if (s && s.solids && xf) s.solids.forEach(function (b) { block.push([xf.to(b[0], b[1]), xf.to(b[2], b[1]), xf.to(b[2], b[3]), xf.to(b[0], b[3])]); });
     });
-    var src = SRC.corridor; if (!lower && src && src.solids) src.solids.forEach(function (b) { block.push([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]); });
+    var src = SRC.corridor; if (src && src.solids) src.solids.forEach(function (b) { block.push([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]); });
     var doors = []; RMS.filter(function (r) { return r.deck === which; }).forEach(function (r) { var R = LAYOUT.rooms[r.k]; if (R && R.door) doors.push(R.door); });
     for (j = 0; j < GNZ; j++) for (i = 0; i < GNX; i++) {
       var x = GX0 + (i + .5) * CELL, z = GZ0 + (j + .5) * CELL, w = false, k;

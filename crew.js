@@ -433,14 +433,14 @@
       a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1); a.clampWhenFinished = !loop; a.setEffectiveWeight(1); a.fadeIn(fade || 0.22).play(); this.cur[id] = a;
     },
 
-    // ── geometry checks for crew standing in this room (mobile.js solids: XZ boxes) ──
+    // ── geometry checks for crew standing in this room (mobile.js: WF_CAPSULE surfaces + XZ boxes) ──
     canMove: function (n, p) {
       if (roomOf(n) !== PAGE) return true;
       var last = n.route.length && LAYOUT.nodes[n.route[n.route.length - 1]];          // the final metre to its own chair / console:
       if (last && n.goal && (n.goal.type === 'work' || n.goal.type === 'home') && Math.hypot(p.x - last.x, p.z - last.z) < 1.4) return true;   // a rotated console's box covers it
-      var mob = this.el.components['wayfarer-mobile'], S = mob && mob.data.collide && mob.solids; if (!S || !S.length) return true;
-      var ox = OFF[PAGE] * 100, r = n.radius * 0.75;
-      function hit(x, z) { for (var i = 0; i < S.length; i++) { var b = S[i]; if (b[4]) continue; if (x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r) return true; } return false; }
+      var mob = this.el.components['wayfarer-mobile'], on = mob && mob.data.collide, S = (on && mob.solids) || [], C = on && mob.caps; if (!S.length && !C) return true;
+      var ox = OFF[PAGE] * 100, r = n.radius * 0.75, fy = W.scanBase || 0;
+      function hit(x, z) { if (C && window.WF_CAPSULE.hits(C, x, z, r, fy)) return true; for (var i = 0; i < S.length; i++) { var b = S[i]; if (b[4]) continue; if (x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r) return true; } return false; }
       return !hit(p.x - ox, p.z) || hit(n.pos.x - ox, n.pos.z);     // never step INTO furniture; free to step out of a chair it sits in
     },
 

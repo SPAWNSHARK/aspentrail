@@ -91,7 +91,15 @@
     }
     return [ox, oz];                                          // wedged in a corner: stay put
   }
-  window.WF_CAPSULE = { R: R, STEP: STEP, TOP: TOP, build: build, move: move };
+  function hits(ix, x, z, r, fy) {                           // is anything solid within r of (x, z)? (crew steering)
+    var s = ix.s, lo = fy + STEP, hi = fy + TOP;
+    for (var cx = Math.floor((x - r) / CELL); cx <= Math.floor((x + r) / CELL); cx++) for (var cz = Math.floor((z - r) / CELL); cz <= Math.floor((z + r) / CELL); cz++) {
+      var c = ix.grid.get(cx * 4096 + cz); if (!c) continue;
+      for (var j = 0; j < c.length; j++) { var i = c[j]; if (s[i + 5] >= lo && s[i + 4] <= hi && near(s, i, x, z)[0] < r) return true; }
+    }
+    return false;
+  }
+  window.WF_CAPSULE = { R: R, STEP: STEP, TOP: TOP, build: build, move: move, hits: hits };
 }());
 (function () {
   var CAP = window.WF_CAPSULE;

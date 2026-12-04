@@ -39,6 +39,8 @@ def place(base, key, layer, fit=False):
     src = np.array([[u, v, 1] for u, v in corners], float); dst = np.array([out(u, v) for u, v in corners], float)
     A = np.linalg.solve(src, dst)   # [u v 1] @ A = [X Y]
     M = np.linalg.inv(np.vstack([A.T, [0, 0, 1]]))[:2]   # out→in
+    r, g_, b_, al = im.split(); lut = [min(255, round(9 + 246 * (v / 255) ** 0.76)) for v in range(256)]   # shadow lift: the dark interiors must stay readable on a phone
+    im = Image.merge('RGBA', (r.point(lut), g_.point(lut), b_.point(lut), al))
     t = im.transform((W, H), Image.AFFINE, tuple(M.reshape(-1)), Image.BICUBIC)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sh.paste((0, 0, 0, 150), mask=t.split()[3].filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(7)))
     USED.append(t.split()[3]); base.alpha_composite(sh); base.alpha_composite(t)
