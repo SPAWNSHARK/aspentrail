@@ -48,3 +48,6 @@ Weapons have damage only on planets, in the Armory holo range and vs skirmish ra
 
 ## Noted Dec 4 (step 9)
 - wayfarer-core.js (moved from atrium.js): `vm` in the hall style detail pass is an accidental global; `glowM` in atrium.js is another.
+
+## Noted Dec 4 (step 10)
+- Spawn-view draw calls were already above 150 before the room dressing in Lounge (270), Media (196), Core (172) and one Xeno view (198); dressing adds about 5–20.

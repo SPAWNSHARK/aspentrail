@@ -33,7 +33,7 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 ## Current architecture (1-minute version; detail in docs/ARCHITECTURE.md)
 - Split-level ship: upper deck (Bridge bow · Holodeck/Quarters port · Lounge/Media starboard · atrium hall · Library aft) and lower deck (Firefly hangar · Medbay · Xeno · Mess · Armory · Core) joined by two stair flights in the Library-end shaft. Bow = −Z; upper floor y 0, lower y −5.95.
 - Pages: `index.html` (atrium.js) is home; rooms are separate pages joined by door.js portals + loading screens; also Flight Mode (minigame.html, three r128), Ship View (hangar.html), Hiveport (station.html), planets (planet.html?world=).
-- Shared systems: wayfarer-core.js (ship style: materials, hv9 textures, hall style, wall screens), door.js, mobile.js (controls/collision), avatar.js, crew.js (+crew/ engine), repairs.js, life.js (economy/goals/ship log/deck map), menubar.js + glass-ui, batch.js (static batching), field-combat.js + health.js, interior-v8.js, loadscreen.js, sound.js, ship-spec.js (stair/door geometry constants).
+- Shared systems: wayfarer-core.js (ship style: materials, hv9 textures, hall style, wall screens) + room-dress.js (generated room dressing; re-bake with tools/bake-room-dress.py), door.js, mobile.js (controls/collision), avatar.js, crew.js (+crew/ engine), repairs.js, life.js (economy/goals/ship log/deck map), menubar.js + glass-ui, batch.js (static batching), field-combat.js + health.js, interior-v8.js, loadscreen.js, sound.js, ship-spec.js (stair/door geometry constants).
 - Persistence is localStorage through store.js (`WF_STORE`, first script on every page; never call localStorage directly; register new keys there).
 
 ## Visual direction (detail in docs/DESIGN.md)

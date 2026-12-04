@@ -50,5 +50,8 @@ Shared by the atrium, the Library, the Bridge (room and consoles via `run`, comm
 ## Wayfarer Core (wayfarer-core.js)
 The shared ship style. Load order: A-Frame, ship-spec.js, (batch.js), wayfarer-core.js, atrium.js (pages: index, engine, firefly, mess, xeno, maint). `WF_CORE`: `M`, `mats(env)`, `envMap(renderer)`, `merge(root, walk, keep)`, `GD`/`gardenHW` (lower garden outline), `rr`, `hv9.*` texture makers, `hallStyle(root)`, `wallScreens(root)`. `WF_KIT` (used by kitroom.js and avatar.js) is the same helpers. `hallStyle`/`wallScreens` assume atrium dimensions; new rooms should reuse `M` and `hv9` rather than copy palettes.
 
+## Room dressing (room-dress.js)
+Generated placements (pillars, screens, glow bands, recessed lights) per room page, built by `WF_CORE.dressRoom` (about 9 draw calls; pillars are `wfBody`). Regenerate with `tools/bake-room-dress.py [room ...]` after a room's walls or wall furniture change, then recapture its portal photo. Run one bake process at a time (it rewrites the whole file). Wall outlines and per-room counts are in the tool's `ROOMS` table. `?nodress` turns it off.
+
 ## Tests
 `node --test tests/*.test.mjs` (20 pass: storage-keys, pages, doors, droid-v2, social, secret-scan). Secret scan: `node tools/secret-scan.mjs --tree|--history|--staged`. Headless harness lives in /tmp (rebuild per session): serve with `python3 -m http.server 8765`, Playwright from /opt/npm-tools. Gotchas: spare-camera screenshots need `canvas.toDataURL` in the same evaluate as `renderer.render`; `Object3D.getWorldDirection` returns +Z but `Camera` returns the look direction; set look via `a-camera` look-controls yawObject/pitchObject; swiftshader runs the Library <5 fps so wasd never moves there — move the camera directly.
