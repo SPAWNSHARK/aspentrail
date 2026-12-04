@@ -29,6 +29,7 @@ Perf targets (provisional, set by user Dec 3): 60 FPS, 16.7 ms frame, <150 draw 
 - [ ] **Lighting** `planned` — floor glare (xeno/mess floors blow out), ambient shadows (none by design for phone cost), loading screens for any room lacking art, light-speed jumps still "too frequent" per user (grace 70–130 s exists).
 
 ## P2 — Gameplay & immersion
+- [x] **Hiveport interior UI** `done Dec 4` — user narrowed the Hiveport request to UI: station panel skin, doorway signs, airlock directory, zone banner, new shop / bounty / contract signs. Needs the user's iPhone check.
 - [ ] **Hiveport redesign + crowd** `planned` — "feel like a damn club": much denser crowd, K'Vetar lore (no SPECLORE entry; caste variants on Vespera), richer zones. Own alien palette, no gunmetal pass.
 - [ ] **Space** `planned` — traffic + ship types, shields designed properly, defeat → warp out and hide behind a planet, Bridge combat run from the chair (tactical sphere, LCARS panels; bridge-combat-concept.jpg), Orinth gas-giant skimming, raider boss waves, Wayfarer exterior jaw in Flight Mode.
 - [ ] **Planets** `planned` — planet.html life.js PAGE entry, landing music/ambience, per-world collectibles beyond the shard, weather, day/night, taming pets (wildlife treat-taming exists), per-world stories. 11 worlds landable now.
