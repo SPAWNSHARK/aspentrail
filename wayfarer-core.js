@@ -1,7 +1,7 @@
 // SS Wayfarer — WAYFARER CORE (Dec 4, step 9): the shared ship style, moved verbatim out of atrium.js so rooms can reuse it.
-//   window.WF_CORE = { M, mats, envMap, merge, GD, gardenHW, rr, hv9 (texture makers), hallStyle(root), wallScreens(root) }
+//   window.WF_CORE = { M, mats, envMap, merge, GD, gardenHW, rr, hv9 (texture makers), hallStyle(root), wallScreens(root), dressRoom(root, data) }
 //   window.WF_KIT  = the material / merge helpers under the name kitroom.js and avatar.js already use.
-// Load after A-Frame and ship-spec.js, before atrium.js. Saved data stays in store.js.
+// Load after A-Frame and ship-spec.js, before atrium.js / room-dress.js. Saved data stays in store.js.
 (function () {
   var THREE = AFRAME.THREE, LOW = window.WF_SPEC.decks.lower;
   var MOB = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
@@ -64,8 +64,9 @@
 
   /* Nov 30 (user: wall displays should be actively changing, GIF-like, integrated with the orange direction): 12 live canvas screen kinds, orange/white/cyan palette,
      dark bezels with an orange lip, placed between the rib stripes / windows / doors; one mesh per screen kind */
-  function wallScreens(root) {
-    var TW = 384, TH = 316, kinds = 12, cvs = [], mats = [], k, i, NAMES = ['NAV', 'ENGINE', 'LIFE', 'CARGO', 'COMMS', 'SHIELD', 'SENSOR', 'HYDRO', 'WARP', 'ORBIT', 'POWER', 'TRAFFIC'];
+  // the 12 live console screens: draw(canvas, kind, ms); also used by dressRoom
+  function screenPainter() {
+    var TW = 384, TH = 316, i, NAMES = ['NAV', 'ENGINE', 'LIFE', 'CARGO', 'COMMS', 'SHIELD', 'SENSOR', 'HYDRO', 'WARP', 'ORBIT', 'POWER', 'TRAFFIC'];
     var OR = '#8fb8c8', OR2 = '#c3dbe6', WH = '#9fc4d4', CY = '#7fe3ff', GR = '#6fe3a0';
     function hash(n) { n = Math.sin(n * 127.1) * 43758.5453; return n - Math.floor(n); }
     function draw(c, kind, t) {
@@ -121,6 +122,11 @@
       if (hash(Math.floor(ph * 6) + kind) > .93) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, (hash(ph) * h) | 0, w, 6); }  /* glitch bar */
       c._t.needsUpdate = true;
     }
+    return { W: TW, H: TH, draw: draw };
+  }
+
+  function wallScreens(root) {
+    var P = screenPainter(), TW = P.W, TH = P.H, draw = P.draw, kinds = 12, cvs = [], mats = [], k, i;
     for (k = 0; k < kinds; k++) { var c = document.createElement('canvas'); c.width = TW; c.height = TH; var tx = new THREE.CanvasTexture(c); if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; c._t = tx; cvs.push(c); mats.push(new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, fog: false })); draw(c, k, k * 1000); }
     var buckets = []; for (k = 0; k < kinds; k++) buckets.push({ p: [], u: [], ix: [] });
     var dkM = new THREE.MeshStandardMaterial({ color: 0x151719, metalness: 0.5, roughness: 0.5 }); dkM.userData.v8Skip = true;
@@ -359,8 +365,72 @@
     floorPass(); (function () { var n9 = 0, iv9 = setInterval(function () { floorPass(); if (++n9 > 16) clearInterval(iv9); }, 1500); })();
   }
 
+  // ── ROOM DRESSING (Dec 4, step 10): the atrium's pillars, wall glow, recessed lights and live screens for the other rooms.
+  // d (baked by tools/bake-room-dress.py into room-dress.js): { p: [[x,z,yaw,h]], s: [[x,y,z,yaw]], g: [[x0,z0,x1,z1,top]], l: [[x,y,z]] }
+  // yaw turns local +z away from the wall. About 9 draw calls per room.
+  function dressRoom(root, d) {
+    var g = new THREE.Group(); g.name = 'RoomDress'; g.userData.v8Skip = true; root.add(g);
+    var o = new THREE.Object3D(), box = new THREE.BoxGeometry(1, 1, 1);
+    function done(m, solid) { m.userData.v8Skip = true; m.userData.wfNoBatch = true; if (solid) m.userData.wfBody = true; else m.userData.noCollide = true; m.frustumCulled = false; g.add(m); return m; }
+    // a box in wall space: (u along the wall, y, w out from the wall)
+    function put(im, i, q, u, y, w, sx, sy, sz) { var c = Math.cos(q[2]), s = Math.sin(q[2]); o.position.set(q[0] + c * u + s * w, y, q[1] - s * u + c * w); o.rotation.set(0, q[2], 0); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+    var P = d.p || [];
+    if (P.length) {
+      var bm = new THREE.MeshStandardMaterial({ color: 0x1e252b, roughness: 0.4, metalness: 0.75, envMapIntensity: 0.2 });
+      var nodes = 0; P.forEach(function (q) { nodes += Math.max(0, Math.ceil((q[3] - 1.6) / 0.7)); });
+      var body = new THREE.InstancedMesh(box, bm, P.length * 3), strip = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0x7fe3ff, fog: false }), P.length), node = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0xd8f6ff, fog: false }), Math.max(1, nodes)), bi = 0, ni = 0;
+      P.forEach(function (q, k) { var h = q[3];
+        put(body, bi++, q, 0, h / 2, 0.07, 0.42, h - 0.1, 0.14); put(body, bi++, q, 0, 0.18, 0.1, 0.54, 0.36, 0.2); put(body, bi++, q, 0, h - 0.2, 0.1, 0.54, 0.34, 0.2);
+        put(strip, k, q, 0, h / 2, 0.145, 0.06, Math.max(0.2, h - 1.3), 0.012);
+        for (var y = 0.8; y < h - 0.8; y += 0.7) put(node, ni++, q, 0, y, 0.15, 0.17, 0.1, 0.012);
+      });
+      node.count = ni; done(body, true).name = 'DressPillars'; done(strip); done(node);
+    }
+    var S = d.s || [];
+    if (S.length) {
+      var pt = screenPainter(), KINDS = [0, 6, 2, 10, 4, 9, 1, 5], atlas = document.createElement('canvas'), cell = [], n = 4;
+      atlas.width = pt.W * 2; atlas.height = pt.H * 2; var ax = atlas.getContext('2d');
+      var kind0 = (location.pathname.length * 3) % KINDS.length;
+      for (var c = 0; c < n; c++) { var cv = document.createElement('canvas'); cv.width = pt.W; cv.height = pt.H; cv._t = {}; cell.push([cv, KINDS[(kind0 + c) % KINDS.length]]); }
+      var tx = new THREE.CanvasTexture(atlas); if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
+      var paint = function (c, t) { pt.draw(cell[c][0], cell[c][1], t); ax.drawImage(cell[c][0], (c % 2) * pt.W, (c >> 1) * pt.H); tx.needsUpdate = true; };
+      for (c = 0; c < n; c++) paint(c, 1000 + c * 700);
+      var pos = [], uv = [], ix = [], W = 1.6, H = W * pt.H / pt.W;
+      S.forEach(function (q, k) { var cs = Math.cos(q[3]), sn = Math.sin(q[3]), cx = (k % n) % 2 / 2, cy = 0.5 - ((k % n) >> 1) / 2, v = pos.length / 3;
+        [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].forEach(function (r) { var u = r[0] * W / 2; pos.push(q[0] + cs * u + sn * 0.062, q[1] + r[1] * H / 2, q[2] - sn * u + cs * 0.062); uv.push(cx + r[2] / 2, cy + r[3] / 2); });
+        ix.push(v, v + 1, v + 2, v, v + 2, v + 3); });
+      var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sg.setIndex(ix);
+      done(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, fog: false }))).name = 'DressScreens';
+      var bez = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: 0x151719, metalness: 0.5, roughness: 0.5 }), S.length), lip = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0x8fb8c8, fog: false }), S.length);
+      S.forEach(function (q, k) { var w = [q[0], q[2], q[3]]; put(bez, k, w, 0, q[1], 0.03, W + 0.12, H + 0.12, 0.06); put(lip, k, w, 0, q[1] - H / 2 - 0.08, 0.04, W + 0.12, 0.025, 0.08); });
+      done(bez); done(lip);
+      var turn = 0; setInterval(function () { if (document.hidden) return; turn++; if (window.WF_SAVER && turn % 3) return; paint(turn % n, performance.now()); }, 160);
+    }
+    var G = d.g || [];
+    if (G.length) {
+      var gc = document.createElement('canvas'); gc.width = 8; gc.height = 128; var x = gc.getContext('2d'), gr = x.createLinearGradient(0, 128, 0, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 8, 128);
+      var gt = new THREE.CanvasTexture(gc); if (THREE.SRGBColorSpace) gt.colorSpace = THREE.SRGBColorSpace;
+      var gp = [], gu = [], gi = [];
+      var band = function (q, y0, y1) { var v = gp.length / 3; gp.push(q[0], y0, q[1], q[2], y0, q[3], q[2], y1, q[3], q[0], y1, q[1]); gu.push(0, 0, 1, 0, 1, 1, 0, 1); gi.push(v, v + 1, v + 2, v, v + 2, v + 3); };
+      G.forEach(function (q) { band(q, 0.02, 1.25); if (q[4]) band(q, q[4], q[4] - 0.9); });
+      var gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); gg.setIndex(gi);
+      var gm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ map: gt, color: 0x3fa9d8, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); gm.renderOrder = 3; done(gm).name = 'DressGlow';
+    }
+    var Lt = d.l || [];
+    if (Lt.length) {
+      var ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.12, 0.19, 18), new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide }), Lt.length);
+      var lens = new THREE.InstancedMesh(new THREE.CircleGeometry(0.12, 18), new THREE.MeshBasicMaterial({ color: 0xcfe9f5, side: THREE.DoubleSide }), Lt.length);
+      var halo = new THREE.InstancedMesh(new THREE.CircleGeometry(0.44, 18), new THREE.MeshBasicMaterial({ color: 0x4fb4d8, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), Lt.length);
+      o.scale.set(1, 1, 1); o.rotation.set(Math.PI / 2, 0, 0);
+      Lt.forEach(function (p, k) { o.position.set(p[0], p[1] - 0.015, p[2]); o.updateMatrix(); ring.setMatrixAt(k, o.matrix); lens.setMatrixAt(k, o.matrix); o.position.y -= 0.01; o.updateMatrix(); halo.setMatrixAt(k, o.matrix); });
+      done(ring).name = 'DressLights'; done(lens); done(halo).renderOrder = 2;
+    }
+    return g;
+  }
+
   window.WF_KIT = { M: M, mats: function (env) { mats(env); return M; }, envMap: function (r) { return envMap(r); }, merge: function (root, walk, keep) { return merge(root, walk, keep); } };   /* kitroom.js */
   window.WF_CORE = { M: M, mats: mats, envMap: envMap, merge: merge, GD: GD, gardenHW: gardenHW, rr: rr,
     hv9: { canvas: hv9Canvas, noise: hv9Noise, rivet: hv9Rivet, bevel: hv9Bevel, wall: hv9Wall, ceil: hv9Ceil, floor: hv9Floor, grate: hv9Grate, space: hv9Space },
-    hallStyle: buildHallStyle, wallScreens: wallScreens };
+    hallStyle: buildHallStyle, wallScreens: wallScreens, dressRoom: dressRoom };
 })();

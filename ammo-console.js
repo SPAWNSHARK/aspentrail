@@ -11,7 +11,7 @@
     x.fillStyle = '#fff'; x.font = '600 34px -apple-system,Helvetica,Arial,sans-serif'; x.textAlign = 'center'; x.fillText('AMMO', 128, 262); x.fillStyle = '#8fd4ea'; x.font = '500 20px -apple-system,Helvetica,Arial,sans-serif'; x.fillText('ENERGY CELLS', 128, 296); x.fillText('TAP TO REFILL', 128, 330);
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   function make() {
-    var g = new THREE.Group(); g.name = 'AmmoConsole'; var steel = new THREE.MeshStandardMaterial({ color: 0x4b5967, metalness: 0.5, roughness: 0.5, emissive: 0x0c1822, emissiveIntensity: 1 }); steel.userData.v8Skip = true;
+    var g = new THREE.Group(); g.name = 'AmmoConsole'; var steel = new THREE.MeshStandardMaterial({ color: 0x20262c, metalness: 0.75, roughness: 0.4, emissive: 0x060d13, emissiveIntensity: 1 }); steel.userData.v8Skip = true;
     var body = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.7, 0.36), steel); body.position.y = 0.85; g.add(body);
     var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.86), new THREE.MeshBasicMaterial({ map: face(), toneMapped: false, fog: false })); scr.position.set(0, 1.1, 0.185); g.add(scr);
     var slot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0x05080b })); slot.position.set(0, 0.5, 0.185); g.add(slot);
