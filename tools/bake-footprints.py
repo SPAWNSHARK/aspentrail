@@ -17,7 +17,7 @@ def tidy(S):                                   # round to cm, drop duplicates an
     for b in S:
         if not any(a[0] <= b[0] and a[1] <= b[1] and a[2] >= b[2] and a[3] >= b[3] for a in keep): keep.append(b)
     return [list(b) for b in keep]
-GARDEN = [[-2.2, -11.25, 2.2, 11.75], [-1.65, -14.25, 1.65, -11.25], [-1.65, 11.75, 1.65, 14.75]]   # lower atrium bed: atrium.js GD / gardenHW
+GARDEN = [[-2.2, -11.25, 2.2, 11.75], [-1.65, -14.25, 1.65, -11.25], [-1.65, 11.75, 1.65, 14.75]]   # lower atrium bed: wayfarer-core.js GD / gardenHW
 DECKS = {'maps/deck.json': ['bridge', 'holodeck', 'lounge', 'media', 'quarters', 'library'], 'maps/deck-lower.json': ['medbay', 'xeno', 'mess', 'maint', 'firefly']}
 with sync_playwright() as p:
     br = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
