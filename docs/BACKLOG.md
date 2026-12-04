@@ -32,7 +32,8 @@ Perf targets (provisional, set by user Dec 3): 60 FPS, 16.7 ms frame, <150 draw 
 - [ ] **Hiveport redesign + crowd** `planned` — "feel like a damn club": much denser crowd, K'Vetar lore (no SPECLORE entry; caste variants on Vespera), richer zones. Own alien palette, no gunmetal pass.
 - [ ] **Space** `planned` — traffic + ship types, shields designed properly, defeat → warp out and hide behind a planet, Bridge combat run from the chair (tactical sphere, LCARS panels; bridge-combat-concept.jpg), Orinth gas-giant skimming, raider boss waves, Wayfarer exterior jaw in Flight Mode.
 - [ ] **Planets** `planned` — planet.html life.js PAGE entry, landing music/ambience, per-world collectibles beyond the shard, weather, day/night, taming pets (wildlife treat-taming exists), per-world stories. 11 worlds landable now.
-- [ ] **Player** `planned` — first-person weapon viewmodel, two-hand IK, crouch/jump/interact animations (Run/Stair clips wired), real weapon damage model outside planets/Armory, Quarters wardrobe suits hanging physically, **Character Engine V5** (reference/character-engine-v5/: replaces player + NPC motors; requires a deliberate migration of mobile.js, atrium walking and crew movement — never run two motors).
+- [x] **Player moves** `done Dec 4 (step 11)` — first-person weapon view, two-hand carbine grip, crouch and jump (buttons, C / Space), interact clips (player-moves.js). Needs the user's iPhone check.
+- [ ] **Player (remaining)** `planned` — real weapon damage model outside planets/Armory, Quarters wardrobe suits hanging physically, **Character Engine V5** (reference/character-engine-v5/: replaces player + NPC motors; requires a deliberate migration of mobile.js, atrium walking and crew movement — never run two motors).
 - [ ] **Materials / grime / audio** `planned` — more dirt-realism decals, footsteps per surface, positional audio, persistent ship systems state.
 - [ ] **Story missions** `planned` (batch 10 of Ship Life).
 

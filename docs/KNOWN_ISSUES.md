@@ -12,7 +12,7 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 - **Firefly hangar floor seams** (open): black gaps between floor meshes; a subfloor plane was tried and REMOVED (it covered the kit floor).
 - **Lower-deck floor near the stair foot reads near-black in some swiftshader renders** (cause unknown; light-neutralise + flrM fixes cured live renders).
 - **Xeno/Mess floors blow out** pale mint/grey under hangar-style light levels (fixed per room with Lambert/low env; the trap recurs for any new floor).
-- **Unverified features:** Bridge chair sit/stand alignment with the new player rig (`SEAT_ADJ [0.2, 0.5]` judged from a screenshot), V11 reach/crouch on the new rig, armory practice, stair nacelles (never seen in a render), Medbay recovery/pass-out flow on device, door emblems, Mess detail window.
+- **Unverified features:** step 11 player moves (weapon view placement, carbine grip, crouch/jump buttons and eye height, interact clips; headless only), Bridge chair sit/stand alignment with the new player rig (`SEAT_ADJ [0.2, 0.5]` judged from a screenshot), V11 reach/crouch on the new rig, armory practice, stair nacelles (never seen in a render), Medbay recovery/pass-out flow on device, door emblems, Mess detail window.
 - **Deck map** is static top-down renders plus baked footprints: rebake after any room change (order: bake-footprints.py, render-room-top.js with `WAIT=27`, assemble-deck.py; then bump the `?v=` on the map files in life.js).
 
 - Capsule collision (Dec 3) is headless-only: walking feel, tight gaps and first-load collision need the phone.
@@ -44,7 +44,7 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 - Per-room copies of the glass material (use selector lists in glass-ui.css).
 
 ## Known scope gaps (by design, not bugs)
-Weapons have damage only on planets, in the Armory holo range and vs skirmish raiders; Run/Stair clips wired, crouch/jump/interact not; Library scrolls hold placeholder text; Media Nexus channels are placeholders (no API key); Halcyon is offline rules (smart AI parked); engine.html and corridor-old.html are stale.
+Weapons have damage only on planets, in the Armory holo range and vs skirmish raiders; Run/Stair/Crouch/Jump/interact clips wired; Library scrolls hold placeholder text; Media Nexus channels are placeholders (no API key); Halcyon is offline rules (smart AI parked); engine.html and corridor-old.html are stale.
 
 ## Noted Dec 4 (step 9)
 - wayfarer-core.js (moved from atrium.js): `vm` in the hall style detail pass is an accidental global; `glowM` in atrium.js is another.
