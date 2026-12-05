@@ -147,31 +147,79 @@
     laserSet(wl, from, to, from.distanceTo(to)); lz = { from: from, dist: d };
   }
   function limb(r0, r1, mat) { var g = new THREE.CylinderGeometry(r1, r0, 1, 10, 1); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); return top(new THREE.Mesh(g, mat)); }   // unit length along +Z
+  // ARMS (Dec 5, user: "q-tip looking"): shaped sleeves, an armoured gauntlet and a gloved hand with jointed fingers. Merged per material.
+  var UPL = 0.37, FOL = 0.37, HS = 1.16, ZV = new THREE.Vector3(0, 0, 1);
+  function merged(list, mat) {
+    var p = [], n = []; list.forEach(function (g) { var q = g.index ? g.toNonIndexed() : g; p.push.apply(p, q.attributes.position.array); n.push.apply(n, q.attributes.normal.array); });
+    var out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return top(new THREE.Mesh(out, mat));
+  }
+  function lathe(prof) { return new THREE.LatheGeometry(prof.map(function (q) { return new THREE.Vector2(q[0], q[1]); }), 14).rotateX(Math.PI / 2); }   // [radius, distance along +Z]
+  function boxG(w, h, d, x, y, z, rz) { var g = new THREE.BoxGeometry(w, h, d); if (rz) g.rotateZ(rz); return g.translate(x, y, z); }
+  function ringG(r, t, z) { return new THREE.TorusGeometry(r, t, 6, 18).translate(0, 0, z); }
+  function jointed(pts, r) {   // a finger: tapered capsule segments through the points
+    return pts.slice(1).map(function (q, i) { var a = new THREE.Vector3().fromArray(pts[i]), d = new THREE.Vector3().fromArray(q).sub(a), l = d.length(), k = r * (1 - i * 0.12); var g = new THREE.CapsuleGeometry(k, l, 3, 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); return g.translate(a.x + d.x * l / 2, a.y + d.y * l / 2, a.z + d.z * l / 2); });
+  }
+  // Hand shapes in gun space (+Z muzzle, +Y up, −X = your right). Origin = the point being held.
+  function handShape(kind) {
+    var glove = [], plate = [], wrist;
+    function f(pts, r) { glove.push.apply(glove, jointed(pts, r || 0.0105)); }
+    if (kind === 'grip') {          // trigger hand: palm outside the grip, index along the trigger, three fingers round the front
+      wrist = [-0.036, -0.022, -0.07];
+      glove.push.apply(glove, jointed([wrist, [-0.032, -0.012, -0.022]], 0.024)); glove.push(boxG(0.024, 0.074, 0.05, -0.029, -0.014, -0.008));
+      f([[-0.03, 0.021, 0.006], [-0.026, 0.026, 0.04], [-0.016, 0.026, 0.064]]);
+      [-0.002, -0.025, -0.048].forEach(function (y) { f([[-0.03, y, 0.008], [-0.016, y - 0.003, 0.034], [0.012, y - 0.005, 0.034], [0.024, y - 0.006, 0.014]]); });
+      f([[-0.022, 0.018, -0.026], [0.006, 0.027, -0.026], [0.025, 0.018, 0]], 0.0125);
+      plate.push(boxG(0.008, 0.058, 0.038, -0.045, -0.012, -0.01)); [0.021, -0.002, -0.025, -0.048].forEach(function (y) { plate.push(boxG(0.012, 0.017, 0.016, -0.04, y, 0.012)); });
+    } else if (kind === 'fore') {   // support hand: palm under the fore-end, fingers up the far side, thumb up the near side
+      wrist = [0.05, -0.058, -0.05];
+      glove.push.apply(glove, jointed([wrist, [0.018, -0.038, -0.012]], 0.024)); glove.push(boxG(0.062, 0.024, 0.078, -0.002, -0.036, 0.004));
+      [-0.028, -0.007, 0.014, 0.035].forEach(function (z) { f([[-0.022, -0.036, z], [-0.042, -0.018, z + 0.003], [-0.04, 0.008, z + 0.004], [-0.028, 0.022, z + 0.005]]); });
+      f([[0.024, -0.032, -0.012], [0.044, -0.008, 0.008], [0.036, 0.012, 0.032]], 0.0125);
+      plate.push(boxG(0.052, 0.008, 0.062, 0.002, -0.052, 0.004));
+    } else {                        // open hand for reaching (+Z = forward, back of the hand up)
+      wrist = [0, 0, -0.062];
+      glove.push.apply(glove, jointed([wrist, [0, 0, -0.026]], 0.024)); glove.push(boxG(0.064, 0.024, 0.062, 0, 0, 0));
+      [-0.023, -0.0077, 0.0077, 0.023].forEach(function (x, i) { var l = i === 0 || i === 3 ? 0.86 : 1; f([[x, 0, 0.032], [x * 1.12, -0.003, 0.032 + 0.034 * l], [x * 1.2, -0.012, 0.032 + 0.062 * l]], 0.0095); });
+      f([[0.028, -0.006, -0.016], [0.05, -0.014, 0.01], [0.056, -0.022, 0.036]], 0.0125);
+      plate.push(boxG(0.052, 0.008, 0.046, 0, 0.016, -0.002)); [-0.023, -0.0077, 0.0077, 0.023].forEach(function (x) { plate.push(boxG(0.012, 0.009, 0.014, x, 0.014, 0.032)); });
+    }
+    return { glove: glove, plate: plate, wrist: new THREE.Vector3().fromArray(wrist) };
+  }
   function makeArm(M, side) {
-    var A = { side: side, up: limb(0.042, 0.035, M.coat), fore: limb(0.035, 0.025, M.coat), cuff: top(new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.007, 6, 14), M.trim)), hand: new THREE.Group() };
-    var palm = top(new THREE.Mesh(new THREE.SphereGeometry(0.033, 12, 9), M.glove)); palm.scale.set(0.95, 1.05, 1.25); A.hand.add(palm);
-    var thumb = top(new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), M.glove)); thumb.scale.set(1, 1, 1.8); thumb.position.set(-side * 0.026, 0.022, 0.018); A.hand.add(thumb);
+    var A = { side: side, up: new THREE.Group(), fore: new THREE.Group(), hand: new THREE.Group(), shapes: {}, kind: null };
+    A.up.add(merged([lathe([[0, -0.02], [0.056, 0], [0.066, 0.08], [0.058, 0.2], [0.047, 0.32], [0.043, UPL], [0, UPL + 0.012]])], M.coat));
+    A.fore.add(merged([lathe([[0, -0.02], [0.044, 0], [0.056, 0.07], [0.05, 0.15], [0.036, 0.26], [0.027, 0.345], [0, 0.36]]), ringG(0.047, 0.007, 0.012)], M.coat));
+    A.fore.add(merged([lathe([[0.046, 0.15], [0.051, 0.162], [0.044, 0.24], [0.036, 0.322], [0.031, 0.33]]), boxG(0.046, 0.016, 0.15, 0, 0.045, 0.232), boxG(0.014, 0.034, 0.1, side * 0.045, 0.004, 0.222)], M.armor));
+    A.fore.add(merged([ringG(0.049, 0.0045, 0.16), ringG(0.033, 0.0055, 0.326)], M.trim));
+    A.fore.add(merged([boxG(0.01, 0.004, 0.062, side * 0.008, 0.054, 0.236), boxG(0.026, 0.004, 0.006, 0, 0.054, 0.188)], M.light));
+    ['grip', 'fore', 'open'].forEach(function (k) { var h = handShape(k), g = new THREE.Group(); g.add(merged(h.glove, M.glove), merged(h.plate, M.armor)); g.visible = false; g.userData.wrist = h.wrist; A.shapes[k] = g; A.hand.add(g); });
     return A;
   }
   function span(mesh, a, b) { var d = b.clone().sub(a), l = d.length(); mesh.position.copy(a); mesh.scale.set(1, 1, Math.max(0.001, l)); if (l > 1e-4) mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.divideScalar(l)); }
-  function poseArm(A, shoulder, target) {   // two-bone IK: elbow bends down and outward
-    var L1 = 0.37, L2 = 0.37, d = target.clone().sub(shoulder), len = Math.max(0.05, Math.min(L1 + L2 - 0.001, d.length())); d.normalize();
+  function aimLimb(o, from, to, L) {   // +Z down the limb, +Y kept up so the gauntlet plate faces you
+    var z = to.clone().sub(from), l = Math.max(1e-4, z.length()); z.divideScalar(l); var x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
+    o.position.copy(from); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); o.scale.set(0.86, 0.86, l / L);
+  }
+  function poseArm(A, shoulder, held, quat, kind) {   // two-bone IK: elbow bends down and outward; the hand sits on the held point
+    if (A.kind !== kind) { for (var k in A.shapes) A.shapes[k].visible = k === kind; A.kind = kind; }
+    A.hand.position.copy(held); A.hand.quaternion.copy(quat); A.hand.scale.setScalar(HS);
+    var target = A.shapes[kind].userData.wrist.clone().multiplyScalar(HS).applyQuaternion(quat).add(held);
+    var L1 = UPL, L2 = FOL, d = target.clone().sub(shoulder), len = Math.max(0.05, Math.min(L1 + L2 - 0.001, d.length())); d.normalize();
     var along = (L1 * L1 - L2 * L2 + len * len) / (2 * len), h = Math.sqrt(Math.max(0, L1 * L1 - along * along));
     var pole = new THREE.Vector3(A.side * 0.75, -1, 0.1); pole.addScaledVector(d, -pole.dot(d)).normalize();
-    var elbow = shoulder.clone().addScaledVector(d, along).addScaledVector(pole, h), wrist = shoulder.clone().addScaledVector(d, len);
-    span(A.up, shoulder, elbow); span(A.fore, elbow, wrist);
-    var fd = wrist.clone().sub(elbow).normalize(); A.cuff.position.copy(wrist).addScaledVector(fd, -0.045); A.cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), fd);
-    A.hand.position.copy(wrist); A.hand.quaternion.copy(A.cuff.quaternion);
+    var elbow = shoulder.clone().addScaledVector(d, along).addScaledVector(pole, h);
+    aimLimb(A.up, shoulder, elbow, L1); aimLimb(A.fore, elbow, target, L2);   // out of reach: the forearm stretches to the hand
   }
-  function showArm(A, on) { A.up.visible = A.fore.visible = A.cuff.visible = A.hand.visible = on; }
+  function showArm(A, on) { A.up.visible = A.fore.visible = A.hand.visible = on; }
   function build(cam3) {
-    var M = { coat: overlay(new THREE.MeshStandardMaterial({ color: 0x1c2436, roughness: 0.6, metalness: 0.15 })), trim: overlay(new THREE.MeshStandardMaterial({ color: 0xd08a52, roughness: 0.3, metalness: 0.45 })), glove: overlay(new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: 0.55, metalness: 0.2 })) };
+    var std = function (c, r, m) { return overlay(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m })); };
+    var M = { coat: std(0x1c2436, 0.72, 0.1), trim: std(0xd08a52, 0.3, 0.45), glove: std(0x262c36, 0.62, 0.12), armor: std(0x59636f, 0.36, 0.45), light: overlay(new THREE.MeshBasicMaterial({ color: 0x8fe6ff, toneMapped: false })) };
     var root = new THREE.Group(); root.name = 'ViewModel'; root.userData.noCollide = true; root.userData.wfPortal = true;
     var wipe = new THREE.Mesh(new THREE.PlaneGeometry(0.001, 0.001), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
     top(wipe); wipe.renderOrder = 10000; wipe.position.z = -0.5; wipe.onBeforeRender = function (r) { r.clearDepth(); }; root.add(wipe);
     var gun = new THREE.Group(); root.add(gun);
     var R = makeArm(M, 1), Lf = makeArm(M, -1);
-    [R, Lf].forEach(function (A) { root.add(A.up, A.fore, A.cuff, A.hand); });
+    [R, Lf].forEach(function (A) { root.add(A.up, A.fore, A.hand); });
     cam3.add(root);
     return { root: root, gun: gun, R: R, L: Lf, guns: {}, cur: null, pos: new THREE.Vector3(), rot: new THREE.Euler(), swap: 1, bob: 0, lift: 0, cam: cam3 };
   }
@@ -210,14 +258,15 @@
     } else { laserOff(V.laser); lz = null; }
     function at(p) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(V.gun.matrix); return v; }
     var shR = new THREE.Vector3(Math.min(0.36, hw * 1.2), -hh * 0.86, -0.22), shL = new THREE.Vector3(-Math.min(0.36, hw * 1.2), -hh * 0.86, -0.22);
-    showArm(V.R, !!id); if (id) poseArm(V.R, shR, at(GRIP[id]));
+    showArm(V.R, !!id); if (id) poseArm(V.R, shR, at(GRIP[id]), V.gun.quaternion, 'grip');
     var two = !!LONG[id], reach = iw > 0 ? iw * iw * (3 - 2 * iw) : 0;
     showArm(V.L, two || reach > 0.01);
     if (two || reach > 0.01) {
       var from = two ? at(FORE) : new THREE.Vector3(-Math.min(0.36, hw * 0.9), -hh * 1.25, -0.45), low2 = S.kind === 'PickUp';
       if (two && rl >= 0) from.y -= dip * 0.12;
       var to = new THREE.Vector3(-Math.min(0.08, hw * 0.12) + (S.kind === 'ConsoleUse' ? Math.sin(S.it * 17) * 0.012 : 0), low2 ? -hh * 0.65 : -hh * 0.18, -0.74);
-      poseArm(V.L, shL, from.lerp(to, reach));
+      var open = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25, Math.PI - 0.15, 0, 'YXZ'));   // reaching: fingers forward
+      var holding = two && reach < 0.35; poseArm(V.L, shL, from.lerp(to, reach), holding ? V.gun.quaternion : open, holding ? 'fore' : 'open');
     }
     S.hands = (id ? 1 : 0) + (two || reach > 0.01 ? 1 : 0);
   }
