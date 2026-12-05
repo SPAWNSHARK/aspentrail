@@ -6,9 +6,9 @@
   var L = function () { return window.WF_LIFE; }, ar = null, hostiles = [], bolts = [], pbolts = [], fx = [], root = null, bar, hud, fireB, edge, lastHit = -99, lastFire = 0, nextSpawn = 8, passed = false, T0 = performance.now();
   var SAFE = 36, PHONE = /iPhone|iPad|Android/.test(navigator.userAgent);
   // weapon stats: dmg per hit, cooldown (s), range (m), cell cost
-  var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.38, r: 45, c: 1, clip: 12, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.22, r: 80, c: 1, clip: 30, col: 0x9a7bff },
-    scatter: { n: 'Scatter blaster', d: 3, cd: 0.75, r: 18, c: 1, clip: 6, col: 0xffa040, cone: 0.24 }, marksman: { n: 'Marksman rifle', d: 5, cd: 0.9, r: 120, c: 1, clip: 6, col: 0xff4a6e, cone: 0.07 },
-    launcher: { n: 'Arc launcher', d: 4, cd: 1.2, r: 60, c: 1, clip: 4, col: 0x4dff9a, splash: 3.5 },
+  var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.16, r: 45, c: 1, clip: 12, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.1, r: 80, c: 1, clip: 30, col: 0x9a7bff },
+    scatter: { n: 'Scatter blaster', d: 3, cd: 0.35, r: 18, c: 1, clip: 6, col: 0xffa040, cone: 0.24 }, marksman: { n: 'Marksman rifle', d: 5, cd: 0.4, r: 120, c: 1, clip: 6, col: 0xff4a6e, cone: 0.07 },
+    launcher: { n: 'Arc launcher', d: 4, cd: 0.55, r: 60, c: 1, clip: 4, col: 0x4dff9a, splash: 3.5 },
     shield: { n: 'Wrist shield', d: 0, cd: 0.4, r: 0, c: 0, col: 0x7fd0ff } };
   var ORDER = ['sidearm', 'rifle', 'scatter', 'marksman', 'launcher'], shieldUp = 0, aim = false, baseFov = 0, holsterB, reticle, rl0 = 0, rlFrom = 0, rlTo = 0;
   C.precise = false;
@@ -144,7 +144,7 @@
       var ck = '', rpk = '';
       function paint() {
         var a = act(), w = a ? W[a] : null; if (!w || !LAY) return;
-        var f = w.clip ? clipOf(a) : 0, p = 0; if (reloading) { p = Math.min(1, (performance.now() - rl0) / 1150); f = rlFrom + (rlTo - rlFrom) * p; } f = Math.round(f * 100) / 100;
+        var f = w.clip ? clipOf(a) : 0, p = 0; if (reloading) { p = Math.min(1, (performance.now() - rl0) / 600); f = rlFrom + (rlTo - rlFrom) * p; } f = Math.round(f * 100) / 100;
         var lit = w.clip ? Math.ceil(f / w.clip * NSEG - 1e-6) : NSEG, col = w.clip && !clipOf(a) && !reloading ? '#ff6b3d' : AMB;
         var frac = w.clip ? Math.max(0, Math.min(1, f / w.clip)) * 100 : 100; segs[0].setAttribute('stroke', w.clip ? col : 'rgba(255,255,255,.35)'); segs[0].setAttribute('stroke-dasharray', frac + ' ' + (100 - frac)); segs[0].style.filter = w.clip ? 'drop-shadow(0 0 4px ' + col + ')' : 'none';
         var res = cells(), m = w.clip ? String(Math.round(f)) : '∞', key = [a, m, res, reloading].join('|');
@@ -209,7 +209,7 @@
   C.refillAll = function () { ORDER.forEach(function (id) { if (W[id].clip) clip[id] = W[id].clip; }); saveClip(); if (L()) L().give('cell', Math.max(0, RESERVE - cells())); refresh(); if (C.hudRefresh) C.hudRefresh(); };
   function saveClip() { try { WF_STORE.local.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
   function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } rl0 = performance.now(); rlFrom = clipOf(id); rlTo = Math.min(w.clip, clipOf(id) + cells()); reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
-    setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
+    setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 600); }
   var ammoEl;
   function closeAmmo() { if (ammoEl) { ammoEl.remove(); ammoEl = null; } }
   function openAmmo() { closeAmmo(); if (!L()) return;
@@ -220,7 +220,7 @@
         h += '<div style="padding:10px 12px;margin-bottom:8px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(160,220,255,.16)"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + w.n + '</span><b>' + c + ' / ' + w.clip + '</b></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin:8px 0"><div style="height:100%;width:' + pct + '%;border-radius:3px;background:linear-gradient(90deg,#4fc3f7,#e8f6ff);box-shadow:0 0 8px #4fc3f7"></div></div><button data-r="' + id + '" style="width:100%;padding:9px;border-radius:14px;border:1px solid rgba(160,220,255,.3);background:rgba(120,200,255,.14);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.14em">RELOAD</button></div>'; });
       h += '<div style="font-size:11px;color:#8fd2f2;margin:6px 2px 12px;line-height:1.4">Free refills at the ammo dispensers beside ship doors (to 500 cells). Planet traders sell cells in the field.</div><button data-x="1" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(160,220,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.16em">CLOSE</button>'; card.innerHTML = h; }
     draw(); ammoEl.appendChild(card); document.body.appendChild(ammoEl);
-    ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 1300); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
+    ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 750); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
   C.ammo = function () { openAmmo(); };
   C.wheel = function () { openWheel(); };
   C.equip = function (id, quiet) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); if (!quiet) toast('Equipped: ' + W[id].n); return true; };
@@ -272,7 +272,7 @@
   C.setAim = setAim;
   // read-only view of the weapon state for player-moves.js (first-person weapon view, two-hand grip)
   C.runtime = function () { return ar; }; C.blocked = blocked; C.aiming = function () { return aim; }; C.baseFov = function () { return baseFov; };
-  C.reloadProgress = function () { return reloading ? Math.min(1, (performance.now() - rl0) / 1150) : -1; };
+  C.reloadProgress = function () { return reloading ? Math.min(1, (performance.now() - rl0) / 600) : -1; };
   function fire() {
     if (!ar || passed || blocked()) return; var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
     if (s.active === 'shield') { shieldUp = 3.5; if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('shield', 0, 0.8); C.shotAt = performance.now(); ar.pulse(); toast('Shield up'); return; }
