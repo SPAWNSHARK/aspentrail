@@ -10,7 +10,7 @@
   var THREE = AFRAME.THREE, W = window.WAYFARER = window.WAYFARER || {};
   var S = { crouch: false, c: 0, jt: -1, jy: 0, it: -1, kind: 'ConsoleUse', last: 0, dt: 0.016, av: null };
   var JUMP = 0.58, HOP = 0.34, DUR = { ConsoleUse: 1.2, DoorInteract: 0.8, PickUp: 1.2 };
-  var GRIP = { sidearm: [0, -0.045, -0.04], rifle: [0, -0.035, -0.045] }, FORE = [0, -0.045, 0.14];
+  var GRIP = { sidearm: [0, -0.045, -0.04], rifle: [0, -0.035, -0.045], scatter: [0, -0.035, -0.02], marksman: [0, -0.035, -0.02], launcher: [0, -0.035, -0.02] }, FORE = [0, -0.045, 0.14], LONG = { rifle: 1, scatter: 1, marksman: 1, launcher: 1 };
   var btnC, btnJ, saved = [], vm = null;
 
   function blocked() {
@@ -78,8 +78,8 @@
     upper.quaternion.copy(q0).slerp(s0, w); fore.quaternion.copy(q1).slerp(s1, w); upper.updateWorldMatrix(true, true);
   }
   function gripBody(a, ar) {
-    if (!ar || ar.active !== 'rifle' || !a.bones) return; var w = Math.min(1, a.hw || 0) * (1 - interactW()); if (w < 0.03) return;
-    var B = function (n) { return a.bones.get(n); }, uL = B('upper_arm_L'), fL = B('forearm_L'), hL = B('hand_L'), uR = B('upper_arm_R'), fR = B('forearm_R'), hR = B('hand_R'), chest = B('chest'), gun = ar.items.get('rifle');
+    if (!ar || !LONG[ar.active] || !a.bones) return; var w = Math.min(1, a.hw || 0) * (1 - interactW()); if (w < 0.03) return;
+    var B = function (n) { return a.bones.get(n); }, uL = B('upper_arm_L'), fL = B('forearm_L'), hL = B('hand_L'), uR = B('upper_arm_R'), fR = B('forearm_R'), hR = B('hand_R'), chest = B('chest'), gun = ar.items.get(ar.active);
     if (!uL || !fL || !hL || !uR || !fR || !hR || !chest || !gun) return;
     var root = a.J.root; root.updateWorldMatrix(true, true);
     var rq = root.getWorldQuaternion(new THREE.Quaternion()), c = wp(chest);
@@ -89,7 +89,7 @@
     var hq = hR.getWorldQuaternion(new THREE.Quaternion()), local = hq.invert().multiply(gq), hs = hR.getWorldScale(new THREE.Vector3()).x || 1;
     saved.push([gun, gun.quaternion.clone(), gun.position.clone()]);
     gun.quaternion.slerp(local, w);
-    gun.position.lerp(new THREE.Vector3(-GRIP.rifle[0], -GRIP.rifle[1], -GRIP.rifle[2]).multiplyScalar(gun.scale.x / hs).applyQuaternion(gun.quaternion), w);
+    gun.position.lerp(new THREE.Vector3(-GRIP[ar.active][0], -GRIP[ar.active][1], -GRIP[ar.active][2]).multiplyScalar(gun.scale.x / hs).applyQuaternion(gun.quaternion), w);
     gun.updateWorldMatrix(true, true);
     var target = gun.localToWorld(new THREE.Vector3(FORE[0] + 0.03, FORE[1], FORE[2]));
     reachTo(uL, fL, hL, target, w); root.updateWorldMatrix(true, true);
@@ -157,7 +157,7 @@
     V.bob += s * (2 + (a.speed || 0) * 3.2); var bk = Math.min(1, (a.speed || 0) / 2.2) * (1 - 0.7 * V.lift);
     var shot = C && C.shotAt ? (performance.now() - C.shotAt) / 1000 : 9, kick = shot < 0.16 ? 1 - shot / 0.16 : 0;
     var rl = C && C.reloadProgress ? C.reloadProgress() : -1, dip = rl >= 0 ? Math.sin(rl * Math.PI) : 0, low = 1 - V.swap;
-    var sc = id === 'rifle' ? 0.66 : 0.86;
+    var sc = id === 'rifle' ? 0.66 : LONG[id] ? 0.72 : 0.86;
     V.gun.scale.setScalar(sc);
     V.pos.set(nx * hw + Math.sin(V.bob) * 0.008 * bk, ny * hh + Math.abs(Math.cos(V.bob)) * -0.011 * bk - dip * 0.09 - low * 0.22 + Math.sin(performance.now() / 620) * 0.002, -d + kick * 0.045);
     V.rot.set(lerp(-0.1, 0.02, V.lift) + kick * 0.11 - dip * 0.5 - low * 0.8, lerp(0.24, 0.16, V.lift), dip * 0.55, 'YXZ');
@@ -166,7 +166,7 @@
     function at(p) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(V.gun.matrix); return v; }
     var shR = new THREE.Vector3(Math.min(0.36, hw * 1.2), -hh * 0.86, -0.22), shL = new THREE.Vector3(-Math.min(0.36, hw * 1.2), -hh * 0.86, -0.22);
     showArm(V.R, !!id); if (id) poseArm(V.R, shR, at(GRIP[id]));
-    var two = id === 'rifle', reach = iw > 0 ? iw * iw * (3 - 2 * iw) : 0;
+    var two = !!LONG[id], reach = iw > 0 ? iw * iw * (3 - 2 * iw) : 0;
     showArm(V.L, two || reach > 0.01);
     if (two || reach > 0.01) {
       var from = two ? at(FORE) : new THREE.Vector3(-Math.min(0.36, hw * 0.9), -hh * 1.25, -0.45), low2 = S.kind === 'PickUp';
