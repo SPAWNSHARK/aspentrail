@@ -3,6 +3,8 @@
 Add new entries at the top of the relevant section. Mark each `open` / `device-unverified` / `fixed (keep as pitfall)`. Headless = Playwright + swiftshader, which is NOT representative of iPhone frame rate or Safari quirks.
 
 ## Open / unverified on device
+- **Dec 5 laser / kiosk / dispensers** (device-unverified): laser alignment, hold-fire on iOS, kiosk tap. In third person the beam is mostly hidden behind the Captain; the dot shows. Atrium deck map and portal photos not recaptured since the kiosk.
+- **Captain's Manual stale route** (open): the Atrium section says you can walk past either side of the Library door; headless raycast at body height finds a wall there.
 - **Atrium rail z-fighting** (open): a thin strip along the far guardrail edge speckles (coplanar surfaces) in the view across the opening; batching changes which surface wins.
 - **Stray file in repo root** (open): a tracked file named like a script fragment (`f-log button')]...textContent)));#`); not deleted, needs user approval.
 - **Home Screen app menu bar ghosted/dim** (open): looked right in Safari, dim in standalone over WebGL. backdrop-filter was removed Nov 27, then glass material re-added Nov 29. Fallback: Settings → Glass effects = Lite; consider making standalone default to Lite. Repro: add to Home Screen, open atrium.
