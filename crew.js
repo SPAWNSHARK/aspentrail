@@ -109,9 +109,8 @@
     L.stations.push({ id: 'sci_remote', node: 'sci_work', owner: 'sci', type: 'console', yaw: -60 * Math.PI / 180, asset: 'Console_Science.glb', placement: { room: 'library', x: -6.25, z: 3.62, yaw: -60 } });
     spot('li_nw', 'rest'); spot('li_ne', 'explore'); spot('li_e', 'explore'); spot('li_n', 'explore');
 
-    // the atrium maintenance station: Engineering console (= the Captain's Manual, labelled GUIDE) on the port wall, upper deck
+    // (Dec 5: the hall's engineering console is gone; the Captain's Manual has its own kiosk beside the Library door, manual.js)
     N('eng_work', 'corridor', -3.3, -3); E('c_p3', 'eng_work');
-    L.stations.push({ id: 'eng_remote', node: 'eng_work', owner: 'eng', type: 'console', yaw: -Math.PI / 2, asset: 'Console_Engineering.glb', placement: { room: 'corridor', x: -4.1, z: -3, yaw: -90 } });
 
     // (Nov 27: the atrium core / mezzanine / gallery graph was removed — the core is core.html and the Library is its own page again; crew stays on the upper walkways)
 
@@ -451,7 +450,6 @@
         var P = s.placement; if (!P || P.room !== PAGE) return;
         var e = document.createElement('a-entity');
         e.setAttribute('gltf-model', 'models/deck/' + s.asset + '?v=1'); e.setAttribute('position', P.x + ' 0 ' + P.z); e.setAttribute('rotation', '0 ' + P.yaw + ' 0');
-        if (/Engineering/.test(s.asset) && P.room === 'corridor' && !CAPTURE) { e.setAttribute('class', 'clickable interactive'); e.addEventListener('click', function () { if (window.WF_MANUAL) WF_MANUAL.open(); }); }   /* the hallway console = the CAPTAIN'S MANUAL */
         if (/Science/.test(s.asset) && !CAPTURE) { e.setAttribute('class', 'clickable interactive'); e.addEventListener('click', function () { if (window.WF_WP) WF_WP.open(); else if (window.WF_LIFE) WF_LIFE.open('disc'); }); }   /* the Library console = the user's WordPress site (wp-console.js) */
         e.addEventListener('model-loaded', function () {
           var m = e.getObject3D('mesh'); if (W.coolRecolor) W.coolRecolor(m);

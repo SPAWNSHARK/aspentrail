@@ -67,7 +67,7 @@
       var st = document.createElement('style');
       st.textContent = '.wfh{position:fixed;left:0;top:0;z-index:31;transition:opacity .2s ease,transform .15s ease,border-color .2s;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;pointer-events:none}' +
         '.wfh.b{border-radius:50%;display:grid;place-items:center;padding:0;line-height:0;color:#fff;cursor:pointer}.wfh.b.pr{transform:scale(.92)}' +
-        '.wfh svg{display:block}.wfh .chv{position:absolute;top:50%;margin-top:-9px;font:300 17px/18px -apple-system,system-ui,sans-serif;color:#ffc27a;opacity:.9;pointer-events:none}.wfh .chv.l{left:5px}.wfh .chv.r{right:5px}' +
+        '.wfh.b *{pointer-events:none}.wfh{-webkit-touch-callout:none}.wfh svg{display:block}.wfh .chv{position:absolute;top:50%;margin-top:-9px;font:300 17px/18px -apple-system,system-ui,sans-serif;color:#ffc27a;opacity:.9;pointer-events:none}.wfh .chv.l{left:5px}.wfh .chv.r{right:5px}' +
         '.wf-gunname{text-align:center;transition:opacity .25s}.wf-gunname i{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:rgba(255,255,255,.28)}.wf-gunname i.on{background:#ffa63d;box-shadow:0 0 6px #ffa63d}html.wf-glass-lite .wfh{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.wf-glass-lite .wfh.b,html.wf-glass-lite .wfh.cap{background:rgba(18,26,38,.82)!important}' +
         '.wfh .sl{display:grid;place-items:center;border-radius:50%;border:1px solid transparent;transition:background .2s,border-color .2s,box-shadow .2s;opacity:.7}.wfh .sl.on{opacity:1;background:rgba(80,220,200,.26);border-color:rgba(130,240,220,.9);box-shadow:0 0 10px rgba(110,235,215,.45)}';
       document.head.appendChild(st);
@@ -195,7 +195,7 @@
   }
   function refresh() {
     if (!hud) return; var s = ar ? ar.snapshot() : { active: null, selected: 'sidearm' }, a = s.active;
-    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; if (wheelB) wheelB.style.display = 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
+    if (!a && aim) aim = false; fireB.style.display = a ? 'grid' : 'none'; if (wheelB) wheelB.style.display = 'none'; hud.style.display = a ? 'flex' : 'none'; holsterB.style.display = a && aim ? 'grid' : 'none'; reticle.style.display = a && aim ? 'block' : 'none'; var cv = scene() && scene().canvas, cr = cv && cv.getBoundingClientRect(); if (cr && cr.height) { reticle.style.left = (cr.left + cr.width / 2) + 'px'; reticle.style.top = (cr.top + cr.height / 2) + 'px'; } if (!a) return; var w = W[a]; fireB.innerHTML = EMO[a];
     hud.querySelector('#wfc-wp').textContent = w.n.toUpperCase();
     var am = hud.querySelector('#wfc-am'), rs = hud.querySelector('#wfc-rs'), pp = hud.querySelector('#wfc-pp');
     if (w.clip) { var cl = clipOf(a); am.textContent = cl; rs.textContent = cells(); var h = ''; for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;max-width:8px;background:' + (i < cl ? '#e8f6ff' : 'rgba(255,255,255,.18)') + ';text-decoration:none;display:block"></u>'; pp.innerHTML = h; }
@@ -205,6 +205,8 @@
   }
   var clip = {}, reloading = false; try { clip = JSON.parse(WF_STORE.local.getItem('wf-clip') || '{}') || {}; } catch (e) {}
   function clipOf(id) { return clip[id] || 0; }
+  var RESERVE = 500;
+  C.refillAll = function () { ORDER.forEach(function (id) { if (W[id].clip) clip[id] = W[id].clip; }); saveClip(); if (L()) L().give('cell', Math.max(0, RESERVE - cells())); refresh(); if (C.hudRefresh) C.hudRefresh(); };
   function saveClip() { try { WF_STORE.local.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
   function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } rl0 = performance.now(); rlFrom = clipOf(id); rlTo = Math.min(w.clip, clipOf(id) + cells()); reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 1150); }
@@ -216,7 +218,7 @@
     function draw() { var h = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="letter-spacing:.2em;font-size:12px">AMMUNITION</b><span style="font-size:12px;color:#8fd2f2">RESERVE <b style="color:#fff;font-size:18px">' + cells() + '</b> CELLS</span></div>';
       ORDER.forEach(function (id) { var w = W[id], c = clipOf(id), pct = Math.round(c / w.clip * 100);
         h += '<div style="padding:10px 12px;margin-bottom:8px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(160,220,255,.16)"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + w.n + '</span><b>' + c + ' / ' + w.clip + '</b></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin:8px 0"><div style="height:100%;width:' + pct + '%;border-radius:3px;background:linear-gradient(90deg,#4fc3f7,#e8f6ff);box-shadow:0 0 8px #4fc3f7"></div></div><button data-r="' + id + '" style="width:100%;padding:9px;border-radius:14px;border:1px solid rgba(160,220,255,.3);background:rgba(120,200,255,.14);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.14em">RELOAD</button></div>'; });
-      h += '<div style="font-size:11px;color:#8fd2f2;margin:6px 2px 12px;line-height:1.4">Free refills at the ammo dispensers beside ship doors (to 90 cells). Planet traders sell cells in the field.</div><button data-x="1" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(160,220,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.16em">CLOSE</button>'; card.innerHTML = h; }
+      h += '<div style="font-size:11px;color:#8fd2f2;margin:6px 2px 12px;line-height:1.4">Free refills at the ammo dispensers beside ship doors (to 500 cells). Planet traders sell cells in the field.</div><button data-x="1" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(160,220,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.16em">CLOSE</button>'; card.innerHTML = h; }
     draw(); ammoEl.appendChild(card); document.body.appendChild(ammoEl);
     ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 1300); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
   C.ammo = function () { openAmmo(); };
@@ -281,8 +283,9 @@
     function cand(pos, h) { var to = pos.clone().sub(r.o), dist = to.length(); if (dist > w.r) return; var ang = Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(r.d)))); if (ang < cone && dist < bd) { bd = dist; best = h; bp = pos.clone(); } }
     hostiles.forEach(function (h) { cand(h.g.position, h); });
     C.targets.forEach(function (t) { cand(t.pos, t); });
-    var end = best ? bp : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, 60)));
-    var from = r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q));
+    var ls = window.WF_MOVES && WF_MOVES.laser && WF_MOVES.laser();   // shots leave the barrel and land where the laser points
+    var end = best ? bp : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, ls ? ls.dist : 60)));
+    var from = ls ? ls.from : r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q));
     if (s.active === 'scatter') { for (var q = 0; q < 5; q++) shotFX(from, end.clone().add(new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3)), w.col, false); }
     else shotFX(from, end, w.col, s.active !== 'sidearm');
     if (w.splash) { burst(end, w.col, 18); hostiles.slice().forEach(function (h) { if (h !== best && h.g.position.distanceTo(end) < w.splash) { h.hp -= w.d; h.flash = 1; if (h.hp <= 0) kill(h); } }); C.targets.slice().forEach(function (t) { if (t !== best && t.hit && t.pos.distanceTo(end) < w.splash) t.hit(w.d); }); }
@@ -332,6 +335,7 @@
     try { if (WF_STORE.local.getItem('wf-armed') === null) WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {}   // first run: you start with the sidearm equipped (user Dec 2: no fire button / dial showed)
     if (!sc || !sc.object3D || !sc.camera || !document.querySelector('[camera]') || !V) return setTimeout(boot, 600);
     root = new THREE.Group(); root.name = 'FieldCombat'; sc.object3D.add(root); mkHud();
+    try { if (!sessionStorage.getItem('wf-ammo-boot')) { sessionStorage.setItem('wf-ammo-boot', '1'); C.refillAll(); } } catch (e) {}   /* full guns every time the game is started (user, Dec 5) */
     try { if (!WF_STORE.local.getItem('wf-cells0')) { L() && L().give('cell', 30); WF_STORE.local.setItem('wf-cells0', '1'); } } catch (e) {}
     import('./' + BASE + 'armory-runtime.mjs?v=20261205sw1').then(function (M) {
       C.M = M; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });

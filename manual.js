@@ -12,7 +12,7 @@
       'Medbay (lower deck, port): biobed + scanner arch (bioscan), recovery pod (12 s recovery cycle), xeno-vet bed, lab bench, status console, supply cabinet / dispenser (a medkit goes into your cargo), privacy screen, and a chatty med droid. Ask Halcyon to “take me to the medbay / my quarters”.',
       'Room jobs — tap the furniture with a glowing amber ring: QUARTERS bunk = sleep · trophy locker = your Hiveport curios · desk = a private Captain’s log (saved on this device). MEDBAY bed = check-up with Vesper · console = your medical record. XENOBIOLOGY tanks = every planet and anomaly you’ve scanned. MESS HALL replicator = order food, or replicate cat treats (20 cr). MAINTENANCE console = open ship faults. ENGINE ROOM core console = reactor status and “spin up a light-speed jump now”. FIREFLY HANGAR (tap the cruiser or its console): BOARD HER — step into the cabin (pilot + co-pilot seats, lockers, quarantine alcove) — then take the pilot’s seat to LAUNCH: the bow jaw swings open, the gear folds up and you ride the Firefly down and out into Flight Mode, flying the Firefly itself. Leaving Flight Mode brings her back to the hangar.',
       'Deck Map has ⬆ UPPER DECK / ⬇ LOWER DECK; it opens on the deck you’re on.',
-      'Forge’s Engineering console on the port walkway (labelled GUIDE) still opens this manual.'
+      'The glowing HOW TO PLAY sign beside the Library door (atrium, upper deck) opens this manual: tap it.'
     ]],
     ['Droid crew (V2)', [
       'Each droid greets you in character. Talk to one for three new topics: Recent duty log (what they’ve actually been doing), Maintenance register (the live fault list) and Personal log.',
@@ -36,7 +36,7 @@
       'Doors: walk up and tap the glowing hub button, or just walk through an open one. The coloured half-round rug in front of each door matches its room.',
       'Agenda (or J): GOALS · DECK MAP (own button: upper / lower / cutaway, navigation or engineering view, pan and zoom, tap a spot to pin a destination: a route is planned over the walkable floor, via the stairs if it is on the other deck, then GO) · CARGO · SCIENCE · ORDERS.',
       'Moves: two small glass buttons above the walk stick crouch (tap again to stand) and jump. Tapping something close makes your captain reach, use or pick it up.',
-      'GUNS: tap or hold FIRE to shoot. SWIPE left or right across FIRE to change gun. Double-tap FIRE to lower or raise it.',
+      'AMMO: guns start full (500 reserve cells) every time you open the game; tap any AMMO console to reload them all. A red laser from the barrel marks where the shot lands. GUNS: tap or hold FIRE to shoot (holding never stops while you have cells). SWIPE left or right across FIRE to change gun. Double-tap FIRE to lower or raise it.',
       'Five guns: pulse sidearm, plasma carbine, scatter blaster (close, wide), marksman rifle (long, hard-hitting), arc launcher (blast hits everything nearby).',
       'Weapon view: in 1st person you see your gun and arms; long guns are held with both hands. It follows FIRE, precision aim and reload.',
       'Keys: J log · H this manual · I Halcyon · M mute · V view · C crouch · Space jump · Esc closes panels.']],
@@ -131,4 +131,37 @@
   function close() { if (box) box.style.display = 'none'; document.body.classList.remove('reading'); }
   addEventListener('keydown', function (e) { if (e.code === 'KeyH' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) { if (box && box.style.display === 'block') close(); else open(); } if (e.code === 'Escape') close(); });
   window.WF_MANUAL = { open: open, close: close, sections: S };
+}());
+
+/* MANUAL KIOSK (Dec 5, user): a slim glowing sign beside the Library door in the atrium, unmistakably tappable. */
+(function () {
+  if (!/(\/|index\.html)$/.test(location.pathname) || !window.AFRAME) return;
+  var THREE = AFRAME.THREE, X = 1.85, Z = 25.45;
+  function sign() { var c = document.createElement('canvas'); c.width = 512; c.height = 384; var x = c.getContext('2d');
+    x.fillStyle = '#06131d'; x.fillRect(0, 0, 512, 384); x.strokeStyle = '#9fe6ff'; x.lineWidth = 12; x.strokeRect(10, 10, 492, 364);
+    x.lineWidth = 11; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(256, 62); x.bezierCurveTo(220, 38, 180, 40, 160, 52); x.lineTo(160, 142); x.bezierCurveTo(190, 130, 225, 134, 256, 156); x.bezierCurveTo(287, 134, 322, 130, 352, 142); x.lineTo(352, 52); x.bezierCurveTo(332, 40, 292, 38, 256, 62); x.lineTo(256, 156); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 60px -apple-system,Helvetica,Arial,sans-serif'; x.fillText('HOW TO PLAY', 256, 238); x.fillStyle = '#9fe6ff'; x.font = '600 32px -apple-system,Helvetica,Arial,sans-serif'; x.fillText('CAPTAIN’S MANUAL', 256, 284);
+    x.fillStyle = '#9fe6ff'; x.beginPath(); x.roundRect ? x.roundRect(126, 306, 260, 52, 26) : x.rect(126, 306, 260, 52); x.fill(); x.fillStyle = '#04121b'; x.font = '800 32px -apple-system,Helvetica,Arial,sans-serif'; x.fillText('TAP ME', 256, 344);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+  function place() {
+    var sc = document.querySelector('a-scene'); if (!sc || !sc.hasLoaded || !window.WAYFARER || !WAYFARER.door) return setTimeout(place, 900);
+    var g = new THREE.Group(); g.name = 'ManualKiosk'; g.position.set(X, 0, Z); g.rotation.y = Math.PI;
+    var steel = new THREE.MeshStandardMaterial({ color: 0x20262c, metalness: 0.7, roughness: 0.4 }); steel.userData.v8Skip = true;
+    var glow = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, toneMapped: false, fog: false });
+    function add(geo, mat, x, y, z) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.v8Skip = true; m.userData.wfNoBatch = true; g.add(m); return m; }
+    add(new THREE.CylinderGeometry(0.07, 0.1, 1.15, 10), steel, 0, 0.575, 0); add(new THREE.CylinderGeometry(0.26, 0.3, 0.06, 20), steel, 0, 0.03, 0);
+    var panel = add(new THREE.PlaneGeometry(0.88, 0.66), new THREE.MeshBasicMaterial({ map: sign(), toneMapped: false, fog: false }), 0, 1.46, 0.06);
+    add(new THREE.BoxGeometry(0.94, 0.72, 0.05), steel, 0, 1.46, 0.025);
+    var ring = add(new THREE.TorusGeometry(0.42, 0.018, 6, 40), glow, 0, 0.07, 0); ring.rotation.x = Math.PI / 2;
+    var arrow = add(new THREE.ConeGeometry(0.11, 0.2, 4), glow, 0, 2.15, 0.06); arrow.rotation.x = Math.PI;
+    g.userData.wfBody = true; sc.object3D.add(g);
+    (function bob() { var t = performance.now() / 1000; arrow.position.y = 2.12 + Math.sin(t * 3.2) * 0.07; arrow.rotation.y = t * 1.6; ring.scale.setScalar(1 + 0.12 * (0.5 + 0.5 * Math.sin(t * 3.2))); requestAnimationFrame(bob); }());
+    addEventListener('pointerup', function (e) {
+      if (e.target.closest && e.target.closest('#wf-btns,#wf-set,.wf-ctl,#wf-joy,#wf-stick,button') || !sc.camera) return;
+      var r = sc.renderer.domElement.getBoundingClientRect(), lock = !!document.pointerLockElement, nd = new THREE.Vector2(lock ? 0 : (e.clientX - r.left) / r.width * 2 - 1, lock ? 0 : -((e.clientY - r.top) / r.height) * 2 + 1);
+      var rc = new THREE.Raycaster(); rc.setFromCamera(nd, sc.camera); var h = rc.intersectObject(g, true); if (h.length && h[0].distance < 8 && window.WF_MANUAL) WF_MANUAL.open();
+    }, true);
+    if (WAYFARER.rescan) setTimeout(function () { WAYFARER.rescan(); }, 600);
+  }
+  place();
 }());

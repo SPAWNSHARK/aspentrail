@@ -110,7 +110,41 @@
     });
     function join(list) { var len = 0, k = 0; list.forEach(function (x) { len += x.length; }); var r = new Float32Array(len); list.forEach(function (x) { r.set(x, k); k += x.length; }); return r; }
     by.forEach(function (e, m) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(join(e.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(join(e.n), 3)); out.add(top(new THREE.Mesh(g, overlay(m)))); });
+    out.userData.muzzle = muzzleOf(out);
     return out;
+  }
+  function muzzleOf(g) {   // centre of the barrel tip, in the gun model's own space (+Z = forward)
+    var max = -1e9, v = new THREE.Vector3(), pts = []; g.children.forEach(function (m) { var p = m.geometry.attributes.position; for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); pts.push(v.x, v.y, v.z); if (v.z > max) max = v.z; } });
+    var x = 0, y = 0, n = 0; for (var k = 0; k < pts.length; k += 3) if (pts[k + 2] > max - 0.015) { x += pts[k]; y += pts[k + 1]; n++; }
+    return new THREE.Vector3(n ? x / n : 0, n ? y / n : 0, n ? max : 0.4);
+  }
+  // LASER SIGHT (Dec 5, user): a red beam from the barrel to whatever sits under the crosshair.
+  var ray = new THREE.Raycaster(), solid = [], solidAt = 0, aimD = 30, aimAt = 0, lz = null, muzzles = {}, wl = null;
+  function aimDist(a, cam3) {
+    var now = performance.now(); if (now - aimAt < 170) return aimD; aimAt = now;
+    var sc = a.el.sceneEl.object3D;
+    if (now - solidAt > 2500) { solidAt = now; solid = []; sc.traverseVisible(function (o) { if (!o.isMesh || o.isSkinnedMesh || o.userData.wfLaser) return; for (var p = o; p; p = p.parent) if (p === a.J.root || p.name === 'ViewModel') return; var m = [].concat(o.material)[0]; if (!m || !m.visible || m.colorWrite === false || (m.transparent && m.opacity < 0.3)) return; solid.push(o); }); }
+    var o = cam3.getWorldPosition(new THREE.Vector3()), d = cam3.getWorldDirection(new THREE.Vector3()), body = a.J.root.getWorldPosition(new THREE.Vector3()); body.y = o.y;
+    ray.set(o, d); ray.near = Math.min(6, o.distanceTo(body) + 0.3); ray.far = 40; ray.camera = cam3;
+    var h = []; try { h = ray.intersectObjects(solid, false); } catch (e) {}
+    aimD = h.length ? Math.max(0.6, h[0].distance) : 40; return aimD;
+  }
+  function laserParts(world) {
+    var mat = new THREE.MeshBasicMaterial({ color: 0xff2b2b, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, fog: false });
+    var beam = limb(0.0018, 0.0045, mat), dot = top(new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat));
+    if (world) { beam.renderOrder = dot.renderOrder = 999; dot.material = mat.clone(); dot.material.depthTest = false; }   /* the Captain's own head covers the aim point: keep the dot on top */
+    beam.userData.wfLaser = dot.userData.wfLaser = true; return { beam: beam, dot: dot };
+  }
+  function laserSet(P, from, to, d) { span(P.beam, from, to); P.dot.position.copy(to); P.dot.scale.setScalar(0.0075 * Math.max(1, d)); P.beam.visible = P.dot.visible = true; }
+  function laserOff(P) { if (P) P.beam.visible = P.dot.visible = false; }
+  function worldLaser(a, cam3, third) {   // 3rd person: from the held gun in the Captain's hand
+    var C = window.WF_COMBAT, ar = C && C.runtime && C.runtime(), id = ar && ar.active && GRIP[ar.active] ? ar.active : null, src = id && ar.items.get(id);
+    if (!third || !src || !(C.aiming && C.aiming()) || blocked() || C.reloadProgress() >= 0) { laserOff(wl); if (third) lz = null; return; }
+    var sc = a.el.sceneEl.object3D; if (!wl) { wl = laserParts(true); sc.add(wl.beam, wl.dot); }
+    if (!muzzles[id]) muzzles[id] = weaponCopy(src).userData.muzzle;
+    var d = aimDist(a, cam3), to = cam3.getWorldPosition(new THREE.Vector3()).addScaledVector(cam3.getWorldDirection(new THREE.Vector3()), d);
+    src.updateWorldMatrix(true, false); var from = src.localToWorld(muzzles[id].clone());
+    laserSet(wl, from, to, from.distanceTo(to)); lz = { from: from, dist: d };
   }
   function limb(r0, r1, mat) { var g = new THREE.CylinderGeometry(r1, r0, 1, 10, 1); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); return top(new THREE.Mesh(g, mat)); }   // unit length along +Z
   function makeArm(M, side) {
@@ -145,7 +179,7 @@
   function viewmodel(a, cam3, third) {
     var C = window.WF_COMBAT, ar = C && C.runtime && C.runtime(), id = ar && ar.active && GRIP[ar.active] ? ar.active : null, iw = interactW();
     var on = !third && !a.hidden && !blocked() && !(W.interaction && W.interaction.active()) && (!!id || iw > 0);
-    if (!on) { if (vm) vm.cur = null; return; }
+    if (!on) { if (vm) { vm.cur = null; laserOff(vm.laser); } return; }
     if (!vm || vm.cam !== cam3) { if (vm) vm.root.removeFromParent(); vm = build(cam3); }
     var V = vm, s = S.dt; V.root.visible = true;
     if (V.cur !== id) { for (var k in V.guns) V.guns[k].visible = false; if (id) { if (!V.guns[id]) { var src = ar.items.get(id); if (src) { V.guns[id] = weaponCopy(src); V.gun.add(V.guns[id]); } } if (V.guns[id]) V.guns[id].visible = true; } V.cur = id; V.swap = 0; }
@@ -162,7 +196,18 @@
     V.pos.set(nx * hw + Math.sin(V.bob) * 0.008 * bk, ny * hh + Math.abs(Math.cos(V.bob)) * -0.011 * bk - dip * 0.09 - low * 0.22 + Math.sin(performance.now() / 620) * 0.002, -d + kick * 0.045);
     V.rot.set(lerp(-0.1, 0.02, V.lift) + kick * 0.11 - dip * 0.5 - low * 0.8, lerp(0.24, 0.16, V.lift), dip * 0.55, 'YXZ');
     // gun models point +Z and the camera looks −Z, so turn them round; positive rot.x = muzzle up
-    V.gun.position.copy(V.pos); V.gun.rotation.set(-V.rot.x, V.rot.y + Math.PI, V.rot.z, 'YXZ'); V.gun.visible = !!id; V.gun.updateMatrix();
+    var rx = -V.rot.x, ry = V.rot.y + Math.PI, mz = id && V.guns[id] && V.guns[id].userData.muzzle, D = mz && aiming ? aimDist(a, cam3) : 30;
+    if (mz && V.lift > 0.001) {   // raised: swing the barrel so it points at the crosshair
+      var tgt = new THREE.Vector3(0, 0, -Math.max(3, D)), p = rx, y = ry;
+      for (var n = 0; n < 3; n++) { var dir = tgt.clone().sub(mz.clone().multiplyScalar(sc).applyEuler(new THREE.Euler(p, y, 0, 'YXZ')).add(V.pos)).normalize(); p = -Math.asin(dir.y); y = Math.atan2(dir.x, dir.z); if (y < 0) y += Math.PI * 2; }
+      rx = lerp(rx, p - kick * 0.11 + dip * 0.5 + low * 0.8, V.lift); ry = lerp(ry, y, V.lift);
+    }
+    V.gun.position.copy(V.pos); V.gun.rotation.set(rx, ry, V.rot.z, 'YXZ'); V.gun.visible = !!id; V.gun.updateMatrix();
+    if (mz && aiming && rl < 0 && V.swap > 0.9) {
+      if (!V.laser) { V.laser = laserParts(false); V.root.add(V.laser.beam, V.laser.dot); }
+      var m0 = mz.clone().applyMatrix4(V.gun.matrix); laserSet(V.laser, m0, new THREE.Vector3(0, 0, -D), D);
+      V.root.updateWorldMatrix(true, false); lz = { from: V.root.localToWorld(m0.clone()), dist: D };
+    } else { laserOff(V.laser); lz = null; }
     function at(p) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(V.gun.matrix); return v; }
     var shR = new THREE.Vector3(Math.min(0.36, hw * 1.2), -hh * 0.86, -0.22), shL = new THREE.Vector3(-Math.min(0.36, hw * 1.2), -hh * 0.86, -0.22);
     showArm(V.R, !!id); if (id) poseArm(V.R, shR, at(GRIP[id]));
@@ -184,7 +229,7 @@
     var cel = a.cameraEl(), drop = S.c * (third ? 0.3 : 0.5), hop = S.jy * (third ? 0.6 : 1), off = hop - drop;
     if (cel && Math.abs(off) > 1e-4) { var q = cel.object3D.getWorldQuaternion(new THREE.Quaternion()).invert(); cam3.position.add(new THREE.Vector3(0, off, 0).applyQuaternion(q)); }
     if (a.J.root.visible) { a.J.root.position.y += S.jy; if (!a.kit) a.J.hips.position.y -= S.c * 0.3; else gripBody(a, ar); }
-    viewmodel(a, cam3, third);
+    viewmodel(a, cam3, third); worldLaser(a, cam3, third);
   }
 
   // ───────── two small glass buttons above the move stick ─────────
@@ -221,6 +266,6 @@
       var p = hit.point, feet = S.av ? S.av.J.root.position.y : 0; interact(door ? 'DoorInteract' : p && p.y - feet < 0.8 ? 'PickUp' : 'ConsoleUse');
     });
   }
-  window.WF_MOVES = { pre: pre, blend: blend, post: post, crouch: setCrouch, jump: jump, interact: interact, state: function () { return { crouch: S.crouch, c: S.c, jumping: S.jt >= 0, height: S.jy, interact: S.it >= 0 ? S.kind : null, hands: vm && vm.root.visible ? S.hands : 0, gun: vm && vm.root.visible ? vm.cur : null, gripError: S.gripError }; } };
+  window.WF_MOVES = { laser: function () { return lz; }, pre: pre, blend: blend, post: post, crouch: setCrouch, jump: jump, interact: interact, state: function () { return { crouch: S.crouch, c: S.c, jumping: S.jt >= 0, height: S.jy, interact: S.it >= 0 ? S.kind : null, hands: vm && vm.root.visible ? S.hands : 0, gun: vm && vm.root.visible ? vm.cur : null, gripError: S.gripError }; } };
   if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 }());
