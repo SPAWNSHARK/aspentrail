@@ -173,7 +173,7 @@
     (document.body || document.documentElement).appendChild(b); return b;
   }
   AFRAME.registerComponent('wayfarer-mobile', {
-    schema: { speed: { default: 2.6 }, radius: { default: 0 }, collide: { default: true } },
+    schema: { speed: { default: 3.8 }, radius: { default: 0 }, collide: { default: true } },
 
     init: function () {
       var self = this, sc = this.el;

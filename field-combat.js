@@ -6,9 +6,9 @@
   var L = function () { return window.WF_LIFE; }, ar = null, hostiles = [], bolts = [], pbolts = [], fx = [], root = null, bar, hud, fireB, edge, lastHit = -99, lastFire = 0, nextSpawn = 8, passed = false, T0 = performance.now();
   var SAFE = 36, PHONE = /iPhone|iPad|Android/.test(navigator.userAgent);
   // weapon stats: dmg per hit, cooldown (s), range (m), cell cost
-  var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.16, r: 45, c: 1, clip: 12, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.1, r: 80, c: 1, clip: 30, col: 0x9a7bff },
-    scatter: { n: 'Scatter blaster', d: 3, cd: 0.35, r: 18, c: 1, clip: 6, col: 0xffa040, cone: 0.24 }, marksman: { n: 'Marksman rifle', d: 5, cd: 0.4, r: 120, c: 1, clip: 6, col: 0xff4a6e, cone: 0.07 },
-    launcher: { n: 'Arc launcher', d: 4, cd: 0.55, r: 60, c: 1, clip: 4, col: 0x4dff9a, splash: 3.5 },
+  var W = { sidearm: { n: 'Pulse sidearm', d: 1, cd: 0.16, r: 45, c: 1, clip: 50, col: 0x66ffe0 }, rifle: { n: 'Plasma carbine', d: 2, cd: 0.1, r: 80, c: 1, clip: 120, col: 0x9a7bff },
+    scatter: { n: 'Scatter blaster', d: 3, cd: 0.35, r: 18, c: 1, clip: 30, col: 0xffa040, cone: 0.24 }, marksman: { n: 'Marksman rifle', d: 5, cd: 0.4, r: 120, c: 1, clip: 30, col: 0xff4a6e, cone: 0.07 },
+    launcher: { n: 'Arc launcher', d: 4, cd: 0.55, r: 60, c: 1, clip: 20, col: 0x4dff9a, splash: 3.5 },
     shield: { n: 'Wrist shield', d: 0, cd: 0.4, r: 0, c: 0, col: 0x7fd0ff } };
   var ORDER = ['sidearm', 'rifle', 'scatter', 'marksman', 'launcher'], shieldUp = 0, aim = false, baseFov = 0, holsterB, reticle, rl0 = 0, rlFrom = 0, rlTo = 0;
   C.precise = false;
