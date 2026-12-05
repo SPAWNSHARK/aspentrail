@@ -139,7 +139,14 @@
     '#wf-log.bp p.sub{color:#d6e6fa;font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.4px}' +
     '#wf-log.bp svg.map{background:#0a1424;border:1px solid rgba(127,227,255,.4);border-radius:2px;box-shadow:none;max-height:none}' +
     '#wf-log.bp svg.map .rm:hover path,#wf-log.bp svg.map .rm:hover rect,#wf-log.bp svg.map .rm:hover circle,#wf-log.bp svg.map .rm:hover polygon,#wf-log.bp svg.map .rm:hover ellipse{fill:rgba(255,255,255,.14)}' +
-    '#wf-btns b.wf-logbtn{position:relative}#wf-btns b.wf-logbtn i{position:absolute;right:3px;top:2px;width:7px;height:7px;border-radius:50%;background:#ffb040;box-shadow:0 0 6px #ffb040;display:none}#wf-btns b.wf-logbtn.new i{display:block}';
+    'html #wf-btns b.wf-logbtn.wf-logbtn{display:none!important}' +   /* the Agenda button replaced it; the element stays as the menu-bar pill anchor */
+    'html body #wf-agenda{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:33;height:62px;width:200px;margin:0;padding:0 6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:31px;border:1px solid rgba(150,225,255,.6);box-shadow:0 0 18px rgba(90,200,255,.35),inset 0 1px 1px rgba(255,255,255,.3);color:#fff;font:800 14px -apple-system,system-ui,sans-serif;letter-spacing:.2em;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}' +
+    'html body #wf-agenda:active{transform:translateX(-50%) scale(.95)}html body #wf-agenda svg{width:28px;height:28px;flex:none;fill:none;stroke:#9fe3ff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}html body #wf-agenda span{margin-right:-.2em}' +
+    'html body #wf-agenda.stk{flex-direction:column;gap:3px;border-radius:22px;padding:0 2px;font-size:10px;letter-spacing:.12em}html body #wf-agenda.stk svg{width:26px;height:26px}html body #wf-agenda.stk span{margin-right:-.12em}' +
+    '#wf-agenda i{position:absolute;right:11px;top:7px;width:8px;height:8px;border-radius:50%;background:#ffb040;box-shadow:0 0 6px #ffb040;display:none}#wf-agenda.new i{display:block}' +
+    'html body #wf-agenda.off,html body.reading #wf-agenda,html body.wf-cine #wf-agenda,html body.wf-vr #wf-agenda,html body.docking #wf-agenda,html body:has(#wf-log.bp) #wf-agenda{visibility:hidden;pointer-events:none}' +
+    '@media (max-width:400px){html #wf-log .tabs{gap:4px!important}html #wf-log .tabs button{font-size:10px!important;letter-spacing:0!important;padding-left:0!important;padding-right:0!important}}' +
+    '#wf-log .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}html #wf-log .apps button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border-radius:18px;color:#fff;font:600 11.5px -apple-system,system-ui,sans-serif;cursor:pointer}';
   document.head.appendChild(css);
   var tab = 'goals', box = null, EXTRA = [];
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -149,7 +156,7 @@
     if (!box) { box = el('div'); box.id = 'wf-log'; document.body.appendChild(box);
       ['pointerdown', 'touchstart', 'mousedown', 'click', 'wheel'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); }); }
     box.style.display = tab === 'map' ? 'flex' : 'block'; document.body.classList.add('reading'); try { window.scrollTo(0, 0); } catch (e) {} render();
-    var b = document.querySelector('#wf-btns .wf-logbtn'); if (b) b.classList.remove('new');
+    Array.prototype.forEach.call(document.querySelectorAll('#wf-btns .wf-logbtn, #wf-agenda'), function (b) { b.classList.remove('new'); });
   }
   function close() { if (box) { box.style.display = 'none'; box.classList.remove('bp'); } if (!document.querySelector('.panel[style*="block"]')) document.body.classList.remove('reading'); restoreBar(); }
   function restoreBar() { var fix = function () { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; var b = document.getElementById('wf-btns'); if (b) { b.style.display = 'flex'; b.style.opacity = '1'; b.style.visibility = 'visible'; b.style.transform = 'none'; b.style.top = '0px'; } window.dispatchEvent(new Event('resize')); } catch (e) {} }; fix(); setTimeout(fix, 120); setTimeout(fix, 500); }
@@ -159,7 +166,9 @@
     var c = credits(), rk = window.WF_MISSIONS ? WF_MISSIONS.rank(c).name : '';
     box.innerHTML = '';
     var isMap = tab === 'map'; box.classList.toggle('bp', isMap); if (box.style.display !== 'none') box.style.display = isMap ? 'flex' : 'block';
-    var hd = el('div', 'hd', isMap ? '<b>DECK MAP</b><span>SS WAYFARER · NCC-WF01</span>' : '<b>SHIP LOG</b><span>' + c + ' cr' + (rk ? ' · ' + rk : '') + '</span>'), x = el('button', 'x', '✕'); x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>'; x.onclick = close; if (isMap) { x.className = 'x mapx'; box.appendChild(x); } else hd.appendChild(x); box.appendChild(hd);
+    var hd = el('div', 'hd', isMap ? '<b>DECK MAP</b><span>SS WAYFARER · NCC-WF01</span>' : '<b>AGENDA</b><span>' + c + ' cr' + (rk ? ' · ' + rk : '') + '</span>'), x = el('button', 'x', '✕'); x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>'; x.onclick = close; if (isMap) { x.className = 'x mapx'; box.appendChild(x); } else hd.appendChild(x); box.appendChild(hd)
+    if (!isMap && window.WF_OS) { var apps = el('div', 'apps');   // Agenda (Dec 5): one menu for what the log, time and cash taps used to open
+      WF_OS.apps().forEach(function (a) { var b = el('button', '', '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + a.icon + '</svg><span>' + a.name + '</span>'); b.onclick = function () { close(); setTimeout(a.run, 60); }; apps.appendChild(b); }); box.appendChild(apps); };
     var T = [['goals', 'GOALS'], ['cargo', 'CARGO'], ['disc', 'SCIENCE']].concat(EXTRA.map(function (x) { return [x.id, x.label]; }));
     if (!isMap) { var tabs = el('div', 'tabs'); tabs.style.gridTemplateColumns = 'repeat(' + T.length + ',1fr)';
     T.forEach(function (q) { var b = el('button', tab === q[0] ? 'on' : '', q[1]); b.onclick = function () { tab = q[0]; render(); }; tabs.appendChild(b); }); box.appendChild(tabs); }
@@ -573,9 +582,28 @@
     var b = document.createElement('b'); b.className = 'wf-logbtn'; b.setAttribute('aria-label', 'Ship log'); b.innerHTML = ICON + '<i></i>';
     ['pointerdown', 'touchstart'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
     b.addEventListener('click', function (e) { e.stopPropagation(); if (isOpen()) close(); else open(); });
-    row.insertBefore(b, row.children[0] || null);
-    var st = goals(); if (st.list.some(function (g) { return !g.done; }) && load('wf-goals-seen', 0) !== DAY) { b.classList.add('new'); save('wf-goals-seen', DAY); }
+    row.insertBefore(b, row.children[0] || null); agenda();
+    var st = goals(); if (st.list.some(function (g) { return !g.done; }) && load('wf-goals-seen', 0) !== DAY) { b.classList.add('new'); document.getElementById('wf-agenda').classList.add('new'); save('wf-goals-seen', DAY); }
     return true;
+  }
+  /* AGENDA button (Dec 5, user): big, bottom centre, sized from the live thumbsticks so it never covers them or their rings. */
+  var AGI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3.5"/><path d="M8 3v4M16 3v4M12 10.5l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8L8 14.5l2.8-1.2z"/></svg>';
+  var COVER = '#cmd-hud,#cmd-status,#wf-crew-talk,#wf-cat-menu,#kr-panel,#wf-scroll';
+  function agenda() {
+    if (document.getElementById('wf-agenda')) return;
+    var a = document.createElement('button'); a.id = 'wf-agenda'; a.type = 'button'; a.className = 'wf-ctl'; a.setAttribute('aria-label', 'Agenda'); a.innerHTML = AGI + '<span>AGENDA</span><i></i>';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (n) { a.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+    a.addEventListener('click', function (e) { e.stopPropagation(); if (isOpen()) close(); else open(); });
+    document.body.appendChild(a);
+    function shown(id) { var e = document.getElementById(id), r = e && e.getBoundingClientRect(); return r && r.width > 20 ? r : null; }
+    function lay() {
+      var l = shown('wf-joy'), r = shown('wf-stick'), cx = innerWidth / 2, w = Math.min(260, innerWidth - 40), up = null;
+      if (l && r) { w = Math.floor(Math.min(300, 2 * (Math.min(cx - l.right, r.left - cx) - 19)));   /* 16 px for the HP / ammo rings + 3 */
+        if (w < 70) { w = 120; up = Math.round(innerHeight - Math.min(l.top, r.top) + 40); } }
+      a.style.width = w + 'px'; a.style.bottom = up == null ? '' : up + 'px'; a.classList.toggle('stk', w < 128);
+      a.classList.toggle('off', Array.prototype.some.call(document.querySelectorAll(COVER), function (e) { var s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05; }));
+    }
+    lay(); setInterval(lay, 300); addEventListener('resize', lay); addEventListener('orientationchange', function () { setTimeout(lay, 320); });
   }
   function boot() { if (load('wf-ration', 0) !== DAY) { save('wf-ration', DAY); if (count('treat') < 15) give('treat', 3); }   /* daily treat ration */
     var n = 0; (function tryBtn() { if (!button() && n++ < 40) setTimeout(tryBtn, 250); }()); if (PAGE !== 'other' && PAGE !== 'flight') event('room:' + PAGE); }

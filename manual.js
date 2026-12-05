@@ -11,7 +11,7 @@
       'Captain’s Quarters (upper deck, port): your own suite — bed (sleep), sofa, TV wall, Captain’s journal at the desk, a personal galaxy table, refreshment station, wardrobe outfits, the Orbit Match arcade machine, a discoveries case and a cat tree, with stars overhead through the open ceiling. Tap anything.',
       'Medbay (lower deck, port): biobed + scanner arch (bioscan), recovery pod (12 s recovery cycle), xeno-vet bed, lab bench, status console, supply cabinet / dispenser (a medkit goes into your cargo), privacy screen, and a chatty med droid. Ask Halcyon to “take me to the medbay / my quarters”.',
       'Room jobs — tap the furniture with a glowing amber ring: QUARTERS bunk = sleep · trophy locker = your Hiveport curios · desk = a private Captain’s log (saved on this device). MEDBAY bed = check-up with Vesper · console = your medical record. XENOBIOLOGY tanks = every planet and anomaly you’ve scanned. MESS HALL replicator = order food, or replicate cat treats (20 cr). MAINTENANCE console = open ship faults. ENGINE ROOM core console = reactor status and “spin up a light-speed jump now”. FIREFLY HANGAR (tap the cruiser or its console): BOARD HER — step into the cabin (pilot + co-pilot seats, lockers, quarantine alcove) — then take the pilot’s seat to LAUNCH: the bow jaw swings open, the gear folds up and you ride the Firefly down and out into Flight Mode, flying the Firefly itself. Leaving Flight Mode brings her back to the hangar.',
-      'Ship Log → MAP has ⬆ UPPER DECK / ⬇ LOWER DECK; it opens on the deck you’re on.',
+      'Deck Map has ⬆ UPPER DECK / ⬇ LOWER DECK; it opens on the deck you’re on.',
       'Forge’s Engineering console on the port walkway (labelled GUIDE) still opens this manual.'
     ]],
     ['Droid crew (V2)', [
@@ -32,9 +32,9 @@
     ]],
     ['Getting around', [
       'Phone: left glass stick walks, right stick looks. Desktop: WASD / arrows walk, drag (or click to lock the mouse) to look.',
-      'Top bar: clock and credits on the left; glowing HUD icons for deck map · Ship Log · Halcyon (brain) · settings (gear). The settings menu holds sound on/off, this manual (the ? row), thumbstick size (S / M / L) and opacity, VR / gyro look, level the view, and 1st / 3rd person.',
+      'Top bar: clock and credits on the left (display only); icons for Halcyon (brain) · deck map · settings. The big AGENDA button at the bottom centre opens one menu: Deck Map, Halcyon, Manual, Weapons, Ammo and Settings, plus the GOALS, CARGO, SCIENCE, OUTFIT, HUB and ORDERS tabs. The settings menu holds sound on/off, this manual (the ? row), thumbstick size (S / M / L) and opacity, VR / gyro look, level the view, and 1st / 3rd person.',
       'Doors: walk up and tap the glowing hub button, or just walk through an open one. The coloured half-round rug in front of each door matches its room.',
-      'Ship Log ( or J): GOALS · DECK MAP (own button: upper / lower / cutaway, navigation or engineering view, pan and zoom, tap a spot to pin a destination: a route is planned over the walkable floor, via the stairs if it is on the other deck, then GO) · CARGO · SCIENCE · ORDERS.',
+      'Agenda (or J): GOALS · DECK MAP (own button: upper / lower / cutaway, navigation or engineering view, pan and zoom, tap a spot to pin a destination: a route is planned over the walkable floor, via the stairs if it is on the other deck, then GO) · CARGO · SCIENCE · ORDERS.',
       'Moves: two small glass buttons above the walk stick crouch (tap again to stand) and jump. Tapping something close makes your captain reach, use or pick it up.',
       'GUNS: tap or hold FIRE to shoot. SWIPE left or right across FIRE to change gun. Double-tap FIRE to lower or raise it.',
       'Five guns: pulse sidearm, plasma carbine, scatter blaster (close, wide), marksman rifle (long, hard-hitting), arc launcher (blast hits everything nearby).',
@@ -54,7 +54,7 @@
       'Six droids: Aster (navigation), Forge (engineering), Vesper (science), Echo (comms), Sentinel (tactical), Prism (sensors). They sit at their Bridge stations, then walk off to work at consoles around the ship and come back.',
       'Tap a droid within ~2 m to talk: status, destination, crew, their job, your last order, send them back to their station.',
       'They step aside when you walk up to them. You can’t walk through them.',
-      'ORDERS (Ship Log, only on the Bridge): Battle stations · Red alert (klaxons + red lights on every deck) · Shore leave (they party in the Lounge and Media Nexus) · Stand down.']],
+      'ORDERS (Agenda, only on the Bridge): Battle stations · Red alert (klaxons + red lights on every deck) · Shore leave (they party in the Lounge and Media Nexus) · Stand down.']],
     ['The cats', [
       'Ember (playful), Nimbus (sleepy), Orbit (observant), Pixel (independent). At least two are always in the Crew Lounge; the others wander the ship.',
       'Tap a cat: Pet · Treat · Laser (look around to steer the red dot) · Feather wand · Catnip (from the Hiveport) · Trick (once trust ≥ 70 %).',
@@ -80,7 +80,7 @@
       'Keys while seated: N navigate · L cruise · K hunt · X / Esc stand.']],
     ['Red alert & light-speed escapes', [
       'Every 7–13 minutes the ship makes an evasive light-speed jump (pirates on sensors!). Twenty seconds before it, klaxons sound, every deck turns red, and any droid away from the Bridge sprints back to its chair.',
-      'You can also call Red alert yourself from the Bridge (Ship Log → ORDERS).']],
+      'You can also call Red alert yourself from the Bridge (Agenda → ORDERS).']],
     ['Halcyon, the ship’s mind', [
       'The living brain under the Library is HALCYON, the ship’s AI. Tap the brain, the eye icon in the top bar (any deck), or press I.',
       'Ask for a status report, where everyone is, what to do next, or the next light-speed jump. Or say "take me to the Lounge" and it walks you there. It also searches this manual. The brain flickers while it talks.',
@@ -88,7 +88,7 @@
     ['Flight Mode (the captain’s chair)', [
       'Explore (peaceful — no enemies, but you can still fire the lasers for fun) or Combat. Steer with the stick / WASD. Zoom: pinch, mouse wheel, or Z / X. Leave with the round ✕ (top left) or Esc: the camera swoops back into the ship and you get up from the captain’s chair.',
       'NAV chip: ‹ › pick a destination, WARP to jump there. Fly near the Hiveport → DOCK AT HIVEPORT (F) plays the docking sequence (SKIP to cut it short).',
-      'SCAN (G): fly close to a planet you haven’t scanned, or one of today’s three anomalies (glowing rings near random planets). Planets 80 cr once, anomalies 150 cr. Results: Ship Log → SCIENCE, or Vesper’s console in the Library.',
+      'SCAN (G): fly close to a planet you haven’t scanned, or one of today’s three anomalies (glowing rings near random planets). Planets 80 cr once, anomalies 150 cr. Results: Agenda → SCIENCE, or Vesper’s console in the Library.',
       'Combat: tap an enemy to lock on and fire homing shots. Drones, Strikers, Brutes; every third wave a BIOSHIP carrier boss.',
       'Upgrades from the Hiveport shipwright: engines (+12 % speed each), shields (+1 hull bar), cannons (fire faster), hull paint (also shows in Ship View).']],
     ['The Hiveport', [
