@@ -42,7 +42,7 @@ Perf targets (provisional, set by user Dec 3): 60 FPS, 16.7 ms frame, <150 draw 
 - [ ] **Story missions** `planned` (batch 10 of Ship Life).
 
 ## P3 — Workspaces & integrations
-- [ ] **Holodeck house builder** `planned` — 3D interactive house planner filling the Holodeck (Star Trek holodeck × Sims × Home Depot), saved placements ('Furniture placements are NOT saved'), existing 2D blueprint planner is the fallback. User is flipping a house — real purpose.
+- [ ] **Holodeck house builder** `in-progress` — Dec 7: 2D planner now saves, rotates, deletes on touch; still to do: real room dimensions for the user's house, 3D view, walls and doors. — 3D interactive house planner filling the Holodeck (Star Trek holodeck × Sims × Home Depot), saved placements ('Furniture placements are NOT saved'), existing 2D blueprint planner is the fallback. User is flipping a house — real purpose.
 - [ ] **YouTube Media Nexus + Lounge TV** `blocked` — needs a YouTube Data API key from the user (restrict to the Pages domain). NEVER commit a key to the repo.
 - [ ] **Real Obsidian notes in the Library / vault as walkable space** `blocked` — user must supply the markdown files; scrolls hold placeholder text.
 - [ ] **Smart Halcyon** `parked` — do NOT build an LLM/proxy/key flow until the user reopens it ("massive architectural issues first"). ai.js stays offline rules. Options discussed, none chosen: serverless proxy, user-pasted key, bigger offline KB, proxy + offline fallback.
