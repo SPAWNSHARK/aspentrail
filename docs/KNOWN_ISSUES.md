@@ -55,3 +55,4 @@ Weapons have damage only on planets, in the Armory holo range and vs skirmish ra
 - Spawn-view draw calls were already above 150 before the room dressing in Lounge (270), Media (196), Core (172) and one Xeno view (198); dressing adds about 5–20.
 
 - Hiveport gambling den: the dice row wraps its last die to a second line at 390 px wide (seen headless, Dec 4).
+- **Atrium/hall draw calls 459–525 on device** (open): seen in the Dec 7 iPhone recording, not reproducible headless (109–160 once batching settles). Need the device readings again after this build, noting the room and how long after load.
