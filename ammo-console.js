@@ -19,7 +19,7 @@
     var fr = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.92, 0.01), new THREE.MeshBasicMaterial({ color: 0x6fdcff })); fr.position.set(0, 1.1, 0.179); g.add(fr); var lt = new THREE.PointLight(0x9fd8ea, 0.8, 4); lt.position.set(0, 1.1, 0.7); g.add(lt);
     [body, scr, slot].forEach(function (m) { m.userData.ammo = g; tapM.push(m); }); g.userData.noCollide = false; g.userData.wfBody = true; return g;
   }
-  function put(sc, x, y, z, rotDeg) { var g = make(); g.position.set(x, y, z); g.rotation.y = rotDeg * Math.PI / 180; sc.object3D.add(g); return g; }
+  function put(sc, x, y, z, rotDeg) { var g = make(); g.position.set(x, y, z); g.rotation.y = rotDeg * Math.PI / 180; sc.object3D.add(g); setTimeout(function () { try { if (window.WF_BATCH) WF_BATCH.local(g); } catch (e) {} }, 2500); return g; }   /* ten parts become two or three draw calls; the originals stay for taps */
   function place() {
     var sc = document.querySelector('a-scene'); if (!sc || !sc.object3D || !window.WAYFARER || !WAYFARER.door || !sc.hasLoaded) return setTimeout(place, 900);
     if (page === 'index') { [[-1.9, 0, -23.78, 0], [1.9, 0, -23.78, 0]].forEach(function (q) { put(sc, q[0], q[1], q[2], q[3]); }); }

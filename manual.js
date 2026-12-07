@@ -151,13 +151,13 @@
     var g = new THREE.Group(); g.name = 'ManualKiosk'; g.position.set(X, 0, Z); g.rotation.y = Math.PI;
     var steel = new THREE.MeshStandardMaterial({ color: 0x20262c, metalness: 0.7, roughness: 0.4 }); steel.userData.v8Skip = true;
     var glow = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, toneMapped: false, fog: false });
-    function add(geo, mat, x, y, z) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.v8Skip = true; m.userData.wfNoBatch = true; g.add(m); return m; }
+    function add(geo, mat, x, y, z) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.v8Skip = true; g.add(m); return m; }
     add(new THREE.CylinderGeometry(0.07, 0.1, 1.15, 10), steel, 0, 0.575, 0); add(new THREE.CylinderGeometry(0.26, 0.3, 0.06, 20), steel, 0, 0.03, 0);
     var panel = add(new THREE.PlaneGeometry(0.88, 0.66), new THREE.MeshBasicMaterial({ map: sign(), toneMapped: false, fog: false }), 0, 1.46, 0.06);
     add(new THREE.BoxGeometry(0.94, 0.72, 0.05), steel, 0, 1.46, 0.025);
-    var ring = add(new THREE.TorusGeometry(0.42, 0.018, 6, 40), glow, 0, 0.07, 0); ring.rotation.x = Math.PI / 2;
-    var arrow = add(new THREE.ConeGeometry(0.11, 0.2, 4), glow, 0, 2.15, 0.06); arrow.rotation.x = Math.PI;
-    g.userData.wfBody = true; sc.object3D.add(g);
+    var ring = add(new THREE.TorusGeometry(0.42, 0.018, 6, 40), glow, 0, 0.07, 0); ring.rotation.x = Math.PI / 2; ring.userData.wfNoBatch = true;
+    var arrow = add(new THREE.ConeGeometry(0.11, 0.2, 4), glow, 0, 2.15, 0.06); arrow.rotation.x = Math.PI; arrow.userData.wfNoBatch = true;
+    g.userData.wfBody = true; sc.object3D.add(g); setTimeout(function () { try { if (window.WF_BATCH) WF_BATCH.local(g); } catch (e) {} }, 2500);   /* pedestal, sign and frame merge; ring and arrow animate, so they stay separate */
     (function bob() { var t = performance.now() / 1000; arrow.position.y = 2.12 + Math.sin(t * 3.2) * 0.07; arrow.rotation.y = t * 1.6; ring.scale.setScalar(1 + 0.12 * (0.5 + 0.5 * Math.sin(t * 3.2))); requestAnimationFrame(bob); }());
     addEventListener('pointerup', function (e) {
       if (e.target.closest && e.target.closest('#wf-btns,#wf-set,.wf-ctl,#wf-joy,#wf-stick,button') || !sc.camera) return;
