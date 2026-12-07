@@ -374,3 +374,6 @@ Condensed from the archived project memory (docs/HISTORY.md holds the full origi
 - **Dec 5: faster hold-fire** (user: "it's so slow") — cooldowns more than halved (sidearm .16, carbine .1, scatter .35, marksman .4, launcher .55 s), reload 1.15 → 0.6 s; damage per hit unchanged (field-combat.js). Tag ?v=20261205ag3. Tests 20/20. [headless only; not device verified]
 - **Dec 5: bigger magazines, faster walking** (user) — magazines: sidearm 50, carbine 120, scatter 30, marksman 30, launcher 20 (reserve stays 500, field-combat.js); thumbstick walk speed 2.6 → 3.8 m/s (mobile.js). Tag ?v=20261205ag4. Tests 20/20. [headless only; not device verified]
 - **Dec 5: new first-person arms** (user: "q-tip looking") — shaped navy sleeves, gunmetal gauntlets with copper rings and a blue light strip, gloved hands with jointed fingers posed for trigger grip, fore-end support and open reach (player-moves.js). Tag ?v=20261205ag5. Tests 20/20. [headless renders: carbine, sidearm, launcher, reach; scatter and marksman not rendered; not device verified]
+
+## Dec 7, 2026
+- **Arms polish** (user: "even better") — fuller fingers, lighter glove, knuckle and back-of-hand guards, slimmer gauntlet (player-moves.js). Tag ?v=20261207ar6. Tests 20/20. [headless only; not device verified]
