@@ -377,3 +377,4 @@ Condensed from the archived project memory (docs/HISTORY.md holds the full origi
 
 ## Dec 7, 2026
 - **Arms polish** (user: "even better") — fuller fingers, lighter glove, knuckle and back-of-hand guards, slimmer gauntlet (player-moves.js). Tag ?v=20261207ar6. Tests 20/20. [headless only; not device verified]
+- **Shot FX in first person** (user's screen recording showed a giant teal flash and bolt filling the view, caused by the laser/muzzle change putting the barrel next to the lens) — bolt and flash shrink and start 1.4 m ahead when the muzzle is within 2 m of the eye (field-combat.js). Tag ?v=20261207fx7. Tests 20/20. [headless only; not device verified]
