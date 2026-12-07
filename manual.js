@@ -3,7 +3,7 @@
 // panel, port wall z −6) or key H anywhere. KEEP THIS CURRENT whenever a feature ships — it is the user's map of the game.
 (function () {
   var S = [
-    ['The Atrium (new, Nov 26)', [
+    ['The Atrium', [
       'The ship’s main hall is now a split-level ATRIUM: two walkways either side of an opening that looks down onto the lower deck, with a skylight overhead.',
       'Upper deck doors: Command Bridge (bow end) · Holodeck and Captain’s Quarters (port) · Crew Lounge and Media Nexus (starboard) · the Library (aft end).',
       'Walk past either side of the Library door at the aft end onto the walkway that rings the Library, then take either curved staircase down to the lower deck. Shortcut: inside the Library, the two side doors (STAIRS · LOWER DECK, where the book wings used to be) put you at the top of each staircase.',
@@ -70,7 +70,7 @@
       'Vesper\u2019s console opens your Sons of Naphtali website: the live site, or the Reader tab. The two side doors lead down the twin staircases to the lower deck.',
       'THE CORE has its own room too: the aft door on the LOWER deck. A tall green hydrogel chamber holds the brain with eels circling it, over the glowing plasma reactor. Walk the gallery ring; the rail keeps you off the pit.',
       'The brain is Halcyon, the ship\u2019s mind. Tap the eye icon or press I to talk.']],
-    ['🃏 Crew Lounge', [
+    ['Crew Lounge card games', [
       'ALIEN TV: tap the big screen to flip channels: KNN news, Glorpo’s Kitchen, the space-whale nature hour, Cryovale weather, Bioship racing, a Mandible Mints ad, and the Talking Rock.',
       'STARJACK: tap the deck of cards on the brass coffee table. Blackjack against a droid dealer while two more droids play and quip. Starjack (21 in two cards) pays 3:2.']],
     ['The helm (Command Bridge)', [
@@ -116,16 +116,19 @@
   var css = document.createElement('style');
   css.textContent = '#wf-manual{position:fixed;inset:calc(40px + env(safe-area-inset-top,0px)) 0 0 0;margin:0 auto;z-index:66;display:none;width:min(94vw,560px);max-height:calc(100vh - 56px - env(safe-area-inset-top,0px));overflow:auto;padding:16px 16px 20px;border-radius:22px;box-sizing:border-box;height:max-content;' +
     'background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(26,16,8,.74);-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);border:1px solid rgba(255,200,140,.32);color:#fff;font:500 13.5px -apple-system,system-ui,sans-serif;line-height:1.45}' +
-    '#wf-manual h2{margin:0 0 2px;font:800 13px -apple-system,system-ui,sans-serif;letter-spacing:3px;color:#ffc98a;text-align:center}#wf-manual .sub{text-align:center;color:#d9c4ae;font-size:12px;margin-bottom:10px}' +
+    '#wf-manual h2{position:sticky;top:-16px;z-index:2;margin:-16px -16px 2px;padding:18px 40px 8px;background:rgba(16,22,32,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:800 13px -apple-system,system-ui,sans-serif;letter-spacing:3px;color:#ffc98a;text-align:center}#wf-manual .sub{text-align:center;color:#d9c4ae;font-size:12px;margin-bottom:10px}' +
     '#wf-manual details{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.05);margin:7px 0;padding:0 12px}#wf-manual summary{padding:11px 0;font:700 14px -apple-system,system-ui,sans-serif;cursor:pointer;list-style:none}' +
-    '#wf-manual summary::-webkit-details-marker{display:none}#wf-manual ul{margin:0 0 10px 18px;padding:0}#wf-manual li{margin:5px 0;color:#f2e4d2}#wf-manual .x{position:sticky;top:0;float:right;background:none;border:none;color:#e8d4bf;font-size:20px;cursor:pointer}';
+    '#wf-manual summary::-webkit-details-marker{display:none}#wf-manual ul{margin:0 0 10px 18px;padding:0}#wf-manual li{margin:5px 0;color:#f2e4d2}#wf-manual .x{position:sticky;top:0;z-index:3;float:right;background:none;border:none;color:#e8d4bf;font-size:20px;cursor:pointer}';
   document.head.appendChild(css);
   var box = null;
   function open() {
     if (!box) { box = document.createElement('div'); box.id = 'wf-manual'; document.body.appendChild(box); ['pointerdown', 'touchstart', 'mousedown', 'click', 'wheel'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
       var h = '<button class="x">✕</button><h2>CAPTAIN’S MANUAL</h2><div class="sub">How to play the SS Wayfarer · tap a section</div>';
+      var ORD = ['Getting around', 'Settings: Performance & Cardboard VR', 'Credits, rank & daily goals', 'The Atrium', 'The helm (Command Bridge)', 'Flight Mode (the captain’s chair)', 'Red alert & light-speed escapes', 'Halcyon, the ship’s mind', 'The Hiveport', 'Holodeck', 'The Library & The Core', 'Firefly cabin', 'Crew Lounge', 'Crew Lounge card games', 'The crew', 'Droid crew (V2)', 'Crew life (cats + droids)', 'The cats', 'Repairs', 'Easter eggs & secrets', 'Coming next'];
+      S.sort(function (a, b) { var x = ORD.indexOf(a[0]), y = ORD.indexOf(b[0]); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
       S.forEach(function (sec, i) { h += '<details' + (i === 0 ? ' open' : '') + '><summary>' + sec[0] + '</summary><ul>' + sec[1].map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul></details>'; });
-      box.innerHTML = h; box.querySelector('.x').onclick = close; }
+      box.innerHTML = h; box.querySelector('.x').onclick = close;
+      box.addEventListener('toggle', function (e) { var d = e.target; if (!d.open) return; box.querySelectorAll('details[open]').forEach(function (o) { if (o !== d) o.open = false; }); setTimeout(function () { box.scrollTop = Math.max(0, d.offsetTop - 74); }, 30); }, true); }   /* one section at a time, jumped to the top */
     box.style.display = 'block'; document.body.classList.add('reading'); if (window.WF_LIFE) WF_LIFE.event('manual');
   }
   function close() { if (box) box.style.display = 'none'; document.body.classList.remove('reading'); }
