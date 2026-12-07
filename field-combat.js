@@ -261,9 +261,11 @@
     var len = from.distanceTo(end), dir = end.clone().sub(from).normalize();
     var m = new THREE.Mesh(new THREE.CylinderGeometry(big ? 0.07 : 0.045, big ? 0.07 : 0.045, 2.2, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false }));
     var core = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.3, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); m.add(core);
+    var eye = scene().camera.getWorldPosition(new THREE.Vector3()), near = from.distanceTo(eye) < 2;   /* first person: the barrel is a hand's width from the lens, so shrink the bolt and flash or they fill the screen */
+    if (near) { from = from.clone().addScaledVector(dir, 1.4); m.scale.set(0.35, 0.3, 0.35); }
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.position.copy(from); m.userData.noCollide = true; root.add(m);
     pbolts.push({ m: m, v: dir.clone().multiplyScalar(75), t: Math.min(1.1, len / 75) });
-    var fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false })); fl.position.copy(from).addScaledVector(dir, 0.3); root.add(fl); fx.push({ m: fl, v: null, t: 0.1 });
+    var fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false })); fl.position.copy(from).addScaledVector(dir, near ? 0 : 0.3); if (near) fl.scale.setScalar(0.3); root.add(fl); fx.push({ m: fl, v: null, t: 0.1 });
   }
   var READY = { sidearm: 'SidearmReady', rifle: 'RifleReady', scatter: 'RifleReady', marksman: 'RifleReady', launcher: 'RifleReady', shield: 'ShieldHold' }, raised = false;
   function raise(id) { if (!ar || !ar.visuals) return; if (!raised) { ar.visuals.lock = true; ar.visuals.play(READY[id]); raised = true; } }
