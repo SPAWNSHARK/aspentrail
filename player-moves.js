@@ -148,7 +148,7 @@
   }
   function limb(r0, r1, mat) { var g = new THREE.CylinderGeometry(r1, r0, 1, 10, 1); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); return top(new THREE.Mesh(g, mat)); }   // unit length along +Z
   // ARMS (Dec 5, user: "q-tip looking"): shaped sleeves, an armoured gauntlet and a gloved hand with jointed fingers. Merged per material.
-  var UPL = 0.37, FOL = 0.37, HS = 1.16, ZV = new THREE.Vector3(0, 0, 1);
+  var UPL = 0.37, FOL = 0.37, HS = 1.22, ZV = new THREE.Vector3(0, 0, 1);
   function merged(list, mat) {
     var p = [], n = []; list.forEach(function (g) { var q = g.index ? g.toNonIndexed() : g; p.push.apply(p, q.attributes.position.array); n.push.apply(n, q.attributes.normal.array); });
     var out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return top(new THREE.Mesh(out, mat));
@@ -162,24 +162,24 @@
   // Hand shapes in gun space (+Z muzzle, +Y up, −X = your right). Origin = the point being held.
   function handShape(kind) {
     var glove = [], plate = [], wrist;
-    function f(pts, r) { glove.push.apply(glove, jointed(pts, r || 0.0105)); }
+    function f(pts, r) { glove.push.apply(glove, jointed(pts, r || 0.0138)); }
     if (kind === 'grip') {          // trigger hand: palm outside the grip, index along the trigger, three fingers round the front
       wrist = [-0.036, -0.022, -0.07];
       glove.push.apply(glove, jointed([wrist, [-0.032, -0.012, -0.022]], 0.024)); glove.push(boxG(0.024, 0.074, 0.05, -0.029, -0.014, -0.008));
       f([[-0.03, 0.021, 0.006], [-0.026, 0.026, 0.04], [-0.016, 0.026, 0.064]]);
       [-0.002, -0.025, -0.048].forEach(function (y) { f([[-0.03, y, 0.008], [-0.016, y - 0.003, 0.034], [0.012, y - 0.005, 0.034], [0.024, y - 0.006, 0.014]]); });
       f([[-0.022, 0.018, -0.026], [0.006, 0.027, -0.026], [0.025, 0.018, 0]], 0.0125);
-      plate.push(boxG(0.008, 0.058, 0.038, -0.045, -0.012, -0.01)); [0.021, -0.002, -0.025, -0.048].forEach(function (y) { plate.push(boxG(0.012, 0.017, 0.016, -0.04, y, 0.012)); });
+      plate.push(boxG(0.01, 0.07, 0.05, -0.046, -0.012, -0.008), boxG(0.014, 0.012, 0.03, -0.034, 0.03, 0.02)); [0.021, -0.002, -0.025, -0.048].forEach(function (y) { plate.push(boxG(0.014, 0.02, 0.02, -0.04, y, 0.014)); });
     } else if (kind === 'fore') {   // support hand: palm under the fore-end, fingers up the far side, thumb up the near side
       wrist = [0.05, -0.058, -0.05];
       glove.push.apply(glove, jointed([wrist, [0.018, -0.038, -0.012]], 0.024)); glove.push(boxG(0.062, 0.024, 0.078, -0.002, -0.036, 0.004));
       [-0.028, -0.007, 0.014, 0.035].forEach(function (z) { f([[-0.022, -0.036, z], [-0.042, -0.018, z + 0.003], [-0.04, 0.008, z + 0.004], [-0.028, 0.022, z + 0.005]]); });
       f([[0.024, -0.032, -0.012], [0.044, -0.008, 0.008], [0.036, 0.012, 0.032]], 0.0125);
-      plate.push(boxG(0.052, 0.008, 0.062, 0.002, -0.052, 0.004));
+      plate.push(boxG(0.058, 0.01, 0.07, 0.002, -0.054, 0.004), boxG(0.012, 0.03, 0.05, -0.05, -0.01, 0.01));
     } else {                        // open hand for reaching (+Z = forward, back of the hand up)
       wrist = [0, 0, -0.062];
       glove.push.apply(glove, jointed([wrist, [0, 0, -0.026]], 0.024)); glove.push(boxG(0.064, 0.024, 0.062, 0, 0, 0));
-      [-0.023, -0.0077, 0.0077, 0.023].forEach(function (x, i) { var l = i === 0 || i === 3 ? 0.86 : 1; f([[x, 0, 0.032], [x * 1.12, -0.003, 0.032 + 0.034 * l], [x * 1.2, -0.012, 0.032 + 0.062 * l]], 0.0095); });
+      [-0.023, -0.0077, 0.0077, 0.023].forEach(function (x, i) { var l = i === 0 || i === 3 ? 0.86 : 1; f([[x, 0, 0.032], [x * 1.12, -0.003, 0.032 + 0.034 * l], [x * 1.2, -0.012, 0.032 + 0.062 * l]], 0.0125); });
       f([[0.028, -0.006, -0.016], [0.05, -0.014, 0.01], [0.056, -0.022, 0.036]], 0.0125);
       plate.push(boxG(0.052, 0.008, 0.046, 0, 0.016, -0.002)); [-0.023, -0.0077, 0.0077, 0.023].forEach(function (x) { plate.push(boxG(0.012, 0.009, 0.014, x, 0.014, 0.032)); });
     }
@@ -198,7 +198,7 @@
   function span(mesh, a, b) { var d = b.clone().sub(a), l = d.length(); mesh.position.copy(a); mesh.scale.set(1, 1, Math.max(0.001, l)); if (l > 1e-4) mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.divideScalar(l)); }
   function aimLimb(o, from, to, L) {   // +Z down the limb, +Y kept up so the gauntlet plate faces you
     var z = to.clone().sub(from), l = Math.max(1e-4, z.length()); z.divideScalar(l); var x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
-    o.position.copy(from); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); o.scale.set(0.86, 0.86, l / L);
+    o.position.copy(from); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); o.scale.set(0.8, 0.8, l / L);
   }
   function poseArm(A, shoulder, held, quat, kind) {   // two-bone IK: elbow bends down and outward; the hand sits on the held point
     if (A.kind !== kind) { for (var k in A.shapes) A.shapes[k].visible = k === kind; A.kind = kind; }
@@ -213,7 +213,7 @@
   function showArm(A, on) { A.up.visible = A.fore.visible = A.hand.visible = on; }
   function build(cam3) {
     var std = function (c, r, m) { return overlay(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m })); };
-    var M = { coat: std(0x1c2436, 0.72, 0.1), trim: std(0xd08a52, 0.3, 0.45), glove: std(0x262c36, 0.62, 0.12), armor: std(0x59636f, 0.36, 0.45), light: overlay(new THREE.MeshBasicMaterial({ color: 0x8fe6ff, toneMapped: false })) };
+    var M = { coat: std(0x1c2436, 0.72, 0.1), trim: std(0xd08a52, 0.3, 0.45), glove: std(0x3b4350, 0.5, 0.18), armor: std(0x59636f, 0.36, 0.45), light: overlay(new THREE.MeshBasicMaterial({ color: 0x8fe6ff, toneMapped: false })) };
     var root = new THREE.Group(); root.name = 'ViewModel'; root.userData.noCollide = true; root.userData.wfPortal = true;
     var wipe = new THREE.Mesh(new THREE.PlaneGeometry(0.001, 0.001), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
     top(wipe); wipe.renderOrder = 10000; wipe.position.z = -0.5; wipe.onBeforeRender = function (r) { r.clearDepth(); }; root.add(wipe);
