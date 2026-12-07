@@ -11,7 +11,7 @@
   reg('device', 'wf-glass wf-perf wf-perfhud wf-stick2 wf-vol wf-view wf-mute wf-zoom wf-ai-voice wf-tv-v10 wf-ux-prefs-v1 wf-schema');
   reg('progress', 'wf-credits wf-inv wf-goals wf-goals-seen wf-done wf-mission wf-visited wf-near wf-discoveries wf-upgrades wf-faults wf-fault-next wf-crew wf-social-v3 wf-order wf-mode2 wf-warp');
   reg('progress', 'wf-armed wf-armory-selected wf-clip wf-cells0 wf-holo-best wf-dance-best wf-bounty wf-captains-log wf-glass-count wf-glass-day wf-brawlwins wf-days wf-ration wf-star-garden-v1 wf-ux-favorites-v1 wf-ux-activity-v1 wf-ux-seen-v1');
-  reg('progress', 'wayfarer.captain.v1 wayfarer.player.outfit wayfarer.player.helmet');
+  reg('progress', 'wf-house-plan-v1 wayfarer.captain.v1 wayfarer.player.outfit wayfarer.player.helmet');
   reg('session', 'wf-ammo-boot wf-opened wf-goto wf-arrive wf-loadscreen wf-warp-grace wf-force-fresh wf-passout wf-hp');
 
   var pending = new Map(), mem = new Map(), subs = {}, timer = 0, closing = false, warned = false;

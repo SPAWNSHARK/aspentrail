@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The copper SS Wayfarer, its teal library dome glowing, cruising above a night-side planet.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="store.js?v=20261205ag2"></script>
+  <script src="store.js?v=20261207hp9"></script>
   <script src="loadscreen.js?v=20261201ls7"></script>
   <script>
     // Grid texture (amber lines on black) — generated before A-Frame loads
@@ -83,6 +83,7 @@
       letter-spacing:3px; text-transform:uppercase;
     }
     #fp-header span { flex:1; }
+    @media (max-width:900px){ #fp-header { padding-left:130px; padding-right:190px; justify-content:flex-end } #fp-header span { display:none } }   /* the glass top bar sits over both corners */
     #fp-header button {
       background:#021020; color:#00aaff; border:1px solid #0044aa;
       padding:5px 12px; font-family:'Courier New',monospace; font-size:10px;
@@ -93,11 +94,11 @@
 
     /* Floor plan canvas */
     #fp-plan-wrap {
-      flex:1; overflow:auto; padding:24px;
-      display:flex; align-items:flex-start; justify-content:center;
+      flex:1; overflow:auto; padding:16px; -webkit-overflow-scrolling:touch;
+      display:flex; align-items:flex-start; justify-content:flex-start;
     }
     #fp-plan {
-      position:relative; width:760px; height:530px; flex-shrink:0;
+      position:relative; width:860px; height:530px; flex-shrink:0; margin:0 auto;
       background-color:#040d1a;
       background-image:
         linear-gradient(rgba(0,100,255,0.12) 1px, transparent 1px),
@@ -130,7 +131,11 @@
       font-size:9px; line-height:14px; text-align:center;
       cursor:pointer; display:none;
     }
-    .furniture:hover .del-btn { display:block; }
+    .furniture { touch-action:none; }
+    .furniture.sel { outline:2px solid #6fe6ff; z-index:40!important; }
+    .furniture .del-btn { width:22px; height:22px; line-height:21px; font-size:12px; top:-12px; right:-12px; }
+    .furniture .rot-btn { position:absolute; top:-12px; left:-12px; width:22px; height:22px; line-height:21px; font-size:13px; text-align:center; border-radius:50%; background:#0b4a66; color:#fff; border:1px solid #6fe6ff; cursor:pointer; display:none; }
+    .furniture.sel .del-btn, .furniture.sel .rot-btn, .furniture:hover .del-btn { display:block; }
 
     /* Palette sidebar */
     #fp-palette {
@@ -210,6 +215,7 @@
   <div id="fp-header">
     <span>HOLODECK ARCHITECT — HOUSE BLUEPRINT</span>
     <button onclick="exportShoppingList()">SHOPPING LIST</button>
+    <button onclick="clearHouse()">CLEAR</button>
     <button onclick="closeBlueprint()">✕ EXIT BLUEPRINT</button>
   </div>
   <div id="fp-body">
@@ -521,6 +527,7 @@ function buildFloorPlan() {
   var plan = document.getElementById('fp-plan');
   if (plan.dataset.built) return;
   plan.dataset.built = '1';
+  setTimeout(loadHouse, 0);
 
   ROOMS.forEach(function(r) {
     var d = document.createElement('div');
@@ -554,11 +561,10 @@ var dragging = null, dragOX = 0, dragOY = 0;
 function makeFurnitureDraggable(el) {
   el.addEventListener('pointerdown', function(e) {
     if (e.target.classList.contains('del-btn')) return;
-    dragging = el;
+    dragging = el; el._moved = false;
     var rect = el.getBoundingClientRect();
     dragOX = e.clientX - rect.left;
     dragOY = e.clientY - rect.top;
-    el.style.zIndex = 50;
     el.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
@@ -571,25 +577,40 @@ document.addEventListener('pointermove', function(e) {
   var x = Math.max(0, Math.min(e.clientX - pr.left - dragOX, pr.width  - parseInt(dragging.style.width)));
   var y = Math.max(0, Math.min(e.clientY - pr.top  - dragOY, pr.height - parseInt(dragging.style.height)));
   dragging.style.left = x + 'px';
-  dragging.style.top  = y + 'px';
+  dragging.style.top  = y + 'px'; dragging._moved = true;
 });
 
 document.addEventListener('pointerup', function() {
-  if (dragging) { dragging.style.zIndex = 5; dragging = null; }
+  if (dragging) { dragging.style.zIndex = ''; if (dragging._moved) saveHouse(); dragging = null; }
 });
 
-function placeFurniture(f, x, y) {
+var HOUSE_KEY = 'wf-house-plan-v1';
+function saveHouse() {   // Dec 7: placements are kept on this device (they were lost on every reload)
+  var list = [];
+  document.querySelectorAll('#fp-plan .furniture').forEach(function (el) { list.push({ n: el.dataset.name, x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: parseFloat(el.style.width), h: parseFloat(el.style.height) }); });
+  try { WF_STORE.local.setItem(HOUSE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function loadHouse() {
+  var list = []; try { list = JSON.parse(WF_STORE.local.getItem(HOUSE_KEY) || '[]') || []; } catch (e) {}
+  list.forEach(function (p) { var t = FURNITURE_TYPES.filter(function (f) { return f.name === p.n; })[0]; if (t) placeFurniture(t, p.x, p.y, p.w, p.h, true); });
+}
+function clearHouse() { if (!confirm('Remove every piece of furniture from the plan?')) return; document.querySelectorAll('#fp-plan .furniture').forEach(function (el) { el.remove(); }); saveHouse(); }
+function placeFurniture(f, x, y, w, hh, quiet) {
   var plan = document.getElementById('fp-plan');
   var el = document.createElement('div');
   el.className = 'furniture';
-  el.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+f.w+'px;height:'+f.h+'px;background:'+f.col;
+  el.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+(w||f.w)+'px;height:'+(hh||f.h)+'px;background:'+f.col;
   el.dataset.name = f.name;
-  el.innerHTML = '<span style="padding:2px">' + f.name + '</span><div class="del-btn" title="Remove">✕</div>';
-  el.querySelector('.del-btn').addEventListener('click', function(e) {
-    e.stopPropagation(); el.remove();
+  el.innerHTML = '<span style="padding:2px">' + f.name + '</span><div class="rot-btn" title="Rotate">⟳</div><div class="del-btn" title="Remove">✕</div>';
+  el.querySelector('.del-btn').addEventListener('click', function(e) { e.stopPropagation(); el.remove(); saveHouse(); });
+  el.querySelector('.rot-btn').addEventListener('click', function(e) {
+    e.stopPropagation(); var w2 = el.style.width; el.style.width = el.style.height; el.style.height = w2;
+    var pw = plan.clientWidth, ph = plan.clientHeight; el.style.left = Math.max(0, Math.min(parseFloat(el.style.left), pw - parseFloat(el.style.width))) + 'px'; el.style.top = Math.max(0, Math.min(parseFloat(el.style.top), ph - parseFloat(el.style.height))) + 'px'; saveHouse();
   });
+  el.addEventListener('pointerup', function () { if (el._moved) { el._moved = false; return; } var on = el.classList.contains('sel'); document.querySelectorAll('.furniture.sel').forEach(function (o) { o.classList.remove('sel'); }); if (!on) el.classList.add('sel'); });
   makeFurnitureDraggable(el);
   plan.appendChild(el);
+  if (!quiet) saveHouse();
 }
 
 // ======== PLACING MODE (palette click) ========
@@ -630,6 +651,8 @@ document.getElementById('fp-plan').addEventListener('click', function(e) {
   if (!e.shiftKey) cancelPlacing();
   // hold Shift to place multiple of same item
 });
+
+document.querySelector('a-scene').addEventListener('loaded', function () { buildFloorPlan(); setTimeout(function () { if (window.wfDrawBlueprint) window.wfDrawBlueprint(); }, 400); });   // saved plan shows on the wall terminal at once
 
 // ======== OPEN / CLOSE ========
 function openBlueprint() {
