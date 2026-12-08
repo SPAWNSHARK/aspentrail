@@ -10,7 +10,7 @@
     scatter: { n: 'Scatter blaster', d: 3, cd: 0.35, r: 18, c: 1, clip: 30, col: 0xffa040, cone: 0.24 }, marksman: { n: 'Marksman rifle', d: 5, cd: 0.4, r: 120, c: 1, clip: 30, col: 0xff4a6e, cone: 0.07 },
     launcher: { n: 'Arc launcher', d: 4, cd: 0.55, r: 60, c: 1, clip: 20, col: 0x4dff9a, splash: 3.5 },
     shield: { n: 'Wrist shield', d: 0, cd: 0.4, r: 0, c: 0, col: 0x7fd0ff } };
-  var ORDER = ['sidearm', 'rifle', 'scatter', 'marksman', 'launcher'], shieldUp = 0, aim = false, baseFov = 0, holsterB, reticle, rl0 = 0, rlFrom = 0, rlTo = 0;
+  var ORDER = ['sidearm', 'rifle', 'scatter', 'marksman', 'launcher'], shieldUp = 0, aim = false, stowed = false, baseFov = 0, holsterB, reticle, rl0 = 0, rlFrom = 0, rlTo = 0;
   C.precise = false;
   C.setPrecise = function (on) { on = !!on; if (C.precise === on) return; C.precise = on; window.WAYFARER.lookScale = on ? 0.35 : 1; };
   function blocked() { var B = document.body, ch = document.getElementById('cmd-hud'); return !!(window.WAYFARER && WAYFARER.frozen) || B.classList.contains('reading') || B.classList.contains('wf-cine') || !!(window.WF_PLANET && WF_PLANET.S && WF_PLANET.S.cut) || !!(ch && ch.getClientRects().length); }
@@ -102,7 +102,7 @@
       function swap(step) { if (blocked()) return; var i = ORDER.indexOf(act()); if (i < 0) return; var id = ORDER[(i + step + ORDER.length) % ORDER.length]; if (C.equip(id, true)) { laKey = ''; showName(id); buzz(10); } }
       C.swap = swap;
       function buzz(n) { if (navigator.vibrate) try { navigator.vibrate(n); } catch (x) {} }
-      function act() { return ar ? ar.snapshot().active : null; }
+      function act() { if (!ar) return null; var q = ar.snapshot(); return q.active || (stowed ? q.selected : null); }
       // FIRE: independent pointer (the look stick keeps its own pointer), hold = auto-fire, never touches the camera
       function doFire() { if (blocked()) return; fire(); buzz(6); }
       // SWIPE on FIRE changes gun (left = next, right = previous). A press waits a beat before shooting, so a swipe never fires.
@@ -118,7 +118,7 @@
       pb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); pb.classList.add('pr'); C.setPrecise(!C.precise); buzz(8); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { pb.addEventListener(n, function () { pb.classList.remove('pr'); }); });
       // RELOAD (reload() itself refuses while reloading / full / no cells)
-      hb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (blocked()) return; setAim(!aim); buzz(10); laKey = ''; });
+      hb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (blocked()) return; C.stow(); buzz(10); laKey = ''; });
       rb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); rb.classList.add('pr'); var a = act(); if (a && W[a] && W[a].clip && !reloading) { reload(a); buzz(10); } });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { rb.addEventListener(n, function () { rb.classList.remove('pr'); }); });
       // ───── layout (searched, cached) ─────
@@ -176,7 +176,7 @@
         if (s !== lastS) { lastS = s; if (s !== 'combat') C.setPrecise(false); }
         function o(e, v, ptr) { e.style.opacity = v; e.style.pointerEvents = v > 0.05 && ptr !== false ? 'auto' : 'none'; }
         o(fb, s === 'off' ? 0 : s === 'calm' ? 0.42 : 1); o(pb, s === 'combat' && w && w.clip ? 1 : 0); o(rb, s === 'combat' && w && w.clip ? (can ? 1 : 0.4) : 0, can);
-        o(hb, s === 'off' ? 0 : 1); var hk = aim ? 'down' : 'up'; if (hb.dataset.k !== hk) { hb.dataset.k = hk; hb.innerHTML = HI[hk]; hb.setAttribute('aria-label', aim ? 'Holster' : 'Ready weapon'); }
+        o(hb, s === 'off' || stowed ? 0 : 1); if (!hb.dataset.k) { hb.dataset.k = 'down'; hb.innerHTML = HI.down; }
         o(stack, s === 'off' ? 0 : s === 'calm' ? 0.55 : 1, false); if (s === 'off') gn.style.opacity = 0; o(albl, s === 'off' ? 0 : s === 'calm' ? 0.4 : 1, false); ring.style.opacity = s === 'off' ? 0 : s === 'calm' ? 0.3 : 1;
         if (s === 'off') stopHold();
       }
@@ -237,7 +237,7 @@
     ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 750); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
   C.ammo = function () { openAmmo(); };
   C.wheel = function () { openWheel(); };
-  C.equip = function (id, quiet) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {} reload(id); raised = false; setAim(true); refresh(); if (!quiet) toast('Equipped: ' + W[id].n); return true; };
+  C.equip = function (id, quiet) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; stowed = false; try { WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {} reload(id); raised = false; setAim(true); refresh(); if (!quiet) toast('Equipped: ' + W[id].n); return true; };
 
   // ───────── hostiles ─────────
   function mkSentry(p) {
@@ -286,11 +286,12 @@
   function lower() { if (!raised) return; raised = false; try { ar.visuals.lock = false; ar.visuals.play('Idle'); } catch (e) {} }   // gun only comes up while shooting; carried at the hip otherwise
   function setAim(on) { if (!ar) return; var a = ar.snapshot().active; if (on && !a) return; aim = !!on; if (!aim) C.setPrecise(false); if (aim) raise(a); else lower(); refresh(); }
   C.setAim = setAim;
+  C.stow = function () { if (!ar || stowed || !ar.snapshot().active) return; setAim(false); ar.holster(); stowed = true; try { WF_STORE.local.setItem('wf-armed', '0'); } catch (e) {} refresh(); };   // user Dec 8: holster = the gun really goes away (first person: out of view); tap the gun dial to draw it again
   // read-only view of the weapon state for player-moves.js (first-person weapon view, two-hand grip)
   C.runtime = function () { return ar; }; C.blocked = blocked; C.aiming = function () { return aim; }; C.baseFov = function () { return baseFov; };
   C.reloadProgress = function () { return reloading ? Math.min(1, (performance.now() - rl0) / 600) : -1; };
   function fire() {
-    if (!ar || passed || blocked()) return; var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
+    if (!ar || passed || blocked()) return; if (stowed) { var sel = ar.snapshot().selected; stowed = false; C.equip(sel, true); return; } var s = ar.snapshot(); if (!s.active) return; var w = W[s.active], now = performance.now() / 1000;
     if (s.active === 'shield') { shieldUp = 3.5; if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('shield', 0, 0.8); C.shotAt = performance.now(); ar.pulse(); toast('Shield up'); return; }
     if (now - lastFire < w.cd * 0.9) return; if (reloading) return;
     if (w.clip) { if (!clipOf(s.active)) { if (cells() <= 0) toast('Out of energy cells \u2014 buy more from a trader'); else reload(s.active); return; } clip[s.active]--; saveClip(); if (!clip[s.active]) setTimeout(function () { reload(s.active); }, 250); }
@@ -355,7 +356,7 @@
     try { if (!WF_STORE.local.getItem('wf-cells0')) { L() && L().give('cell', 30); WF_STORE.local.setItem('wf-cells0', '1'); } } catch (e) {}
     import('./' + BASE + 'armory-runtime.mjs?v=20261208hu1').then(function (M) {
       C.M = M; for (var hk in M.HUE) if (W[hk]) W[hk].col = M.HUE[hk]; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
-      return ar.init().then(function () { ar.setRoom('field'); try { if (WF_STORE.local.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} refresh(); });
+      return ar.init().then(function () { ar.setRoom('field'); try { if (WF_STORE.local.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} try { if (WF_STORE.local.getItem('wf-armed') === '0') stowed = true; } catch (e) {} refresh(); });
     }).catch(function (e) { console.warn('field combat: ' + (e && e.message || e)); });
     var last = performance.now(); (function loop() { requestAnimationFrame(loop); var n = performance.now(); try { tick(Math.min(0.1, (n - last) / 1000), n); } catch (e) {} last = n; })();
     addEventListener('keydown', function (e) { if (e.code === 'KeyF') fire(); });
