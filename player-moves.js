@@ -84,6 +84,23 @@
     S.ap = Math.max(0, Math.min(1, S.ap + (want ? dt / 0.42 : -dt / 0.3)));
     var t = S.ap, k = 1.35; S.ae = want ? 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2) : t * t * (3 - 2 * t);   // out-back on the raise, smooth on the lower
   }
+  /* Holstered / lowered (3rd person): the gun is stowed instead of dangling from the hand: long guns slung across the back, the sidearm on the right hip.
+     Blends with the hold weight, so it slides away as the arms come up and returns as they drop. */
+  function stowGun(a, ar) {
+    var id = ar && ar.active; if (!id || !GRIP[id] || !a.bones) return;
+    var sw = 1 - Math.min(1, (a.hw || 0) * 2); if (sw < 0.02) return;
+    var chest = a.bones.get('chest'), gun = ar.items.get(id); if (!chest || !gun || !gun.parent) return;
+    var root = a.J.root; root.updateWorldMatrix(true, true);
+    var rq = root.getWorldQuaternion(new THREE.Quaternion()), long_ = !!LONG[id], c = wp(chest);
+    var off = long_ ? new THREE.Vector3(-0.03, -0.02, 0.2) : new THREE.Vector3(0.22, -0.42, 0.02);
+    var eu = long_ ? new THREE.Euler(-Math.PI / 2 + 0.25, 0, 0.35, 'YXZ') : new THREE.Euler(Math.PI / 2 - 0.1, 0, 0, 'YXZ');
+    var qW = rq.clone().multiply(new THREE.Quaternion().setFromEuler(eu)), pW = off.applyQuaternion(rq).add(c);
+    var sc = gun.getWorldScale(new THREE.Vector3()), M = new THREE.Matrix4().compose(pW, qW, sc);
+    gun.parent.updateWorldMatrix(true, false);
+    var L = gun.parent.matrixWorld.clone().invert().multiply(M), p = new THREE.Vector3(), q = new THREE.Quaternion(), s2 = new THREE.Vector3(); L.decompose(p, q, s2);
+    saved.push([gun, gun.quaternion.clone(), gun.position.clone()]);
+    gun.quaternion.slerp(q, sw); gun.position.lerp(p, sw);
+  }
   function gripBody(a, ar) {
     var id = ar && ar.active; if (!id || !GRIP[id] || !a.bones) return;
     var long_ = !!LONG[id], aw = S.ae; if (!long_ && aw < 0.02) return;
@@ -291,7 +308,7 @@
     if (a.el.is('vr-mode') || a.scripted) return;
     var cel = a.cameraEl(), drop = S.c * (third ? 0.3 : 0.5), hop = S.jy * (third ? 0.6 : 1), off = hop - drop;
     if (cel && Math.abs(off) > 1e-4) { var q = cel.object3D.getWorldQuaternion(new THREE.Quaternion()).invert(); cam3.position.add(new THREE.Vector3(0, off, 0).applyQuaternion(q)); }
-    if (a.J.root.visible) { a.J.root.position.y += S.jy; if (!a.kit) a.J.hips.position.y -= S.c * 0.3; else { aimEase(S.dt); cam3.getWorldDirection(S.dir); gripBody(a, ar); } }
+    if (a.J.root.visible) { a.J.root.position.y += S.jy; if (!a.kit) a.J.hips.position.y -= S.c * 0.3; else { aimEase(S.dt); cam3.getWorldDirection(S.dir); gripBody(a, ar); stowGun(a, ar); } }
     viewmodel(a, cam3, third); worldLaser(a, cam3, third);
   }
 
