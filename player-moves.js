@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var THREE = AFRAME.THREE, W = window.WAYFARER = window.WAYFARER || {};
-  var S = { crouch: false, c: 0, jt: -1, jy: 0, it: -1, kind: 'ConsoleUse', last: 0, dt: 0.016, av: null };
+  var S = { crouch: false, c: 0, jt: -1, jy: 0, it: -1, kind: 'ConsoleUse', last: 0, dt: 0.016, av: null, ap: 0, ae: 0, dir: new THREE.Vector3(0, 0, -1) };
   var JUMP = 0.58, HOP = 0.34, DUR = { ConsoleUse: 1.2, DoorInteract: 0.8, PickUp: 1.2 };
   var GRIP = { sidearm: [0, -0.045, -0.04], rifle: [0, -0.035, -0.045], scatter: [0, -0.035, -0.02], marksman: [0, -0.035, -0.02], launcher: [0, -0.035, -0.02] }, FORE = [0, -0.045, 0.14], LONG = { rifle: 1, scatter: 1, marksman: 1, launcher: 1 };
   var btnC, btnJ, saved = [], vm = null;
@@ -77,20 +77,34 @@
     var s0 = upper.quaternion.clone(), s1 = fore.quaternion.clone(); saved.push([upper, q0], [fore, q1]);
     upper.quaternion.copy(q0).slerp(s0, w); fore.quaternion.copy(q1).slerp(s1, w); upper.updateWorldMatrix(true, true);
   }
+  // AIM RAISE (Dec 8, user: like the ME2 loadout): tapping the target button swings the weapon up from the low-ready carry
+  // to the shoulder, pointing where the camera looks, with a small settle at the end. Long guns use both hands, the sidearm one.
+  function aimEase(dt) {
+    var C = window.WF_COMBAT, want = C && C.aiming && C.aiming() ? 1 : 0;
+    S.ap = Math.max(0, Math.min(1, S.ap + (want ? dt / 0.42 : -dt / 0.3)));
+    var t = S.ap, k = 1.35; S.ae = want ? 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2) : t * t * (3 - 2 * t);   // out-back on the raise, smooth on the lower
+  }
   function gripBody(a, ar) {
-    if (!ar || !LONG[ar.active] || !a.bones) return; var w = Math.min(1, a.hw || 0) * (1 - interactW()); if (w < 0.03) return;
-    var B = function (n) { return a.bones.get(n); }, uL = B('upper_arm_L'), fL = B('forearm_L'), hL = B('hand_L'), uR = B('upper_arm_R'), fR = B('forearm_R'), hR = B('hand_R'), chest = B('chest'), gun = ar.items.get(ar.active);
+    var id = ar && ar.active; if (!id || !GRIP[id] || !a.bones) return;
+    var long_ = !!LONG[id], aw = S.ae; if (!long_ && aw < 0.02) return;
+    var w = Math.min(1, a.hw || 0) * (1 - interactW()); if (!long_) w *= Math.min(1, aw); if (w < 0.03) return;
+    var B = function (n) { return a.bones.get(n); }, uL = B('upper_arm_L'), fL = B('forearm_L'), hL = B('hand_L'), uR = B('upper_arm_R'), fR = B('forearm_R'), hR = B('hand_R'), chest = B('chest'), gun = ar.items.get(id);
     if (!uL || !fL || !hL || !uR || !fR || !hR || !chest || !gun) return;
     var root = a.J.root; root.updateWorldMatrix(true, true);
-    var rq = root.getWorldQuaternion(new THREE.Quaternion()), c = wp(chest);
-    var right = new THREE.Vector3(0.12, -0.06, -0.2).applyQuaternion(rq).add(c);   // body forward is −Z
+    var rq = root.getWorldQuaternion(new THREE.Quaternion()), c = wp(chest), ak = long_ ? aw : 1;
+    var lowP = new THREE.Vector3(0.12, -0.06, -0.2), aimP = new THREE.Vector3(0.14, 0.09, -0.4);   // body forward is −Z
+    var right = lowP.lerp(aimP, ak).applyQuaternion(rq).add(c);
     reachTo(uR, fR, hR, right, w);
-    var gq = rq.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + 0.2, 0, 'YXZ')));   // muzzle forward, angled slightly across the body
+    var gqLow = rq.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + 0.2, 0, 'YXZ')));   // muzzle forward, angled slightly across the body
+    var z = S.dir.clone().normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
+    var gqAim = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    var gq = gqLow.slerp(gqAim, Math.max(0, Math.min(1.08, ak)));
     var hq = hR.getWorldQuaternion(new THREE.Quaternion()), local = hq.invert().multiply(gq), hs = hR.getWorldScale(new THREE.Vector3()).x || 1;
     saved.push([gun, gun.quaternion.clone(), gun.position.clone()]);
     gun.quaternion.slerp(local, w);
-    gun.position.lerp(new THREE.Vector3(-GRIP[ar.active][0], -GRIP[ar.active][1], -GRIP[ar.active][2]).multiplyScalar(gun.scale.x / hs).applyQuaternion(gun.quaternion), w);
+    gun.position.lerp(new THREE.Vector3(-GRIP[id][0], -GRIP[id][1], -GRIP[id][2]).multiplyScalar(gun.scale.x / hs).applyQuaternion(gun.quaternion), w);
     gun.updateWorldMatrix(true, true);
+    if (!long_) { root.updateWorldMatrix(true, true); return; }
     var target = gun.localToWorld(new THREE.Vector3(FORE[0] + 0.03, FORE[1], FORE[2]));
     reachTo(uL, fL, hL, target, w); root.updateWorldMatrix(true, true);
     S.gripError = wp(hL).distanceTo(gun.localToWorld(new THREE.Vector3(FORE[0] + 0.03, FORE[1], FORE[2])));
@@ -277,7 +291,7 @@
     if (a.el.is('vr-mode') || a.scripted) return;
     var cel = a.cameraEl(), drop = S.c * (third ? 0.3 : 0.5), hop = S.jy * (third ? 0.6 : 1), off = hop - drop;
     if (cel && Math.abs(off) > 1e-4) { var q = cel.object3D.getWorldQuaternion(new THREE.Quaternion()).invert(); cam3.position.add(new THREE.Vector3(0, off, 0).applyQuaternion(q)); }
-    if (a.J.root.visible) { a.J.root.position.y += S.jy; if (!a.kit) a.J.hips.position.y -= S.c * 0.3; else gripBody(a, ar); }
+    if (a.J.root.visible) { a.J.root.position.y += S.jy; if (!a.kit) a.J.hips.position.y -= S.c * 0.3; else { aimEase(S.dt); cam3.getWorldDirection(S.dir); gripBody(a, ar); } }
     viewmodel(a, cam3, third); worldLaser(a, cam3, third);
   }
 

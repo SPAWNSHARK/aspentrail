@@ -307,7 +307,7 @@
     if (window.WF_HEALTH && !passed) { if (Math.abs(C.hp - WF_HEALTH.hp) > 0.5) { C.hp = WF_HEALTH.hp; refresh(); } } else if (!passed && C.hp < C.max && now - lastHit > 6) { C.hp = Math.min(C.max, C.hp + 3 * dt); if (Math.random() < 0.05) refresh(); }
     if (ar) ar.update();
     if (raised && !aim && now - lastFire > 1.3) lower();
-    var cm = scene().camera; if (cm) { if (!baseFov) baseFov = cm.fov; var an = (ar && ar.snapshot().active) || '', tf = (aim && W[an] && W[an].clip) ? baseFov * (C.precise ? (an === 'marksman' ? 0.28 : 0.46) : 0.62) : baseFov; if (Math.abs(cm.fov - tf) > 0.05) { cm.fov += (tf - cm.fov) * Math.min(1, dt * 9); cm.updateProjectionMatrix(); } }
+    var cm = scene().camera; if (cm) { if (!baseFov) baseFov = cm.fov; var an = (ar && ar.snapshot().active) || '', tp3 = false, tf; try { tp3 = WF_STORE.local.getItem('wf-view') === 'third'; } catch (e) {} tf = (aim && !tp3 && W[an] && W[an].clip) ? baseFov * (C.precise ? (an === 'marksman' ? 0.28 : 0.46) : 0.62) : baseFov; if (Math.abs(cm.fov - tf) > 0.05) { cm.fov += (tf - cm.fov) * Math.min(1, dt * 9); cm.updateProjectionMatrix(); } }
     var frozen = window.WAYFARER.frozen || (PL && PL.S.cut);
     if (PL && !frozen && !passed) { nextSpawn -= dt; if (nextSpawn <= 0) { nextSpawn = 14 + Math.random() * 16; if (hostiles.length < (PHONE ? 2 : 3) && Math.hypot(pp.x - P.x, pp.z - P.z) > SAFE - 6) spawn(pp); } }
     hostiles.forEach(function (h) {
