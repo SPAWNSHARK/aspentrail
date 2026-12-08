@@ -4,7 +4,7 @@
    passes; the vignette is one static CSS gradient. Pixel ratio / shadows stay with the existing Performance (Saver) switch in menubar.js.
    API: WF_GFX.preset() / set(name) / presets / apply(). Later stages add materials, environment reflections and baked light here. */
 (function () {
-  var KEY = 'wf-gfx', PRESETS = { performance: { exp: 1.0, vig: 0, env: 0, det: 0, glow: 0 }, balanced: { exp: 0.9, vig: 0.5, env: 1.0, det: 1, glow: 1 }, cinematic: { exp: 0.82, vig: 0.7, env: 1.3, det: 1.4, glow: 1.5 } }, base = null, vig = null, envTex = null, nTex = null, aoTex = null, glowG = null, glowTex = null;
+  var KEY = 'wf-gfx', PRESETS = { performance: { exp: 1.0, vig: 0, env: 0, det: 0, glow: 0, hot: 0 }, balanced: { exp: 0.9, vig: 0.5, env: 1.0, det: 1, glow: 1, hot: 1 }, cinematic: { exp: 0.82, vig: 0.7, env: 1.3, det: 1.4, glow: 1.5, hot: 1.4 } }, base = null, vig = null, envTex = null, nTex = null, aoTex = null, glowG = null, glowTex = null, halo = null, haloSig = '';
   function name() { try { var v = WF_STORE.local.getItem(KEY); return PRESETS[v] ? v : 'balanced'; } catch (e) { return 'balanced'; } }
   function vigEl() {
     if (vig) return vig; vig = document.createElement('div'); vig.id = 'wf-vig'; vig.setAttribute('aria-hidden', 'true');
@@ -94,13 +94,44 @@
     try { bakeGlow(sc, T); } catch (e) { console.warn('gfx glow', e); } if (!glowG) return; glowG.visible = P.glow > 0;
     glowG.userData.mats.forEach(function (m) { m.opacity = m.userData.base * Math.min(P.glow, 1.5); });
   }
+
+  /* STAGE 5: fake bloom, no post-processing. Every small bright light source (emissive or unlit-bright mesh under 3 m, plus the atrium's TechnoPillars / RecessedLights
+     instances) gets a soft additive halo drawn as ONE THREE.Points cloud (camera-facing for free, one draw call). Hot sources are also pushed ~30 % past white
+     (emissiveIntensity / colour x) so tone mapping reads them as light. Skipped: Hiveport, huge meshes (>3 m), anything invisible. Strength by preset (hot). */
+  function bakeHalo(sc, T, P) {
+    var skip = /station/i.test(location.pathname), pts = [], cols = [], sizes = [], hot = [], v = new T.Vector3(), bb = new T.Box3(), mtx = new T.Matrix4(), c0 = new T.Color();
+    function vis(o) { for (var p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+    if (!skip) sc.object3D.traverse(function (o) {
+      if (!o.isMesh || !o.material || o.isSkinnedMesh || o.userData.noHalo || (o.parent && o.parent.name === 'GfxGlow') || !vis(o)) return; var m = [].concat(o.material)[0], col = null;
+      if (m.isMeshBasicMaterial && !m.map && !m.transparent) col = m.color; else if (m.isMeshStandardMaterial && m.emissiveIntensity > 0 && m.emissive && m.emissive.getHex() > 0 && !m.emissiveMap && !m.transparent) col = m.emissive;
+      if (!col) return; var lum = (col.r + col.g + col.b) / 3; if (lum < 0.45) return; if (pts.length > 1200) return;
+      if (o.isInstancedMesh) { if (!/Pillars|RecessedLights/.test(o.name)) return; o.updateWorldMatrix(true, false); if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); var cn = o.geometry.boundingBox.getCenter(new T.Vector3());
+        for (var i = 0; i < o.count; i++) { o.getMatrixAt(i, mtx); mtx.premultiply(o.matrixWorld); v.copy(cn).applyMatrix4(mtx); if (mtx.elements[0] === 0 && mtx.elements[5] === 0) continue; pts.push(v.x, v.y, v.z); cols.push(col.r, col.g, col.b); sizes.push(o.name === 'TechnoPillars' ? 1.3 : 1.0); }
+      } else { bb.setFromObject(o); bb.getSize(v); var mx = Math.max(v.x, v.y, v.z); if (mx > 3 || mx < 0.02) return; bb.getCenter(v); pts.push(v.x, v.y, v.z); cols.push(col.r, col.g, col.b); sizes.push(Math.min(1.3, Math.max(0.35, mx * 1.6))); }
+      if (!o.userData.gx5 && col) { o.userData.gx5 = 1; hot.push(m); } });
+    hot.forEach(function (m) { if (m.userData.gx5b) return; m.userData.gx5b = m.isMeshBasicMaterial ? m.color.clone() : m.emissiveIntensity; });
+    var sig = pts.length + ':' + hot.length; if (sig === haloSig && halo) return; haloSig = sig;
+    if (halo) { sc.object3D.remove(halo); halo.geometry.dispose(); }
+    if (!pts.length) { halo = null; return; }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    var mat = halo && halo.material || new T.PointsMaterial({ map: makeGlow(T), vertexColors: true, size: 1, sizeAttenuation: true, transparent: true, opacity: 0.4, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+    mat.onBeforeCompile = function (sh) { sh.vertexShader = sh.vertexShader.replace('uniform float size;', 'uniform float size;\nattribute float size2;').replace('gl_PointSize = size;', 'gl_PointSize = size * size2;'); }; mat.customProgramCacheKey = function () { return 'wfhalo'; };
+    g.setAttribute('size2', new T.Float32BufferAttribute(sizes, 1));
+    halo = new T.Points(g, mat); halo.name = 'GfxHalo'; halo.frustumCulled = false; halo.renderOrder = 6; halo.userData.v8Skip = true; halo.userData.noCollide = true; halo.userData.wfNoBatch = true; halo.userData.noHalo = true; sc.object3D.add(halo);
+  }
+  function applyHalo(sc, T, P) {
+    try { bakeHalo(sc, T, P); } catch (e) { console.warn('gfx halo', e); }
+    if (halo) { halo.visible = P.hot > 0; halo.material.opacity = 0.32 * Math.min(P.hot, 1.4); }
+    sc.object3D.traverse(function (o) { if (!o.material) return; [].concat(o.material).forEach(function (m) { var b = m.userData && m.userData.gx5b; if (b === undefined) return; var k = 1 + 0.3 * P.hot;
+      if (m.isMeshBasicMaterial) m.color.copy(b).multiplyScalar(k); else m.emissiveIntensity = b * k; }); });
+  }
   function apply() {
     var sc = document.querySelector('a-scene'), r = sc && sc.renderer, T = window.AFRAME && AFRAME.THREE; if (!r || !T) return;
     if (base === null) base = r.toneMappingExposure || 1.1;
     var P = PRESETS[name()]; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = base * P.exp;
     try { applyEnv(sc, T, r, P); } catch (e) { console.warn('gfx env', e); }
     try { applyDetail(sc, T, P); } catch (e) { console.warn('gfx detail', e); }
-    applyGlow(sc, T, P);
+    applyGlow(sc, T, P); applyHalo(sc, T, P);
     var v = vigEl(); v.style.opacity = P.vig ? String(P.vig) : '0';
   }
   window.WF_GFX = { presets: Object.keys(PRESETS), preset: name, apply: apply, set: function (n) { if (!PRESETS[n]) return false; try { WF_STORE.local.setItem(KEY, n); } catch (e) {} apply(); return true; } };
