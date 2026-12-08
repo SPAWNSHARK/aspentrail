@@ -223,7 +223,7 @@
     ammoEl.addEventListener('pointerdown', function (e) { var t = e.target.closest('button'); if (t && t.dataset.r) { reload(t.dataset.r); setTimeout(draw, 750); e.stopPropagation(); } else if ((t && t.dataset.x) || e.target === ammoEl) closeAmmo(); }); }
   C.ammo = function () { openAmmo(); };
   C.wheel = function () { openWheel(); };
-  C.equip = function (id, quiet) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {} reload(id); setAim(true); refresh(); if (!quiet) toast('Equipped: ' + W[id].n); return true; };
+  C.equip = function (id, quiet) { if (!ar || !W[id]) { toast('Weapon systems starting\u2026'); return false; } ar.select(id); if (!ar.draw()) return false; try { WF_STORE.local.setItem('wf-armed', '1'); } catch (e) {} reload(id); raised = false; setAim(true); refresh(); if (!quiet) toast('Equipped: ' + W[id].n); return true; };
 
   // ───────── hostiles ─────────
   function mkSentry(p) {
