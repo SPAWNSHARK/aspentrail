@@ -229,7 +229,9 @@
       }
       // Retract immediately to avoid clipping, ease outward after the obstruction clears.
       this.dist = back < this.dist ? back : this.dist + (back - this.dist) * (1 - Math.exp(-s * 8));
-      cam3.position.set(0, up * (this.dist / 2.4), this.dist);
+      var sh = (window.WF_MOVES && WF_MOVES.shoulder) ? Math.max(0, Math.min(1, WF_MOVES.shoulder())) : 0;   // over-the-shoulder while aiming
+      var dd = this.dist * (1 - 0.28 * sh);
+      cam3.position.set(0.36 * sh * Math.min(1, this.dist / 1.6), up * (dd / 2.4), dd);
       if (window.WF_MOVES) WF_MOVES.post(this, t, dt, cam3, third);
       /* WF_INTERACTION_V11 */ if (window.WAYFARER.interaction) window.WAYFARER.interaction.post(this,t,dt,cam3,third);
     }

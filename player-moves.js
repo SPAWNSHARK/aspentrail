@@ -329,6 +329,6 @@
       var p = hit.point, feet = S.av ? S.av.J.root.position.y : 0; interact(door ? 'DoorInteract' : p && p.y - feet < 0.8 ? 'PickUp' : 'ConsoleUse');
     });
   }
-  window.WF_MOVES = { laser: function () { return lz; }, pre: pre, blend: blend, post: post, crouch: setCrouch, jump: jump, interact: interact, state: function () { return { crouch: S.crouch, c: S.c, jumping: S.jt >= 0, height: S.jy, interact: S.it >= 0 ? S.kind : null, hands: vm && vm.root.visible ? S.hands : 0, gun: vm && vm.root.visible ? vm.cur : null, gripError: S.gripError }; } };
+  window.WF_MOVES = { shoulder: function () { return S.ae; }, laser: function () { return lz; }, pre: pre, blend: blend, post: post, crouch: setCrouch, jump: jump, interact: interact, state: function () { return { crouch: S.crouch, c: S.c, jumping: S.jt >= 0, height: S.jy, interact: S.it >= 0 ? S.kind : null, hands: vm && vm.root.visible ? S.hands : 0, gun: vm && vm.root.visible ? vm.cur : null, gripError: S.gripError }; } };
   if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 }());
