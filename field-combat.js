@@ -213,7 +213,7 @@
   var RESERVE = 500;
   C.refillAll = function () { ORDER.forEach(function (id) { if (W[id].clip) clip[id] = W[id].clip; }); saveClip(); if (L()) L().give('cell', Math.max(0, RESERVE - cells())); refresh(); if (C.hudRefresh) C.hudRefresh(); };
   function saveClip() { try { WF_STORE.local.setItem('wf-clip', JSON.stringify(clip)); } catch (e) {} }
-  function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } rl0 = performance.now(); rlFrom = clipOf(id); rlTo = Math.min(w.clip, clipOf(id) + cells()); reloading = true; refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
+  function reload(id) { var w = W[id]; if (!w || !w.clip || reloading || clipOf(id) >= w.clip) return; if (cells() <= 0) { refresh(); return; } rl0 = performance.now(); rlFrom = clipOf(id); rlTo = Math.min(w.clip, clipOf(id) + cells()); reloading = true; try { if (ar && WF_STORE.local.getItem('wf-view') === 'third' && ar.animate('CellSwap')) { var cp = document.querySelector('a-scene').components['wf-avatar']; if (cp && cp.holdAct) cp.holdAct.timeScale = 2; } } catch (e) {} refresh(); if (window.WF_SOUND && WF_SOUND.blaster) WF_SOUND.blaster('reload', 0, 0.8);
     setTimeout(function () { var n = Math.min(w.clip - clipOf(id), cells()); if (n > 0) { L().take('cell', n); clip[id] = clipOf(id) + n; saveClip(); } reloading = false; refresh(); }, 600); }
   var ammoEl;
   function closeAmmo() { if (ammoEl) { ammoEl.remove(); ammoEl = null; } }
@@ -292,7 +292,7 @@
     C.targets.forEach(function (t) { cand(t.pos, t); });
     var ls = window.WF_MOVES && WF_MOVES.laser && WF_MOVES.laser();   // shots leave the barrel and land where the laser points
     var end = best ? bp : r.o.clone().add(r.d.clone().multiplyScalar(Math.min(w.r, ls ? ls.dist : 60)));
-    var from = ls ? ls.from : r.o.clone().add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q));
+    var from = (window.WF_MOVES && WF_MOVES.shotFrom && WF_MOVES.shotFrom()) || (ls ? ls.from : r.o.clone()).add(r.d.clone().multiplyScalar(0.9)).add(new THREE.Vector3(0.22, -0.26, 0).applyQuaternion(r.q));
     if (s.active === 'scatter') { for (var q = 0; q < 5; q++) shotFX(from, end.clone().add(new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3)), w.col, false); }
     else shotFX(from, end, w.col, s.active !== 'sidearm');
     if (w.splash) { burst(end, w.col, 18); hostiles.slice().forEach(function (h) { if (h !== best && h.g.position.distanceTo(end) < w.splash) { h.hp -= w.d; h.flash = 1; if (h.hp <= 0) kill(h); } }); C.targets.slice().forEach(function (t) { if (t !== best && t.hit && t.pos.distanceTo(end) < w.splash) t.hit(w.d); }); }

@@ -103,6 +103,7 @@
   }
   function gripBody(a, ar) {
     var id = ar && ar.active; if (!id || !GRIP[id] || !a.bones) return;
+    if (window.WF_COMBAT && WF_COMBAT.reloadProgress() >= 0) return;   // reload: let the cell-swap clip move the arms
     var long_ = !!LONG[id], aw = S.ae; if (!long_ && aw < 0.02) return;
     var w = Math.min(1, a.hw || 0) * (1 - interactW()); if (!long_) w *= Math.min(1, aw); if (w < 0.03) return;
     var B = function (n) { return a.bones.get(n); }, uL = B('upper_arm_L'), fL = B('forearm_L'), hL = B('hand_L'), uR = B('upper_arm_R'), fR = B('forearm_R'), hR = B('hand_R'), chest = B('chest'), gun = ar.items.get(id);
@@ -346,6 +347,12 @@
       var p = hit.point, feet = S.av ? S.av.J.root.position.y : 0; interact(door ? 'DoorInteract' : p && p.y - feet < 0.8 ? 'PickUp' : 'ConsoleUse');
     });
   }
-  window.WF_MOVES = { shoulder: function () { return S.ae; }, laser: function () { return lz; }, pre: pre, blend: blend, post: post, crouch: setCrouch, jump: jump, interact: interact, state: function () { return { crouch: S.crouch, c: S.c, jumping: S.jt >= 0, height: S.jy, interact: S.it >= 0 ? S.kind : null, hands: vm && vm.root.visible ? S.hands : 0, gun: vm && vm.root.visible ? vm.cur : null, gripError: S.gripError }; } };
+  function shotFrom() {   // 3rd person: where a bolt leaves. The barrel when the gun is up, otherwise just ahead of the chest (never the camera behind you or the gun slung on your back)
+    var a = S.av, C = window.WF_COMBAT, ar = C && C.runtime && C.runtime(); if (!a || a.view !== 'third' || a.hidden || !ar || !ar.active || !a.bones) return null;
+    if (lz && (a.hw || 0) > 0.9) return lz.from.clone();
+    var ch = a.bones.get('chest'); if (!ch) return null; var d = new THREE.Vector3(); a.el.sceneEl.camera.getWorldDirection(d); d.y = 0; if (d.lengthSq() < 1e-4) d.set(0, 0, -1); d.normalize();
+    return wp(ch).add(d.multiplyScalar(0.7));
+  }
+  window.WF_MOVES = { shotFrom: shotFrom, shoulder: function () { return S.ae; }, laser: function () { return lz; }, pre: pre, blend: blend, post: post, crouch: setCrouch, jump: jump, interact: interact, state: function () { return { crouch: S.crouch, c: S.c, jumping: S.jt >= 0, height: S.jy, interact: S.it >= 0 ? S.kind : null, hands: vm && vm.root.visible ? S.hands : 0, gun: vm && vm.root.visible ? vm.cur : null, gripError: S.gripError }; } };
   if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 }());
