@@ -80,7 +80,7 @@
   // AIM RAISE (Dec 8, user: like the ME2 loadout): tapping the target button swings the weapon up from the low-ready carry
   // to the shoulder, pointing where the camera looks, with a small settle at the end. Long guns use both hands, the sidearm one.
   function aimEase(dt) {
-    var C = window.WF_COMBAT, want = C && C.aiming && C.aiming() ? 1 : 0;
+    var C = window.WF_COMBAT, want = C && C.precise ? 1 : 0;   // the target button (precision aim); C.aiming() is true whenever a weapon is drawn
     S.ap = Math.max(0, Math.min(1, S.ap + (want ? dt / 0.42 : -dt / 0.3)));
     var t = S.ap, k = 1.35; S.ae = want ? 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2) : t * t * (3 - 2 * t);   // out-back on the raise, smooth on the lower
   }
