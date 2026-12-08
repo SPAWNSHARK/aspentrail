@@ -258,7 +258,7 @@
   function viewmodel(a, cam3, third) {
     var C = window.WF_COMBAT, ar = C && C.runtime && C.runtime(), id = ar && ar.active && GRIP[ar.active] ? ar.active : null, iw = interactW();
     var on = !third && !a.hidden && !blocked() && !(W.interaction && W.interaction.active()) && (!!id || iw > 0);
-    if (!on) { if (vm) { vm.cur = null; laserOff(vm.laser); } return; }
+    if (!on) { if (vm) { vm.cur = null; vm.root.visible = false; laserOff(vm.laser); } return; }
     if (!vm || vm.cam !== cam3) { if (vm) vm.root.removeFromParent(); vm = build(cam3); }
     var V = vm, s = S.dt; V.root.visible = true;
     if (V.cur !== id) { for (var k in V.guns) V.guns[k].visible = false; if (id) { if (!V.guns[id]) { var src = ar.items.get(id); if (src) { V.guns[id] = weaponCopy(src); V.gun.add(V.guns[id]); } } if (V.guns[id]) V.guns[id].visible = true; } V.cur = id; V.swap = 0; }

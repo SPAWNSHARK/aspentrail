@@ -78,12 +78,14 @@
       var pb = mk('b', GLASS); pb.setAttribute('aria-label', 'Precision aim'); pb.innerHTML = sv('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', 24);
       var rb = mk('b', GLASS); rb.setAttribute('aria-label', 'Reload');
       rb.innerHTML = '<svg class="pg" viewBox="0 0 44 44" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" fill="none"><circle cx="22" cy="22" r="20.5" stroke="rgba(255,255,255,.14)" stroke-width="2"/><circle class="pc" cx="22" cy="22" r="20.5" stroke="#7fd6ff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="128.8" transform="rotate(-90 22 22)"/></svg><span class="ri" style="position:relative;display:block">' + sv('<path d="M20 11a8 8 0 1 0 1 6"/><path d="M20.5 5v6h-6"/>', 22) + '</span>';
+      var hb = mk('b', GLASS); hb.setAttribute('aria-label', 'Holster');
+      var HI = { down: sv('<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M6 20h12"/>', 24), up: sv('<path d="M12 20V9M7.5 13L12 8.5l4.5 4.5M6 4h12"/>', 24) };
       var stack = mk('stack', GLASS + 'display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:#fff;font-family:-apple-system,system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.85);box-sizing:border-box;padding:8px 6px 7px;border-radius:22px;overflow:hidden;');
       stack.innerHTML = '<span class="n" style="font-size:8px;font-weight:600;letter-spacing:.14em;opacity:.75;white-space:nowrap"></span><b class="m" style="font-size:36px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0"></b><span class="r" style="font-size:15px;font-weight:300;opacity:.55;line-height:1;font-variant-numeric:tabular-nums;min-height:15px"></span><span class="bar" style="display:flex;gap:1.5px;height:5px;width:100%;margin-top:2px"></span>';
       var albl = mk('albl', GLASS + 'font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.16em;color:#fff;white-space:nowrap;transform:translateX(-50%);padding:4px 11px;border-radius:14px;box-sizing:border-box;');
       var ring = document.createElementNS(NS, 'svg'); ring.style.cssText = 'position:fixed;left:0;top:0;z-index:16;pointer-events:none;overflow:visible;opacity:0;transition:opacity .2s';
-      [fb, pb, rb].forEach(function (b) { ['touchstart', 'touchend', 'click'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); }); });
-      document.body.appendChild(stack); document.body.appendChild(albl); document.body.appendChild(ring); document.body.appendChild(pb); document.body.appendChild(rb); document.body.appendChild(fb);
+      [fb, pb, rb, hb].forEach(function (b) { ['touchstart', 'touchend', 'click'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable && n !== 'click') e.preventDefault(); }, { passive: false }); }); });
+      document.body.appendChild(stack); document.body.appendChild(albl); document.body.appendChild(ring); document.body.appendChild(pb); document.body.appendChild(rb); document.body.appendChild(hb); document.body.appendChild(fb);
       // GUN NAME pop-up (bottom centre, right above the Agenda button; user Dec 5) for a moment after a swipe: name plus one dot per gun
       var gn = document.createElement('div'); gn.className = 'wf-gunname'; gn.setAttribute('role', 'status'); gn.style.cssText = GLASS + 'position:fixed;z-index:32;opacity:0;pointer-events:none;transform:translate(-50%,-100%);box-sizing:border-box;padding:6px 3px 7px;border-radius:16px;color:#fff;line-height:1.3;font:700 10px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.1em'; document.body.appendChild(gn);
       var gnT = 0;
@@ -107,6 +109,7 @@
       pb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); pb.classList.add('pr'); C.setPrecise(!C.precise); buzz(8); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { pb.addEventListener(n, function () { pb.classList.remove('pr'); }); });
       // RELOAD (reload() itself refuses while reloading / full / no cells)
+      hb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (blocked()) return; setAim(!aim); buzz(10); laKey = ''; });
       rb.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); rb.classList.add('pr'); var a = act(); if (a && W[a] && W[a].clip && !reloading) { reload(a); buzz(10); } });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { rb.addEventListener(n, function () { rb.classList.remove('pr'); }); });
       // ───── layout (searched, cached) ─────
@@ -133,10 +136,10 @@
           for (var i = 0; i < obst.length; i++) if (circRect(x, y, r + 5, obst[i])) return false; for (var j = 0; j < placed.length; j++) if (Math.hypot(x - placed[j].x, y - placed[j].y) < r + placed[j].r + 7) return false; return true; }
         function best(dx, dy, r, placed) { var bd = 1e9, bp = null; for (var gx = -240; gx <= 240; gx += 6) for (var gy = -300; gy <= 90; gy += 6) { var x = cx + gx, y = cy + gy; if (!ok(x, y, r, placed)) continue; var d = Math.hypot(x - dx, y - dy); if (d < bd) { bd = d; bp = { x: x, y: y, r: r }; } } return bp || { x: dx, y: dy, r: r }; }
         var an = -45 * Math.PI / 180, fd = rad + fs / 2 + 6, placed = [], F = best(cx + Math.cos(an) * fd, cy + Math.sin(an) * fd, fs / 2, placed); placed.push(F);
-        var RL = best(F.x, F.y + fs / 2 + rs / 2 + 8, rs / 2, placed); placed.push(RL); var PR = best(F.x + 4, F.y - fs / 2 - ps / 2 - 8, ps / 2, placed);
-        LAY = { F: F, RL: RL, PR: PR, cx: cx, cy: cy, rad: rad, fs: fs, stackR: stackR, capR: capR, dw: dw, capW: capW, capH: capH }; sizes.fs = fs;
+        var RL = best(F.x, F.y + fs / 2 + rs / 2 + 8, rs / 2, placed); placed.push(RL); var PR = best(F.x + 4, F.y - fs / 2 - ps / 2 - 8, ps / 2, placed); placed.push(PR); var HB = best(RL.x, RL.y + rs / 2 + ps / 2 + 8, ps / 2, placed);
+        LAY = { F: F, RL: RL, PR: PR, HB: HB, cx: cx, cy: cy, rad: rad, fs: fs, stackR: stackR, capR: capR, dw: dw, capW: capW, capH: capH }; sizes.fs = fs;
         function box(e, o, r) { e.style.left = Math.round(o.x - r) + 'px'; e.style.top = Math.round(o.y - r) + 'px'; e.style.width = e.style.height = Math.round(r * 2) + 'px'; }
-        box(fb, F, F.r); box(rb, RL, RL.r); box(pb, PR, PR.r); sizes.ic = 0;
+        box(fb, F, F.r); box(rb, RL, RL.r); box(pb, PR, PR.r); box(hb, HB, HB.r); sizes.ic = 0;
         stack.style.display = 'none'; stack.style.left = Math.round(stackR.x0) + 'px'; stack.style.top = Math.round(stackR.y0) + 'px'; stack.style.width = Math.round(dw) + 'px';
         albl.style.display = 'none';
         if (rad !== lastRad) mkRing(rad); ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
@@ -164,6 +167,7 @@
         if (s !== lastS) { lastS = s; if (s !== 'combat') C.setPrecise(false); }
         function o(e, v, ptr) { e.style.opacity = v; e.style.pointerEvents = v > 0.05 && ptr !== false ? 'auto' : 'none'; }
         o(fb, s === 'off' ? 0 : s === 'calm' ? 0.42 : 1); o(pb, s === 'combat' && w && w.clip ? 1 : 0); o(rb, s === 'combat' && w && w.clip ? (can ? 1 : 0.4) : 0, can);
+        o(hb, s === 'off' ? 0 : 1); var hk = aim ? 'down' : 'up'; if (hb.dataset.k !== hk) { hb.dataset.k = hk; hb.innerHTML = HI[hk]; hb.setAttribute('aria-label', aim ? 'Holster' : 'Ready weapon'); }
         o(stack, s === 'off' ? 0 : s === 'calm' ? 0.55 : 1, false); if (s === 'off') gn.style.opacity = 0; o(albl, s === 'off' ? 0 : s === 'calm' ? 0.4 : 1, false); ring.style.opacity = s === 'off' ? 0 : s === 'calm' ? 0.3 : 1;
         if (s === 'off') stopHold();
       }
