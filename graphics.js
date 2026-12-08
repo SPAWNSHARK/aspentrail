@@ -16,22 +16,23 @@
   function makeEnv(T, r) {
     if (envTex) return envTex;
     var W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#16263a'); bg.addColorStop(0.42, '#0d1a2a'); bg.addColorStop(0.5, '#1c3248'); bg.addColorStop(0.58, '#0a121c'); bg.addColorStop(1, '#05080d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    for (var i = 0; i < 8; i++) { var x = (i + 0.5) * W / 8; var lg = g.createLinearGradient(x - 26, 0, x + 26, 0); lg.addColorStop(0, 'rgba(190,225,255,0)'); lg.addColorStop(0.5, 'rgba(215,240,255,1)'); lg.addColorStop(1, 'rgba(190,225,255,0)'); g.fillStyle = lg; g.fillRect(x - 26, 26, 52, 7); }   // ceiling light rows
-    for (var j = 0; j < 16; j++) { var px = (j + 0.5) * W / 16; var cg = g.createLinearGradient(0, 70, 0, 170); cg.addColorStop(0, 'rgba(63,217,255,0)'); cg.addColorStop(0.2, 'rgba(63,217,255,.95)'); cg.addColorStop(0.8, 'rgba(63,217,255,.95)'); cg.addColorStop(1, 'rgba(63,217,255,0)'); g.fillStyle = cg; g.fillRect(px - 2, 70, 4, 100); }   // cyan pillar strips
-    [[40, 128], [170, 120], [300, 132], [430, 124]].forEach(function (a) { var ag = g.createRadialGradient(a[0], a[1], 0, a[0], a[1], 16); ag.addColorStop(0, 'rgba(255,165,70,.9)'); ag.addColorStop(1, 'rgba(255,165,70,0)'); g.fillStyle = ag; g.fillRect(a[0] - 16, a[1] - 16, 32, 32); });
-    var fl = g.createLinearGradient(0, 150, 0, 215); fl.addColorStop(0, 'rgba(63,200,240,.22)'); fl.addColorStop(1, 'rgba(63,200,240,0)'); g.fillStyle = fl; g.fillRect(0, 150, W, 65);   // cyan light spilled on the floor
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2c4764'); bg.addColorStop(0.3, '#1d3249'); bg.addColorStop(0.46, '#4d7ea3'); bg.addColorStop(0.54, '#355a78'); bg.addColorStop(0.7, '#12202f'); bg.addColorStop(1, '#070c13'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (var k = 0; k < 16; k++) { var kx = k * W / 16; var wg = g.createLinearGradient(kx, 0, kx + W / 16, 0); wg.addColorStop(0, 'rgba(8,16,26,.0)'); wg.addColorStop(0.5, 'rgba(8,16,26,.55)'); wg.addColorStop(1, 'rgba(8,16,26,0)'); g.fillStyle = wg; g.fillRect(kx, 60, W / 16, 120); }   // dark panel gaps between lit wall panels
+    for (var i = 0; i < 8; i++) { var x = (i + 0.5) * W / 8; var lg = g.createLinearGradient(x - 40, 0, x + 40, 0); lg.addColorStop(0, 'rgba(190,225,255,0)'); lg.addColorStop(0.5, 'rgba(235,248,255,1)'); lg.addColorStop(1, 'rgba(190,225,255,0)'); g.fillStyle = lg; g.fillRect(x - 40, 14, 80, 22); }   // ceiling light rows (bigger so they survive the blur)
+    for (var j = 0; j < 16; j++) { var px = (j + 0.5) * W / 16; var cg = g.createLinearGradient(0, 64, 0, 176); cg.addColorStop(0, 'rgba(63,217,255,0)'); cg.addColorStop(0.2, 'rgba(90,230,255,1)'); cg.addColorStop(0.8, 'rgba(90,230,255,1)'); cg.addColorStop(1, 'rgba(63,217,255,0)'); g.fillStyle = cg; g.fillRect(px - 4, 64, 8, 112); }   // cyan pillar strips
+    [[40, 128], [170, 120], [300, 132], [430, 124]].forEach(function (a) { var ag = g.createRadialGradient(a[0], a[1], 0, a[0], a[1], 22); ag.addColorStop(0, 'rgba(255,170,80,.95)'); ag.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = ag; g.fillRect(a[0] - 22, a[1] - 22, 44, 44); });
+    var fl = g.createLinearGradient(0, 150, 0, 215); fl.addColorStop(0, 'rgba(63,200,240,.35)'); fl.addColorStop(1, 'rgba(63,200,240,0)'); g.fillStyle = fl; g.fillRect(0, 150, W, 65);
     var tex = new T.CanvasTexture(c); tex.mapping = T.EquirectangularReflectionMapping; tex.colorSpace = T.SRGBColorSpace;
     var pm = new T.PMREMGenerator(r); envTex = pm.fromEquirectangular(tex).texture; pm.dispose(); tex.dispose(); return envTex;
   }
   function envK(m, k) {   // reflection strength by material type: metals mirror the room, painted/rough surfaces get a faint sheen, glass a light one
     if (m.transparent && m.opacity < 1) return 0.35 * k; var met = m.metalness || 0, rg = m.roughness === undefined ? 0.6 : m.roughness;
-    if (met > 0.5) return (0.8 + 0.7 * (1 - rg)) * k; if (met > 0.15) return 0.5 * k; return (rg < 0.35 ? 0.55 : 0.22) * k;
+    if (met > 0.5) return (1.7 + 1.2 * (1 - rg)) * k; if (met > 0.15) return 0.9 * k; return (rg < 0.35 ? 0.7 : 0.3) * k;
   }
   function applyEnv(sc, T, r, P) {
-    var on = P.env > 0, had = !!sc.object3D.environment; if (on) sc.object3D.environment = makeEnv(T, r); else sc.object3D.environment = null;
+    var EK = /holodeck/i.test(location.pathname) ? 0.3 : 1; P = { env: P.env * EK }; var on = P.env > 0, had = !!sc.object3D.environment; if (on) sc.object3D.environment = makeEnv(T, r); else sc.object3D.environment = null;
     var seen = new Set(); sc.object3D.traverse(function (o) { if (!o.material) return; [].concat(o.material).forEach(function (m) {
-      if (!m || seen.has(m) || !m.isMeshStandardMaterial || m.envMap) return; seen.add(m); var k = on ? envK(m, P.env) : 0;
+      if (!m || seen.has(m) || !m.isMeshStandardMaterial || m.envMap) return; seen.add(m); var k = on ? envK(m, P.env) : 0; if (m.userData.gx2r === undefined) m.userData.gx2r = m.roughness; if ((m.metalness || 0) >= 0.5 && !m.transparent) m.roughness = on ? Math.max(0.12, Math.min(m.userData.gx2r, 0.62 - 0.12 * P.env)) : m.userData.gx2r;
       if (m.envMapIntensity !== k || had !== on) { m.envMapIntensity = k; m.needsUpdate = true; } }); });
   }
 
