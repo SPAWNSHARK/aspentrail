@@ -41,13 +41,18 @@
   function makeNormal(T) {
     if (nTex) return nTex; var N = 128, h = new Float32Array(N * N), i, x, y;
     for (i = 0; i < N * N; i++) h[i] = Math.random() * 0.15;
-    for (y = 0; y < N; y++) { var row = Math.random() * 0.5; for (x = 0; x < N; x++) h[y * N + x] += row; }   // horizontal brushed streaks
-    for (i = 0; i < 90; i++) { var sx = Math.random() * N, sy = Math.random() * N, len = 6 + Math.random() * 22, a = Math.random() * 6.283; for (var t = 0; t < len; t++) { var px = (sx + Math.cos(a) * t) | 0, py = (sy + Math.sin(a) * t) | 0; h[((py + N) % N) * N + ((px + N) % N)] += 0.6; } }   // fine scratches
+    for (y = 0; y < N; y++) { var row = Math.random() * 0.18; for (x = 0; x < N; x++) h[y * N + x] += row; }   // horizontal brushed streaks
+    /* long scratches removed Dec 8 (too coarse when UVs stretch over big panels) */
     var c = document.createElement('canvas'); c.width = c.height = N; var g = c.getContext('2d'), d = g.createImageData(N, N), k = 1.6;
     for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
       var dx = (h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N]) * k, dy = (h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x]) * k, l = Math.sqrt(dx * dx + dy * dy + 1), o = (y * N + x) * 4;
       d.data[o] = (-dx / l * 0.5 + 0.5) * 255; d.data[o + 1] = (dy / l * 0.5 + 0.5) * 255; d.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; d.data[o + 3] = 255; }
-    g.putImageData(d, 0, 0); nTex = new T.CanvasTexture(c); nTex.wrapS = nTex.wrapT = T.RepeatWrapping; nTex.repeat.set(3, 3); return nTex;
+    g.putImageData(d, 0, 0); nTex = new T.CanvasTexture(c); nTex.wrapS = nTex.wrapT = T.RepeatWrapping; return nTex;
+  }
+  var nCl = {};
+  function normalFor(T, dim, uvmax) {   /* texture repeat from the biggest mesh using the material, so grain keeps a roughly real-world size */
+    var r = uvmax > 1.05 ? 1 : Math.max(1, Math.min(10, Math.round(dim / 0.7))); if (nCl[r]) return nCl[r];
+    var t = makeNormal(T).clone(); t.repeat.set(r, r); t.needsUpdate = true; return nCl[r] = t;
   }
   function makeAO(T) {
     if (aoTex) return aoTex; var N = 64, c = document.createElement('canvas'); c.width = c.height = N; var g = c.getContext('2d'), d = g.createImageData(N, N);
@@ -57,13 +62,13 @@
   function applyDetail(sc, T, P) {
     if (/station/i.test(location.pathname)) return; var on = P.det > 0, info = new Map();
     sc.object3D.traverse(function (o) { if (!o.material || !o.geometry || o.isSkinnedMesh) return; var uv = o.geometry.attributes && o.geometry.attributes.uv, box = o.geometry.type === 'BoxGeometry';
-      [].concat(o.material).forEach(function (m) { if (!m || !m.isMeshStandardMaterial) return; var e = info.get(m) || { uv: true, box: true }; if (!uv) e.uv = false; if (!box) e.box = false; info.set(m, e); }); });
+      [].concat(o.material).forEach(function (m) { if (!m || !m.isMeshStandardMaterial) return; var e = info.get(m) || { uv: true, box: true, dim: 0, uvmax: 0 }; if (!uv) e.uv = false; if (!box) e.box = false; if (uv) { var mx = 0; for (var q = 0; q < Math.min(uv.count, 64); q++) mx = Math.max(mx, uv.getX(q), uv.getY(q)); e.uvmax = Math.max(e.uvmax, mx); if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); var sz = o.geometry.boundingBox.getSize(new T.Vector3()).multiply(o.getWorldScale(new T.Vector3())); e.dim = Math.max(e.dim, Math.max(sz.x, sz.y, sz.z)); } info.set(m, e); }); });
     info.forEach(function (e, m) {
       var st = m.userData.gx3 || (m.userData.gx3 = { n: false, a: false }), ch = false;
-      var wantN = on && e.uv && !m.transparent && (m.metalness || 0) >= 0.3 && !m.normalMap || (st.n && on && m.normalMap === nTex);
+      var wantN = on && e.uv && !m.transparent && (m.metalness || 0) >= 0.3 && !m.normalMap || (st.n && on && m.normalMap && m.normalMap.image === makeNormal(T).image);
       var wantA = on && e.uv && e.box && !m.transparent && !m.aoMap || (st.a && on && m.aoMap === aoTex);
-      if (wantN && !st.n) { m.normalMap = makeNormal(T); st.n = true; ch = true; } else if (!wantN && st.n && m.normalMap === nTex) { m.normalMap = null; st.n = false; ch = true; }
-      if (wantN && st.n) m.normalScale.set(0.45 * P.det, 0.45 * P.det);
+      if (wantN && !st.n) { m.normalMap = normalFor(T, e.dim, e.uvmax); st.n = true; ch = true; } else if (!wantN && st.n && m.normalMap && m.normalMap.image === makeNormal(T).image) { m.normalMap = null; st.n = false; ch = true; }
+      if (wantN && st.n) m.normalScale.set(0.3 * P.det, 0.3 * P.det);
       if (wantA && !st.a) { m.aoMap = makeAO(T); st.a = true; ch = true; } else if (!wantA && st.a && m.aoMap === aoTex) { m.aoMap = null; st.a = false; ch = true; }
       if (wantA && st.a) m.aoMapIntensity = 0.9 * P.det;
       if (ch) m.needsUpdate = true;
