@@ -140,7 +140,49 @@
     var bez = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 2.36, 2.86), dkM, bz.length), lip = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.04, 2.86), new THREE.MeshBasicMaterial({ color: 0x8fe6ff, fog: false, toneMapped: false }), bz.length), m4 = new THREE.Matrix4();
     bz.forEach(function (q, ii) { m4.makeTranslation(q[0], q[1], q[2]); bez.setMatrixAt(ii, m4); m4.makeTranslation(q[0], q[1] - 1.2, q[2]); lip.setMatrixAt(ii, m4); });
     bez.userData.v8Skip = lip.userData.v8Skip = true; bez.userData.noCollide = lip.userData.noCollide = true; root.add(bez); root.add(lip);
-    setInterval(function () { if (document.hidden) return; var t = performance.now(); if (window.WF_SAVER) { window.__hpTick = (window.__hpTick || 0) + 1; for (var q1 = window.__hpTick % 3; q1 < kinds; q1 += 3) draw(cvs[q1], q1, t); return; } for (var q = 0; q < kinds; q++) draw(cvs[q], q, t); }, MOB ? 120 : 66);
+    var ivScreens = setInterval(function () { if (document.hidden) return; var t = performance.now(); if (window.WF_SAVER) { window.__hpTick = (window.__hpTick || 0) + 1; for (var q1 = window.__hpTick % 3; q1 < kinds; q1 += 3) draw(cvs[q1], q1, t); return; } for (var q = 0; q < kinds; q++) draw(cvs[q], q, t); }, MOB ? 120 : 66);
+    /* Dec 8 (user pack "SS Wayfarer Wall Modules"): the live screens are replaced by six GLB wall modules (engineering access, emergency station, terminal,
+       mechanical bulkhead, navigation signage, observation window) in the same bays. Everything is merged into 3 draw calls (solid metal, glow, signage
+       text) instead of the 14 the screens used; the solid mesh is wfBody so the walls are solid. Screens stay as the fallback if the GLBs fail to load. */
+    try {
+      var FILES = ['01_engineering_access', '02_emergency_station', '03_interactive_terminal', '04_mechanical_bulkhead', '05_navigation_signage', '06_observation_window'], got = [], left = FILES.length, dead = false;
+      FILES.forEach(function (f, fi) { new THREE.GLTFLoader().load('models/atrium/walls/' + f + '.glb?v=1', function (gl) {
+        var parts = []; gl.scene.updateMatrixWorld(true);
+        gl.scene.traverse(function (o) { if (!o.isMesh) return; var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), mt = [].concat(o.material)[0] || {}, c = mt.color || { r: .5, g: .5, b: .5 }, em = mt.emissive && mt.emissive.getHex() > 0;
+          g.applyMatrix4(o.matrixWorld); parts.push({ pos: Array.from(g.attributes.position.array), glow: !!em, col: [c.r, c.g, c.b] }); g.dispose(); });
+        got[fi] = parts; if (--left === 0 && !dead) assemble();
+      }, undefined, function () { dead = true; }); });
+      function assemble() {
+        var SP = [], SC = [], GP = [], GC = [], TP = [], TU = [], v = new THREE.Vector3(), cnt = [0, 0, 0, 0, 0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1);
+        function cell(low, sd) { return low ? 1 : 0; }
+        bz.forEach(function (q, bi) {
+          var sd = q[3], low = q[1] < -1, ti = (bi + (sd > 0 ? 2 : 0) + (low ? 3 : 0)) % 6; cnt[ti]++;
+          E.set(0, sd < 0 ? Math.PI / 2 : -Math.PI / 2, 0); Q.setFromEuler(E); M.compose(new THREE.Vector3(sd * 4.49, q[1] - 2.3, q[2]), Q, ONE);
+          got[ti].forEach(function (pt) { for (var i = 0; i < pt.pos.length; i += 3) { v.set(pt.pos[i], pt.pos[i + 1], pt.pos[i + 2]).applyMatrix4(M);
+            if (pt.glow) { GP.push(v.x, v.y, v.z); GC.push(pt.col[0], pt.col[1], pt.col[2]); } else { SP.push(v.x, v.y, v.z); SC.push(pt.col[0] * 0.46, pt.col[1] * 0.46, pt.col[2] * 0.46); } } });
+          if (ti === 4) {   /* signage: text plane over the abstract bars (x -0.55..0.55, y 1.4..2.2, z 0.395 in module space) */
+            var cl = low ? 1 : 0, x0 = -0.55, x1 = 0.55, y0 = 1.4, y1 = 2.2, z = 0.396, k = TP.length / 3, pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+            pts.forEach(function (p, pi) { v.set(p[0], p[1], z).applyMatrix4(M); TP.push(v.x, v.y, v.z); TU.push(pi === 1 || pi === 2 ? 1 : 0, (pi < 2 ? 0 : 1) * 0.5 + (cl ? 0 : 0.5) - (pi < 2 ? 0 : 0.0)); });
+
+          }
+        });
+        function geo(p, c) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (c) g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; }
+        var sm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.55, envMapIntensity: 0.2 }); sm.userData.v8Skip = true;
+        var gm = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false }); gm.userData.v8Skip = true;
+        var solid = new THREE.Mesh(geo(SP, SC), sm), glow = new THREE.Mesh(geo(GP, GC), gm), out = [solid, glow];
+        solid.name = 'WallModules'; solid.userData.wfBody = true; glow.name = 'WallModulesGlow'; glow.userData.noCollide = true;
+        if (TP.length) {   /* signage text atlas: top half = lower deck, bottom half = upper deck (canvas y flipped by uv) */
+          var cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; var cx = cv.getContext('2d'), sets = [['BRIDGE  \u25B2 FWD', 'LIBRARY  \u25BC AFT', 'HOLODECK \u00B7 LOUNGE'], ['HANGAR \u00B7 MEDBAY', 'XENO \u00B7 MESS', 'ARMORY \u00B7 CORE']];
+          sets.forEach(function (L, si) { var oy = si * 256; cx.fillStyle = '#16222b'; cx.fillRect(0, oy, 512, 256); L.forEach(function (t, r) { var y = oy + 52 + r * 76; cx.fillStyle = '#6fe0ff'; cx.fillRect(18, y - 16, 22, 22); cx.fillStyle = '#e8f6ff'; cx.font = 'bold 34px -apple-system, Helvetica, Arial, sans-serif'; cx.textBaseline = 'middle'; cx.fillText(t, 56, y - 4); }); });
+          var tx = new THREE.CanvasTexture(cv); if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; var ix = [], nq = TP.length / 12; for (var qi = 0; qi < nq; qi++) ix.push(qi * 4, qi * 4 + 1, qi * 4 + 2, qi * 4, qi * 4 + 2, qi * 4 + 3);
+          var tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(TP, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(TU, 2)); tg.setIndex(ix);
+          var sg = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, fog: false, side: THREE.DoubleSide })); sg.name = 'WallSigns'; sg.userData.noCollide = true; out.push(sg);
+        }
+        out.forEach(function (m) { m.userData.v8Skip = true; m.frustumCulled = false; root.add(m); });
+        var drop = []; root.children.forEach(function (c) { if (c.name === 'HallPanels' || c === bez || c === lip) drop.push(c); }); drop.forEach(function (c) { root.remove(c); });
+        clearInterval(ivScreens);
+      }
+    } catch (e) {}
   }
 
   // ── Nov 28 LOWER ATRIUM GARDEN (user sketch IMG_7603: a small garden in the middle of the lower hall, lens-shaped like the opening above) ──
