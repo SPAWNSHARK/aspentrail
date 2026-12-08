@@ -4,10 +4,13 @@ export const CATALOG={sidearm:'pulse-sidearm',rifle:'plasma-carbine',scatter:nul
 const READY={sidearm:'SidearmReady',rifle:'RifleReady',scatter:'RifleReady',marksman:'RifleReady',launcher:'RifleReady',shield:'ShieldHold'};
 const ACTION={sidearm:'SidearmPulse',rifle:'RiflePulse',scatter:'RiflePulse',marksman:'RiflePulse',launcher:'RiflePulse',shield:'ShieldRaise'};
 // Guns built in code (no model files). Same frame as the GLB guns: grip at the origin, +Y up, muzzle toward +Z.
+// Weapon colour scheme (user Dec 8): one hue per gun, used by the HUD ammo ring, the bolts and the glowing parts of the gun.
+export const HUE={sidearm:0xff3b3b,rifle:0xff8a1f,scatter:0x38e06a,marksman:0x3d8bff,launcher:0xa65cff};
+export function tintGun(scene,id){const h=HUE[id];if(h==null)return;scene.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material))if(m&&m.name==='glow'&&m.emissive){m.color.setHex(h);m.emissive.setHex(h);}});}
 export function buildGun(THREE,id){
  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.42,metalness:.6},o));
- const glow={scatter:0xff9a30,marksman:0xff4a6e,launcher:0x4dff9a}[id];
- const dark=mat(0x46555f,{emissive:0x0d1418}),steel=mat(0x8b9ca8,{roughness:.32,emissive:0x151c22}),rubber=mat(0x0c0d0f,{roughness:.8,metalness:.1}),copper=mat(0x9a4a24),lit=mat(glow,{emissive:glow,emissiveIntensity:.9,metalness:.1});
+ const glow=HUE[id];
+ const dark=mat(0x46555f,{emissive:0x0d1418}),steel=mat(0x8b9ca8,{roughness:.32,emissive:0x151c22}),rubber=mat(0x0c0d0f,{roughness:.8,metalness:.1}),copper=mat(0x9a4a24),lit=mat(glow,{emissive:glow,emissiveIntensity:.9,metalness:.1});lit.name='glow';
  const g=new THREE.Group();g.name='Gun_'+id;
  const add=(geo,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx;o.userData.v8Skip=true;g.add(o);return o;};
  const box=(w,h,d,m,x,y,z,rx)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,rx);
@@ -40,7 +43,7 @@ export class Armory {
   visuals.mixer.addEventListener('finished',this.finished);
   for(const n of ['WeaponDraw','WeaponHolster','SidearmPulse','RiflePulse','CellSwap','WeaponInspect','ShieldRaise','ShieldLower'])visuals.once.add(n);
  }
- async init(){for(const id of Object.keys(READY)){const g=CATALOG[id]?await this.loader.loadAsync(new URL(CATALOG[id]+'.glb',BASE).href):{scene:buildGun(this.THREE,id)};this.items.set(id,g.scene);g.scene.visible=false;const bone=this.visuals.bones.get(id==='shield'?'forearm_L':'hand_R');if(!bone)throw Error('Missing weapon socket');bone.add(g.scene);g.scene.position.set(0,id==='shield'?-.09:-.045,id==='shield'?.05:.035);g.scene.rotation.x=id==='shield'?0:Math.PI/2;}this.onChange(this.snapshot());}
+ async init(){for(const id of Object.keys(READY)){const g=CATALOG[id]?await this.loader.loadAsync(new URL(CATALOG[id]+'.glb',BASE).href):{scene:buildGun(this.THREE,id)};if(CATALOG[id])g.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m&&m.name==='cyan')m.name='glow';});tintGun(g.scene,id);this.items.set(id,g.scene);g.scene.visible=false;const bone=this.visuals.bones.get(id==='shield'?'forearm_L':'hand_R');if(!bone)throw Error('Missing weapon socket');bone.add(g.scene);g.scene.position.set(0,id==='shield'?-.09:-.045,id==='shield'?.05:.035);g.scene.rotation.x=id==='shield'?0:Math.PI/2;}this.onChange(this.snapshot());}
  get armed(){return this.practice||this.room==='field';}
  snapshot(){return {selected:this.selected,active:this.active,practice:this.practice,room:this.room};}
  select(id){if(!READY[id])return false;this.selected=id;try{this.storage?.setItem('wf-armory-selected',id)}catch{}this.onChange(this.snapshot());return true;}

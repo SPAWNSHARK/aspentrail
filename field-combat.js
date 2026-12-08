@@ -68,7 +68,7 @@
       st.textContent = '.wfh{position:fixed;left:0;top:0;z-index:31;transition:opacity .2s ease,transform .15s ease,border-color .2s;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;pointer-events:none}' +
         '.wfh.b{border-radius:50%;display:grid;place-items:center;padding:0;line-height:0;color:#fff;cursor:pointer}.wfh.b.pr{transform:scale(.92)}' +
         '.wfh.b *{pointer-events:none}.wfh{-webkit-touch-callout:none}.wfh svg{display:block}.wfh .chv{position:absolute;top:50%;margin-top:-9px;font:300 17px/18px -apple-system,system-ui,sans-serif;color:#ffc27a;opacity:.9;pointer-events:none}.wfh .chv.l{left:5px}.wfh .chv.r{right:5px}' +
-        '.wf-gunname{text-align:center;transition:opacity .25s}.wf-gunname i{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:rgba(255,255,255,.28)}.wf-gunname i.on{background:#ffa63d;box-shadow:0 0 6px #ffa63d}html.wf-glass-lite .wfh{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.wf-glass-lite .wfh.b,html.wf-glass-lite .wfh.cap{background:rgba(18,26,38,.82)!important}' +
+        '.wf-gunname{text-align:center;transition:opacity .25s}.wf-gunname i{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:rgba(255,255,255,.28)}.wf-gunname i.on{background:var(--hue,#ffa63d);box-shadow:0 0 6px var(--hue,#ffa63d)}html.wf-glass-lite .wfh{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.wf-glass-lite .wfh.b,html.wf-glass-lite .wfh.cap{background:rgba(18,26,38,.82)!important}' +
         '.wfh .sl{display:grid;place-items:center;border-radius:50%;border:1px solid transparent;transition:background .2s,border-color .2s,box-shadow .2s;opacity:.7}.wfh .sl.on{opacity:1;background:rgba(80,220,200,.26);border-color:rgba(130,240,220,.9);box-shadow:0 0 10px rgba(110,235,215,.45)}';
       document.head.appendChild(st);
       function mk(cls, extra) { var e = document.createElement(cls === 'b' || cls === 'b cap' ? 'button' : 'div'); e.className = 'wfh ' + cls; if (extra) e.style.cssText += extra; return e; }
@@ -145,16 +145,17 @@
       function paint() {
         var a = act(), w = a ? W[a] : null; if (!w || !LAY) return;
         var f = w.clip ? clipOf(a) : 0, p = 0; if (reloading) { p = Math.min(1, (performance.now() - rl0) / 600); f = rlFrom + (rlTo - rlFrom) * p; } f = Math.round(f * 100) / 100;
-        var lit = w.clip ? Math.ceil(f / w.clip * NSEG - 1e-6) : NSEG, col = w.clip && !clipOf(a) && !reloading ? '#ff6b3d' : AMB;
+        var lit = w.clip ? Math.ceil(f / w.clip * NSEG - 1e-6) : NSEG, hx = '#' + ('000000' + w.col.toString(16)).slice(-6), col = w.clip && !clipOf(a) && !reloading ? '#ffffff' : hx;
         var frac = w.clip ? Math.max(0, Math.min(1, f / w.clip)) * 100 : 100; segs[0].setAttribute('stroke', w.clip ? col : 'rgba(255,255,255,.35)'); segs[0].setAttribute('stroke-dasharray', frac + ' ' + (100 - frac)); segs[0].style.filter = w.clip ? 'drop-shadow(0 0 4px ' + col + ')' : 'none';
         var res = cells(), m = w.clip ? String(Math.round(f)) : '∞', key = [a, m, res, reloading].join('|');
         if (key !== ck) { ck = key; stack.querySelector('.n').textContent = w.n.toUpperCase(); stack.querySelector('.m').textContent = m; stack.querySelector('.r').textContent = w.clip ? String(res) : '';
-          var h = ''; if (w.clip) for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;border-radius:1px;text-decoration:none;display:block;background:' + (i < Math.round(f) ? 'rgba(235,246,255,.92)' : 'rgba(255,255,255,.17)') + '"></u>'; stack.querySelector('.bar').innerHTML = h;
+          var h = ''; if (w.clip) for (var i = 0; i < w.clip; i++) h += '<u style="flex:1;border-radius:1px;text-decoration:none;display:block;background:' + (i < Math.round(f) ? hx : 'rgba(255,255,255,.17)') + '"></u>'; stack.querySelector('.bar').innerHTML = h;
           albl.innerHTML = '<span style="opacity:.6;font-size:9.5px;margin-right:6px">AMMO</span>' + m + (w.clip ? '<span style="opacity:.5;margin:0 4px">/</span><span style="opacity:.75">' + res + '</span>' : ''); }
         var rk = a + '|' + LAY.fs + '|' + m; if (rk !== rpk) { var swap = rpk && rpk.split('|')[0] !== a; rpk = rk; var isz = Math.round(LAY.fs * 0.38); fb.style.display = 'flex'; fb.style.flexDirection = 'column'; fb.style.alignItems = 'center'; fb.style.justifyContent = 'center'; fb.style.gap = '0'; fb.style.color = '#fff'; fb.style.fontFamily = '-apple-system,system-ui,sans-serif'; fb.innerHTML = '<span style="display:block;line-height:0;margin-bottom:1px">' + ico(a, isz) + '</span><b style="font-size:' + Math.round(LAY.fs * 0.24) + 'px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.8)">' + m + '</b><span class="chv l">\u2039</span><span class="chv r">\u203a</span>';
           if (swap && fb.animate) { fb.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'cubic-bezier(.3,.8,.3,1)' }); } }
         rb.querySelector('.pc').setAttribute('stroke-dashoffset', String(128.8 * (1 - (reloading ? p : 0))));
         if (a === 'shield') C.equip('sidearm');
+        fb.style.borderColor = hx; fb.style.boxShadow = '0 0 16px ' + hx + '66,inset 0 1px 0 rgba(255,255,255,.3)'; gn.style.setProperty('--hue', hx);
         pb.style.borderColor = C.precise ? 'rgba(130,240,220,.95)' : ''; pb.style.boxShadow = C.precise ? '0 0 12px rgba(110,235,215,.55),inset 0 1px 0 rgba(255,255,255,.3)' : '';
       }
       var lastS = '';
@@ -339,8 +340,8 @@
     root = new THREE.Group(); root.name = 'FieldCombat'; sc.object3D.add(root); mkHud();
     try { if (!sessionStorage.getItem('wf-ammo-boot')) { sessionStorage.setItem('wf-ammo-boot', '1'); C.refillAll(); } } catch (e) {}   /* full guns every time the game is started (user, Dec 5) */
     try { if (!WF_STORE.local.getItem('wf-cells0')) { L() && L().give('cell', 30); WF_STORE.local.setItem('wf-cells0', '1'); } } catch (e) {}
-    import('./' + BASE + 'armory-runtime.mjs?v=20261205sw1').then(function (M) {
-      C.M = M; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
+    import('./' + BASE + 'armory-runtime.mjs?v=20261208hu1').then(function (M) {
+      C.M = M; for (var hk in M.HUE) if (W[hk]) W[hk].col = M.HUE[hk]; ar = new M.Armory({ THREE: THREE, loader: new THREE.GLTFLoader(), visuals: V, onChange: refresh, onPractice: function () {} });
       return ar.init().then(function () { ar.setRoom('field'); try { if (WF_STORE.local.getItem('wf-armed') === '1') { ar.draw(); var ac = ar.snapshot().active; if (ac && W[ac] && W[ac].clip && !clipOf(ac)) reload(ac); } } catch (e) {} refresh(); });
     }).catch(function (e) { console.warn('field combat: ' + (e && e.message || e)); });
     var last = performance.now(); (function loop() { requestAnimationFrame(loop); var n = performance.now(); try { tick(Math.min(0.1, (n - last) / 1000), n); } catch (e) {} last = n; })();
