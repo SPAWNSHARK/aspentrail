@@ -4,7 +4,7 @@
    passes; the vignette is one static CSS gradient. Pixel ratio / shadows stay with the existing Performance (Saver) switch in menubar.js.
    API: WF_GFX.preset() / set(name) / presets / apply(). Later stages add materials, environment reflections and baked light here. */
 (function () {
-  var KEY = 'wf-gfx', PRESETS = { performance: { exp: 1.0, vig: 0, env: 0, det: 0 }, balanced: { exp: 0.9, vig: 0.5, env: 1.0, det: 1 }, cinematic: { exp: 0.82, vig: 0.7, env: 1.3, det: 1.4 } }, base = null, vig = null, envTex = null, nTex = null, aoTex = null;
+  var KEY = 'wf-gfx', PRESETS = { performance: { exp: 1.0, vig: 0, env: 0, det: 0, glow: 0 }, balanced: { exp: 0.9, vig: 0.5, env: 1.0, det: 1, glow: 1 }, cinematic: { exp: 0.82, vig: 0.7, env: 1.3, det: 1.4, glow: 1.5 } }, base = null, vig = null, envTex = null, nTex = null, aoTex = null, glowG = null, glowTex = null;
   function name() { try { var v = WF_STORE.local.getItem(KEY); return PRESETS[v] ? v : 'balanced'; } catch (e) { return 'balanced'; } }
   function vigEl() {
     if (vig) return vig; vig = document.createElement('div'); vig.id = 'wf-vig'; vig.setAttribute('aria-hidden', 'true');
@@ -69,12 +69,38 @@
       if (ch) m.needsUpdate = true;
     });
   }
+
+  /* STAGE 4: simulated indirect light (no real lights). Atrium only: soft additive glow decals at every wall pillar light strip - cool cyan pools on both
+     floors, cyan wall wash beside the strip, faint warm bounce under the ceiling. One shared radial texture, 3 InstancedMeshes (3 draw calls), no depth write. */
+  function makeGlow(T) {
+    if (glowTex) return glowTex; var N = 128, c = document.createElement('canvas'); c.width = c.height = N; var g = c.getContext('2d'), rg = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.45)'); rg.addColorStop(0.7, 'rgba(255,255,255,.1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, N, N);
+    glowTex = new T.CanvasTexture(c); return glowTex;
+  }
+  function bakeGlow(sc, T) {
+    if (glowG || !/(^|\/)(index\.html)?$/.test(location.pathname)) return; var LOWY = -5.95, HUp = 5.2, ZS = [], z, i;
+    for (z = -16; z <= 17; z += 3.8) if (Math.abs(z + 14) >= 1.5 && Math.abs(z - 9) >= 1.5) ZS.push(z);
+    glowG = new T.Group(); glowG.name = 'GfxGlow'; glowG.userData.v8Skip = true; glowG.userData.noCollide = true; glowG.userData.wfNoBatch = true; glowG.userData.mats = [];
+    function mk(geo, col, op, place) { var m = new T.MeshBasicMaterial({ map: makeGlow(T), color: col, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false }); m.userData.v8Skip = true; m.userData.base = op; glowG.userData.mats.push(m);
+      var im = new T.InstancedMesh(geo, m, ZS.length * 4), o = new T.Object3D(), k = 0; [0, LOWY].forEach(function (y0) { [-1, 1].forEach(function (sx) { ZS.forEach(function (zz) { place(o, sx, y0, zz); o.updateMatrix(); im.setMatrixAt(k++, o.matrix); }); }); });
+      im.userData.v8Skip = true; im.userData.noCollide = true; im.userData.wfNoBatch = true; im.frustumCulled = false; im.renderOrder = 5; glowG.add(im); }
+    var flat = new T.PlaneGeometry(2.6, 3.4), wall = new T.PlaneGeometry(3.2, 3.0), ceil = new T.PlaneGeometry(2.4, 3.2);
+    mk(flat, 0x2fd0ff, 0.22, function (o, sx, y0, zz) { o.position.set(sx * 3.45, y0 + 0.025, zz); o.rotation.set(-Math.PI / 2, 0, 0); });
+    mk(wall, 0x3fd9ff, 0.2, function (o, sx, y0, zz) { o.position.set(sx * 4.455, y0 + 1.6, zz); o.rotation.set(0, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 0); });
+    mk(ceil, 0xffb878, 0.1, function (o, sx, y0, zz) { o.position.set(sx * 3.5, (y0 === 0 ? HUp - 0.07 : -0.26), zz); o.rotation.set(Math.PI / 2, 0, 0); });
+    sc.object3D.add(glowG);
+  }
+  function applyGlow(sc, T, P) {
+    try { bakeGlow(sc, T); } catch (e) { console.warn('gfx glow', e); } if (!glowG) return; glowG.visible = P.glow > 0;
+    glowG.userData.mats.forEach(function (m) { m.opacity = m.userData.base * Math.min(P.glow, 1.5); });
+  }
   function apply() {
     var sc = document.querySelector('a-scene'), r = sc && sc.renderer, T = window.AFRAME && AFRAME.THREE; if (!r || !T) return;
     if (base === null) base = r.toneMappingExposure || 1.1;
     var P = PRESETS[name()]; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = base * P.exp;
     try { applyEnv(sc, T, r, P); } catch (e) { console.warn('gfx env', e); }
     try { applyDetail(sc, T, P); } catch (e) { console.warn('gfx detail', e); }
+    applyGlow(sc, T, P);
     var v = vigEl(); v.style.opacity = P.vig ? String(P.vig) : '0';
   }
   window.WF_GFX = { presets: Object.keys(PRESETS), preset: name, apply: apply, set: function (n) { if (!PRESETS[n]) return false; try { WF_STORE.local.setItem(KEY, n); } catch (e) {} apply(); return true; } };
