@@ -627,9 +627,13 @@
         'vec3 quiet=sky(d);',
         'float lane=floor(uv0.x*100.);float n=h(vec2(lane,4.));',
         'float z=fract(uv0.y*(3.+n*8.)+clock*(1.3+n*2.5)+n*31.);',
-        'float line=pow(max(0.,1.-abs(fract(uv0.x*100.)-.5)*2.),5.);',
-        'float tail=pow(max(0.,1.-z),5.);',
-        'vec3 fast=quiet*(1.-.5*warp)+vec3(.01,.02,.05)*warp+line*tail*vec3(.2,.4,.8)*(.25+n*.5)*warp;',
+        'float line=pow(max(0.,1.-abs(fract(uv0.x*100.)-.5)*2.),2.2);',
+        'float tail=pow(max(0.,1.-z),2.4)*smoothstep(0.,.04,z)+1.2*pow(max(0.,1.-z*14.),2.);',
+        'float lane2=floor(uv0.x*43.);float n2=h(vec2(lane2,9.));float z2=fract(uv0.y*(1.6+n2*4.)+clock*(2.+n2*3.)+n2*17.);',
+        'float line2=pow(max(0.,1.-abs(fract(uv0.x*43.)-.5)*2.),3.);float tail2=pow(max(0.,1.-z2),2.4)*smoothstep(0.,.04,z2)+1.2*pow(max(0.,1.-z2*14.),2.);',
+        'vec3 sc=n2<.7?vec3(.75,.85,1.):n2<.9?vec3(1.):vec3(.55,.7,1.);',
+        'vec3 streak=line*tail*(.35+n*.8)*vec3(.75,.85,1.)+line2*tail2*(.5+n2*.8)*sc;',
+        'vec3 fast=quiet*(1.-warp)+vec3(.004,.012,.035)*warp+streak*warp*.9;',
         'fast=fast*.9+vec3(.008,.014,.022);gl_FragColor=vec4(fast,1.);}'
       ].join('\n')
     });

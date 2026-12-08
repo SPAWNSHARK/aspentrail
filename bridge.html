@@ -43,7 +43,7 @@
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
   <script src="door.js?v=20261203cp1"></script>
-  <script src="hyperspace.js?v=20261203st1"></script>
+  <script src="hyperspace.js?v=20261208ls1"></script>
   <script src="shipskin.js?v=20261203st1"></script>
   <script src="lcars.js?v=20261201lc1"></script>
   <script src="hiveport-merge.js?v=20261203hv1"></script>
@@ -321,7 +321,7 @@
 
       // light speed through the window: the ship flies bow-first (−Z here), streaks rush toward you
       var before = root.children.length;
-      hyper = window.WAYFARER.hyperspace(root, { fwd: -1, arc: [-180, 180], count: MOB ? 1100 : 1900, core: true, seed: 101, minR: 14, center: [0, 2.3], mode: 'manual', warp: false, planetDir: [0.35, 0.1, -1], lights: [win], spill: [{ p: [-4.5, 2.6, -4.5], i: 0.6, d: 9 }, { p: [4.5, 2.6, -4.5], i: 0.6, d: 9 }] });
+      hyper = window.WAYFARER.hyperspace(root, { fwd: -1, arc: [-180, 180], count: MOB ? 900 : 1500, core: true, seed: 101, minR: 14, center: [0, 2.3], mode: 'hybrid', warp: false, planetDir: [0.35, 0.1, -1], lights: [win], spill: [{ p: [-4.5, 2.6, -4.5], i: 0.6, d: 9 }, { p: [4.5, 2.6, -4.5], i: 0.6, d: 9 }] });
       root.children.slice(before).forEach(function (o) { o.userData.wfNoBatch = true; });   /* streaks and planet move */
 
       bake();

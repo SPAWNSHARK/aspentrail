@@ -16,6 +16,8 @@
 
   window.WAYFARER.hyperspace = function (root, o) {
     o = o || {};
+    var DEF = { tunnel: 0.6, width: 0.55, bright: 0.9, maxR: 190 }; for (var dk in DEF) if (o[dk] == null) o[dk] = DEF[dk];   // ONE streak look for every window (Dec 8); rooms differ only in arc / seed / centre
+    if (o.count == null) o.count = (window.WAYFARER && window.WAYFARER.mobile) || /iPhone|iPad|Android/i.test(navigator.userAgent) ? 900 : 1500;
     var fwd = o.fwd || 1, arc = o.arc || [-180, 180], N = o.count || 1600, SPAN = 700, r = rng(o.seed || 77), cx0 = (o.center || [0, 0])[0], cy0 = (o.center || [0, 0])[1];
     var base = new Float32Array(N * 4 * 3), corner = new Float32Array(N * 4 * 2), info = new Float32Array(N * 4 * 3), col = new Float32Array(N * 4 * 3), idx = [];
     for (var i = 0; i < N; i++) {
@@ -113,7 +115,8 @@
       var gr=+sessionStorage.getItem('wf-warp-grace'); if(!gr){gr=now+(70+Math.random()*60)*1000; try{sessionStorage.setItem('wf-warp-grace',gr);}catch(e){}} if (now > w.next && now > gr) { w = { until: now + 75000, next: now + (7 + Math.random() * 6) * 60000, at: now }; try { WF_STORE.local.setItem('wf-warp', JSON.stringify(w)); } catch (e) {} }
       return now < w.until;
     }
-    if (mode === 'schedule') warpCur = warpWant = scheduled() ? 1 : 0; else warpCur = warpWant = o.warp ? 1 : 0;
+    var forced = !!o.warp;
+    if (mode === 'schedule') warpCur = warpWant = scheduled() ? 1 : 0; else if (mode === 'hybrid') warpCur = warpWant = (scheduled() || forced) ? 1 : 0; else warpCur = warpWant = o.warp ? 1 : 0;
     var tunOp = tun.material.opacity;
     function applyWarp() {
       var w = warpCur; sm.uniforms.uWarp.value = w; tun.material.opacity = tunOp * w; tun.visible = streaks.visible = w > 0.002;
@@ -122,11 +125,12 @@
     }
     applyWarp();
     return {
-      setWarp: function (on, instant) { warpWant = on ? 1 : 0; if (instant) { warpCur = warpWant; applyWarp(); } },
+      setWarp: function (on, instant) { forced = !!on; warpWant = (on || (mode === 'hybrid' && scheduled())) ? 1 : 0; if (instant) { warpCur = warpWant; applyWarp(); } },
       isWarp: function () { return warpWant > 0.5; },
       update: function (ts) {
         var dt = lastT == null ? 0 : Math.min(0.1, Math.max(0, ts - lastT)); lastT = ts;
         if (mode === 'schedule' && (Math.floor(ts) % 2 === 0)) warpWant = scheduled() ? 1 : 0;
+        else if (mode === 'hybrid' && (Math.floor(ts) % 2 === 0)) warpWant = (forced || scheduled()) ? 1 : 0;
         if (warpCur !== warpWant) { warpCur += Math.sign(warpWant - warpCur) * Math.min(Math.abs(warpWant - warpCur), dt / 2.5); applyWarp(); }
         space.rotation.y = ts * 0.002;
         if (window.WF_SOUND && Math.floor(ts * 4) !== this._sk) { this._sk = Math.floor(ts * 4); WF_SOUND.warp(warpCur); }
