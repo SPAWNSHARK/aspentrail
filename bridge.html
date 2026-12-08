@@ -765,7 +765,7 @@
     D.g.traverse(function (o) { if (!o.isMesh || !o.material) return; var arr = Array.isArray(o.material) ? o.material : [o.material];
       o.material = arr.map(function (m) { if (!m.isMeshStandardMaterial || m.transparent) return m; var c = m.clone(); c.color.setHex(0x689ae0); c.metalness = 0.92; c.roughness = 0.3; c.envMapIntensity = 0.8; return c; });
       if (!Array.isArray(o.material) || o.material.length === 1) o.material = Array.isArray(o.material) ? o.material[0] : o.material; }); }());</script>
-  <script src="wayfarer-core.js?v=20261204rd1"></script><script src="room-dress.js?v=20261204rd1"></script><script src="interior-v8.js?v=20261201w10"></script>
+  <script src="wayfarer-core.js?v=20261208pil1"></script><script src="room-dress.js?v=20261204rd1"></script><script src="interior-v8.js?v=20261201w10"></script>
   <script src="realism-loader.js?v=20261203rl1"></script>
 </body>
 </html>

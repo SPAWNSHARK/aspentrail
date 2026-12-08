@@ -244,6 +244,32 @@
       });
       node.count = ni;
       [body, strip, node].forEach(function (m) { m.name = 'TechnoPillars'; m.userData.v8Skip = true; m.userData.wfBody = m === body; m.userData.noCollide = m !== body; m.frustumCulled = false; root.add(m); });
+      /* Dec 8 (user model "SS Wayfarer Wall Pillar"): swap the box pillars for models/atrium/wall-pillar.glb once it loads (boxes stay as the fallback).
+         The 3.2 m model is stretched in its plain mid-section only (mounts, vent and node details keep their size), merged into 2 draw calls per deck
+         (one vertex-coloured metal mesh, one glowing cyan mesh), instanced at the same stations, face turned into the hall. */
+      try { new THREE.GLTFLoader().load('models/atrium/wall-pillar.glb?v=1', function (gl) {
+        var parts = [], cy = { p: [], i: 0 }; gl.scene.updateMatrixWorld(true);
+        gl.scene.traverse(function (o) { if (!o.isMesh) return; var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), mt = [].concat(o.material)[0], c = mt.color || new THREE.Color(0x444444);
+          parts.push({ pos: Array.from(g.attributes.position.array), glow: !!(mt.emissive && mt.emissive.getHex() > 0), col: [c.r, c.g, c.b], rm: [mt.roughness, mt.metalness] }); g.dispose(); });
+        function build(dl) {   // dl = extra height over the 3.2 m model
+          function f(y) { return y <= 1.2 ? y : y >= 2.0 ? y + dl : 1.2 + (y - 1.2) * (1 + dl / 0.8); }
+          var P = [], N = [], C = [], G = [];
+          parts.forEach(function (pt) { var a = pt.pos; for (var i = 0; i < a.length; i += 3) { var y = f(a[i + 1]); if (pt.glow) G.push(a[i], y, a[i + 2]); else { P.push(a[i], y, a[i + 2]); C.push(pt.col[0], pt.col[1], pt.col[2]); } } });
+          function geo(pos, col) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }
+          return { solid: geo(P, C), glow: geo(G) };
+        }
+        var mS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.7, envMapIntensity: 0.25 }); mS.userData.v8Skip = true;
+        var mG = new THREE.MeshBasicMaterial({ color: 0x6fdcff, fog: false }); mG.userData.v8Skip = true;
+        var made = [], d2 = new THREE.Object3D();
+        decks.forEach(function (dk) {
+          var list = inst.filter(function (q) { return q[1] === dk[0]; }), gg = build((dk[1] - dk[0]) - 3.2);
+          var bs = new THREE.InstancedMesh(gg.solid, mS, list.length), bg = new THREE.InstancedMesh(gg.glow, mG, list.length);
+          list.forEach(function (q, k) { d2.position.set(q[0] * 4.46, q[1], q[3]); d2.rotation.set(0, q[0] < 0 ? Math.PI / 2 : -Math.PI / 2, 0); d2.scale.set(1, 1, 1); d2.updateMatrix(); bs.setMatrixAt(k, d2.matrix); bg.setMatrixAt(k, d2.matrix); });
+          [bs, bg].forEach(function (m) { m.name = 'TechnoPillars'; m.userData.v8Skip = true; m.userData.wfBody = m === bs; m.userData.noCollide = m !== bs; m.frustumCulled = false; m.instanceMatrix.needsUpdate = true; made.push(m); });
+        });
+        [body, strip, node].forEach(function (m) { root.remove(m); m.dispose && m.dispose(); });
+        made.forEach(function (m) { root.add(m); });
+      }, undefined, function () {}); } catch (e) {}
     })();
     (function () { // Dec 1 (user): giant 3D emblems over the two end doors — the Halcyon BRAIN over THE LIBRARY, the SHIP over the COMMAND BRIDGE
       var ringM = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, fog: false, toneMapped: false }), plateM = new THREE.MeshStandardMaterial({ color: 0x14191e, roughness: 0.45, metalness: 0.7 });
