@@ -150,7 +150,7 @@
       panelBy.forEach(function (list, ti) { var nv = 0, o = 0; list.forEach(function (gg) { nv += gg.attributes.position.count; }); var pa = new Float32Array(nv * 3), na = new Float32Array(nv * 3), ua = new Float32Array(nv * 2);
         list.forEach(function (gg) { pa.set(gg.attributes.position.array, o * 3); na.set(gg.attributes.normal.array, o * 3); ua.set(gg.attributes.uv.array, o * 2); o += gg.attributes.position.count; });
         var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(na, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(ua, 2));
-        var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TX[ti], color: 0x707070, side: THREE.DoubleSide, toneMapped: false, fog: false })); pm.userData.v8Skip = true; g.add(pm); });
+        var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TX[ti], color: 0x4c4c4c, side: THREE.DoubleSide, toneMapped: false, fog: false })); pm.userData.v8Skip = true; g.add(pm); });
       // upper band: a slow glowing "tissue" ribbon of soft light between pilasters
       for (i = 0; i < NB; i += 1) { if (i === 10 || i === 11) continue; var tu = TH0 + (i + 0.5) * DT; var gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb454 : 0x7dfff0, fog: false })); gl2.scale.set(1, 0.4, 1); gl2.position.set(Math.sin(tu) * (WR - 0.3), 7.6, Math.cos(tu) * (WR - 0.3)); g.add(gl2); }
       var last = 0;

@@ -636,16 +636,15 @@
       const ceil = document.getElementById('ceil-ring'); ceil.addEventListener('loaded', () => { const m = ceil.getObject3D('mesh'); if (m) m.userData.v8Skip = true; }); if (ceil.getObject3D('mesh')) ceil.getObject3D('mesh').userData.v8Skip = true;
       ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#6a4018', roughness: 0.6, metalness: 0.15, emissive: '#2a1206', emissiveIntensity: 0.5, side: 'double' });
 
-      (function () {   // Dec 9: techno-book banks replace the painted bookcases; glass book-tube pillars replace the bronze ribs; lamps/orbs gone
+      const buildHalcyon = function () {   // Dec 9: techno-book banks replace the painted bookcases; glass book-tube pillars replace the bronze ribs; lamps/orbs gone
         const H = window.WAYFARER.halcyon; if (!H || !H.banks) return;
         const centres = [10, 30, 50, 70, 110, 130, 150, 170, 220, 240, 300, 320];   // 260/280 removed: the archive lane stands in that gap
         H.banks(scene.object3D, centres.map(deg => { const [x, z] = polar(deg, 10.4); return { x, z, rot: faceCentre(deg) * Math.PI / 180 }; }), { scale: 2.2 }).catch(e => console.warn('library banks', e));
         const slots = [0, 20, 40, 60, 120, 140, 160, 180, 210, 230, 250, 290, 310, 330].map(deg => { const [x, z] = polar(deg, 10.72); return { x, z }; });
         window.__libTubes = H.tubes(scene.object3D, slots, { H: 4.9, r: 0.18 }); window.__libBot = H.bookbot(scene.object3D, { railR: 8.4, railY: 4.92, scale: 1.3, bankDegs: centres, terminal: { x: -0.21, z: -9.2, y: 1.7 } }); scene.setAttribute('wf-halcyon-libtick', '');
-      })();
-      buildSconces();
-      buildWings();
-      buildDome();
+      };
+      /* Dec 9 (user: load time): heavy builds are staged over separate tasks so the loading screen stays responsive and the first frame is not blocked */
+      const stages = [buildSconces, buildWings, buildDome, buildHalcyon]; (function nextStage() { const f = stages.shift(); if (!f) return; try { f(); } catch (e) { console.warn('library stage', e); } setTimeout(nextStage, 90); })();
 
       requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('boot').classList.add('done')));
     });
