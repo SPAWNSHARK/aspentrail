@@ -140,15 +140,17 @@
       }
       for (kind = 0; kind < 6; kind++) draw(kind, 0);
       // panels: tier A 1.5–3.3, tier B 3.9–5.9; every second bay of tier B is a tall ticker strip higher up
-      var pw = DT * 0.8;
+      var pw = DT * 0.8, panelBy = [[], [], [], [], [], []];
       for (i = 0; i < NB; i++) {
         if (i === 10 || i === 11) continue;      /* north doorway */
         var t0 = TH0 + i * DT + (DT - pw) / 2;
-        [[1.55, 1.8, i % 6], [4.0, 2.0, (i + 3) % 6]].forEach(function (p) {
-          var pm = new THREE.Mesh(new THREE.CylinderGeometry(R, R, p[1], 6, 1, true, t0, pw), new THREE.MeshBasicMaterial({ map: TX[p[2]], side: THREE.DoubleSide, toneMapped: false, fog: false }));
-          pm.userData.v8Skip = true; pm.position.y = p[0] + p[1] / 2; g.add(pm);
-        });
+        [[1.55, 1.8, i % 6], [4.0, 2.0, (i + 3) % 6]].forEach(function (p) { var pg = new THREE.CylinderGeometry(R, R, p[1], 6, 1, true, t0, pw); pg.translate(0, p[0] + p[1] / 2, 0); panelBy[p[2]].push(pg.toNonIndexed()); });
       }
+      /* Dec 9: the 40 panels are merged per screen texture (6 draw calls, was 40) */
+      panelBy.forEach(function (list, ti) { var nv = 0, o = 0; list.forEach(function (gg) { nv += gg.attributes.position.count; }); var pa = new Float32Array(nv * 3), na = new Float32Array(nv * 3), ua = new Float32Array(nv * 2);
+        list.forEach(function (gg) { pa.set(gg.attributes.position.array, o * 3); na.set(gg.attributes.normal.array, o * 3); ua.set(gg.attributes.uv.array, o * 2); o += gg.attributes.position.count; });
+        var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(na, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(ua, 2));
+        var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TX[ti], color: 0x707070, side: THREE.DoubleSide, toneMapped: false, fog: false })); pm.userData.v8Skip = true; g.add(pm); });
       // upper band: a slow glowing "tissue" ribbon of soft light between pilasters
       for (i = 0; i < NB; i += 1) { if (i === 10 || i === 11) continue; var tu = TH0 + (i + 0.5) * DT; var gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb454 : 0x7dfff0, fog: false })); gl2.scale.set(1, 0.4, 1); gl2.position.set(Math.sin(tu) * (WR - 0.3), 7.6, Math.cos(tu) * (WR - 0.3)); g.add(gl2); }
       var last = 0;
@@ -189,7 +191,7 @@
     [[0, 8, 0x2dff7a, 2.2, 9, 5.5], [0, -2.5, 0x3fb8ff, 5, 12, 0], [7.4, 2.6, 0xd8e8ff, 4, 13, 0], [-7.4, 2.6, 0xd8e8ff, 4, 13, 0], [0, 2.6, 7.4, 0xd8e8ff, 4, 13, 0], [0, 2.6, -7.4, 0xd8e8ff, 4, 13, 0]];
     var LT = [[0, 5.5, 0, 0x58d8ff, 2.6, 10], [0, 3.0, 0, 0xffa43a, 1.8, 9], [0, -2.8, 0, 0x3fb8ff, 5, 12], [7.4, 2.4, 0, 0xd8e8ff, 4, 14], [-7.4, 2.4, 0, 0xd8e8ff, 4, 14], [0, 2.4, 7.4, 0xd8e8ff, 4, 14], [0, 2.4, -7.4, 0xd8e8ff, 4, 14]];
     LT.forEach(function (q) { var l = new THREE.PointLight(q[3], q[4], q[5], 1.6); l.position.set(q[0], q[1], q[2]); g.add(l); });
-    g.add(new THREE.HemisphereLight(0x6a7488, 0x0a0c0e, 0.4));
+    g.add(new THREE.HemisphereLight(0x4a5060, 0x050607, 0.26));
     // brain (a-entity placed in the HTML at y 5.55) + eels
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
     /* Dec 9 (user): eels removed on both levels to save draw calls (eels(sc) kept below, uncalled) */

@@ -145,7 +145,7 @@
             if (!drive && loc !== need) startDrive(need);
             if (drive) stepDrive(dt);
             moveShelf(shelfBank); refresh();
-            var ok = !drive && loc === need; roam.deg = (loc === 'term' ? 270 : bk[loc].ang * 57.29578 + 360) % 360; roam.bankIdx = plan.pick;
+            var ok = !drive && loc === need; roam.deg = (loc === 'term' ? 270 : bk[loc].ang * 57.29578 + 360) % 360; roam.bankIdx = plan.pick; roam.retIdx = plan.ret;
             return (ok || (k < 0 && kn < 0)) ? dt : 0; } };
           apply(); moveShelf(shelfBank); refresh(); window.WAYFARER.halcyon.roam = roam;
         }

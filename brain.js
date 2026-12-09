@@ -336,8 +336,13 @@
         // same layout as core-room.js: Core y -> tank y = coreY - 12.85 (brain at -7.3), 22 bays from θ 0.3, doorway bays 10/11 empty, tiers 1.55-3.35 / 4.0-6.0, 23 pilasters, texture un-mirrored
         var DY = -9.4, WRc = 10.0, TH0 = 0.3, DT = (Math.PI * 2 - 0.6) / 22, pw = DT * 0.8, TXs = [], q6;
         for (q6 = 0; q6 < 6; q6++) { var sc2 = document.createElement('canvas'); sc2.width = sc2.height = TW; sc2.getContext('2d').drawImage(mc, q6 * TW, 0, TW, TW, 0, 0, TW, TW); var tx2 = new THREE.CanvasTexture(sc2); tx2.wrapS = THREE.RepeatWrapping; tx2.repeat.x = -1; tx2.offset.x = 1; TXs.push(tx2); }
+        var panelBy = [[], [], [], [], [], []];
         for (kk = 0; kk < 22; kk++) { if (false) continue;
-          [[1.55, 1.8, kk % 6], [4.0, 2.0, (kk + 3) % 6]].forEach(function (p) { var pm = new THREE.Mesh(new THREE.CylinderGeometry(WRc - 0.06, WRc - 0.06, p[1], 6, 1, true, TH0 + kk * DT + (DT - pw) / 2, pw), new THREE.MeshBasicMaterial({ map: TXs[p[2]], side: THREE.DoubleSide, toneMapped: false, fog: false })); pm.position.y = DY + p[0] + p[1] / 2; grp.add(pm); }); }
+          [[1.55, 1.8, kk % 6], [4.0, 2.0, (kk + 3) % 6]].forEach(function (p) { var pg = new THREE.CylinderGeometry(WRc - 0.06, WRc - 0.06, p[1], 6, 1, true, TH0 + kk * DT + (DT - pw) / 2, pw); pg.translate(0, DY + p[0] + p[1] / 2, 0); panelBy[p[2]].push(pg.toNonIndexed()); }); }
+        panelBy.forEach(function (list, ti) { var nv = 0, o = 0, g; list.forEach(function (g) { nv += g.attributes.position.count; }); var pa = new Float32Array(nv * 3), na = new Float32Array(nv * 3), ua = new Float32Array(nv * 2);
+          list.forEach(function (g) { pa.set(g.attributes.position.array, o * 3); na.set(g.attributes.normal.array, o * 3); ua.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; });
+          var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(na, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(ua, 2));
+          var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TXs[ti], color: 0x707070, side: THREE.DoubleSide, toneMapped: false, fog: false })); grp.add(pm); });
         var pr = []; for (kk = 0; kk <= 40; kk++) pr.push(new THREE.Vector2(0.2 + 0.05 * Math.sin(kk * 1.6), kk / 40 * 9.4 - 4.7));
         var bioM = new THREE.MeshStandardMaterial({ color: 0x3f6650, roughness: 0.42, metalness: 0.05, emissive: 0x10663a, emissiveIntensity: 0.55 });
         var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), bioM, 23), mm = new THREE.Matrix4();
