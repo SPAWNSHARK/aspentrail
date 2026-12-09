@@ -72,3 +72,12 @@ Not yet researched in this audit (needs sources before use): pneumatic bank-tell
 - Capsule shaft crosses the deck gap: current stairs shaft is at the Library end; the transparent tube must not intersect the stair flights or collision (ship-spec.js).
 - gel-tank proxy duplicates core-room layout by hand: any Second Brain change must update the proxy or the two views diverge (the brief requires visual consistency).
 - Headless numbers are swiftshader, not an iPhone; Phase 7 still needs the user's device recording.
+
+## 8. Asset Kit 0.1 import (Dec 9)
+Imported to `models/halcyon/{A_Biological,B_Robotic_Archive,C_Transport,D_Core_Abyss}` (2.72 MB, 20 GLBs, untextured procedural prototypes) + `models/halcyon/asset_manifest.json`; `Integration_Guide.pdf`, `telemetry_example.json`, `build_assets.py` in reference/halcyon-biohybrid/. Verified in the real engine loader (three GLTFLoader via A-Frame 1.5, headless): all 20 load, triangle counts match the manifest, all 12 clips present (pump_cycle, 8 robot clips, terminal_open/close, core_rotate). Not yet placed in any room.
+Integration notes found on import:
+- Scale: halcyon_brain_chamber is 2.31 x 3.17 m; the current chamber is r 5 x 7.5 m, so it must be scaled ~3-4x (or kept small with a new platform). Other machines are ~1 m: ring them around the walkway.
+- Materials: 4-10 materials PER FILE (~120 total) with no sharing across files: merge identical looks by material name at load, or draw calls will blow the budget (rooms already over 150).
+- Triangles: unique inventory 90.9k; thermal_regulator (14.7k) and brain_chamber (28.1k) are the heavy ones; use one copy of each, instance the rest.
+- Robot is rigid-node (not skinned): shelf targeting is code (live_slot -> cartridge_socket), no IK.
+- Capsule moves procedurally along a tube centreline (+Y = travel).
