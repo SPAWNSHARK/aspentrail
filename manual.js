@@ -118,18 +118,37 @@
     'background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(26,16,8,.74);-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);border:1px solid rgba(255,200,140,.32);color:#fff;font:500 13.5px -apple-system,system-ui,sans-serif;line-height:1.45}' +
     '#wf-manual h2{position:sticky;top:-16px;z-index:2;margin:-16px -16px 2px;padding:18px 40px 8px;background:rgba(16,22,32,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:800 13px -apple-system,system-ui,sans-serif;letter-spacing:3px;color:#ffc98a;text-align:center}#wf-manual .sub{text-align:center;color:#d9c4ae;font-size:12px;margin-bottom:10px}' +
     '#wf-manual details{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.05);margin:7px 0;padding:0 12px}#wf-manual summary{padding:11px 0;font:700 14px -apple-system,system-ui,sans-serif;cursor:pointer;list-style:none}' +
-    '#wf-manual summary::-webkit-details-marker{display:none}#wf-manual ul{margin:0 0 10px 18px;padding:0}#wf-manual li{margin:5px 0;color:#f2e4d2}#wf-manual .x{position:sticky;top:0;z-index:3;float:right;background:none;border:none;color:#e8d4bf;font-size:20px;cursor:pointer}';
+    '#wf-manual summary::-webkit-details-marker{display:none}#wf-manual ul{margin:0 0 10px 18px;padding:0}#wf-manual li{margin:5px 0;color:#f2e4d2}#wf-manual .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#wf-manual .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:12px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:700 13px -apple-system,system-ui,sans-serif;text-align:center}#wf-manual .tile svg{color:#9fe6ff}#wf-manual .mlist .row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:700 14px -apple-system,system-ui,sans-serif;text-align:left}#wf-manual .mback{margin:0 0 6px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:700 13px -apple-system,system-ui,sans-serif}#wf-manual .mpg{display:flex;gap:10px;margin-top:8px}#wf-manual .mpg button{flex:1;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:700 13px -apple-system,system-ui,sans-serif}#wf-manual .mpg button:disabled{opacity:.35}#wf-manual .x{position:sticky;top:0;z-index:3;float:right;background:none;border:none;color:#e8d4bf;font-size:20px;cursor:pointer}';
   document.head.appendChild(css);
-  var box = null;
+  var box = null, view = { g: -1, s: -1, p: 0 };
+  /* Dec 9: tile grid. 8 group tiles -> (if the group has several sections) a list of sections -> short pages of at most 4 bullets with a pager. Section text is unchanged. */
+  var G = [
+    ['Basics', 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', ['Getting around', 'Settings: Performance & Cardboard VR', 'Credits, rank & daily goals']],
+    ['The ship', 'M3 14l4-6h10l4 6-4 3H7zM9 8V5h6v3', ['The Atrium', 'The Library & The Core', 'Holodeck', 'Firefly cabin', 'Repairs']],
+    ['Command & flight', 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0', ['The helm (Command Bridge)', 'Flight Mode (the captain’s chair)', 'Red alert & light-speed escapes']],
+    ['Halcyon', 'M8 6a3 3 0 1 0 0 6M16 6a3 3 0 1 1 0 6M8 12a3 3 0 1 0 0 6M16 12a3 3 0 1 1 0 6M12 5v14', ['Halcyon, the ship’s mind']],
+    ['Crew & pets', 'M9 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 10a2.5 2.5 0 1 0 0-5M17 14c3 0 4 2 4 5', ['The crew', 'Droid crew (V2)', 'Crew life (cats + droids)', 'The cats']],
+    ['Lounge & games', 'M5 6h14v12H5zM9 10h.01M15 14h.01M12 10v4', ['Crew Lounge', 'Crew Lounge card games']],
+    ['Hiveport', 'M12 3l7 4v8l-7 4-7-4V7z', ['The Hiveport']],
+    ['Secrets & next', 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z', ['Easter eggs & secrets', 'Coming next']]
+  ];
+  function secOf(t) { for (var i = 0; i < S.length; i++) if (S[i][0] === t) return S[i]; return null; }
+  function ico(d) { return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>'; }
+  function pages(sec) { var out = [], cur = [], n = 0; sec[1].forEach(function (l) { if (cur.length && (cur.length >= 4 || n + l.length > 900)) { out.push(cur); cur = []; n = 0; } cur.push(l); n += l.length; }); if (cur.length) out.push(cur); return out; }
+  function render() {
+    var h = '<button class="x">✕</button><h2>CAPTAIN’S MANUAL</h2>', gr = G[view.g], sec = view.s >= 0 ? secOf(gr[2][view.s]) : null, pg = sec ? pages(sec) : null;
+    if (!gr) h += '<div class="sub">How to play the SS Wayfarer · tap a topic</div><div class="mgrid">' + G.map(function (g, i) { return '<button class="tile" data-g="' + i + '">' + ico(g[1]) + '<span>' + g[0] + '</span></button>'; }).join('') + '</div>';
+    else if (!sec) h += '<button class="mback" data-b="top">‹ Back</button><div class="sub">' + gr[0] + '</div><div class="mlist">' + gr[2].map(function (t, i) { return '<button class="row" data-s="' + i + '">' + t + '<i>›</i></button>'; }).join('') + '</div>';
+    else h += '<button class="mback" data-b="' + (gr[2].length > 1 ? 'grp' : 'top') + '">‹ Back</button><div class="sub">' + sec[0] + (pg.length > 1 ? ' · ' + (view.p + 1) + ' / ' + pg.length : '') + '</div><ul>' + pg[view.p].map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>' +
+      (pg.length > 1 ? '<div class="mpg"><button data-p="-1"' + (view.p === 0 ? ' disabled' : '') + '>‹ Prev</button><button data-p="1"' + (view.p === pg.length - 1 ? ' disabled' : '') + '>Next ›</button></div>' : '');
+    box.innerHTML = h; box.scrollTop = 0; box.querySelector('.x').onclick = close;
+  }
   function open() {
     if (!box) { box = document.createElement('div'); box.id = 'wf-manual'; document.body.appendChild(box); ['pointerdown', 'touchstart', 'mousedown', 'click', 'wheel'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
-      var h = '<button class="x">✕</button><h2>CAPTAIN’S MANUAL</h2><div class="sub">How to play the SS Wayfarer · tap a section</div>';
-      var ORD = ['Getting around', 'Settings: Performance & Cardboard VR', 'Credits, rank & daily goals', 'The Atrium', 'The helm (Command Bridge)', 'Flight Mode (the captain’s chair)', 'Red alert & light-speed escapes', 'Halcyon, the ship’s mind', 'The Hiveport', 'Holodeck', 'The Library & The Core', 'Firefly cabin', 'Crew Lounge', 'Crew Lounge card games', 'The crew', 'Droid crew (V2)', 'Crew life (cats + droids)', 'The cats', 'Repairs', 'Easter eggs & secrets', 'Coming next'];
-      S.sort(function (a, b) { var x = ORD.indexOf(a[0]), y = ORD.indexOf(b[0]); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-      S.forEach(function (sec, i) { h += '<details' + (i === 0 ? ' open' : '') + '><summary>' + sec[0] + '</summary><ul>' + sec[1].map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul></details>'; });
-      box.innerHTML = h; box.querySelector('.x').onclick = close;
-      box.addEventListener('toggle', function (e) { var d = e.target; if (!d.open) return; box.querySelectorAll('details[open]').forEach(function (o) { if (o !== d) o.open = false; }); setTimeout(function () { box.scrollTop = Math.max(0, d.offsetTop - 74); }, 30); }, true); }   /* one section at a time, jumped to the top */
-    box.style.display = 'block'; document.body.classList.add('reading'); if (window.WF_LIFE) WF_LIFE.event('manual');
+      box.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('button'); if (!t) return; var d = t.dataset;
+        if (d.g != null) { view.g = +d.g; view.s = G[view.g][2].length === 1 ? 0 : -1; view.p = 0; } else if (d.s != null) { view.s = +d.s; view.p = 0; } else if (d.p != null) view.p += +d.p;
+        else if (d.b) { if (d.b === 'top') { view.g = -1; view.s = -1; } else view.s = -1; view.p = 0; } else return; render(); }); }
+    view = { g: -1, s: -1, p: 0 }; render(); box.style.display = 'block'; document.body.classList.add('reading'); if (window.WF_LIFE) WF_LIFE.event('manual');
   }
   function close() { if (box) box.style.display = 'none'; document.body.classList.remove('reading'); }
   addEventListener('keydown', function (e) { if (e.code === 'KeyH' && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) { if (box && box.style.display === 'block') close(); else open(); } if (e.code === 'Escape') close(); });
