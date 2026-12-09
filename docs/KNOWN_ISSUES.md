@@ -56,3 +56,4 @@ Weapons have damage only on planets, in the Armory holo range and vs skirmish ra
 
 - Hiveport gambling den: the dice row wraps its last die to a second line at 390 px wide (seen headless, Dec 4).
 - **Atrium/hall draw calls 459–525 on device** (open): seen in the Dec 7 iPhone recording, not reproducible headless (109–160 once batching settles). Need the device readings again after this build, noting the room and how long after load.
+- Halcyon archive lane (Library): ~50 extra draw calls (robot/hatches/capsule/codex unmerged); not device-verified; the lower terminal and reader sit on the Core floor under the glass and have only been checked by headless state runs, not visually.
