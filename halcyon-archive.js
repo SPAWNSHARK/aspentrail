@@ -57,7 +57,20 @@
           onPhase: function (ph, st) { try { window.dispatchEvent(new CustomEvent('wf-halcyon-phase', { detail: { phase: ph, state: st } })); } catch (e) {} } });
         window.WAYFARER.halcyon = Object.assign(window.WAYFARER.halcyon || {}, { sys: sys, archiveAdapter: ad, lane: lane, H: H });
         var snap = sys.advance(0); ad.update(snap);
-        return { lane: lane, sys: sys, update: function (dt) { ad.update(sys.advance(dt)); } };
+        /* telemetry panels (Functional Pack panels.mjs): archive status over the upper terminal, biological status beside it; refreshed ~5 Hz from the same state */
+        var panels = [['archive', 1.11, 2.2, 0.9, 0.506], ['bio', 2.3, 1.6, 0.9, 0.506]].map(function (d) {
+          var pt = H.createPanelTexture(THREE, d[0], { width: MOB ? 512 : 768, height: MOB ? 288 : 432 }), m = new THREE.Mesh(new THREE.PlaneGeometry(d[3], d[4]), new THREE.MeshBasicMaterial({ map: pt.texture, toneMapped: false, fog: false }));
+          m.position.set(d[1], d[2], 0); m.rotation.y = Math.PI; m.userData.v8Skip = true; m.userData.noCollide = true; lane.add(m); pt.update(snap, true); return pt; });
+        /* audio: the pack's controller on the game's own AudioContext/bus (sound.js); starts only after a real gesture; Library zone mix */
+        var audio = null;
+        import('./halcyon/audio-controller.mjs?v=20261209ar1').then(function (A) {
+          var S = window.WF_SOUND; if (!S || !S.ctx || !S.bus) return;
+          var tryStart = function () { var c = S.ctx(), b = S.bus(); if (!c || !b || audio) return; audio = A.createAudioController({ context: c, destination: b, baseURL: new URL('halcyon/audio/', location.href), volume: 0.55 });
+            audio.setRoom(o.room || 'library'); audio.enable().catch(function (e) { audio = null; console.warn('halcyon audio', e); }); };
+          ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { addEventListener(n, function () { setTimeout(tryStart, 60); }, { passive: true, once: false }); });
+          document.addEventListener('visibilitychange', function () { if (audio) audio.setPaused(document.hidden); });
+        }).catch(function () {});
+        return { lane: lane, sys: sys, update: function (dt) { var st = sys.advance(dt); ad.update(st); for (var i = 0; i < panels.length; i++) panels[i].update(st); if (audio) { try { audio.update(st); } catch (e) {} } } };
       });
     });
   }

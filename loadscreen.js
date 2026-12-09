@@ -148,6 +148,8 @@ var el = null, box = null, cap = null, minUntil = 0, timer = null, capT = null, 
    assets of the other rooms one at a time (only when the connection is not save-data / 2g-3g). Never blocks the page. */
 (function () {
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+  /* ?resetcache=1 on any page: unregister the service worker and wipe its caches (stale-asset recovery), then load this visit uncached; the next visit re-registers fresh. */
+  if (/[?&]resetcache(=|&|$)/.test(location.search)) { try { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }); if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }); } catch (e) {} return; }
   var reg = navigator.serviceWorker.register('sw.js').catch(function () {});
   window.addEventListener('load', function () {
     setTimeout(function () {

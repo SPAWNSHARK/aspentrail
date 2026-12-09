@@ -39,6 +39,7 @@
 
   var S = {
     muted: function () { return muted; },
+    ctx: function () { return ctx; }, bus: function () { return sfx; },   // Halcyon audio controller shares the game's context and sfx bus
     volume: function (v) { if (v != null) { try { WF_STORE.local.setItem('wf-vol', String(Math.max(0, Math.min(1, v)))); } catch (e) {} if (master && !muted) master.gain.setTargetAtTime(0.9 * VOL(), now(), 0.03); } return VOL(); },
     setMute: function (m) { muted = m; try { WF_STORE.local.setItem('wf-mute', m ? '1' : '0'); } catch (e) {} if (master) master.gain.setTargetAtTime(m ? 0 : 0.9 * VOL(), now(), 0.05); document.querySelectorAll('.wf-snd').forEach(function (b) { b.innerHTML = icon(); }); },
     // ── interior beds ──
