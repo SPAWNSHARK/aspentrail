@@ -27,7 +27,7 @@
   function tubes(scene, slots, o) {
     o = o || {}; var H = o.H || 4.9, R = o.r || 0.18, CY = o.collars || [0.2, 1.6, 3.3, 4.7], NT = slots.length, M = new THREE.Matrix4(), group = new THREE.Group(); group.name = 'HalcyonLibraryTubes'; group.userData.wfNoBatch = true; scene.add(group);
     var glass = new THREE.MeshStandardMaterial({ color: 0x8fc4d4, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
-        bronze = new THREE.MeshStandardMaterial({ color: 0xc87533, roughness: 0.32, metalness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.3, metalness: 0.9 }),
+        bronze = new THREE.MeshStandardMaterial({ color: 0x6a3c18, roughness: 0.32, metalness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0x5e3410, roughness: 0.3, metalness: 0.9 }),
         bookM = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.5, metalness: 0.3, emissive: 0xffa23a, emissiveIntensity: 0.9 });
     var tu = new THREE.InstancedMesh(new THREE.CylinderGeometry(R, R, H, 14, 1, true), glass, NT), co = new THREE.InstancedMesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.13, 14), bronze, NT * CY.length), ci = 0,
         capB = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 12), steel, NT), capK = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.2, 0.05), bookM, NT);
@@ -48,11 +48,11 @@
     var pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), o = 0; list.forEach(function (g) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; });
     var m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); m.computeBoundingSphere(); return m; }
   function bookbot(scene, o) {
-    o = o || {}; var RR = o.railR || 8.4, RY = o.railY || 4.92, K = o.scale || 2, L1 = 2.4, L2 = 2.4, SH = -0.6, BY = RY - 0.65, banks = o.bankDegs || [10, 50, 130, 170, 240, 280, 320], term = o.terminal || { x: 5.8, z: -1.11, y: 1.7 };
+    o = o || {}; var RR = o.railR || 8.4, RY = o.railY || 4.92, K = o.scale || 1.3, L1 = 2.4, L2 = 2.4, SH = -0.6, BY = RY - 0.65, banks = o.bankDegs || [10, 50, 130, 170, 240, 280, 320], term = o.terminal || { x: 5.8, z: -1.11, y: 1.7 };
     var root = new THREE.Group(); root.name = 'HalcyonBookbot'; root.userData.wfNoBatch = true; scene.add(root);
-    var steel = new THREE.MeshStandardMaterial({ color: 0xf0961a, roughness: 0.42, metalness: 0.55 }), bronze = new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.32, metalness: 0.9 }),
+    var steel = new THREE.MeshStandardMaterial({ color: 0x7a4410, roughness: 0.42, metalness: 0.55 }), bronze = new THREE.MeshStandardMaterial({ color: 0x5e3410, roughness: 0.32, metalness: 0.9 }),
         amber = new THREE.MeshBasicMaterial({ color: 0xffb060, toneMapped: false }), bookM = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.5, metalness: 0.3, emissive: 0xffa23a, emissiveIntensity: 0.9 }),
-        railM = new THREE.MeshStandardMaterial({ color: 0x8a4a18, roughness: 0.35, metalness: 0.85 });
+        railM = new THREE.MeshStandardMaterial({ color: 0x4a2810, roughness: 0.35, metalness: 0.85 });
     function mk(geo, mat, parent) { var m = new THREE.Mesh(geo, mat); m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; parent.add(m); return m; }
     /* rails: two parallel tubes + hangers, instanced */
     var tor = new THREE.TorusGeometry(RR, 0.1, 8, 128); tor.rotateX(Math.PI / 2); var rails = new THREE.InstancedMesh(tor, railM, 2), M = new THREE.Matrix4();

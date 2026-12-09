@@ -343,10 +343,12 @@
           list.forEach(function (g) { pa.set(g.attributes.position.array, o * 3); na.set(g.attributes.normal.array, o * 3); ua.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; });
           var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(na, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(ua, 2));
           var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TXs[ti], color: 0x707070, side: THREE.DoubleSide, toneMapped: false, fog: false })); grp.add(pm); });
-        var pr = []; for (kk = 0; kk <= 40; kk++) pr.push(new THREE.Vector2(0.2 + 0.05 * Math.sin(kk * 1.6), kk / 40 * 9.4 - 4.7));
-        var bioM = new THREE.MeshStandardMaterial({ color: 0x3f6650, roughness: 0.42, metalness: 0.05, emissive: 0x10663a, emissiveIntensity: 0.55 });
-        var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), bioM, 23), mm = new THREE.Matrix4();
-        for (kk = 0; kk <= 22; kk++) { var ta = TH0 + kk * DT; mm.makeTranslation(Math.sin(ta) * (WRc - 0.12), DY + 4.7, Math.cos(ta) * (WRc - 0.12)); pil.setMatrixAt(kk, mm); } grp.add(pil);
+        /* Dec 9 (user): the Core's pilasters are glass transport tubes now; the Library's view of the Core matches (2 instanced meshes) */
+        var tuM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.18, 9.4, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x8fc4d4, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }), 23),
+            coM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.24, 0.13, 12), new THREE.MeshStandardMaterial({ color: 0x6a3c18, roughness: 0.32, metalness: 0.9 }), 23 * 4), mm = new THREE.Matrix4(), ci = 0;
+        for (kk = 0; kk <= 22; kk++) { var ta = TH0 + kk * DT, tx = Math.sin(ta) * (WRc - 0.12), tz = Math.cos(ta) * (WRc - 0.12); mm.makeTranslation(tx, DY + 4.7, tz); tuM.setMatrixAt(kk, mm);
+          [0.3, 2.9, 5.9, 8.9].forEach(function (cy) { mm.makeTranslation(tx, DY + cy, tz); coM.setMatrixAt(ci++, mm); }); }
+        tuM.renderOrder = 2; grp.add(tuM); grp.add(coM);
       })();
 
       var brass = new THREE.MeshStandardMaterial({ color: 0x1c1d21, roughness: 0.38, metalness: 0.95, emissive: 0x06202a, emissiveIntensity: 0.6 });

@@ -30,13 +30,13 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="batch.js?v=20261203bt2"></script>
   <script src="halcyon-abyss.js?v=20261209ab1"></script>
-  <script src="brain.js?v=20261209eb3"></script>
+  <script src="brain.js?v=20261209eb4"></script>
   <script src="halcyon-archive.js?v=20261209ar6"></script>
   <script src="skyview.js?v=20261209sv1"></script>
-  <script src="halcyon-library.js?v=20261209lb7"></script>
+  <script src="halcyon-library.js?v=20261209lb8"></script>
   <script>  /* Dec 9 (user): Library = Caterpillar orange + copper metallic. Applied to every Halcyon kit material loaded on this page (banks, lane, bookbot). */
     window.WAYFARER = window.WAYFARER || {}; window.WAYFARER.halcyon = window.WAYFARER.halcyon || {};
-    window.WAYFARER.halcyon.theme = function (name, m) { var T = { titanium: [0xf0961a, 0.55, 0.42], steel: [0xb5651d, 0.9, 0.3], bronze: [0xc87533, 0.92, 0.3], black: [0x4a2a14, 0.6, 0.45], metal: [0xb5651d, 0.9, 0.3] }[name]; if (!T || !m.color) return; m.color.setHex(T[0]); m.metalness = T[1]; m.roughness = T[2]; if (name === 'glass') return; };
+    window.WAYFARER.halcyon.theme = function (name, m) { var T = { titanium: [0x7a4410, 0.55, 0.42], steel: [0x5e3410, 0.9, 0.3], bronze: [0x6a3c18, 0.92, 0.3], black: [0x1e120a, 0.6, 0.45], metal: [0x5e3410, 0.9, 0.3] }[name]; if (!T || !m.color) return; m.color.setHex(T[0]); m.metalness = T[1]; m.roughness = T[2]; if (name === 'glass') return; };
   </script>
   <script src="mobile.js?v=20261209wm1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
@@ -229,11 +229,11 @@
     ====================================================== -->
 
     <!-- Nov 28: old closed tank wall + floor removed: gel-tank draws the real Core room below the glass floor -->
-    <a-entity id="gel-tank" gel-tank></a-entity>
+    <a-entity id="gel-tank" class="no-collide" gel-tank></a-entity>
     <a-entity id="halcyon-lane" wf-halcyon-lane="x: 0.9; z: -9.2; yaw: 3.14159"></a-entity>
 
     <!-- THE BRAIN — real 3D folds, built in brain.js -->
-    <a-entity id="brain" position="0 -3.85 0" scale="0.55 0.55 0.55"></a-entity>   <!-- heartbeat, discharges: brain.js -->
+    <a-entity id="brain" class="no-collide" position="0 -3.85 0" scale="0.55 0.55 0.55"></a-entity>   <!-- heartbeat, discharges: brain.js -->
 
     <!-- ELECTROGEL GLOW LIGHTS (below the floor — they only light the brain) -->
     <a-light type="point" position="0 -3.0 1.5"  color="#8fe0a8" intensity="0.8" distance="13" decay="2"></a-light>
@@ -247,19 +247,19 @@
     ====================================================== -->
 
     <!-- Cool fill + sky/ground bounce so nothing is ever pure black -->
-    <a-light type="ambient" color="#ffd9a8" intensity="0.5"></a-light>
-    <a-light type="hemisphere" color="#ffcf9a" groundColor="#4a2a12" intensity="0.6"></a-light>
+    <a-light type="ambient" color="#ffd9a8" intensity="0.2"></a-light>
+    <a-light type="hemisphere" color="#ffcf9a" groundColor="#2a1608" intensity="0.28"></a-light>
 
     <!-- Starlight through the skylight -->
-    <a-light type="directional" color="#ffd9b0" intensity="0.45" position="2 10 3"></a-light>
+    <a-light type="directional" color="#ffd9b0" intensity="0.2" position="2 10 3"></a-light>
 
     <!-- Electrogel glow rising through the glass floor, washing the lower walls -->
     <a-light type="point" position="0 -0.6 0" color="#5fd08a" intensity="0.95" distance="15" decay="1.6"></a-light>
 
     <!-- Warm downlights on the ceiling ring (floor + shelf tops) -->
-    <a-light class="hq" type="point" position="0 4.6 8.5" color="#ffcf9a" intensity="1.1" distance="11" decay="2"></a-light>
-    <a-light class="hq" type="point" position="-7.4 4.6 -4.25" color="#ffcf9a" intensity="1.1" distance="11" decay="2"></a-light>
-    <a-light class="hq" type="point" position="7.4 4.6 -4.25" color="#ffcf9a" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="0 4.6 8.5" color="#ffcf9a" intensity="0.6" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="-7.4 4.6 -4.25" color="#ffcf9a" intensity="0.6" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="7.4 4.6 -4.25" color="#ffcf9a" intensity="0.6" distance="11" decay="2"></a-light>
 
     <!-- Wall sconces + bookcases are generated in the script (see buildSconces / buildBookcases) -->
 
@@ -455,24 +455,24 @@
       function onWall(deg, r, y, g, m) { const [x, z] = polar(deg, r), o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = faceCentre(deg) * Math.PI / 180; root.add(o); return o; }
       /* Dec 9: the 15 bronze ribs, amber strips and lamp glows were replaced by the glass book-tube pillars (halcyon-library.js tubes()) */
       (MOB ? [230, 310, 60, 120] : [230, 270, 310, 30, 60, 120, 150]).forEach(deg => {
-        const [x, z] = polar(deg, 9.8); const l = new THREE.PointLight(0xffcf9a, 1.5 * Math.PI, 9, 2); l.position.set(x, 3.2, z); root.add(l);
+        const [x, z] = polar(deg, 9.8); const l = new THREE.PointLight(0xffcf9a, 0.9 * Math.PI, 9, 2); l.position.set(x, 3.2, z); root.add(l);
       });
     }
 
     function wallTexture() {             // walnut panels, bronze rails — the corridor/Bridge wall, 5 m tall
       const W = 512, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), Y = m => (1 - m / 5) * H;
-      x.fillStyle = '#8a4a1c'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#4a2810'; x.fillRect(0, 0, W, H);
       const inset = (y0, y1, col) => { x.fillStyle = col; x.fillRect(26, Y(y1), W - 52, Y(y0) - Y(y1)); x.fillStyle = 'rgba(255,210,150,0.07)'; x.fillRect(26, Y(y1), W - 52, 3); x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(26, Y(y0) - 3, W - 52, 3); };
-      inset(1.06, 4.3, '#c96a1c'); inset(0.14, 0.86, '#a85a20');
+      inset(1.06, 4.3, '#6a3812'); inset(0.14, 0.86, '#52290f');
       x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(0, 0, 3, H);
-      const rail = (m, h) => { const g = x.createLinearGradient(0, Y(m + h), 0, Y(m)); g.addColorStop(0, '#ffc060'); g.addColorStop(0.5, '#e08a2c'); g.addColorStop(1, '#8a4a18'); x.fillStyle = g; x.fillRect(0, Y(m + h), W, Y(m) - Y(m + h)); };
+      const rail = (m, h) => { const g = x.createLinearGradient(0, Y(m + h), 0, Y(m)); g.addColorStop(0, '#9a5c1c'); g.addColorStop(0.5, '#6a3a10'); g.addColorStop(1, '#3a1e08'); x.fillStyle = g; x.fillRect(0, Y(m + h), W, Y(m) - Y(m + h)); };
       rail(0.95, 0.05); rail(4.42, 0.04);
       for (let i = 0; i < 9000; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,220,180,0.025)'; x.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 8); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(53, 1); t.anisotropy = 4; return t;
     }
     function deckTexture() {             // polished dark deck plates
       const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-      x.fillStyle = '#6e3c1a'; x.fillRect(0, 0, 512, 512);
+      x.fillStyle = '#331a0a'; x.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 70; i++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '255,230,200') + ',' + (0.015 + Math.random() * 0.025) + ')'; x.fillRect(Math.random() * 512, Math.random() * 512, 40 + Math.random() * 160, 20 + Math.random() * 90); }
       x.fillStyle = 'rgba(0,0,0,0.65)'; x.fillRect(0, 0, 512, 3); x.fillRect(0, 0, 3, 512);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); return t;
@@ -494,7 +494,7 @@
       });
       if (!MOB) [22, 157, 202, 337].forEach(deg => {
         const [x, z] = polar(deg, 8.6);
-        el('a-light', { type: 'point', position: `${x.toFixed(2)} 1.0 ${z.toFixed(2)}`, color: '#ffb060', intensity: 0.7, distance: 6, decay: 2 }, scene);
+        el('a-light', { type: 'point', position: `${x.toFixed(2)} 1.0 ${z.toFixed(2)}`, color: '#ffb060', intensity: 0.45, distance: 6, decay: 2 }, scene);
       });
     }
 
@@ -626,22 +626,22 @@
 
       // Curved wall: 18 tiles of 3.84 m x 5 m around a 69 m circumference
       const walls = document.getElementById('lib-walls');
-      walls.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.62, metalness: 0.15, side: THREE.BackSide }); walls.getObject3D('mesh').userData.v8Skip = true;
+      walls.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: wallTexture(), color: 0x6a5040, roughness: 0.62, metalness: 0.15, side: THREE.BackSide }); walls.getObject3D('mesh').userData.v8Skip = true;
 
       // Deck ring: ring UVs span the whole 22 m disc -> 8 repeats = 2.75 m tiles
       const deck = document.getElementById('deck-ring');
-      deck.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.3, metalness: 0.5, color: 0xffc890 }); deck.getObject3D('mesh').userData.v8Skip = true;
+      deck.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.3, metalness: 0.5, color: 0x8a6a4a }); deck.getObject3D('mesh').userData.v8Skip = true;
       [[8.2, 0.025], [10.3, 0.03]].forEach(q => { const t = new THREE.Mesh(new THREE.RingGeometry(q[0] - q[1], q[0] + q[1], 160), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false })); t.rotation.x = -Math.PI / 2; t.position.y = 0.006; t.name = 'lib-static'; scene.object3D.add(t); });
 
       const ceil = document.getElementById('ceil-ring'); ceil.addEventListener('loaded', () => { const m = ceil.getObject3D('mesh'); if (m) m.userData.v8Skip = true; }); if (ceil.getObject3D('mesh')) ceil.getObject3D('mesh').userData.v8Skip = true;
-      ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#e0903a', roughness: 0.6, metalness: 0.15, emissive: '#7a3a10', emissiveIntensity: 0.7, side: 'double' });
+      ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#6a4018', roughness: 0.6, metalness: 0.15, emissive: '#2a1206', emissiveIntensity: 0.5, side: 'double' });
 
       (function () {   // Dec 9: techno-book banks replace the painted bookcases; glass book-tube pillars replace the bronze ribs; lamps/orbs gone
         const H = window.WAYFARER.halcyon; if (!H || !H.banks) return;
         const centres = [10, 30, 50, 70, 110, 130, 150, 170, 220, 240, 300, 320];   // 260/280 removed: the archive lane stands in that gap
         H.banks(scene.object3D, centres.map(deg => { const [x, z] = polar(deg, 10.4); return { x, z, rot: faceCentre(deg) * Math.PI / 180 }; }), { scale: 2.2 }).catch(e => console.warn('library banks', e));
         const slots = [0, 20, 40, 60, 120, 140, 160, 180, 210, 230, 250, 290, 310, 330].map(deg => { const [x, z] = polar(deg, 10.72); return { x, z }; });
-        window.__libTubes = H.tubes(scene.object3D, slots, { H: 4.9, r: 0.18 }); window.__libBot = H.bookbot(scene.object3D, { railR: 8.4, railY: 4.92, scale: 2, bankDegs: centres, terminal: { x: -0.21, z: -9.2, y: 1.7 } }); scene.setAttribute('wf-halcyon-libtick', '');
+        window.__libTubes = H.tubes(scene.object3D, slots, { H: 4.9, r: 0.18 }); window.__libBot = H.bookbot(scene.object3D, { railR: 8.4, railY: 4.92, scale: 1.3, bankDegs: centres, terminal: { x: -0.21, z: -9.2, y: 1.7 } }); scene.setAttribute('wf-halcyon-libtick', '');
       })();
       buildSconces();
       buildWings();
