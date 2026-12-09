@@ -142,3 +142,20 @@ var el = null, box = null, cap = null, minUntil = 0, timer = null, capT = null, 
     });
   }
 })();
+
+
+/* SERVICE WORKER + BACKGROUND ROOM WARM-UP (Dec 9). Caches the big models/images on the phone (sw.js) and, after the page has settled, quietly pulls the
+   assets of the other rooms one at a time (only when the connection is not save-data / 2g-3g). Never blocks the page. */
+(function () {
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+  var reg = navigator.serviceWorker.register('sw.js').catch(function () {});
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var cn = navigator.connection || {}; if (cn.saveData || /(^|-)(2g|3g)$/.test(cn.effectiveType || '')) return;
+      var D = window.WAYFARER && WAYFARER.door; if (!D || !D.PORTALS) return;
+      var here = (location.pathname.split('/').pop() || 'index.html'), pages = [], seen = {};
+      Object.keys(D.PORTALS).forEach(function (k) { var p = D.PORTALS[k].page; if (p && p !== here && !seen[p]) { seen[p] = 1; pages.push(p); } });
+      navigator.serviceWorker.ready.then(function (r) { var i = 0; (function next() { if (i >= pages.length || !r.active) return; r.active.postMessage({ type: 'warm', page: pages[i++] }); setTimeout(next, 6000); }()); });
+    }, 20000);
+  });
+}());
