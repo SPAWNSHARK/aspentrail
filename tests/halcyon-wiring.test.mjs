@@ -24,10 +24,10 @@ test('halcyon scripts parse and the right pages load them', () => {
   assert.ok(lib.includes('halcyon-archive.js') && lib.includes('wf-halcyon-lane'));
   assert.ok(lib.indexOf('halcyon-abyss.js') < lib.indexOf('brain.js'), 'abyss before brain');
 });
-test('hero brain/eel look is not retinted by the Halcyon work', () => {
+test('hero brain look is not retinted by the Halcyon work (eels were removed by the user on Dec 9)', () => {
   const lib = fs.readFileSync('library.html', 'utf8'), core = fs.readFileSync('core-room.js', 'utf8');
   assert.ok(lib.includes('0x5fa87a'), 'library brain tint unchanged');
-  assert.ok(core.includes('color: 0x0c3a2a'), 'core eel material unchanged');
+  assert.ok(!/\n    eels\(sc\);/.test(core), 'core eels are not spawned');
 });
 test('all Halcyon GLBs and audio referenced by modules exist', () => {
   for (const f of ['A_Biological/perfusion_pump', 'B_Robotic_Archive/archive_robot', 'C_Transport/transfer_terminal', 'C_Transport/transport_tube_straight', 'D_Core_Abyss/abyss_utility_trunk'])

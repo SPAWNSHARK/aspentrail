@@ -30,9 +30,10 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="batch.js?v=20261203bt2"></script>
   <script src="halcyon-abyss.js?v=20261209ab1"></script>
-  <script src="brain.js?v=20261209lf1"></script>
+  <script src="brain.js?v=20261209eb1"></script>
   <script src="halcyon-archive.js?v=20261209ar2"></script>
-  <script src="mobile.js?v=20261205ag4"></script>
+  <script src="halcyon-library.js?v=20261209lb1"></script>
+  <script src="mobile.js?v=20261209wm1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261208ag2"></script>
   <script src="manual.js?v=20261209mt2"></script>
@@ -241,19 +242,19 @@
     ====================================================== -->
 
     <!-- Cool fill + sky/ground bounce so nothing is ever pure black -->
-    <a-light type="ambient" color="#d9a878" intensity="0.42"></a-light>
-    <a-light type="hemisphere" color="#c89868" groundColor="#6a3a14" intensity="0.55"></a-light>
+    <a-light type="ambient" color="#b8cfe0" intensity="0.42"></a-light>
+    <a-light type="hemisphere" color="#a8c0d4" groundColor="#1c2a36" intensity="0.55"></a-light>
 
     <!-- Starlight through the skylight -->
-    <a-light type="directional" color="#ffc890" intensity="0.4" position="2 10 3"></a-light>
+    <a-light type="directional" color="#cfe0ff" intensity="0.4" position="2 10 3"></a-light>
 
     <!-- Electrogel glow rising through the glass floor, washing the lower walls -->
     <a-light type="point" position="0 -0.6 0" color="#5fd08a" intensity="0.95" distance="15" decay="1.6"></a-light>
 
     <!-- Warm downlights on the ceiling ring (floor + shelf tops) -->
-    <a-light class="hq" type="point" position="0 4.6 8.5" color="#ffb06a" intensity="1.1" distance="11" decay="2"></a-light>
-    <a-light class="hq" type="point" position="-7.4 4.6 -4.25" color="#ffb06a" intensity="1.1" distance="11" decay="2"></a-light>
-    <a-light class="hq" type="point" position="7.4 4.6 -4.25" color="#ffb06a" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="0 4.6 8.5" color="#cfe6ff" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="-7.4 4.6 -4.25" color="#cfe6ff" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="7.4 4.6 -4.25" color="#cfe6ff" intensity="1.1" distance="11" decay="2"></a-light>
 
     <!-- Wall sconces + bookcases are generated in the script (see buildSconces / buildBookcases) -->
 
@@ -261,105 +262,7 @@
     <a-entity id="bookcases"></a-entity>
     <a-entity id="sconces"></a-entity>
 
-    <!-- ======================================================
-         INTERACTIVE SCROLLS — pickup objects on pedestals
-    ====================================================== -->
-
-    <!-- SCROLL 1: Center room — Second Brain index -->
-    <a-entity class="scroll-entity interactive"
-      position="-2.5 0 1.5"
-      data-title="SECOND BRAIN — INDEX"
-      data-body="Your Obsidian vault lives here.\n\nMarkdown files will appear as physical scrolls once loaded.\nDrag your .md files into the repo and they will populate this room.\n\n[ PENDING: OBSIDIAN VAULT IMPORT ]">
-      <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
-        material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
-      <a-entity position="0 1.12 0"
-        animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
-        animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
-          material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- SCROLL 2: Sons of Naphtali -->
-    <a-entity class="scroll-entity interactive"
-      position="2.5 0 1.5"
-      data-title="THE SONS OF NAPHTALI — BOOK I"
-      data-body="Genetics, haplogroups, and the genetic trail of the tribe of Naphtali.\n\nBook 1 scope: comprehensive. Chapter structure in progress.\n\n[ PENDING: MANUSCRIPT FILES ]">
-      <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
-        material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
-      <a-entity position="0 1.12 0"
-        animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
-        animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
-          material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- SCROLL 3: Haplogroups -->
-    <a-entity class="scroll-entity interactive"
-      position="-2.5 0 -2"
-      data-title="JEWISH GENETIC HAPLOGROUPS — BOOK II"
-      data-body="Spun off from Book I when the scope became too large to contain.\n\nFocuses on haplogroup distribution, migration patterns, and genetic markers across Jewish diaspora populations.\n\n[ PENDING: RESEARCH FILES ]">
-      <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
-        material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
-      <a-entity position="0 1.12 0"
-        animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
-        animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
-          material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- SCROLL 4: Daily notes -->
-    <a-entity class="scroll-entity interactive"
-      position="2.5 0 -2"
-      data-title="DAILY NOTES — ACTIVE VAULT"
-      data-body="Neurodivergent idea capture. All the little things.\n\nEvery idea that lands here gets a home. Nothing lost.\n\n[ PENDING: DAILY NOTE FILES ]">
-      <a-sphere class="hit" radius="0.75" position="0 1.0 0" material="shader: flat; transparent: true; opacity: 0; depthWrite: false"></a-sphere>
-      <a-cylinder segments-height="1" position="0 0.1 0" radius="0.34" height="0.2" color="#232a33" roughness="0.55" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.55 0" radius="0.07" height="0.7" color="#5a4630" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-cylinder segments-height="1" position="0 0.92 0" radius="0.2" height="0.04" color="#6a5438" roughness="0.5" metalness="0.3"></a-cylinder>
-      <a-torus position="0 0.21 0" rotation="-90 0 0" radius="0.3" radius-tubular="0.012" segments-tubular="32" segments-radial="6"
-        material="color: #3a1d06; emissive: #ffa43c; emissiveIntensity: 1.4"></a-torus>
-      <a-entity position="0 1.12 0"
-        animation="property: position; to: 0 1.2 0; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
-        animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 16000; easing: linear">
-        <a-cylinder segments-height="1" rotation="0 0 90" radius="0.1" height="0.46" color="#dcc08a" roughness="0.85"
-          material="emissive: #7a4a14; emissiveIntensity: 0.55"></a-cylinder>
-        <a-cylinder segments-height="1" position="-0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-cylinder segments-height="1" position="0.25 0 0" rotation="0 0 90" radius="0.135" height="0.035" color="#b08840" roughness="0.4" metalness="0.5"
-          material="emissive: #6a4410; emissiveIntensity: 0.5"></a-cylinder>
-        <a-sphere radius="0.46" material="color: #ffa43c; emissive: #ff8a20; emissiveIntensity: 0.4; transparent: true; opacity: 0.10; shader: standard"></a-sphere>
-      </a-entity>
-    </a-entity>
+    <!-- Dec 9 (user): old scroll pedestals + glowing orbs removed; the Library is the Halcyon archive now (halcyon-library.js / halcyon-archive.js). -->
 
     <!-- ======================================================
          BOOK WINGS — stub doorways
@@ -377,8 +280,6 @@
     <a-entity wf-prop="src: microscope; accent: teal" position="-0.5 0.85 -9.3" rotation="0 20 0"></a-entity>
     <a-entity wf-prop="src: specimen_vial_rack; accent: teal" position="0.05 0.85 -9.45"></a-entity>
     <a-entity wf-prop="src: hourglass" position="0.52 0.85 -9.25"></a-entity>
-    <a-cylinder segments-height="1" position="-5.9 0.45 -7.05" radius="0.32" height="0.9" segments-radial="32" material="color: #b07840; metalness: 0.8; roughness: 0.38"></a-cylinder><a-torus position="-5.9 0.9 -7.05" rotation="90 0 0" radius="0.33" radius-tubular="0.025" material="color: #ffa040; shader: flat"></a-torus>
-    <a-entity wf-prop="src: armillary_sphere; accent: teal; height: 0.6" position="-5.9 0.92 -7.05"></a-entity>
 </a-scene>
 
   <script>
@@ -551,21 +452,17 @@
       const dot = (function () { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }());
       const glowM = new THREE.MeshBasicMaterial({ map: dot, color: 0xff9a3c, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
       function onWall(deg, r, y, g, m) { const [x, z] = polar(deg, r), o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = faceCentre(deg) * Math.PI / 180; root.add(o); return o; }
-      [0, 20, 40, 60, 120, 140, 160, 180, 210, 230, 250, 270, 290, 310, 330].forEach(deg => {
-        onWall(deg, 10.9, 2.45, leg, bronze);
-        const a = onWall(deg, 10.86, 2.45, new THREE.BoxGeometry(0.012, 4.5, 0.01), amber);
-        onWall(deg, 10.8, 4.45, back, bronze); onWall(deg, 10.76, 4.44, lamp, lampM); onWall(deg, 10.88, 4.45, new THREE.PlaneGeometry(1.0, 1.0), glowM);
-      });
+      /* Dec 9: the 15 bronze ribs, amber strips and lamp glows were replaced by the glass book-tube pillars (halcyon-library.js tubes()) */
       (MOB ? [230, 310, 60, 120] : [230, 270, 310, 30, 60, 120, 150]).forEach(deg => {
-        const [x, z] = polar(deg, 9.8); const l = new THREE.PointLight(0xffb866, 1.5 * Math.PI, 9, 2); l.position.set(x, 3.2, z); root.add(l);
+        const [x, z] = polar(deg, 9.8); const l = new THREE.PointLight(0xcfe6ff, 1.5 * Math.PI, 9, 2); l.position.set(x, 3.2, z); root.add(l);
       });
     }
 
     function wallTexture() {             // walnut panels, bronze rails — the corridor/Bridge wall, 5 m tall
       const W = 512, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), Y = m => (1 - m / 5) * H;
-      x.fillStyle = '#2b221c'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#1b2328'; x.fillRect(0, 0, W, H);
       const inset = (y0, y1, col) => { x.fillStyle = col; x.fillRect(26, Y(y1), W - 52, Y(y0) - Y(y1)); x.fillStyle = 'rgba(255,210,150,0.07)'; x.fillRect(26, Y(y1), W - 52, 3); x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(26, Y(y0) - 3, W - 52, 3); };
-      inset(1.06, 4.3, '#372b23'); inset(0.14, 0.86, '#2f251e');
+      inset(1.06, 4.3, '#242d33'); inset(0.14, 0.86, '#20282d');
       x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(0, 0, 3, H);
       const rail = (m, h) => { const g = x.createLinearGradient(0, Y(m + h), 0, Y(m)); g.addColorStop(0, '#d9a866'); g.addColorStop(0.5, '#9a6c36'); g.addColorStop(1, '#5a3d1e'); x.fillStyle = g; x.fillRect(0, Y(m + h), W, Y(m) - Y(m + h)); };
       rail(0.95, 0.05); rail(4.42, 0.04);
@@ -574,7 +471,7 @@
     }
     function deckTexture() {             // polished dark deck plates
       const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-      x.fillStyle = '#1e1a17'; x.fillRect(0, 0, 512, 512);
+      x.fillStyle = '#161b1f'; x.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 70; i++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '255,230,200') + ',' + (0.015 + Math.random() * 0.025) + ')'; x.fillRect(Math.random() * 512, Math.random() * 512, 40 + Math.random() * 160, 20 + Math.random() * 90); }
       x.fillStyle = 'rgba(0,0,0,0.65)'; x.fillRect(0, 0, 512, 3); x.fillRect(0, 0, 3, 512);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); return t;
@@ -744,10 +641,15 @@
       const ceil = document.getElementById('ceil-ring');
       ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#5a4434', roughness: 0.8, metalness: 0.15, side: 'double' });
 
-      buildBookcases(L);
+      (function () {   // Dec 9: techno-book banks replace the painted bookcases; glass book-tube pillars replace the bronze ribs; lamps/orbs gone
+        const H = window.WAYFARER.halcyon; if (!H || !H.banks) return;
+        const centres = [10, 30, 50, 70, 110, 130, 150, 170, 220, 240, 260, 280, 300, 320];
+        H.banks(scene.object3D, centres.map(deg => { const [x, z] = polar(deg, 10.4); return { x, z, rot: faceCentre(deg) * Math.PI / 180 }; }), { scale: 2.2 }).catch(e => console.warn('library banks', e));
+        const slots = [0, 20, 40, 60, 120, 140, 160, 180, 210, 230, 250, 270, 290, 310, 330].map(deg => { const [x, z] = polar(deg, 10.72); return { x, z }; });
+        window.__libTubes = H.tubes(scene.object3D, slots, { H: 4.9, r: 0.18 }); scene.setAttribute('wf-halcyon-libtick', '');
+      })();
       buildSconces();
       buildWings();
-      buildLamps();
       buildDome();
 
       requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('boot').classList.add('done')));

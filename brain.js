@@ -377,8 +377,8 @@
       // EELS (user, Nov 26): long dark electrogel eels with glowing stripes, swimming lazy loops round the brain.
       //   One InstancedMesh of tapered body segments; each eel's head follows a wandering path and the body trails its history.
       var NE = low ? 3 : 5, SEG = 18, eelM = new THREE.MeshStandardMaterial({ color: 0x0e2a2c, roughness: 0.35, metalness: 0.2, emissive: 0x0a6a60, emissiveIntensity: 0.55 });
-      this.eel = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), eelM, NE * SEG); this.eel.frustumCulled = false; this.eel.renderOrder = -1; grp.add(this.eel);
-      var eyeM = new THREE.MeshBasicMaterial({ color: 0x9fffe8, toneMapped: false }); this.eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 6, 4), eyeM, NE * 2); this.eyes.frustumCulled = false; grp.add(this.eyes);
+      this.eel = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), eelM, NE * SEG); this.eel.frustumCulled = false; this.eel.renderOrder = -1; /* Dec 9 (user): eels removed on both levels to save draw calls */ this.eel.visible = false;
+      var eyeM = new THREE.MeshBasicMaterial({ color: 0x9fffe8, toneMapped: false }); this.eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 6, 4), eyeM, NE * 2); this.eyes.frustumCulled = false; this.eyes.visible = false;
       this.eels = []; for (i = 0; i < NE; i++) { var hist = []; for (var k = 0; k < 160; k++) { var a0 = i * 1.7 - k * 0.012, r0 = 3.7 + (i % 3) * 0.3; hist.push(new THREE.Vector3(Math.cos(a0) * r0, [-1.4, -7.2, -4.2, -2.0, -6.6][i], Math.sin(a0) * r0)); } this.eels.push({ r: 3.7 + (i % 3) * 0.3, y: [-1.4, -7.2, -4.2, -2.0, -6.6][i], sp: 0.22 + i * 0.05, ph: i * 1.7, dir: i % 2 ? 1 : -1, hist: hist, seg: SEG, size: 0.24 + (i % 3) * 0.05 }); }
       this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3(); this._sc = new THREE.Vector3(); this._up = new THREE.Vector3(0, 0, 1);
       this.el.setObject3D('tank', grp);

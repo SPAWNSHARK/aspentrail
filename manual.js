@@ -66,9 +66,9 @@
       'SIM LIBRARY on the centre console: TARGET RANGE (tap the drifting orbs — gold 50, violet 10, red −20, combo ×2 after five), QUICK DRAW (wait for DRAW!, tap first; early = foul; best of five), HOLO GOLF (face the flag, hold to charge, release to putt; the console in the middle is solid).',
       'The HOUSE PLANNER terminal on the port wall opens the blueprint planner.']],
     ['The Library & The Core', [
-      'The Library is its own room again: the door at the aft end of the upper hall. Painted bookcases, glowing scrolls (tap to read), the glass floor over the brain tank, the dome, and the STAR MAP lectern (tap: the galaxy unfolds under the dome; drag to spin, pinch to zoom).',
+      'The Library is its own room again: the door at the aft end of the upper hall. Tech-book banks, glass book-tube pillars with capsules riding up and down, the archive lane and terminal, the glass floor over the brain tank, the dome, and the STAR MAP lectern (tap: the galaxy unfolds under the dome; drag to spin, pinch to zoom).',
       'Vesper\u2019s console opens your Sons of Naphtali website: the live site, or the Reader tab. The two side doors lead down the twin staircases to the lower deck.',
-      'THE CORE has its own room too: the aft door on the LOWER deck. A tall green hydrogel chamber holds the brain with eels circling it, over the glowing plasma reactor. Walk the gallery ring; the rail keeps you off the pit.',
+      'THE CORE has its own room too: the aft door on the LOWER deck. A tall green hydrogel chamber holds the brain, wired up to its life-support ring, over the glowing plasma reactor. Walk the gallery ring; the rail keeps you off the pit.',
       'The Core gallery now ringed with life-support units (pump, oxygenator, filter, reservoirs, interface) joined by three separate lines: blue fluid, amber power, cyan data. Fine leads run from the chamber rings to the brain. Under the gallery floor a deep service shaft, the Core Abyss, drops away behind glass; you cannot enter it.',
       'In the Library, on the glass floor: a robotic archive. The robot fetches a codex from its shelf and loads it into a transfer capsule that rides a glass tube down to the Core, gets verified at the reader, and comes back. Two telemetry panels show its progress. Sound starts after your first tap.',
       'The brain is Halcyon, the ship\u2019s mind. Tap the eye icon or press I to talk.']],
@@ -86,7 +86,7 @@
     ['Halcyon, the ship’s mind', [
       'The living brain under the Library is HALCYON, the ship’s AI. Tap the brain, the eye icon in the top bar (any deck), or press I.',
       'Ask for a status report, where everyone is, what to do next, or the next light-speed jump. Or say "take me to the Lounge" and it walks you there. It also searches this manual. The brain flickers while it talks.',
-      'It speaks aloud ( to mute it). Ask it about the eels.']],
+      'It speaks aloud ( to mute it). Ask it about the brain.']],
     ['Flight Mode (the captain’s chair)', [
       'Explore (peaceful — no enemies, but you can still fire the lasers for fun) or Combat. Steer with the stick / WASD. Zoom: pinch, mouse wheel, or Z / X. Leave with the round ✕ (top left) or Esc: the camera swoops back into the ship and you get up from the captain’s chair.',
       'NAV chip: ‹ › pick a destination, WARP to jump there. Fly near the Hiveport → DOCK AT HIVEPORT (F) plays the docking sequence (SKIP to cut it short).',

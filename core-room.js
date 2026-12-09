@@ -177,7 +177,7 @@
     g.add(new THREE.HemisphereLight(0x9fb4c8, 0x20262c, 0.55));
     // brain (a-entity placed in the HTML at y 5.55) + eels
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
-    eels(sc);
+    /* Dec 9 (user): eels removed on both levels to save draw calls (eels(sc) kept below, uncalled) */
     if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.leads) window.WAYFARER.halcyon.leads(g, { MOB: MOB });   // electrode / perfusion / suspension leads around the locked brain
     if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.life) window.__coreLife = window.WAYFARER.halcyon.life(g, { MOB: MOB });   // Halcyon Phase 3: life-support equipment ring (solid, merged per material)
     // keep the player off the pit: inner rail r 5.8

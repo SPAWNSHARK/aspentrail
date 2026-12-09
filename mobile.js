@@ -106,7 +106,7 @@
   var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
   var small = Math.min(screen.width, screen.height) <= 1024;
   var mobile = AFRAME.utils.device.isMobile() || (touch && small);
-  window.WAYFARER = { touch: touch, mobile: mobile };
+  window.WAYFARER = Object.assign(window.WAYFARER || {}, { touch: touch, mobile: mobile });
   var root = document.documentElement;
   if (touch) root.classList.add('touch');
   if (mobile) root.classList.add('mobile');
