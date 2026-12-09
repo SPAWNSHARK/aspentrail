@@ -42,8 +42,6 @@ Perf targets (provisional, set by user Dec 3): 60 FPS, 16.7 ms frame, <150 draw 
 - [ ] **Materials / grime / audio** `planned` — more dirt-realism decals, footsteps per surface, positional audio, persistent ship systems state.
 - [ ] **Story missions** `planned` (batch 10 of Ship Life).
 
-- **Engine room brain-vat steam** (user idea Dec 9, inspired by the engine loading screen): soft steam venting from under the brain glass vat. Status: scoped, awaiting "go". Must be one instanced/point-sprite system, no real lights, phone budget.
-
 ## P3 — Workspaces & integrations
 - [ ] **Holodeck house builder** `in-progress` — Dec 7: 2D planner now saves, rotates, deletes on touch; still to do: real room dimensions for the user's house, 3D view, walls and doors. — 3D interactive house planner filling the Holodeck (Star Trek holodeck × Sims × Home Depot), saved placements ('Furniture placements are NOT saved'), existing 2D blueprint planner is the fallback. User is flipping a house — real purpose.
 - [ ] **YouTube Media Nexus + Lounge TV** `blocked` — needs a YouTube Data API key from the user (restrict to the Pages domain). NEVER commit a key to the repo.
