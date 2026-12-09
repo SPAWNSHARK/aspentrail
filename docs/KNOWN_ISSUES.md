@@ -58,5 +58,5 @@ Weapons have damage only on planets, in the Armory holo range and vs skirmish ra
 - **Atrium/hall draw calls 459–525 on device** (open): seen in the Dec 7 iPhone recording, not reproducible headless (109–160 once batching settles). Need the device readings again after this build, noting the room and how long after load.
 - Halcyon archive lane (Library): ~50 extra draw calls (robot/hatches/capsule/codex unmerged); not device-verified; the lower terminal and reader sit on the Core floor under the glass and have only been checked by headless state runs, not visually.
 - Library archive lane (Dec 9): moved onto the solid deck ring, so the transport tube's lower terminal/reader (Library y -9.4) are hidden under the deck and never shown in core.html; only the upper terminal + capsule are visible.
-- **Roaming archive robot (Dec 9):** the ceiling bookbot still plans its own banks near the terminal and does not follow the wheeled robot to far banks. The robot drives through free floor only; no collision with the player. Core wall still reads blue-grey rather than pure black (cause unknown). Headless only.
+- **Roaming archive robot (Dec 9):** The robot drives through free floor only; no collision with the player. Core wall screens are dimmed but still read blue-teal (screen textures), not pure black. Library still ~180 draw calls (target 150). Headless only.
 
