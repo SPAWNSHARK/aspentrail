@@ -13,7 +13,12 @@
   function toast(t) { var e = document.getElementById('room-prompt'); if (!e) return; e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.opacity = 0; }, 4200); }
   function rect(x0, z0, x1, z1) { return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; }
   function stars(sc, n) { var pos = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var u = Math.random() * 0.9 + 0.1, t = Math.random() * 6.283, q = Math.sqrt(1 - u * u); pos.set([q * Math.cos(t) * 300, u * 300, q * Math.sin(t) * 300], i * 3); }
-    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); var p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xdfe8ff, size: 1.5, sizeAttenuation: false, fog: false })); p.userData.v8Skip = true; sc.object3D.add(p); }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); var p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xdfe8ff, size: 1.5, sizeAttenuation: false, fog: false })); p.userData.v8Skip = true; sc.object3D.add(p);
+    /* Dec 9: the Captain's Quarters aperture shows the same ship-wide light-speed jumps as every other window. The streak group is turned so the ship's bow is page +X
+       (the door side, page +Z, is starboard), and the static stars hide while a jump is on. */
+    if (window.WAYFARER && window.WAYFARER.hyperspace) { var g = new THREE.Group(); g.rotation.y = -Math.PI / 2; g.userData.v8Skip = true; sc.object3D.add(g);
+      var hs = window.WAYFARER.hyperspace(g, { fwd: -1, arc: [-75, 75], minR: 10, seed: 77, center: [0, 2.7], mode: 'schedule' });
+      AFRAME.registerComponent('wf-qtr-hyper', { tick: function (t) { hs.update(t / 1000); p.visible = !hs.isWarp(); } }); sc.setAttribute('wf-qtr-hyper', ''); } }
   function lights(sc, list) { sc.object3D.add(new THREE.HemisphereLight(0xe8eef5, 0x14171b, 0.45)); list.forEach(function (q) { var l = new THREE.PointLight(0xf0f3f7, q[3] || 3, 12, 1.8); l.position.set(q[0], q[1], q[2]); sc.object3D.add(l); }); }
   function spawn(z) { var cam = document.getElementById('cam'), p = cam.object3D.position; p.x = 0; p.z = z; var lc = cam.components['look-controls']; if (lc && lc.yawObject) lc.yawObject.rotation.y = 0; }
 
