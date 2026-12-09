@@ -81,3 +81,15 @@ Integration notes found on import:
 - Triangles: unique inventory 90.9k; thermal_regulator (14.7k) and brain_chamber (28.1k) are the heavy ones; use one copy of each, instance the rest.
 - Robot is rigid-node (not skinned): shelf targeting is code (live_slot -> cartridge_socket), no IK.
 - Capsule moves procedurally along a tube centreline (+Y = travel).
+
+## 9. Scientific Dossier v0.4 (Dec 9) — design rules adopted
+Source: reference/halcyon-biohybrid/Halcyon_Scientific_Dossier_v04.pdf (12 references: BrainEx Nature 2019, FinalSpark 2024, DishBrain 2022, Brainoware 2023, CL1, NC State bookBot/Robot Alley, Project Silica, TransLogic pneumatic tubes, organoid-intelligence ethics, NASA thermal control). Evidence tiers: Demonstrated / Emerging / Fictional (whole-brain ship intelligence = worldbuilding).
+Rules for the build:
+- Architecture: Library = glazed load-bearing observation floor with a SOLID walking collider; Second Brain = sealed vessel + perimeter walkway; Abyss = guarded, non-traversable (no door/lift/walkable floor/nav node); both decks visible through glass from either side.
+- Pipe legend: separate supply/return fluid lines, power and data conduits; amber = machinery, cyan = data/cooling (never colour alone for chemistry); perfusate distinct from outer protective fluid; hot power hardware isolated from tissue; NO direct plasma exposure to the brain.
+- Archive: cold storage = glass codices; online index/cache answers routine queries; physical retrieval is for cold retrieval/audit; reader verifies checksum before admitting a digital copy; archive cargo never connects to perfusion lines; enclosed guided/pressure capsule, no open vacuum.
+- Telemetry: label "neural activity", not clinical EEG or a consciousness meter; waveform amplitude is not intelligence; archive integrity should become real fictional checksum states before claiming dynamic integrity; a fault affects only its dependent systems (library jam must not stop perfusion).
+- Ship safety controller and emergency life support are independent of neural computation faults. Halcyon sentience is a narrative premise only.
+- Abyss implies heat exchangers/pumps/trunks/power isolation (heat must be rejected; not a bottomless coolant source); model only visible depth with fog + receding rings.
+Conflicts found in the CURRENT game vs these rules (fix in Phase 2/3/5): core-room.js builds a "plasma" column rising from the pit into the brain stem (rename/restyle as a perfusate/coolant trunk, no plasma); brain.js gel-tank monitor wall is labelled "CORTEX · EEG" (rename to "NEURAL ACTIVITY"); core.html Core is currently walkable around the pit (new Abyss must not be).
+Optional later refinements from the dossier (not prerequisites): verification failure + retry, tube jam + recovery, coolant fault, reader offline, cache-hit accounting.
