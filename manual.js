@@ -69,6 +69,8 @@
       'The Library is its own room again: the door at the aft end of the upper hall. Painted bookcases, glowing scrolls (tap to read), the glass floor over the brain tank, the dome, and the STAR MAP lectern (tap: the galaxy unfolds under the dome; drag to spin, pinch to zoom).',
       'Vesper\u2019s console opens your Sons of Naphtali website: the live site, or the Reader tab. The two side doors lead down the twin staircases to the lower deck.',
       'THE CORE has its own room too: the aft door on the LOWER deck. A tall green hydrogel chamber holds the brain with eels circling it, over the glowing plasma reactor. Walk the gallery ring; the rail keeps you off the pit.',
+      'The Core gallery now ringed with life-support units (pump, oxygenator, filter, reservoirs, interface) joined by three separate lines: blue fluid, amber power, cyan data. Fine leads run from the chamber rings to the brain. Under the gallery floor a deep service shaft, the Core Abyss, drops away behind glass; you cannot enter it.',
+      'In the Library, on the glass floor: a robotic archive. The robot fetches a codex from its shelf and loads it into a transfer capsule that rides a glass tube down to the Core, gets verified at the reader, and comes back. Two telemetry panels show its progress. Sound starts after your first tap.',
       'The brain is Halcyon, the ship\u2019s mind. Tap the eye icon or press I to talk.']],
     ['Crew Lounge card games', [
       'ALIEN TV: tap the big screen to flip channels: KNN news, Glorpo’s Kitchen, the space-whale nature hour, Cryovale weather, Bioship racing, a Mandible Mints ad, and the Talking Rock.',

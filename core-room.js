@@ -78,11 +78,23 @@
       var NB = 22, TH0 = 0.3, SPAN = Math.PI * 2 - 0.6, DT = SPAN / NB, R = WR - 0.06, k, i;
       // ledge round the wall
       [-Math.PI / 2 + 0.108, Math.PI / 2 + 0.108].forEach(function (a0) { var led = new THREE.Mesh(new THREE.RingGeometry(WR - 0.7, WR - 0.1, 48, 1, a0, Math.PI - 0.216), steel.clone()); led.material.side = THREE.DoubleSide; led.userData.v8Skip = true; led.rotation.x = -Math.PI / 2; led.position.y = 1.05; /* Nov 28: floating slab removed (user) */ });   // Nov 28: was a CLOSED cylinder = a full disc over the floor + pit (user: 'no need to cover the bottom layer'); now a 0.6 m ledge ring
-      // ribbed pilasters (one InstancedMesh): lathe profile with soft ribs, grown-tissue material (shares the heartbeat pulse)
-      var pr = []; for (k = 0; k <= 40; k++) { var yy = k / 40 * WH, rr = 0.2 + 0.05 * Math.sin(k * 1.6) + (k < 3 ? 0.08 * (3 - k) : 0) + (k > 37 ? 0.07 * (k - 37) : 0); pr.push(new THREE.Vector2(rr, yy - WH / 2)); }
-      var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), ti, NB + 1), M = new THREE.Matrix4();
-      for (i = 0; i <= NB; i++) { var ta = TH0 + i * DT; M.makeTranslation(Math.sin(ta) * (WR - 0.2), WH / 2, Math.cos(ta) * (WR - 0.2)); if (i === 11) M.makeScale(0, 0, 0); pil.setMatrixAt(i, M); }   /* i 11 sits in the north doorway */
-      pil.userData.v8Skip = true; pil.userData.wfBody = true; g.add(pil);
+      // Dec 9 (user: "swap for tubes"): the 22 ribbed pilasters are now glass book-transport tubes. Each carries one capsule (amber book inside) gliding between its
+      // bronze terminal collars; one instanced glass tube + one instanced collar set + two instanced capsule parts (4 draw calls). Slot 11 stays empty (north doorway).
+      var glassT = new THREE.MeshStandardMaterial({ color: 0x8fc4d4, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }); glassT.userData.v8Skip = true;
+      var TUBE_R = 0.2, M = new THREE.Matrix4(), tubeSlots = [];
+      for (i = 0; i <= NB; i++) if (i !== 11) tubeSlots.push(i);
+      var NT = tubeSlots.length, tubes = new THREE.InstancedMesh(new THREE.CylinderGeometry(TUBE_R, TUBE_R, WH, 14, 1, true), glassT, NT), COL_Y = [0.2, 2.3, 4.7, 7.0, 9.2], colls = new THREE.InstancedMesh(new THREE.CylinderGeometry(TUBE_R + 0.07, TUBE_R + 0.07, 0.14, 14), bronze, NT * COL_Y.length), ci = 0, tpos = [];
+      tubeSlots.forEach(function (sl, n) { var ta = TH0 + sl * DT, px = Math.sin(ta) * (WR - 0.2), pz = Math.cos(ta) * (WR - 0.2); tpos.push([px, pz]); M.makeTranslation(px, WH / 2, pz); tubes.setMatrixAt(n, M);
+        COL_Y.forEach(function (cy) { M.makeTranslation(px, cy, pz); colls.setMatrixAt(ci++, M); }); });
+      tubes.userData.v8Skip = true; tubes.userData.wfBody = true; tubes.renderOrder = 2; colls.userData.v8Skip = true; g.add(tubes); g.add(colls);
+      var capB = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.13, 0.36, 12), steel, NT), bookM = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.5, metalness: 0.3, emissive: 0xffa23a, emissiveIntensity: 0.9 }), capK = new THREE.InstancedMesh(new THREE.BoxGeometry(0.15, 0.22, 0.05), bookM, NT);
+      capB.userData.v8Skip = capK.userData.v8Skip = true; capB.frustumCulled = capK.frustumCulled = false; g.add(capB); g.add(capK);
+      var qI = new THREE.Quaternion(), pP = new THREE.Vector3(), sS = new THREE.Vector3(1, 1, 1);
+      window.__coreTubes = { update: function (T) { for (var n = 0; n < NT; n++) {
+        var ph = n * 1.7, sp = 0.09 + (n % 5) * 0.025, u = 0.5 - 0.5 * Math.cos(T * sp * 6.283 + ph);   // eased ping-pong between terminals (dwells at the ends)
+        u = u * u * (3 - 2 * u); var y = 0.55 + (WH - 1.1) * u; pP.set(tpos[n][0], y, tpos[n][1]); M.compose(pP, qI, sS); capB.setMatrixAt(n, M);
+        var a = Math.atan2(tpos[n][0], tpos[n][1]); qI.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a); pP.y = y; M.compose(pP, qI, sS); capK.setMatrixAt(n, M); qI.set(0, 0, 0, 1); }
+        capB.instanceMatrix.needsUpdate = true; capK.instanceMatrix.needsUpdate = true; } };
       // glowing organic interface pods (squashed ellipsoids on the ledge) – soft translucent green, pulse with the same heartbeat
       var podM = new THREE.MeshStandardMaterial({ color: 0x8a5a2a, roughness: 0.3, metalness: 0.5, emissive: 0xffa23a, emissiveIntensity: 0.7, transparent: true, opacity: 0.88 }); podM.userData.v8Skip = true; window.__corePod = podM;
       var pg = new THREE.SphereGeometry(0.3, 14, 10); pg.scale(1.5, 0.5, 0.8);
@@ -203,7 +215,7 @@
         e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
     }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
-      var T = t / 1000, ei, k; if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
       var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);
