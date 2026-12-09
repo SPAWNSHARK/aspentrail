@@ -40,3 +40,7 @@ reference/architecture-v8/ (interior look) · reference/interior-vibe-target.jpg
 
 ## Explicitly rejected / retired
 Grey pre-V8 rooms · amber/walnut/oxblood interiors · "wooden trailer" Bridge · wall plating textured like bevelled drawers (trimTex "wall" — do not reuse) · cream/white wall schemes and orange pillars/stripes · fat orange cylinder pillars · neon icon tiles and emoji on the menu bar · opaque navy menu bar · the labelled bottom bar / hint text / thumbstick labels · auto-fire toggle · alien cats in the Lounge · Borg/Vong/Collectors styling for the Core (friendly biotech monitoring room) · panelled Core walls · the Core ledge ring · Argo naming for the station (it is the K'Vetar HIVEPORT) · ship-wide emoji · round FIRE/holster stub buttons (hidden) · CUTAWAY/heading-up map modes · stained-glass shaft windows (now one space pane with nacelles) · the old oxblood nameplates.
+
+
+## Halcyon Second Brain / Core (Dec 9, user-approved exception)
+Palette follows reference/halcyon-biohybrid concept art: dark titanium, amber/bronze hardware, restrained cyan. Green hydrogel retired for the equipment and architecture only; the existing brain + eel assembly is LOCKED (do not retint, replace or remodel). Life-support ring (halcyon-life.js), support leads, the Abyss (halcyon-abyss.js) and the Library archive lane (halcyon-archive.js) are additions around it. Pipe legend: blue = fluid, amber = power, cyan = data (never merged into one glowing tube). Labels say neural activity, not clinical EEG; no exposed plasma.
