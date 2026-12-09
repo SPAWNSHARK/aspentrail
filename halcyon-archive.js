@@ -58,9 +58,11 @@
         window.WAYFARER.halcyon = Object.assign(window.WAYFARER.halcyon || {}, { sys: sys, archiveAdapter: ad, lane: lane, H: H });
         var snap = sys.advance(0); ad.update(snap);
         /* telemetry panels (Functional Pack panels.mjs): archive status over the upper terminal, biological status beside it; refreshed ~5 Hz from the same state */
-        var panels = [['archive', 1.11, 2.2, 0.9, 0.506], ['bio', 2.3, 1.6, 0.9, 0.506]].map(function (d) {
+        /* Dec 9 (user: option 4): the panels are built-in screens on the room-facing face of the upper terminal (lane -z side), in a bronze bezel */
+        var bz = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.84, 0.04), new THREE.MeshStandardMaterial({ color: 0x9a6a38, metalness: 0.85, roughness: 0.4 })); bz.position.set(1.11, 0.65, -0.4); bz.userData.v8Skip = true; lane.add(bz);
+        var panels = [['archive', 1.11, 0.85, 0.62, 0.349], ['bio', 1.11, 0.45, 0.62, 0.349]].map(function (d) {
           var pt = H.createPanelTexture(THREE, d[0], { width: MOB ? 512 : 768, height: MOB ? 288 : 432 }), m = new THREE.Mesh(new THREE.PlaneGeometry(d[3], d[4]), new THREE.MeshBasicMaterial({ map: pt.texture, toneMapped: false, fog: false }));
-          m.position.set(d[1], d[2], 0); m.rotation.y = Math.PI; m.userData.v8Skip = true; m.userData.noCollide = true; lane.add(m); pt.update(snap, true); return pt; });
+          m.position.set(d[1], d[2], -0.425); m.rotation.y = Math.PI; m.userData.v8Skip = true; m.userData.noCollide = true; lane.add(m); pt.update(snap, true); return pt; });
         /* audio: the pack's controller on the game's own AudioContext/bus (sound.js); starts only after a real gesture; Library zone mix */
         var audio = null;
         import('./halcyon/audio-controller.mjs?v=20261209ar1').then(function (A) {
