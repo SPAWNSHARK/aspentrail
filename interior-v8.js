@@ -8,6 +8,7 @@
 (function () {
   if (!window.AFRAME) return;
   var THREE = AFRAME.THREE, FILE = (location.pathname.split('/').pop() || 'index.html');
+  if (FILE === 'library.html') return;   /* Dec 9 (user): the Library is Caterpillar orange + copper metallic; the graphite pass must not retint it */
   var DECK = { 'bridge.html': 'bridge', 'lounge.html': 'lounge', 'engine.html': 'engineering', 'maint.html': 'engineering', 'firefly.html': 'engineering' }[FILE] || 'corridor';
   var BASE = 'arch-v8/textures/', TL = new THREE.TextureLoader(), cache = {};
   function tex(name, color) { if (cache[name]) return cache[name]; var t = TL.load(BASE + name + '.png'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (color) t.colorSpace = THREE.SRGBColorSpace; return (cache[name] = t); }

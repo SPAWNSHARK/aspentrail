@@ -30,13 +30,18 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="batch.js?v=20261203bt2"></script>
   <script src="halcyon-abyss.js?v=20261209ab1"></script>
-  <script src="brain.js?v=20261209eb1"></script>
-  <script src="halcyon-archive.js?v=20261209ar3"></script>
-  <script src="halcyon-library.js?v=20261209lb4"></script>
+  <script src="brain.js?v=20261209eb2"></script>
+  <script src="halcyon-archive.js?v=20261209ar5"></script>
+  <script src="skyview.js?v=20261209sv1"></script>
+  <script src="halcyon-library.js?v=20261209lb6"></script>
+  <script>  /* Dec 9 (user): Library = Caterpillar orange + copper metallic. Applied to every Halcyon kit material loaded on this page (banks, lane, bookbot). */
+    window.WAYFARER = window.WAYFARER || {}; window.WAYFARER.halcyon = window.WAYFARER.halcyon || {};
+    window.WAYFARER.halcyon.theme = function (name, m) { var T = { titanium: [0xf0961a, 0.55, 0.42], steel: [0xb5651d, 0.9, 0.3], bronze: [0xc87533, 0.92, 0.3], black: [0x4a2a14, 0.6, 0.45], metal: [0xb5651d, 0.9, 0.3] }[name]; if (!T || !m.color) return; m.color.setHex(T[0]); m.metalness = T[1]; m.roughness = T[2]; if (name === 'glass') return; };
+  </script>
   <script src="mobile.js?v=20261209wm1"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261208ag2"></script>
-  <script src="manual.js?v=20261209mt3"></script>
+  <script src="manual.js?v=20261209mt4"></script>
   <script src="glass-ui.js?v=20261208gm1"></script>
   <script src="menubar.js?v=20261205ag2"></script>
   <script src="perf.js?v=20261203st1"></script>
@@ -242,19 +247,19 @@
     ====================================================== -->
 
     <!-- Cool fill + sky/ground bounce so nothing is ever pure black -->
-    <a-light type="ambient" color="#b8cfe0" intensity="0.42"></a-light>
-    <a-light type="hemisphere" color="#a8c0d4" groundColor="#1c2a36" intensity="0.55"></a-light>
+    <a-light type="ambient" color="#ffd9a8" intensity="0.5"></a-light>
+    <a-light type="hemisphere" color="#ffcf9a" groundColor="#4a2a12" intensity="0.6"></a-light>
 
     <!-- Starlight through the skylight -->
-    <a-light type="directional" color="#cfe0ff" intensity="0.4" position="2 10 3"></a-light>
+    <a-light type="directional" color="#ffd9b0" intensity="0.45" position="2 10 3"></a-light>
 
     <!-- Electrogel glow rising through the glass floor, washing the lower walls -->
     <a-light type="point" position="0 -0.6 0" color="#5fd08a" intensity="0.95" distance="15" decay="1.6"></a-light>
 
     <!-- Warm downlights on the ceiling ring (floor + shelf tops) -->
-    <a-light class="hq" type="point" position="0 4.6 8.5" color="#cfe6ff" intensity="1.1" distance="11" decay="2"></a-light>
-    <a-light class="hq" type="point" position="-7.4 4.6 -4.25" color="#cfe6ff" intensity="1.1" distance="11" decay="2"></a-light>
-    <a-light class="hq" type="point" position="7.4 4.6 -4.25" color="#cfe6ff" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="0 4.6 8.5" color="#ffcf9a" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="-7.4 4.6 -4.25" color="#ffcf9a" intensity="1.1" distance="11" decay="2"></a-light>
+    <a-light class="hq" type="point" position="7.4 4.6 -4.25" color="#ffcf9a" intensity="1.1" distance="11" decay="2"></a-light>
 
     <!-- Wall sconces + bookcases are generated in the script (see buildSconces / buildBookcases) -->
 
@@ -450,24 +455,24 @@
       function onWall(deg, r, y, g, m) { const [x, z] = polar(deg, r), o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = faceCentre(deg) * Math.PI / 180; root.add(o); return o; }
       /* Dec 9: the 15 bronze ribs, amber strips and lamp glows were replaced by the glass book-tube pillars (halcyon-library.js tubes()) */
       (MOB ? [230, 310, 60, 120] : [230, 270, 310, 30, 60, 120, 150]).forEach(deg => {
-        const [x, z] = polar(deg, 9.8); const l = new THREE.PointLight(0xcfe6ff, 1.5 * Math.PI, 9, 2); l.position.set(x, 3.2, z); root.add(l);
+        const [x, z] = polar(deg, 9.8); const l = new THREE.PointLight(0xffcf9a, 1.5 * Math.PI, 9, 2); l.position.set(x, 3.2, z); root.add(l);
       });
     }
 
     function wallTexture() {             // walnut panels, bronze rails — the corridor/Bridge wall, 5 m tall
       const W = 512, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), Y = m => (1 - m / 5) * H;
-      x.fillStyle = '#1b2328'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#8a4a1c'; x.fillRect(0, 0, W, H);
       const inset = (y0, y1, col) => { x.fillStyle = col; x.fillRect(26, Y(y1), W - 52, Y(y0) - Y(y1)); x.fillStyle = 'rgba(255,210,150,0.07)'; x.fillRect(26, Y(y1), W - 52, 3); x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(26, Y(y0) - 3, W - 52, 3); };
-      inset(1.06, 4.3, '#242d33'); inset(0.14, 0.86, '#20282d');
+      inset(1.06, 4.3, '#c96a1c'); inset(0.14, 0.86, '#a85a20');
       x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(0, 0, 3, H);
-      const rail = (m, h) => { const g = x.createLinearGradient(0, Y(m + h), 0, Y(m)); g.addColorStop(0, '#d9a866'); g.addColorStop(0.5, '#9a6c36'); g.addColorStop(1, '#5a3d1e'); x.fillStyle = g; x.fillRect(0, Y(m + h), W, Y(m) - Y(m + h)); };
+      const rail = (m, h) => { const g = x.createLinearGradient(0, Y(m + h), 0, Y(m)); g.addColorStop(0, '#ffc060'); g.addColorStop(0.5, '#e08a2c'); g.addColorStop(1, '#8a4a18'); x.fillStyle = g; x.fillRect(0, Y(m + h), W, Y(m) - Y(m + h)); };
       rail(0.95, 0.05); rail(4.42, 0.04);
       for (let i = 0; i < 9000; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,220,180,0.025)'; x.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 8); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(53, 1); t.anisotropy = 4; return t;
     }
     function deckTexture() {             // polished dark deck plates
       const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-      x.fillStyle = '#161b1f'; x.fillRect(0, 0, 512, 512);
+      x.fillStyle = '#6e3c1a'; x.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 70; i++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '255,230,200') + ',' + (0.015 + Math.random() * 0.025) + ')'; x.fillRect(Math.random() * 512, Math.random() * 512, 40 + Math.random() * 160, 20 + Math.random() * 90); }
       x.fillStyle = 'rgba(0,0,0,0.65)'; x.fillRect(0, 0, 512, 3); x.fillRect(0, 0, 3, 512);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); return t;
@@ -505,20 +510,14 @@
       const addM = (col, op, map) => new THREE.MeshBasicMaterial({ map: map || null, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
       const ramp = (function () { const c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 4); return new THREE.CanvasTexture(c); }());
 
-      // glass dome (squashed hemisphere), faintly blue
-      const glass = new THREE.Mesh(new THREE.SphereGeometry(R0 - 0.02, 64, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fb8ff, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.BackSide, fog: false }));
-      glass.scale.y = SQ; glass.position.y = Y0; root.add(glass);
-      // twelve bevelled bronze ribs following the dome, a ring at mid-height, a glowing crown
-      const prof = []; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI / 2; prof.push([R0 * Math.cos(t), Y0 + R0 * SQ * Math.sin(t)]); }
-      const rib = new THREE.Shape(); rib.moveTo(prof[0][0], prof[0][1]); prof.forEach(p => rib.lineTo(p[0], p[1]));
-      for (let i = 24; i >= 0; i--) { const t = i / 24 * Math.PI / 2, nx = Math.cos(t) / 1, ny = Math.sin(t) / SQ, l = Math.hypot(nx, ny); rib.lineTo(prof[i][0] - nx / l * 0.14, prof[i][1] - ny / l * 0.14); }
-      const ribG = new THREE.ExtrudeGeometry(rib, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 2, curveSegments: 1 }); ribG.translate(0, 0, -0.06);
-      for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(ribG, bronze); m.rotation.y = k * Math.PI / 6; root.add(m); }
-      const latY = Y0 + R0 * SQ * Math.sin(Math.PI / 4), latR = R0 * Math.cos(Math.PI / 4);
-      const lat = new THREE.Mesh(new THREE.TorusGeometry(latR - 0.05, 0.06, 8, 96), bronze); lat.rotation.x = Math.PI / 2; lat.position.y = latY - 0.03; root.add(lat);
-      const crown = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.1, 10, 48), bronze); crown.rotation.x = Math.PI / 2; crown.position.y = Y0 + R0 * SQ - 0.06; root.add(crown);
-      const cg = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 48), amber); cg.rotation.x = Math.PI / 2; cg.position.y = Y0 + R0 * SQ - 0.12; root.add(cg);
-
+      // Dec 9 (user): ONE giant window - the Atrium's true-sky shader (stars, sun, nearby planets, moon) on the whole squashed hemisphere, no ribs; orange glow wash up the glass from the rim
+      const skyMat = WAYFARER.skyMaterial(); window.__libSky = skyMat;
+      const glass = new THREE.Mesh(new THREE.SphereGeometry(R0 - 0.02, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), skyMat);
+      glass.scale.y = SQ; glass.position.y = Y0; glass.name = 'LibrarySkyWindow'; glass.userData.v8Skip = true; glass.userData.noCollide = true; root.add(glass);
+      { const cv = document.createElement('canvas'); cv.width = 4; cv.height = 128; const cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 128, 0, 0);
+        gr.addColorStop(0, 'rgba(255,150,40,0.75)'); gr.addColorStop(0.3, 'rgba(255,120,30,0.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 4, 128);
+        const wm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, toneMapped: false });
+        const wash = new THREE.Mesh(new THREE.SphereGeometry(R0 - 0.06, 64, 12, 0, Math.PI * 2, Math.PI / 2 - 1.0, 1.0), wm); wash.scale.y = SQ; wash.position.y = Y0; wash.renderOrder = 3; wash.name = 'LibraryWindowWash'; wash.userData.v8Skip = true; wash.userData.noCollide = true; root.add(wash); }
       // the big amber light ring at the dome base, between bronze rims (as on the Bridge)
       const ring = new THREE.Mesh(new THREE.TorusGeometry(R0 + 0.18, 0.12, 12, 160), amber); ring.rotation.x = Math.PI / 2; ring.position.y = Y0 - 0.12; root.add(ring);
       [R0 - 0.1, R0 + 0.5].forEach(r => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.08, 10, 160), bronze); t.rotation.x = Math.PI / 2; t.position.y = Y0 - 0.06; root.add(t); });
@@ -627,22 +626,22 @@
 
       // Curved wall: 18 tiles of 3.84 m x 5 m around a 69 m circumference
       const walls = document.getElementById('lib-walls');
-      walls.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.62, metalness: 0.15, side: THREE.BackSide });
+      walls.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.62, metalness: 0.15, side: THREE.BackSide }); walls.getObject3D('mesh').userData.v8Skip = true;
 
       // Deck ring: ring UVs span the whole 22 m disc -> 8 repeats = 2.75 m tiles
       const deck = document.getElementById('deck-ring');
-      deck.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.3, metalness: 0.5, color: 0xa89e92 });
+      deck.getObject3D('mesh').material = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.3, metalness: 0.5, color: 0xffc890 }); deck.getObject3D('mesh').userData.v8Skip = true;
       [[8.2, 0.025], [10.3, 0.03]].forEach(q => { const t = new THREE.Mesh(new THREE.RingGeometry(q[0] - q[1], q[0] + q[1], 160), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false })); t.rotation.x = -Math.PI / 2; t.position.y = 0.006; t.name = 'lib-static'; scene.object3D.add(t); });
 
-      const ceil = document.getElementById('ceil-ring');
-      ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#5a4434', roughness: 0.8, metalness: 0.15, side: 'double' });
+      const ceil = document.getElementById('ceil-ring'); ceil.addEventListener('loaded', () => { const m = ceil.getObject3D('mesh'); if (m) m.userData.v8Skip = true; }); if (ceil.getObject3D('mesh')) ceil.getObject3D('mesh').userData.v8Skip = true;
+      ceil.setAttribute('material', { src: T.ceilPanel, repeat: '10 10', color: '#e0903a', roughness: 0.6, metalness: 0.15, emissive: '#7a3a10', emissiveIntensity: 0.7, side: 'double' });
 
       (function () {   // Dec 9: techno-book banks replace the painted bookcases; glass book-tube pillars replace the bronze ribs; lamps/orbs gone
         const H = window.WAYFARER.halcyon; if (!H || !H.banks) return;
         const centres = [10, 30, 50, 70, 110, 130, 150, 170, 220, 240, 300, 320];   // 260/280 removed: the archive lane stands in that gap
         H.banks(scene.object3D, centres.map(deg => { const [x, z] = polar(deg, 10.4); return { x, z, rot: faceCentre(deg) * Math.PI / 180 }; }), { scale: 2.2 }).catch(e => console.warn('library banks', e));
         const slots = [0, 20, 40, 60, 120, 140, 160, 180, 210, 230, 250, 290, 310, 330].map(deg => { const [x, z] = polar(deg, 10.72); return { x, z }; });
-        window.__libTubes = H.tubes(scene.object3D, slots, { H: 4.9, r: 0.18 }); window.__libBot = H.bookbot(scene.object3D, { railR: 9.0, railY: 4.92, bankDegs: centres, terminal: { x: -0.21, z: -9.2, y: 1.7 } }); scene.setAttribute('wf-halcyon-libtick', '');
+        window.__libTubes = H.tubes(scene.object3D, slots, { H: 4.9, r: 0.18 }); window.__libBot = H.bookbot(scene.object3D, { railR: 8.4, railY: 4.92, scale: 2, bankDegs: centres, terminal: { x: -0.21, z: -9.2, y: 1.7 } }); scene.setAttribute('wf-halcyon-libtick', '');
       })();
       buildSconces();
       buildWings();
@@ -653,7 +652,7 @@
   </script>
 
 <script>window.WAYFARER.door.roomExit('library');</script>
-  <script src="wayfarer-core.js?v=20261208wm2"></script><script src="room-dress.js?v=20261204rd1"></script><script src="interior-v8.js?v=20261201w10"></script>
+  <script src="wayfarer-core.js?v=20261208wm2"></script><script src="room-dress.js?v=20261204rd1"></script><script src="interior-v8.js?v=20261209w11"></script>
   <script src="furniture.js?v=20261201w9"></script>
   <script src="realism-loader.js?v=20261203rl1"></script>
 </body>

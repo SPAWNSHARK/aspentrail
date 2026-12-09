@@ -7,7 +7,7 @@
   var CR = 5.0, CB = 1.35, CT = 8.85, GI = 5.55, PIT = -5.55, WR = 10.2, WH = 9.4, SEGS = MOB ? 40 : 72;
   var plasma = null, steam = null, hv = new THREE.Vector2(); function sc0() { return document.querySelector('a-scene'); }
   function mat(c, m, r, e, ei) { return new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: e || 0, emissiveIntensity: ei || 0, side: THREE.DoubleSide }); }
-  var steel = mat(0x30353b, 0.55, 0.5), dark = mat(0x1c2024, 0.6, 0.55), bronze = mat(0x9a6a38, 0.85, 0.38), ti = mat(0x39424a, 0.8, 0.4), amberB = new THREE.MeshBasicMaterial({ color: 0xffa23a, fog: false }), floor = mat(0x23282d, 0.5, 0.35),
+  var steel = mat(0x0e0f11, 0.6, 0.45), dark = mat(0x050506, 0.6, 0.5), bronze = mat(0x17181b, 0.85, 0.3), ti = mat(0x121316, 0.8, 0.35), amberB = new THREE.MeshBasicMaterial({ color: 0xffa23a, fog: false }), floor = mat(0x08090a, 0.5, 0.3),
       teal = new THREE.MeshBasicMaterial({ color: 0x7dfff0, fog: false }), white = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, fog: false });
   var glass = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
 
@@ -40,6 +40,21 @@
         vertexShader: 'attribute float aV,aP,aS,aR; uniform float uT,uH; varying float vA; void main(){ float a=fract(uT*.2*aS+aP); float r=4.9+2.6*(1.-exp(-2.4*a))*(.6+.8*aR); float y=.18+.22*aR+.5*a+1.1*a*a*(.4+aR); float an=aV+(aR-.5)*.12+.18*sin(uT*.6+aR*6.)*a; vec3 p=vec3(cos(an)*r,y,sin(an)*r); vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; float sz=(.7+1.7*a)*(.8+.4*aR); gl_PointSize=min(110.,sz*projectionMatrix[1][1]*uH*.5/max(.2,-mv.z)); vA=smoothstep(0.,.12,a)*(1.-smoothstep(.5,1.,a))*.36*smoothstep(2.,5.5,-mv.z); }',
         fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=1.-smoothstep(.15,1.,d); gl_FragColor=vec4(.72,.95,.86,vA*k*(.55+.45*k)); }' });
       var pts = new THREE.Points(geo, steam); pts.frustumCulled = false; pts.renderOrder = 3; pts.name = 'CoreSteam'; pts.userData.v8Skip = true; pts.userData.noCollide = true; pts.userData.wfNoBatch = true; pts.userData.noHalo = true; g.add(pts); }());
+
+    /* Dec 9 (user): the Core is black with neon flashing buttons. ONE InstancedMesh (one draw call) of small buttons in rows on the gallery wall and studs on the inner rail;
+       per-instance colour re-rolled ~8x/s from a hash so they blink like a control bank. */
+    (function () {
+      var PAL = [0xff2d95, 0x00f0ff, 0x39ff14, 0xffe600, 0xff6a00, 0xb026ff], pos = [], rows = [0.55, 0.85, 1.15, 1.45];
+      rows.forEach(function (y, ri) { for (var a = 0; a < 360; a += 3.2) { var an = (a + ri * 1.1) * Math.PI / 180; if (Math.abs(((a + 540) % 360) - 180) < 0) continue; pos.push([Math.cos(an) * (WR - 0.14), y, Math.sin(an) * (WR - 0.14), an, 0.09]); } });
+      for (var b = 0; b < 360; b += 5) { var bn = b * Math.PI / 180; pos.push([Math.cos(bn) * 5.7, 1.08, Math.sin(bn) * 5.7, bn, 0.05]); }
+      var N = pos.length, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.07, 0.04), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false }), N), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), i;
+      for (i = 0; i < N; i++) { P.set(pos[i][0], pos[i][1], pos[i][2]); S.setScalar(pos[i][4] / 0.09); Q.setFromAxisAngle(UP, -pos[i][3] - Math.PI / 2); M4.compose(P, Q, S); im.setMatrixAt(i, M4); im.setColorAt(i, col.setHex(PAL[i % PAL.length])); }
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.userData.v8Skip = true; im.userData.noCollide = true; im.userData.wfNoBatch = true; im.userData.noHalo = true; im.name = 'CoreNeonButtons'; g.add(im);
+      var last = -1;
+      window.__coreNeon = function (T) { var f = Math.floor(T * 8); if (f === last) return; last = f;
+        for (var k = 0; k < N; k++) { var h = Math.sin(k * 12.9898 + f * (1 + (k % 7) * 0.31)) * 43758.5453; h = h - Math.floor(h); var base = PAL[(k + (h > 0.5 ? 1 : 0)) % PAL.length], on = h > 0.38 || (k % 11 === 0); col.setHex(base); if (!on) col.multiplyScalar(0.12); im.setColorAt(k, col); }
+        im.instanceColor.needsUpdate = true; };
+    }());
     [PIT + 0.5, -3.6, -1.9, -0.3, CB - 0.35].forEach(function (y) { ring(0.74, y, 0.1, bio); });   // ribbed tissue sheath rings on the column
     ring(RC + 0.1, PIT + 1.4, 0.05, teal);
     var pipe = bio, i;
@@ -71,7 +86,7 @@
     // outer wall (θ from +z: the doorway gap faces +z), light bands, ceiling
     // Nov 28 (user: "make this whole room feel like a biotech monitoring room"; friendly, NOT Borg/Yuuzhan Vong/Collectors): smooth graphite wall,
     // grown-tissue ribbed pilasters, two tiers of live monitor panels (canvas), glowing organic interface pods on a ledge
-    var wallM = mat(0x1e272b, 0.3, 0.7); wallM.userData.v8Skip = true;
+    var wallM = mat(0x050607, 0.3, 0.6); wallM.userData.v8Skip = true;
     [0.108, Math.PI + 0.108].forEach(function (t0) { var wall = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH, 48, 1, true, t0, Math.PI - 0.216), wallM); wall.userData.v8Skip = true; wall.position.y = WH / 2; g.add(wall); });   // Nov 28: two arcs, doorways at +Z (stairs) and -Z (lower hall)
     [[0.12, amberB], [1.12, amberB], [9.1, white]].forEach(function (q) { [0.108, Math.PI + 0.108].forEach(function (t0) { var b = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.04, WR - 0.04, 0.07, 48, 1, true, t0, Math.PI - 0.216), q[1]); b.position.y = q[0]; g.add(b); }); });
     (function () {
@@ -149,7 +164,7 @@
       var seg = MOB ? 72 : 128, gm = new THREE.MeshStandardMaterial({ color: 0x9fd8f0, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
       var gl = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.6, seg), gm); gl.rotation.x = Math.PI / 2; gl.position.y = WH; gl.userData.v8Skip = true; g.add(gl);   // Nov 28: glass = the hole over the chamber (looks up at the Library + brain)
       var fgeo = new THREE.RingGeometry(CR + 0.6, WR, seg, 6), fuv = fgeo.attributes.uv, fi; for (fi = 0; fi < fuv.count; fi++) fuv.setXY(fi, (fi % (seg + 1)) / seg * 36, Math.floor(fi / (seg + 1)) / 6 * 2);   // Nov 28: polar plates (36 round x 2 rows) so the seams run radial + concentric like the room
-      var fmat = fm2.clone(); fmat.color.set(0x8a9299); fmat.side = THREE.DoubleSide; fmat.needsUpdate = true;
+      var fmat = fm2.clone(); fmat.color.set(0xc87533); fmat.side = THREE.DoubleSide; fmat.needsUpdate = true;
       var fl = new THREE.Mesh(fgeo, fmat); fl.userData.v8Skip = true; fl.rotation.x = Math.PI / 2; fl.position.y = WH; g.add(fl);   // solid Library floor underside round it
       [0, Math.PI].forEach(function (t) { var lt = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH - 2.9, 16, 1, true, t - 0.108, 0.216), wallM); lt.userData.v8Skip = true; lt.position.y = 2.9 + (WH - 2.9) / 2; g.add(lt);
         /* Nov 28 (user: gaps all over): close the doorway reveal — jambs, soffit and a back plate in front of the door so no void shows round the frame */
@@ -159,22 +174,22 @@
       var k; for (k = 0; k < 12; k++) { var a = k / 12 * Math.PI * 2, sp = new THREE.Mesh(new THREE.BoxGeometry(WR - CR - 0.6, 0.08, 0.14), steel); sp.position.set(Math.cos(a) * (CR + 0.6 + WR) / 2, WH, Math.sin(a) * (CR + 0.6 + WR) / 2); sp.rotation.y = -a; g.add(sp); }
       ring(WR - 0.1, WH, 0.1, steel);
       var UH = 5.4, UY = WH + 0.15;                               // the Library above: shelved wall, dome, lamps
-      var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; var cx = cv.getContext('2d'); cx.fillStyle = '#1a2128'; cx.fillRect(0, 0, 1024, 256);
-      var pal = ['#3b4a5a', '#3b5f8a', '#3b6a7a', '#4a5a6b', '#6b4f8a', '#b8b0a0', '#3b7f86'], sh, x2, r2 = 7;
-      for (sh = 0; sh < 5; sh++) { var by = 18 + sh * 48; cx.fillStyle = '#0c1014'; cx.fillRect(0, by + 38, 1024, 6); x2 = 0; while (x2 < 1024) { var w = 6 + (r2 = (r2 * 9301 + 49297) % 233280) / 233280 * 10, h = 24 + (r2 % 14); cx.fillStyle = pal[r2 % pal.length]; cx.fillRect(x2, by + 38 - h, w, h); x2 += w + 1; } }
-      for (x2 = 0; x2 < 1024; x2 += 128) { cx.fillStyle = '#58626c'; cx.fillRect(x2, 0, 5, 256); }
+      var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; var cx = cv.getContext('2d'); cx.fillStyle = '#7a3e16'; cx.fillRect(0, 0, 1024, 256);
+      var pal = ['#f0961a', '#c87533', '#e08a2c', '#b5651d', '#ffb040', '#8a4a18', '#d9792a'], sh, x2, r2 = 7;
+      for (sh = 0; sh < 5; sh++) { var by = 18 + sh * 48; cx.fillStyle = '#3a1c08'; cx.fillRect(0, by + 38, 1024, 6); x2 = 0; while (x2 < 1024) { var w = 6 + (r2 = (r2 * 9301 + 49297) % 233280) / 233280 * 10, h = 24 + (r2 % 14); cx.fillStyle = pal[r2 % pal.length]; cx.fillRect(x2, by + 38 - h, w, h); x2 += w + 1; } }
+      for (x2 = 0; x2 < 1024; x2 += 128) { cx.fillStyle = '#ffb040'; cx.fillRect(x2, 0, 5, 256); }
       var tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(2, 1);
-      var lw = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.2, WR - 0.2, UH, seg, 1, true), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, color: 0xb8c4d0 })); lw.position.y = UY + UH / 2; lw.userData.v8Skip = true; g.add(lw);
+      var lw = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.2, WR - 0.2, UH, seg, 1, true), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, color: 0xffd9b0 })); lw.position.y = UY + UH / 2; lw.userData.v8Skip = true; g.add(lw);
       var dc = document.createElement('canvas'); dc.width = dc.height = 256; var dx = dc.getContext('2d'); dx.fillStyle = '#0a1424'; dx.fillRect(0, 0, 256, 256); for (k = 0; k < 160; k++) { dx.fillStyle = 'rgba(255,255,255,' + (0.3 + Math.random() * 0.7) + ')'; dx.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5); }
       var dm = new THREE.Mesh(new THREE.SphereGeometry(WR - 0.2, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dc), side: THREE.BackSide })); dm.position.y = UY + UH; dm.scale.y = 0.55; dm.userData.v8Skip = true; g.add(dm);
       var rl = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.07, 6, seg), new THREE.MeshBasicMaterial({ color: 0xeaf4ff })); rl.rotation.x = Math.PI / 2; rl.position.y = UY + UH - 0.2; g.add(rl);
-      var ul = new THREE.PointLight(0xd8e8ff, 1.2, 18, 1.6); ul.position.set(0, UY + 3, 0); g.add(ul);
+      var ul = new THREE.PointLight(0xffb870, 1.2, 18, 1.6); ul.position.set(0, UY + 3, 0); g.add(ul);
     })();
     ring(8.4, WH - 0.1, 0.07, white); ring(CR + 0.5, WH - 0.1, 0.06, teal);
     [[0, 8, 0x2dff7a, 2.2, 9, 5.5], [0, -2.5, 0x3fb8ff, 5, 12, 0], [7.4, 2.6, 0xd8e8ff, 4, 13, 0], [-7.4, 2.6, 0xd8e8ff, 4, 13, 0], [0, 2.6, 7.4, 0xd8e8ff, 4, 13, 0], [0, 2.6, -7.4, 0xd8e8ff, 4, 13, 0]];
     var LT = [[0, 5.5, 0, 0x58d8ff, 2.6, 10], [0, 3.0, 0, 0xffa43a, 1.8, 9], [0, -2.8, 0, 0x3fb8ff, 5, 12], [7.4, 2.4, 0, 0xd8e8ff, 4, 14], [-7.4, 2.4, 0, 0xd8e8ff, 4, 14], [0, 2.4, 7.4, 0xd8e8ff, 4, 14], [0, 2.4, -7.4, 0xd8e8ff, 4, 14]];
     LT.forEach(function (q) { var l = new THREE.PointLight(q[3], q[4], q[5], 1.6); l.position.set(q[0], q[1], q[2]); g.add(l); });
-    g.add(new THREE.HemisphereLight(0x9fb4c8, 0x20262c, 0.55));
+    g.add(new THREE.HemisphereLight(0x6a7488, 0x0a0c0e, 0.4));
     // brain (a-entity placed in the HTML at y 5.55) + eels
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
     /* Dec 9 (user): eels removed on both levels to save draw calls (eels(sc) kept below, uncalled) */
@@ -215,7 +230,7 @@
         e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
     }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
-      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreNeon) window.__coreNeon(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
       var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);

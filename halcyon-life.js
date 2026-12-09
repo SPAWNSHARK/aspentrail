@@ -36,7 +36,7 @@
           for (i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(nn.getX(i), nn.getY(i), nn.getZ(i)); uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); }
           if (gm.index) for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); else for (i = 0; i < p.count; i++) idx.push(i + off); off += p.count; });
         var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(idx);
-        var TUNE = { titanium: [0x58534d, 0.5, 0.5], black: [0x26282a, 0.6, 0.5], steel: [0x8d9aa2, 0.6, 0.35] }, tn = TUNE[k]; if (tn) { e.mat = e.mat.clone(); e.mat.color.setHex(tn[0]); e.mat.metalness = tn[1]; e.mat.roughness = tn[2]; }
+        var TUNE = { titanium: [0x101113, 0.6, 0.4], black: [0x060607, 0.6, 0.45], steel: [0x2a2d31, 0.7, 0.35], bronze: [0x1a1b1e, 0.85, 0.3] }, tn = TUNE[k]; if (tn) { e.mat = e.mat.clone(); e.mat.color.setHex(tn[0]); e.mat.metalness = tn[1]; e.mat.roughness = tn[2]; }
         if (k === 'glass') { e.mat = e.mat.clone(); e.mat.depthWrite = false; e.mat.opacity = 0.2; }   /* Dec 9: units read as dark gunmetal + see-through glass, not flat pale-blue blocks */
         var mesh = new THREE.Mesh(mg, e.mat); mesh.frustumCulled = false; mesh.userData.v8Skip = true; mesh.name = 'life_' + k; if (k === 'glass') mesh.renderOrder = 2; group.add(mesh);
       });

@@ -11,7 +11,7 @@
         for (j = 0; j < p.count; j++) { pos.push(p.getX(j), p.getY(j), p.getZ(j)); nor.push(nn.getX(j), nn.getY(j), nn.getZ(j)); uv.push(u ? u.getX(j) : 0, u ? u.getY(j) : 0); }
         if (gm.index) for (j = 0; j < gm.index.count; j++) idx.push(gm.index.getX(j) + off); else for (j = 0; j < p.count; j++) idx.push(j + off); off += p.count; });
       var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(idx); mg.computeBoundingSphere();
-      var m = new THREE.Mesh(mg, e.mat); m.userData.v8Skip = true; m.name = prefix + k; group.add(m); });
+      var th = window.WAYFARER.halcyon.theme; if (th) { e.mat = e.mat.clone(); th(k, e.mat); } var m = new THREE.Mesh(mg, e.mat); m.userData.v8Skip = true; m.name = prefix + k; group.add(m); });
   }
   /* items: [{ x, z, rot (radians about Y, +z faces the room centre) }]  o: { scale: 2.2 } */
   function banks(scene, items, o) {
@@ -21,13 +21,13 @@
       g.scene.updateMatrixWorld(true);
       items.forEach(function (it) { Q.setFromAxisAngle(UP, it.rot); P.set(it.x, 0, it.z); M.compose(P, Q, SC);
         g.scene.traverse(function (n) { if (!n.isMesh) return; var gm = n.geometry.clone(); gm.applyMatrix4(M.clone().multiply(n.matrixWorld)); var key = n.material.name || 'm'; (byMat[key] = byMat[key] || { mat: n.material, geos: [] }).geos.push(gm); }); });
-      mergeInto(group, byMat, 'bank_'); return group; });
+      mergeInto(group, byMat, 'bank_'); window.WAYFARER.halcyon.bankItems = items; window.WAYFARER.halcyon.bankScale = S; return group; });
   }
   /* slots: [{ x, z }]  o: { H: tube height, collars: [y...], r } -> { update(T) } */
   function tubes(scene, slots, o) {
     o = o || {}; var H = o.H || 4.9, R = o.r || 0.18, CY = o.collars || [0.2, 1.6, 3.3, 4.7], NT = slots.length, M = new THREE.Matrix4(), group = new THREE.Group(); group.name = 'HalcyonLibraryTubes'; group.userData.wfNoBatch = true; scene.add(group);
     var glass = new THREE.MeshStandardMaterial({ color: 0x8fc4d4, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
-        bronze = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.38, metalness: 0.85 }), steel = new THREE.MeshStandardMaterial({ color: 0xb8c7ce, roughness: 0.27, metalness: 0.8 }),
+        bronze = new THREE.MeshStandardMaterial({ color: 0xc87533, roughness: 0.32, metalness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.3, metalness: 0.9 }),
         bookM = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.5, metalness: 0.3, emissive: 0xffa23a, emissiveIntensity: 0.9 });
     var tu = new THREE.InstancedMesh(new THREE.CylinderGeometry(R, R, H, 14, 1, true), glass, NT), co = new THREE.InstancedMesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.13, 14), bronze, NT * CY.length), ci = 0,
         capB = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 12), steel, NT), capK = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.2, 0.05), bookM, NT);
@@ -48,11 +48,11 @@
     var pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), o = 0; list.forEach(function (g) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; });
     var m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); m.computeBoundingSphere(); return m; }
   function bookbot(scene, o) {
-    o = o || {}; var RR = o.railR || 9.0, RY = o.railY || 4.92, L1 = 2.3, L2 = 2.3, SH = -0.95, BY = RY - 0.3, banks = o.bankDegs || [10, 50, 130, 170, 240, 280, 320], term = o.terminal || { x: 5.8, z: -1.11, y: 1.7 };
+    o = o || {}; var RR = o.railR || 8.4, RY = o.railY || 4.92, K = o.scale || 2, L1 = 2.4, L2 = 2.4, SH = -0.6, BY = RY - 0.65, banks = o.bankDegs || [10, 50, 130, 170, 240, 280, 320], term = o.terminal || { x: 5.8, z: -1.11, y: 1.7 };
     var root = new THREE.Group(); root.name = 'HalcyonBookbot'; root.userData.wfNoBatch = true; scene.add(root);
-    var steel = new THREE.MeshStandardMaterial({ color: 0x2b3339, roughness: 0.42, metalness: 0.8 }), bronze = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.4, metalness: 0.85 }),
+    var steel = new THREE.MeshStandardMaterial({ color: 0xf0961a, roughness: 0.42, metalness: 0.55 }), bronze = new THREE.MeshStandardMaterial({ color: 0xb5651d, roughness: 0.32, metalness: 0.9 }),
         amber = new THREE.MeshBasicMaterial({ color: 0xffb060, toneMapped: false }), bookM = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.5, metalness: 0.3, emissive: 0xffa23a, emissiveIntensity: 0.9 }),
-        railM = new THREE.MeshStandardMaterial({ color: 0x3a444b, roughness: 0.35, metalness: 0.85 });
+        railM = new THREE.MeshStandardMaterial({ color: 0x8a4a18, roughness: 0.35, metalness: 0.85 });
     function mk(geo, mat, parent) { var m = new THREE.Mesh(geo, mat); m.userData.v8Skip = true; m.userData.noCollide = true; m.frustumCulled = false; parent.add(m); return m; }
     /* rails: two parallel tubes + hangers, instanced */
     var tor = new THREE.TorusGeometry(RR, 0.1, 8, 128); tor.rotateX(Math.PI / 2); var rails = new THREE.InstancedMesh(tor, railM, 2), M = new THREE.Matrix4();
@@ -62,10 +62,10 @@
     for (var i = 0; i < NH; i++) { var t = i / NH * 6.2832; P.set(RR * Math.cos(t), RY + 0.02, RR * Math.sin(t)); Q.setFromAxisAngle(UP, -t); M.compose(P, Q, S1); hang.setMatrixAt(i, M); }
     hang.userData.v8Skip = hang.userData.noCollide = true; hang.frustumCulled = false; root.add(hang);
     /* carriage (local x = radial outward, z = tangential): 3 merged meshes */
-    var bot = new THREE.Group(); root.add(bot); bot.position.y = BY;
-    var cs = [geoBox(1.5, 0.5, 2.6, 0, 0, 0), geoBox(1.1, 0.4, 1.7, 0, -0.45, 0), geoCyl(0.55, 0.3, 0, -0.8, 0, 20)]; [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { cs.push(geoBox(0.5, 0.22, 0.5, a * 0.55, 0.3, b * 1.0)); }); });
+    var bot = new THREE.Group(); root.add(bot); bot.position.y = BY; bot.scale.setScalar(K);
+    var cs = [geoBox(1.5, 0.5, 2.6, 0, 0, 0), geoBox(1.1, 0.3, 1.7, 0, -0.3, 0), geoCyl(0.55, 0.25, 0, -0.5, 0, 20)]; [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { cs.push(geoBox(0.5, 0.18, 0.5, a * 0.55, 0.22, b * 1.0)); }); });
     mk(geoMerge(cs), steel, bot);
-    mk(geoMerge([geoBox(0.1, 0.38, 2.7, 0.78, 0, 0), geoBox(0.1, 0.38, 2.7, -0.78, 0, 0), geoBox(1.3, 0.1, 0.12, 0, -0.26, 1.35), geoBox(1.3, 0.1, 0.12, 0, -0.26, -1.35), geoCyl(0.62, 0.1, 0, -0.62, 0, 20)]), bronze, bot);
+    mk(geoMerge([geoBox(0.1, 0.38, 2.7, 0.78, 0, 0), geoBox(0.1, 0.38, 2.7, -0.78, 0, 0), geoBox(1.3, 0.1, 0.12, 0, -0.26, 1.35), geoBox(1.3, 0.1, 0.12, 0, -0.26, -1.35), geoCyl(0.62, 0.1, 0, -0.5, 0, 20)]), bronze, bot);
     mk(geoMerge([geoBox(0.05, 0.07, 2.2, 0.83, -0.12, 0), geoBox(0.05, 0.07, 2.2, -0.83, -0.12, 0), geoBox(0.4, 0.1, 0.06, 0, -0.5, 0.86), geoBox(0.4, 0.1, 0.06, 0, -0.5, -0.86)]), amber, bot);
     /* arm: shoulder pivot under the turret; upper arm and forearm sit in different z planes so the folded arm passes side by side */
     var sh = new THREE.Group(); sh.position.y = SH; bot.add(sh);
@@ -79,21 +79,21 @@
     var seed = o.seed || 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     var st_sync, STOW = { p1: -3.28, p2: 3.45 }, TANG = Math.atan2(term.z, term.x), TR = Math.hypot(term.x, term.z);
     function sm(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
-    function ik(tx, ty) { var d = Math.max(0.6, Math.min(L1 + L2 - 0.03, Math.hypot(tx, ty))), a = Math.atan2(ty, tx), B = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), best = null;
-      [-B, B].forEach(function (db) { var p1 = a + db, ex = L1 * Math.cos(p1), ey = L1 * Math.sin(p1), ok = RR + ex < 10.2 && RR + ex > 5.5; var sc = (ok ? 0 : 100) + ey; if (!best || sc < best.sc) best = { sc: sc, p1: p1, ex: ex, ey: ey }; });
+    function ik(tx, ty) { tx /= K; ty /= K; var d = Math.max(0.6, Math.min(L1 + L2 - 0.03, Math.hypot(tx, ty))), a = Math.atan2(ty, tx), B = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), best = null;
+      [-B, B].forEach(function (db) { var p1 = a + db, ex = L1 * Math.cos(p1), ey = L1 * Math.sin(p1), ok = RR + K * ex < 10.2 && RR + K * ex > 4; var sc = (ok ? 0 : 100) + ey; if (!best || sc < best.sc) best = { sc: sc, p1: p1, ex: ex, ey: ey }; });
       return { p1: best.p1, p2: Math.atan2(ty - best.ey, tx - best.ex) - best.p1 }; }
-    var st = { ang: TANG + 3.0, p1: STOW.p1, p2: STOW.p2, grip: 0, carry: false, q: [], k: 0, step: null, u: 0, fromA: 0, toA: 0, fromP: STOW, toP: STOW, fromG: 0, toG: 0, dir: 0 };
+    var st = { ang: TANG + 0.32, p1: STOW.p1, p2: STOW.p2, grip: 0, carry: false, q: [], k: 0, step: null, u: 0, fromA: 0, toA: 0, fromP: STOW, toP: STOW, fromG: 0, toG: 0, dir: 0 };
     var ORDER = ['scan', 'reach_shelf', 'grasp', 'withdraw', 'to_terminal', 'open_upper', 'release_upper', 'load_upper', 'close_upper', 'descend', 'open_lower', 'unload_reader', 'verify', 'reload_lower', 'close_lower', 'ascend', 'reopen_upper', 'receive_upper', 'regrasp', 'seal_upper', 'return_shelf', 'reach_return', 'release_shelf', 'reshelve', 'rest'];
     st_sync = { on: false, seq: 0, ph: 'rest', replan: false };
     window.addEventListener('wf-halcyon-phase', function (e) { var ph = e.detail && e.detail.phase; if (!ph) return; if (ph === 'scan') st_sync.seq++; st_sync.ph = ph; if (!st_sync.on) { st_sync.on = true; st_sync.replan = true; } });
     function gateOk(g) { return st_sync.seq > g.seq || (st_sync.seq === g.seq && ORDER.indexOf(st_sync.ph) >= ORDER.indexOf(g.name)); }
     function planSync() { var near = banks.filter(function (d) { return Math.abs(angDiff(TANG, d * Math.PI / 180)) < 1.7; }); if (!near.length) near = banks; var seq = st_sync.seq + 1, bd = near[Math.floor(rnd() * near.length)] + (rnd() - 0.5) * 12, bAng = bd * Math.PI / 180, by1 = 0.9 + rnd() * 2.8, by2 = 0.9 + rnd() * 2.8,
-        bp1 = ik(9.65 - RR, by1 - (BY + SH)), bp2 = ik(9.65 - RR, by2 - (BY + SH)), tp = ik(TR - RR, term.y - (BY + SH)), G = function (n) { return { t: 'gate', g: { name: n, seq: seq } }; };
+        bp1 = ik(9.65 - RR, by1 - (BY + K * SH)), bp2 = ik(9.65 - RR, by2 - (BY + K * SH)), tp = ik(TR - RR, term.y - (BY + K * SH)), G = function (n) { return { t: 'gate', g: { name: n, seq: seq } }; };
       st.q = [{ t: 'move', ang: bAng }, { t: 'reach', pose: bp1 }, { t: 'hold', d: 0.4 }, { t: 'grip', g: 1, carry: true }, { t: 'hold', d: 0.3 }, { t: 'stow' }, { t: 'move', ang: TANG }, { t: 'reach', pose: tp }, G('load_upper'),
         { t: 'grip', g: 0, carry: false }, { t: 'hold', d: 0.4 }, { t: 'stow' }, G('ascend'), { t: 'reach', pose: tp }, G('regrasp'), { t: 'grip', g: 1, carry: true }, { t: 'hold', d: 0.3 }, { t: 'stow' },
         { t: 'move', ang: bAng }, { t: 'reach', pose: bp2 }, { t: 'hold', d: 0.4 }, { t: 'grip', g: 0, carry: false }, { t: 'hold', d: 0.3 }, { t: 'stow' }]; st.k = 0; st.step = null; }
     function plan() { if (st_sync.on) return planSync(); var bankFirst = st.dir++ % 2 === 0, bd = banks[Math.floor(rnd() * banks.length)] + (rnd() - 0.5) * 12, bAng = bd * Math.PI / 180, by = 0.9 + rnd() * 2.8;
-      var bankPose = ik(9.65 - RR, by - (BY + SH)), termPose = ik(TR - 0.05 - RR + 0.0, term.y - (BY + SH)); termPose = ik((TR - RR) * 1.0, term.y - (BY + SH));
+      var bankPose = ik(9.65 - RR, by - (BY + K * SH)), termPose = ik(TR - 0.05 - RR + 0.0, term.y - (BY + K * SH)); termPose = ik((TR - RR) * 1.0, term.y - (BY + K * SH));
       var A = bankFirst ? { ang: bAng, pose: bankPose } : { ang: TANG, pose: termPose }, B = bankFirst ? { ang: TANG, pose: termPose } : { ang: bAng, pose: bankPose };
       st.q = [{ t: 'move', ang: A.ang }, { t: 'reach', pose: A.pose }, { t: 'hold', d: 0.5 }, { t: 'grip', g: 1, carry: true }, { t: 'hold', d: 0.4 }, { t: 'stow' }, { t: 'move', ang: B.ang }, { t: 'reach', pose: B.pose }, { t: 'hold', d: 0.5 }, { t: 'grip', g: 0, carry: false }, { t: 'hold', d: 0.4 }, { t: 'stow' }]; st.k = 0; st.step = null; }
     function angDiff(a, b) { var d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return d; }
@@ -110,6 +110,6 @@
       if (st.u >= 1) { if (s.t === 'grip' && !s.carry) bk.visible = false; st.step = null; }
       apply(); } };
   }
-  AFRAME.registerComponent('wf-halcyon-libtick', { tick: function (t, dt) { if (window.__libTubes) window.__libTubes.update(t / 1000); if (window.__libBot) window.__libBot.update(t / 1000, dt / 1000); } });
+  AFRAME.registerComponent('wf-halcyon-libtick', { tick: function (t, dt) { if (window.__libTubes) window.__libTubes.update(t / 1000); if (window.__libBot) window.__libBot.update(t / 1000, dt / 1000); if (window.__libSky) window.__libSky.uniforms.clock.value = t / 1000; } });
   window.WAYFARER.halcyon = Object.assign(window.WAYFARER.halcyon || {}, { banks: banks, tubes: tubes, bookbot: bookbot });
 })();

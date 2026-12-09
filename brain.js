@@ -319,7 +319,7 @@
       var wt = new THREE.CanvasTexture(wc), wet = new THREE.CanvasTexture(we);
       wt.wrapS = wt.wrapT = wet.wrapS = wet.wrapT = THREE.RepeatWrapping; wt.repeat.set(2, 1); wet.repeat.set(2, 1);
       var wallM = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 10.2, 9.4, low ? 48 : 96, 1, true),
-        new THREE.MeshStandardMaterial({ map: wt, emissiveMap: wet, emissive: 0xffffff, emissiveIntensity: 0.85, roughness: 0.55, metalness: 0.7, side: THREE.BackSide }));
+        new THREE.MeshStandardMaterial({ map: wt, color: 0x1a1c20, emissiveMap: wet, emissive: 0xffffff, emissiveIntensity: 0.7, roughness: 0.55, metalness: 0.7, side: THREE.BackSide }));
       wallM.position.y = -4.7; grp.add(wallM);
 
       // Nov 28 (user: looking down from the Library I should see the NEW Core room): the Core's monitor wall + ribbed tissue pilasters down here too
@@ -344,7 +344,7 @@
         for (kk = 0; kk <= 22; kk++) { var ta = TH0 + kk * DT; mm.makeTranslation(Math.sin(ta) * (WRc - 0.12), DY + 4.7, Math.cos(ta) * (WRc - 0.12)); pil.setMatrixAt(kk, mm); } grp.add(pil);
       })();
 
-      var brass = new THREE.MeshStandardMaterial({ color: 0xa8843e, roughness: 0.38, metalness: 0.95, emissive: 0x2a1a06, emissiveIntensity: 0.6 });
+      var brass = new THREE.MeshStandardMaterial({ color: 0x1c1d21, roughness: 0.38, metalness: 0.95, emissive: 0x06202a, emissiveIntensity: 0.6 });
       var tealM = new THREE.MeshBasicMaterial({ color: 0x6fd8ff, fog: false });
       
       // ── Nov 28 (user sketch): the REAL Core room seen through the Library floor — wide polar gallery floor, pit, solid-based glass cylinder ──
@@ -355,12 +355,12 @@
         for (k = 0; k <= 3; k++) { c.beginPath(); c.arc(256, 256, (5.55 + k * 1.55) * PX, 0, 7); c.stroke(); }
         for (k = 0; k < 48; k++) { var aa = k / 48 * 6.283; c.beginPath(); c.moveTo(256 + Math.cos(aa) * 5.55 * PX, 256 + Math.sin(aa) * 5.55 * PX); c.lineTo(256 + Math.cos(aa) * 10.2 * PX, 256 + Math.sin(aa) * 10.2 * PX); c.stroke(); } });
       var gt = new THREE.CanvasTexture(pc), get = new THREE.CanvasTexture(pe);
-      var floor = new THREE.Mesh(new THREE.RingGeometry(5.55, 10.2, low ? 64 : 128, 1), new THREE.MeshStandardMaterial({ map: gt, emissiveMap: get, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }));
+      var floor = new THREE.Mesh(new THREE.RingGeometry(5.55, 10.2, low ? 64 : 128, 1), new THREE.MeshStandardMaterial({ map: gt, color: 0x2a2c30, emissiveMap: get, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }));
       floor.rotation.x = -Math.PI / 2; floor.position.y = G; grp.add(floor);
       var fr = new THREE.Mesh(new THREE.TorusGeometry(10.1, 0.04, 6, 128), tealM); fr.rotation.x = Math.PI / 2; fr.position.y = G + 0.05; grp.add(fr);
       if (window.WAYFARER && window.WAYFARER.halcyon) window.WAYFARER.halcyon.abyss(grp, { y: G, worldY: G, lod: 'proxy', R: 5.5, depth: 30, trunkTop: G - 5.55 });   // Halcyon Phase 2: same Abyss as the Core room, cheap proxy tier
       var col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 8.7, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x6fe4ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); col.position.y = G - 5.55 + 4.35; grp.add(col);
-      var baseD = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.3, 0.3, 64), new THREE.MeshStandardMaterial({ color: 0x2a3438, roughness: 0.4, metalness: 0.8, emissive: 0x0a2a18, emissiveIntensity: 0.4 })); baseD.position.y = G + 1.2; grp.add(baseD);   // solid base of the cylinder
+      var baseD = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.3, 0.3, 64), new THREE.MeshStandardMaterial({ color: 0x0e0f11, roughness: 0.4, metalness: 0.8, emissive: 0x0a2a18, emissiveIntensity: 0.4 })); baseD.position.y = G + 1.2; grp.add(baseD);   // solid base of the cylinder
       var glassC = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 7.5, low ? 48 : 96, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe8c0, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, fog: false })); glassC.position.y = -4.3; grp.add(glassC);
       [-8.05, -0.55].forEach(function (y) { var rg = new THREE.Mesh(new THREE.TorusGeometry(5.0, 0.06, 6, 96), tealM); rg.rotation.x = Math.PI / 2; rg.position.y = y; grp.add(rg); });
 
