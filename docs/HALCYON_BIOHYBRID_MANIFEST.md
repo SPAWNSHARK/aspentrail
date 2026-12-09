@@ -7,6 +7,8 @@ Status: Phase 1 (audit, read-only) done Dec 9. No game files changed. Brief: use
 - Glass-floor view between rooms: try ONE merged page first; if it cannot load/run inside the phone budget, fake the adjacent room.
 - core.html "can be scrapped" (user). NOT deleted yet; deletion needs one more confirmation after the reference list below. Git keeps the history.
 
+Concept art (user-supplied, Dec 9; AI-generated direction, not final assets): reference/halcyon-biohybrid/concept-overview-sheet.png (overview sheet with asset packs A-E, 6-step exchange, telemetry UI) and concept-second-brain-view.png (Second Brain seen from the gallery: suspended vat with railed platform, Library visible through a glass ceiling, fog-filled Abyss below, amber/bronze pipes + cyan brain). The concept is much warmer (amber/bronze) than the 'blend' palette decision; see open question in the Dec 9 report.
+
 ## 1. Current state (measured headless, Chromium + swiftshader, 390x844; headless is not device)
 | Page | Draw calls | Triangles | Meshes | Notes |
 |---|---|---|---|---|
