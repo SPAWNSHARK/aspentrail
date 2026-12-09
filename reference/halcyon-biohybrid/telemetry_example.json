@@ -1,0 +1,6 @@
+{
+  "simulationOnly": true,
+  "halcyon": {"status": "operational", "tissueTemperatureC": 37.0, "perfusatePH": 7.4, "perfusionPressureMmHg": 80, "glucoseMmolL": 5.2, "oxygenationStatus": "nominal", "filtrationStatus": "nominal", "neuralInterfaceStatus": "online", "backupPerfusionStatus": "standby", "coprocessorLoadPercent": 42},
+  "archive": {"integrityPercent": 100, "robotState": "idle", "capsuleState": "docked", "readerState": "idle", "jobId": null, "progress": 0},
+  "core": {"powerStatus": "nominal", "thermalStatus": "nominal"}
+}

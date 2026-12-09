@@ -1,0 +1,505 @@
+{
+  "coordinate_system": "glTF right-handed, Y-up, +Z front, meters. Origins at base except explicitly named anchors.",
+  "assets": [
+    {
+      "file": "A_Biological/halcyon_brain_chamber.glb",
+      "triangles": 28112,
+      "bytes": 698796,
+      "bounds_m": [
+        [
+          -1.155,
+          0.0,
+          -1.15
+        ],
+        [
+          1.155,
+          3.17,
+          1.15
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "A_Biological/perfusion_pump.glb",
+      "triangles": 2204,
+      "bytes": 63248,
+      "bounds_m": [
+        [
+          -0.55,
+          0.0,
+          -0.325
+        ],
+        [
+          0.56,
+          0.95,
+          0.455
+        ]
+      ],
+      "animations": [
+        "pump_cycle"
+      ],
+      "nodes": [
+        "root",
+        "pump_rotor"
+      ]
+    },
+    {
+      "file": "A_Biological/membrane_oxygenator.glb",
+      "triangles": 5108,
+      "bytes": 145768,
+      "bounds_m": [
+        [
+          -0.475,
+          0.0,
+          -0.325
+        ],
+        [
+          0.475,
+          1.512,
+          0.349
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "A_Biological/nutrient_reservoir.glb",
+      "triangles": 5108,
+      "bytes": 146516,
+      "bounds_m": [
+        [
+          -0.475,
+          0.0,
+          -0.325
+        ],
+        [
+          0.475,
+          1.512,
+          0.349
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "A_Biological/metabolic_filter.glb",
+      "triangles": 7444,
+      "bytes": 203800,
+      "bounds_m": [
+        [
+          -0.475,
+          0.0,
+          -0.325
+        ],
+        [
+          0.475,
+          1.512,
+          0.349
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "A_Biological/thermal_regulator.glb",
+      "triangles": 14680,
+      "bytes": 388120,
+      "bounds_m": [
+        [
+          -0.475,
+          0.0,
+          -0.325
+        ],
+        [
+          0.475,
+          1.44,
+          0.329
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "A_Biological/neural_interface.glb",
+      "triangles": 1700,
+      "bytes": 85764,
+      "bounds_m": [
+        [
+          -0.475,
+          0.0,
+          -0.325
+        ],
+        [
+          0.475,
+          1.593,
+          0.325
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "A_Biological/digital_coprocessor.glb",
+      "triangles": 744,
+      "bytes": 67892,
+      "bounds_m": [
+        [
+          -0.475,
+          0.0,
+          -0.325
+        ],
+        [
+          0.475,
+          1.44,
+          0.329
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "B_Robotic_Archive/archive_robot.glb",
+      "triangles": 1448,
+      "bytes": 67460,
+      "bounds_m": [
+        [
+          -0.24,
+          0.0,
+          -0.17
+        ],
+        [
+          0.24,
+          1.136,
+          0.901
+        ]
+      ],
+      "animations": [
+        "robot_idle",
+        "robot_scan",
+        "robot_extend",
+        "gripper_close",
+        "robot_retract",
+        "robot_transfer",
+        "gripper_open",
+        "robot_return"
+      ],
+      "nodes": [
+        "root",
+        "rail_carriage",
+        "base_yaw",
+        "shoulder",
+        "elbow",
+        "wrist",
+        "gripper_left",
+        "gripper_right",
+        "cartridge_socket"
+      ]
+    },
+    {
+      "file": "B_Robotic_Archive/archive_rail_segment.glb",
+      "triangles": 108,
+      "bytes": 12152,
+      "bounds_m": [
+        [
+          -0.75,
+          0.0,
+          -0.12
+        ],
+        [
+          0.75,
+          0.26,
+          0.147
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "B_Robotic_Archive/digital_codex.glb",
+      "triangles": 120,
+      "bytes": 14000,
+      "bounds_m": [
+        [
+          -0.065,
+          0.0,
+          -0.023
+        ],
+        [
+          0.065,
+          0.22,
+          0.038
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    },
+    {
+      "file": "B_Robotic_Archive/archive_shelf_module.glb",
+      "triangles": 2220,
+      "bytes": 193644,
+      "bounds_m": [
+        [
+          -0.61,
+          0.0,
+          -0.235
+        ],
+        [
+          0.61,
+          2.017,
+          0.235
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root",
+        "slot_0_0",
+        "slot_0_1",
+        "slot_0_2",
+        "slot_0_3",
+        "slot_0_4",
+        "slot_0_5",
+        "slot_0_6",
+        "slot_1_0",
+        "slot_1_1",
+        "slot_1_2",
+        "slot_1_3",
+        "slot_1_4",
+        "slot_1_5",
+        "slot_1_6",
+        "slot_2_0",
+        "slot_2_1",
+        "slot_2_2",
+        "live_slot",
+        "slot_2_4",
+        "slot_2_5",
+        "slot_2_6",
+        "slot_3_0",
+        "slot_3_1",
+        "slot_3_2",
+        "slot_3_3",
+        "slot_3_4",
+        "slot_3_5",
+        "slot_3_6",
+        "slot_4_0",
+        "slot_4_1",
+        "slot_4_2",
+        "slot_4_3",
+        "slot_4_4",
+        "slot_4_5",
+        "slot_4_6",
+        "slot_5_0",
+        "slot_5_1",
+        "slot_5_2",
+        "slot_5_3",
+        "slot_5_4",
+        "slot_5_5",
+        "slot_5_6"
+      ]
+    },
+    {
+      "file": "B_Robotic_Archive/optical_reader.glb",
+      "triangles": 168,
+      "bytes": 18780,
+      "bounds_m": [
+        [
+          -0.325,
+          0.0,
+          -0.31
+        ],
+        [
+          0.325,
+          1.065,
+          0.31
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root",
+        "codex_dock"
+      ]
+    },
+    {
+      "file": "C_Transport/transport_tube_straight.glb",
+      "triangles": 4880,
+      "bytes": 122104,
+      "bounds_m": [
+        [
+          -0.232,
+          0.0,
+          -0.232
+        ],
+        [
+          0.232,
+          1.5,
+          0.232
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root",
+        "tube_start",
+        "tube_end"
+      ]
+    },
+    {
+      "file": "C_Transport/transport_tube_elbow.glb",
+      "triangles": 3072,
+      "bytes": 76372,
+      "bounds_m": [
+        [
+          -0.232,
+          -0.007,
+          -0.232
+        ],
+        [
+          0.607,
+          0.832,
+          0.232
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root",
+        "tube_start",
+        "tube_end"
+      ]
+    },
+    {
+      "file": "C_Transport/transfer_capsule.glb",
+      "triangles": 2192,
+      "bytes": 59188,
+      "bounds_m": [
+        [
+          -0.15,
+          0.0,
+          -0.15
+        ],
+        [
+          0.15,
+          0.368,
+          0.15
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root",
+        "payload_socket"
+      ]
+    },
+    {
+      "file": "C_Transport/transfer_terminal.glb",
+      "triangles": 2008,
+      "bytes": 72548,
+      "bounds_m": [
+        [
+          -0.38,
+          0.0,
+          -0.33
+        ],
+        [
+          0.38,
+          1.677,
+          0.348
+        ]
+      ],
+      "animations": [
+        "terminal_open",
+        "terminal_close"
+      ],
+      "nodes": [
+        "root",
+        "hatch_left",
+        "hatch_right",
+        "capsule_dock",
+        "codex_dock"
+      ]
+    },
+    {
+      "file": "D_Core_Abyss/abyss_structural_ring.glb",
+      "triangles": 5552,
+      "bytes": 164488,
+      "bounds_m": [
+        [
+          -1.8,
+          0.02,
+          -1.8
+        ],
+        [
+          1.8,
+          0.274,
+          1.8
+        ]
+      ],
+      "animations": [
+        "core_rotate"
+      ],
+      "nodes": [
+        "root",
+        "inner_rotor"
+      ]
+    },
+    {
+      "file": "D_Core_Abyss/abyss_utility_trunk.glb",
+      "triangles": 3104,
+      "bytes": 78972,
+      "bounds_m": [
+        [
+          -0.335,
+          0.0,
+          -0.335
+        ],
+        [
+          0.335,
+          2.0,
+          0.335
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root",
+        "trunk_start",
+        "trunk_end"
+      ]
+    },
+    {
+      "file": "D_Core_Abyss/abyss_heat_exchanger.glb",
+      "triangles": 896,
+      "bytes": 37376,
+      "bounds_m": [
+        [
+          -0.7,
+          0.0,
+          -0.325
+        ],
+        [
+          0.7,
+          1.424,
+          0.325
+        ]
+      ],
+      "animations": [],
+      "nodes": [
+        "root"
+      ]
+    }
+  ]
+}
