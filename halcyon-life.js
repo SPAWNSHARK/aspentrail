@@ -36,17 +36,29 @@
           for (i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(nn.getX(i), nn.getY(i), nn.getZ(i)); uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); }
           if (gm.index) for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); else for (i = 0; i < p.count; i++) idx.push(i + off); off += p.count; });
         var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(idx);
-        var mesh = new THREE.Mesh(mg, e.mat); mesh.frustumCulled = false; mesh.userData.v8Skip = true; mesh.name = 'life_' + k; group.add(mesh);
+        var TUNE = { titanium: [0x58534d, 0.5, 0.5], black: [0x26282a, 0.6, 0.5], steel: [0x8d9aa2, 0.6, 0.35] }, tn = TUNE[k]; if (tn) { e.mat = e.mat.clone(); e.mat.color.setHex(tn[0]); e.mat.metalness = tn[1]; e.mat.roughness = tn[2]; }
+        if (k === 'glass') { e.mat = e.mat.clone(); e.mat.depthWrite = false; e.mat.opacity = 0.2; }   /* Dec 9: units read as dark gunmetal + see-through glass, not flat pale-blue blocks */
+        var mesh = new THREE.Mesh(mg, e.mat); mesh.frustumCulled = false; mesh.userData.v8Skip = true; mesh.name = 'life_' + k; if (k === 'glass') mesh.renderOrder = 2; group.add(mesh);
       });
       /* three separate lines per unit, laid as low conduits from the unit toward the vat plate (fluid blue, power amber, data cyan). One merged mesh per colour. */
       var COL = [[0x5aa8ff, -0.18], [0xffa23a, 0], [0x35d3ed, 0.18]];
       COL.forEach(function (c) {
         var geos = []; slots.forEach(function (s) { if (!G[s[1]]) return; var a = s[0] * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, nz = ca, r0 = R - 1.05, r1 = 6.0, d = c[1];
           var A = new THREE.Vector3(ca * r0 + nx * d, 0.09, sa * r0 + nz * d), B = new THREE.Vector3(ca * r1 + nx * d * 0.4, 0.09, sa * r1 + nz * d * 0.4), len = A.distanceTo(B);
-          var cg = new THREE.CylinderGeometry(0.035, 0.035, len, 6, 1); cg.rotateX(Math.PI / 2); var m4 = new THREE.Matrix4().lookAt(A, B, new THREE.Vector3(0, 1, 0)); m4.setPosition(A.clone().add(B).multiplyScalar(0.5)); cg.applyMatrix4(m4); geos.push(cg); });
+          var cg = new THREE.CylinderGeometry(0.02, 0.02, len, 6, 1); cg.rotateX(Math.PI / 2); var m4 = new THREE.Matrix4().lookAt(A, B, new THREE.Vector3(0, 1, 0)); m4.setPosition(A.clone().add(B).multiplyScalar(0.5)); cg.applyMatrix4(m4); geos.push(cg); });
         var pos = [], idx = [], off = 0; geos.forEach(function (gm) { var p = gm.attributes.position, i; for (i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i)); for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); off += p.count; });
         var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setIndex(idx);
-        var pm = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: c[0], fog: false, toneMapped: false })); pm.frustumCulled = false; pm.userData.v8Skip = true; pm.userData.noHalo = true; group.add(pm); });
+        var pm = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0]).multiplyScalar(0.55), fog: false, toneMapped: false })); pm.userData.noCollide = true; pm.frustumCulled = false; pm.userData.v8Skip = true; pm.userData.noHalo = true; group.add(pm); });
+
+      /* Dec 9: conduits no longer just stop. Bronze ferrules cap both ends of every line and a collector ring ties them together at the vat plate. */
+      (function () {
+        var fg = [], y = new THREE.Vector3(0, 1, 0);
+        COL.forEach(function (c) { slots.forEach(function (s) { if (!G[s[1]]) return; var a = s[0] * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, nz = ca, d = c[1];
+          [[R - 1.05, 1], [6.0, 0.4]].forEach(function (q) { var g = new THREE.CylinderGeometry(0.055, 0.055, 0.14, 10); g.rotateX(Math.PI / 2); var m4 = new THREE.Matrix4().lookAt(new THREE.Vector3(0, 0, 0), new THREE.Vector3(ca, 0, sa), y); m4.setPosition(ca * q[0] + nx * d * q[1], 0.09, sa * q[0] + nz * d * q[1]); g.applyMatrix4(m4); fg.push(g); }); }); });
+        var tg = new THREE.TorusGeometry(5.98, 0.045, 8, 128); tg.rotateX(Math.PI / 2); tg.translate(0, 0.09, 0); fg.push(tg);
+        var pos = [], nor = [], idx = [], off = 0; fg.forEach(function (gm) { var p = gm.attributes.position, nn = gm.attributes.normal, i; for (i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(nn.getX(i), nn.getY(i), nn.getZ(i)); } for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); off += p.count; });
+        var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); bg.setIndex(idx);
+        var bm = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x9a6a38, metalness: 0.85, roughness: 0.4 })); bm.userData.noCollide = true; bm.userData.v8Skip = true; bm.frustumCulled = false; group.add(bm); }());
     });
     return { group: group, update: function (t) { var a = t / 1000 * 5.5, i; for (i = 0; i < rotors.length; i++) { rotors[i].matrix.copy(rotors[i].userData.base || (rotors[i].userData.base = rotors[i].matrix.clone())); rotors[i].matrix.multiply(new THREE.Matrix4().makeRotationY(a)); rotors[i].matrixWorldNeedsUpdate = true; } } };
   }
