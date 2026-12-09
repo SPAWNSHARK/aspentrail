@@ -77,23 +77,33 @@
     var clawG = geoBox(0.55, 0.1, 0.07, 0.28, 0, 0), cl1 = mk(clawG, steel, el), cl2 = mk(clawG, steel, el); cl1.position.x = cl2.position.x = L2; var bk = mk(new THREE.BoxGeometry(0.34, 0.46, 0.08), bookM, el); bk.visible = false;
     /* motion */
     var seed = o.seed || 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    var STOW = { p1: -3.28, p2: 3.45 }, TANG = Math.atan2(term.z, term.x), TR = Math.hypot(term.x, term.z);
+    var st_sync, STOW = { p1: -3.28, p2: 3.45 }, TANG = Math.atan2(term.z, term.x), TR = Math.hypot(term.x, term.z);
     function sm(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
     function ik(tx, ty) { var d = Math.max(0.6, Math.min(L1 + L2 - 0.03, Math.hypot(tx, ty))), a = Math.atan2(ty, tx), B = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), best = null;
       [-B, B].forEach(function (db) { var p1 = a + db, ex = L1 * Math.cos(p1), ey = L1 * Math.sin(p1), ok = RR + ex < 10.2 && RR + ex > 5.5; var sc = (ok ? 0 : 100) + ey; if (!best || sc < best.sc) best = { sc: sc, p1: p1, ex: ex, ey: ey }; });
       return { p1: best.p1, p2: Math.atan2(ty - best.ey, tx - best.ex) - best.p1 }; }
     var st = { ang: TANG + 3.0, p1: STOW.p1, p2: STOW.p2, grip: 0, carry: false, q: [], k: 0, step: null, u: 0, fromA: 0, toA: 0, fromP: STOW, toP: STOW, fromG: 0, toG: 0, dir: 0 };
-    function plan() { var bankFirst = st.dir++ % 2 === 0, bd = banks[Math.floor(rnd() * banks.length)] + (rnd() - 0.5) * 12, bAng = bd * Math.PI / 180, by = 0.9 + rnd() * 2.8;
+    var ORDER = ['scan', 'reach_shelf', 'grasp', 'withdraw', 'to_terminal', 'open_upper', 'release_upper', 'load_upper', 'close_upper', 'descend', 'open_lower', 'unload_reader', 'verify', 'reload_lower', 'close_lower', 'ascend', 'reopen_upper', 'receive_upper', 'regrasp', 'seal_upper', 'return_shelf', 'reach_return', 'release_shelf', 'reshelve', 'rest'];
+    st_sync = { on: false, seq: 0, ph: 'rest', replan: false };
+    window.addEventListener('wf-halcyon-phase', function (e) { var ph = e.detail && e.detail.phase; if (!ph) return; if (ph === 'scan') st_sync.seq++; st_sync.ph = ph; if (!st_sync.on) { st_sync.on = true; st_sync.replan = true; } });
+    function gateOk(g) { return st_sync.seq > g.seq || (st_sync.seq === g.seq && ORDER.indexOf(st_sync.ph) >= ORDER.indexOf(g.name)); }
+    function planSync() { var near = banks.filter(function (d) { return Math.abs(angDiff(TANG, d * Math.PI / 180)) < 1.7; }); if (!near.length) near = banks; var seq = st_sync.seq + 1, bd = near[Math.floor(rnd() * near.length)] + (rnd() - 0.5) * 12, bAng = bd * Math.PI / 180, by1 = 0.9 + rnd() * 2.8, by2 = 0.9 + rnd() * 2.8,
+        bp1 = ik(9.65 - RR, by1 - (BY + SH)), bp2 = ik(9.65 - RR, by2 - (BY + SH)), tp = ik(TR - RR, term.y - (BY + SH)), G = function (n) { return { t: 'gate', g: { name: n, seq: seq } }; };
+      st.q = [{ t: 'move', ang: bAng }, { t: 'reach', pose: bp1 }, { t: 'hold', d: 0.4 }, { t: 'grip', g: 1, carry: true }, { t: 'hold', d: 0.3 }, { t: 'stow' }, { t: 'move', ang: TANG }, { t: 'reach', pose: tp }, G('load_upper'),
+        { t: 'grip', g: 0, carry: false }, { t: 'hold', d: 0.4 }, { t: 'stow' }, G('ascend'), { t: 'reach', pose: tp }, G('regrasp'), { t: 'grip', g: 1, carry: true }, { t: 'hold', d: 0.3 }, { t: 'stow' },
+        { t: 'move', ang: bAng }, { t: 'reach', pose: bp2 }, { t: 'hold', d: 0.4 }, { t: 'grip', g: 0, carry: false }, { t: 'hold', d: 0.3 }, { t: 'stow' }]; st.k = 0; st.step = null; }
+    function plan() { if (st_sync.on) return planSync(); var bankFirst = st.dir++ % 2 === 0, bd = banks[Math.floor(rnd() * banks.length)] + (rnd() - 0.5) * 12, bAng = bd * Math.PI / 180, by = 0.9 + rnd() * 2.8;
       var bankPose = ik(9.65 - RR, by - (BY + SH)), termPose = ik(TR - 0.05 - RR + 0.0, term.y - (BY + SH)); termPose = ik((TR - RR) * 1.0, term.y - (BY + SH));
       var A = bankFirst ? { ang: bAng, pose: bankPose } : { ang: TANG, pose: termPose }, B = bankFirst ? { ang: TANG, pose: termPose } : { ang: bAng, pose: bankPose };
       st.q = [{ t: 'move', ang: A.ang }, { t: 'reach', pose: A.pose }, { t: 'hold', d: 0.5 }, { t: 'grip', g: 1, carry: true }, { t: 'hold', d: 0.4 }, { t: 'stow' }, { t: 'move', ang: B.ang }, { t: 'reach', pose: B.pose }, { t: 'hold', d: 0.5 }, { t: 'grip', g: 0, carry: false }, { t: 'hold', d: 0.4 }, { t: 'stow' }]; st.k = 0; st.step = null; }
     function angDiff(a, b) { var d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return d; }
     function begin(s) { st.u = 0; st.fromA = st.ang; st.fromP = { p1: st.p1, p2: st.p2 }; st.fromG = st.grip; s.dur = 1;
-      if (s.t === 'move') { s.dA = angDiff(st.ang, s.ang); s.dur = Math.max(2.2, Math.abs(s.dA) / 0.2); } else if (s.t === 'reach' || s.t === 'stow') s.dur = 2.6; else if (s.t === 'grip') { s.dur = 0.8; if (s.carry) bk.visible = true; } else s.dur = s.d; }
+      if (s.t === 'move') { s.dA = angDiff(st.ang, s.ang); s.dur = Math.max(2.2, Math.abs(s.dA) / (st_sync.on ? 0.32 : 0.2)); } else if (s.t === 'reach' || s.t === 'stow') s.dur = 2.6; else if (s.t === 'grip') { s.dur = 0.8; if (s.carry) bk.visible = true; } else s.dur = s.d; }
     var tmpM = new THREE.Matrix4();
     function apply() { bot.position.set(RR * Math.cos(st.ang), BY, RR * Math.sin(st.ang)); bot.rotation.y = -st.ang; sh.rotation.z = st.p1; el.rotation.z = st.p2; var gap = 0.3 - 0.2 * st.grip; cl1.position.z = 0.22 + gap; cl2.position.z = 0.22 - gap; bk.position.set(L2 + 0.38, 0, 0.22); }
     plan(); apply();
-    return { group: root, state: st, update: function (T, dt) { dt = Math.min(dt || 0.016, 0.1); if (!st.step) { if (st.k >= st.q.length) plan(); st.step = st.q[st.k++]; begin(st.step); }
+    return { group: root, state: st, update: function (T, dt) { dt = Math.min(dt || 0.016, 0.1); if (!st.step) { if (st.k >= st.q.length || st_sync.replan) { st_sync.replan = false; plan(); } st.step = st.q[st.k++]; begin(st.step); }
+      if (st.step.t === 'gate') { if (gateOk(st.step.g)) st.step = null; apply(); return; }
       var s = st.step; st.u += dt / s.dur; var e = sm(st.u);
       if (s.t === 'move') st.ang = st.fromA + s.dA * e; else if (s.t === 'reach') { st.p1 = st.fromP.p1 + (s.pose.p1 - st.fromP.p1) * e; st.p2 = st.fromP.p2 + (s.pose.p2 - st.fromP.p2) * e; }
       else if (s.t === 'stow') { st.p1 = st.fromP.p1 + (STOW.p1 - st.fromP.p1) * e; st.p2 = st.fromP.p2 + (STOW.p2 - st.fromP.p2) * e; } else if (s.t === 'grip') st.grip = st.fromG + (s.g - st.fromG) * e;
