@@ -1,0 +1,133 @@
+{
+  "format": "PCM WAV mono 24000 Hz 16-bit",
+  "files": {
+    "library_air": {
+      "file": "audio/library_air.wav",
+      "seconds": 12.0,
+      "loop": true,
+      "zone": "library",
+      "description": "Quiet conditioned air and archive ventilation",
+      "peak": 0.32
+    },
+    "perfusion_pump": {
+      "file": "audio/perfusion_pump.wav",
+      "seconds": 10.0,
+      "loop": true,
+      "zone": "brain",
+      "description": "Pulsatile mechanical circulation",
+      "peak": 0.36
+    },
+    "coolant_flow": {
+      "file": "audio/coolant_flow.wav",
+      "seconds": 8.0,
+      "loop": true,
+      "zone": "brain",
+      "description": "Filtered fluid flow and coolant circulation",
+      "peak": 0.32
+    },
+    "core_abyss": {
+      "file": "audio/core_abyss.wav",
+      "seconds": 12.0,
+      "loop": true,
+      "zone": "core",
+      "description": "Deep industrial rumble with audible harmonics",
+      "peak": 0.4
+    },
+    "servo_scan": {
+      "file": "audio/servo_scan.wav",
+      "seconds": 2.0,
+      "loop": false,
+      "zone": "library",
+      "description": "Low-speed scanning carriage",
+      "peak": 0.42
+    },
+    "servo_reach": {
+      "file": "audio/servo_reach.wav",
+      "seconds": 1.0,
+      "loop": false,
+      "zone": "library",
+      "description": "Arm extends or retracts",
+      "peak": 0.42
+    },
+    "servo_transfer": {
+      "file": "audio/servo_transfer.wav",
+      "seconds": 1.4,
+      "loop": false,
+      "zone": "library",
+      "description": "Carriage moves between stations",
+      "peak": 0.42
+    },
+    "gripper": {
+      "file": "audio/gripper.wav",
+      "seconds": 0.35,
+      "loop": false,
+      "zone": "library",
+      "description": "Mechanical gripper engagement",
+      "peak": 0.45
+    },
+    "codex_dock": {
+      "file": "audio/codex_dock.wav",
+      "seconds": 0.65,
+      "loop": false,
+      "zone": "library",
+      "description": "Cartridge seating and latch",
+      "peak": 0.45
+    },
+    "hatch_open": {
+      "file": "audio/hatch_open.wav",
+      "seconds": 0.7,
+      "loop": false,
+      "zone": "terminal",
+      "description": "Motorized hatch with end latch",
+      "peak": 0.44
+    },
+    "hatch_close": {
+      "file": "audio/hatch_close.wav",
+      "seconds": 0.7,
+      "loop": false,
+      "zone": "terminal",
+      "description": "Motorized hatch with end latch",
+      "peak": 0.44
+    },
+    "capsule_down": {
+      "file": "audio/capsule_down.wav",
+      "seconds": 3.0,
+      "loop": false,
+      "zone": "tube",
+      "description": "Pneumatic transit whoosh with direction-specific pitch",
+      "peak": 0.43
+    },
+    "capsule_up": {
+      "file": "audio/capsule_up.wav",
+      "seconds": 3.0,
+      "loop": false,
+      "zone": "tube",
+      "description": "Pneumatic transit whoosh with direction-specific pitch",
+      "peak": 0.43
+    },
+    "reader_unload": {
+      "file": "audio/reader_unload.wav",
+      "seconds": 1.0,
+      "loop": false,
+      "zone": "brain",
+      "description": "Lower reader mechanical loader",
+      "peak": 0.42
+    },
+    "reader_verify": {
+      "file": "audio/reader_verify.wav",
+      "seconds": 0.7,
+      "loop": false,
+      "zone": "brain",
+      "description": "Soft digital checksum confirmation",
+      "peak": 0.26
+    },
+    "fault_notice": {
+      "file": "audio/fault_notice.wav",
+      "seconds": 1.1,
+      "loop": false,
+      "zone": "brain",
+      "description": "Subdued warning, one shot on status change",
+      "peak": 0.32
+    }
+  }
+}
