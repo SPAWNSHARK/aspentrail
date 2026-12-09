@@ -21,7 +21,7 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 4. **Phone budget:** no post-processing, no big single-fan floors/walls, no real shadows, light pool in the atrium, instance repeated geometry, check draw calls/tris after big changes. Avoid new fixed lights.
 5. **Interiors:** graphite/gunmetal + pale-blue light, no copper/orange/white walls; exteriors/droids/captain stay copper; Hiveport keeps its own alien look.
 6. **No secrets in the repo** (API keys, tokens). Credential-dependent items are `blocked` in the backlog.
-7. **Test what you touch:** `node --test tests/*.test.mjs` (20 pass) plus a headless render of affected pages (see docs/ARCHITECTURE.md → Tests). Never claim device verification from headless tests.
+7. **Test what you touch:** `node --test tests/*.test.mjs` (28 pass) plus a headless render of affected pages (see docs/ARCHITECTURE.md → Tests). Never claim device verification from headless tests.
 8. **New pages** need the standard head (manifest, apple-mobile-web-app-capable, `defaultLightsEnabled:false`, device-orientation UI off) and entries in crew.js PAGE/OFF, life.js PAGE, loadscreen NAMES, door PORTALS as relevant.
 9. **Interior passes** (interior-v8, dark-pass) skip `userData.v8Skip/wfPortal`; flag new objects, don't run them on the Hiveport or ship exteriors.
 10. After changing a room or door: recapture portal photos (`tools/capture-portals.js`, `WAIT=` long enough) and rebake deck maps if layout changed.
