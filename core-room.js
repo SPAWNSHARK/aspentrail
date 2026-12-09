@@ -5,7 +5,7 @@
 (function () {
   var THREE = AFRAME.THREE, MOB = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
   var CR = 5.0, CB = 1.35, CT = 8.85, GI = 5.55, PIT = -5.55, WR = 10.2, WH = 9.4, SEGS = MOB ? 40 : 72;
-  var plasma = null;
+  var plasma = null, steam = null, hv = new THREE.Vector2(); function sc0() { return document.querySelector('a-scene'); }
   function mat(c, m, r, e, ei) { return new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: e || 0, emissiveIntensity: ei || 0, side: THREE.DoubleSide }); }
   var steel = mat(0x30353b, 0.55, 0.5), dark = mat(0x1c2024, 0.6, 0.55), bronze = mat(0x5a6670, 0.8, 0.38), floor = mat(0x23282d, 0.5, 0.35),
       teal = new THREE.MeshBasicMaterial({ color: 0x7dfff0, fog: false }), white = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, fog: false });
@@ -32,6 +32,15 @@
       vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: 'uniform float t; varying vec3 p; void main(){ float a = atan(p.z,p.x); float f = .5+.5*sin(p.y*3.2 - t*2.4 + sin(a*3.+t)*1.5); float g = .5+.5*sin(a*6.+p.y*1.7+t*1.3); float c = f*.6+g*.4; vec3 col = mix(vec3(.05,.45,.9), vec3(.55,1.,.95), c*c); gl_FragColor = vec4(col, .35+.5*c); }' });
     cyl(0.6, 0.6, PIT, CB + 3.1, plasma, true, 28);   // ONE column from the pit floor into the brain stem (was 0.84 below / 0.3 above, offset)
+    /* Dec 9 (user idea): steam venting from under the brain vat. ONE Points cloud (one draw call), all motion in the vertex shader (no per-frame JS per particle),
+       soft mint puffs that start under the plate rim, drift outward over the gallery and rise while growing and fading. No lights, no shadows. */
+    (function () { var N = MOB ? 120 : 220, V = 14, pos = new Float32Array(N * 3), av = new Float32Array(N), ap = new Float32Array(N), asd = new Float32Array(N), ar = new Float32Array(N);
+      for (var i = 0; i < N; i++) { av[i] = (Math.floor(Math.random() * V) / V) * 6.2832 + 0.22; ap[i] = Math.random(); asd[i] = 0.75 + Math.random() * 0.5; ar[i] = Math.random(); }
+      var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aV', new THREE.BufferAttribute(av, 1)); geo.setAttribute('aP', new THREE.BufferAttribute(ap, 1)); geo.setAttribute('aS', new THREE.BufferAttribute(asd, 1)); geo.setAttribute('aR', new THREE.BufferAttribute(ar, 1));
+      steam = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uH: { value: 800 } }, transparent: true, depthWrite: false, fog: false,
+        vertexShader: 'attribute float aV,aP,aS,aR; uniform float uT,uH; varying float vA; void main(){ float a=fract(uT*.2*aS+aP); float r=5.25+1.4*(1.-exp(-2.2*a))*(.6+.8*aR); float y=1.05-.25*a+1.6*a*a*(.5+aR); float an=aV+(aR-.5)*.12+.18*sin(uT*.6+aR*6.)*a; vec3 p=vec3(cos(an)*r,y,sin(an)*r); vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; float sz=(.8+2.4*a)*(.8+.4*aR); gl_PointSize=min(170.,sz*projectionMatrix[1][1]*uH*.5/max(.2,-mv.z)); vA=smoothstep(0.,.12,a)*(1.-smoothstep(.5,1.,a))*.62; }',
+        fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=1.-smoothstep(.15,1.,d); gl_FragColor=vec4(.72,.95,.86,vA*k*k); }' });
+      var pts = new THREE.Points(geo, steam); pts.frustumCulled = false; pts.renderOrder = 3; pts.name = 'CoreSteam'; pts.userData.v8Skip = true; pts.userData.noCollide = true; pts.userData.wfNoBatch = true; pts.userData.noHalo = true; g.add(pts); }());
     [PIT + 0.5, -3.6, -1.9, -0.3, CB - 0.35].forEach(function (y) { ring(0.74, y, 0.1, bio); });   // ribbed tissue sheath rings on the column
     // roots: the column grows into the pit floor and up the pit wall like a grafted organ
     for (i = 0; i < 14; i++) {
@@ -198,7 +207,7 @@
         e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
     }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
-      var T = t / 1000, ei, k; if (plasma) plasma.uniforms.t.value = T; var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var T = t / 1000, ei, k; if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
       var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);
