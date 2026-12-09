@@ -166,9 +166,11 @@
     // brain (a-entity placed in the HTML at y 5.55) + eels
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
     eels(sc);
+    if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.life) window.__coreLife = window.WAYFARER.halcyon.life(g, { MOB: MOB });   // Halcyon Phase 3: life-support equipment ring (solid, merged per material)
     // keep the player off the pit: inner rail r 5.8
     AFRAME.registerComponent('wf-core-clamp', { tick: function () { try { var cm0 = document.getElementById('cam'), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(); cm0.object3D.getWorldPosition(v0); (window.WAYFARER.signs || []).forEach(function (sg0) { sg0.getWorldPosition(v1); sg0.material.opacity = Math.max(0.06, Math.min(1, 1.3 - v0.distanceTo(v1) / 9)); }); } catch (e0) {}   /* Nov 29 (user: door sign too visible through the Core glass): signs fade with distance on this page */
       var pl = document.getElementById('player'); if (!pl || window.WAYFARER.frozen) return; var cam = document.getElementById('cam'), wp = new THREE.Vector3(); cam.object3D.getWorldPosition(wp); var r = Math.hypot(wp.x, wp.z); var RDS = window.WAYFARER.roomDoors || {}, sg = wp.z >= 0 ? 1 : -1, RD = RDS[sg > 0 ? 'core' : 'corenorth']; if (RD && Math.abs(wp.z) > 7.8 && Math.abs(wp.x) < 1.7) RD.open();   /* walk up to an exit and it opens */
+      var sol = window.WAYFARER.coreSolids; if (sol) for (var si = 0; si < sol.length; si++) { var dx = wp.x - sol[si].x, dz = wp.z - sol[si].z, dd = Math.hypot(dx, dz); if (dd < sol[si].r && dd > 1e-4) { pl.object3D.position.x += dx / dd * (sol[si].r - dd); pl.object3D.position.z += dz / dd * (sol[si].r - dd); wp.x += dx / dd * (sol[si].r - dd); wp.z += dz / dd * (sol[si].r - dd); r = Math.hypot(wp.x, wp.z); } }
       if (r < 5.85 && r > 1e-3) { var k = 5.85 / r; pl.object3D.position.x += wp.x * (k - 1); pl.object3D.position.z += wp.z * (k - 1); }
       /* outer limit = the wall (r 10.0), except through the two doorways (|x| < 0.95) where you may walk on to the door's pass line (|z| 11.2) */
       else if (r > 10.0) { if (Math.abs(wp.z) > 9.5 && Math.abs(wp.x) < 0.95) { if (Math.abs(wp.z) > 11.2) pl.object3D.position.z -= sg * (Math.abs(wp.z) - 11.2); } else { var k2 = 10.0 / r; pl.object3D.position.x += wp.x * (k2 - 1); pl.object3D.position.z += wp.z * (k2 - 1); } } } });
@@ -179,7 +181,7 @@
   // eels: orbit r 4.05–4.75 inside the glass (chamber centre y 5.1); brain re-tinted green every second
   function eels(sc) {
     var NE = MOB ? 3 : 5, SEG = 22, g = new THREE.Group(); g.position.set(0, 5.95, 0); g.userData.noCollide = true; sc.object3D.add(g);
-    var eelM = new THREE.MeshStandardMaterial({ color: 0x0c2a3a, roughness: 0.35, metalness: 0.2, emissive: 0x0b7a9a, emissiveIntensity: 0.5 }),
+    var eelM = new THREE.MeshStandardMaterial({ color: 0x0c3a2a, roughness: 0.35, metalness: 0.2, emissive: 0x0b7a48, emissiveIntensity: 0.5 }),
         eel = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), eelM, NE * SEG), eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 6, 4), new THREE.MeshBasicMaterial({ color: 0xc8ffe0, toneMapped: false }), NE * 2);
     eel.frustumCulled = eyes.frustumCulled = false; g.add(eel); g.add(eyes);
     var E = []; for (var i = 0; i < NE; i++) E.push({ ph: i * 1.3, sp: 0.22 + (i % 3) * 0.07, dir: i % 2 ? -1 : 1, r: 4.05 + (i % 3) * 0.35, y: [-3.4, -1.2, 1.3, -2.2, 0.2][i], sz: 0.085 + (i % 2) * 0.02 });
@@ -200,13 +202,13 @@
         e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
     }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
-      var T = t / 1000, ei, k; if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var T = t / 1000, ei, k; if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
       var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);
           if (k === 0) for (var s = 0; s < 2; s++) { M.makeTranslation(P0.x + V.z * (s ? 1 : -1) * tp * 0.6, P0.y + tp * 0.4, P0.z - V.x * (s ? 1 : -1) * tp * 0.6); eyes.setMatrixAt(ei * 2 + s, M); } } }
       eel.instanceMatrix.needsUpdate = eyes.instanceMatrix.needsUpdate = true;
-      if (t - tt > 1000) { tt = t; var b = document.getElementById('brain'), o = b && b.object3D; if (o) o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0xe6d8d0); if (m.material.sheenColor) m.material.sheenColor.set(0x7fe8ff); m.material.envMapIntensity = 0.6; } }); }
+      if (t - tt > 1000) { tt = t; var b = document.getElementById('brain'), o = b && b.object3D; if (o) o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0x5fa87a); if (m.material.sheenColor) m.material.sheenColor.set(0x70ffb0); m.material.envMapIntensity = 0.35; } }); }
     } });
     sc.setAttribute('wf-core-eels', '');
   }

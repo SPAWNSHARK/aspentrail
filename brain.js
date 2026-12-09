@@ -327,7 +327,7 @@
         var NB = low ? 16 : 22, TW = 256, mc = document.createElement('canvas'); mc.width = TW * 6; mc.height = TW; var c = mc.getContext('2d'), kk, xx, jj;
         for (kk = 0; kk < 6; kk++) { var o = kk * TW; c.fillStyle = '#06130f'; c.fillRect(o, 0, TW, TW); c.strokeStyle = 'rgba(125,255,205,.55)'; c.lineWidth = 3; c.strokeRect(o + 4, 4, TW - 8, TW - 8);
           c.strokeStyle = 'rgba(125,255,205,.18)'; c.lineWidth = 1; for (jj = 1; jj < 6; jj++) { c.beginPath(); c.moveTo(o + 14, 36 + jj * 34); c.lineTo(o + TW - 14, 36 + jj * 34); c.stroke(); }
-          c.fillStyle = '#9dffd6'; c.font = '600 15px monospace'; c.fillText(['CORTEX · EEG', 'VITALS · PULSE', 'NEURAL FLUX', 'HYDROGEL CHEM', 'PERFUSION SCAN', 'SYNAPSE MAP'][kk], o + 14, 26);
+          c.fillStyle = '#9dffd6'; c.font = '600 15px monospace'; c.fillText(['NEURAL ACTIVITY', 'VITALS · PULSE', 'NEURAL FLUX', 'HYDROGEL CHEM', 'PERFUSION SCAN', 'SYNAPSE MAP'][kk], o + 14, 26);
           if (kk === 0 || kk === 1) { c.strokeStyle = '#7dfff0'; c.lineWidth = 2; for (jj = 0; jj < 3; jj++) { c.beginPath(); for (xx = 14; xx < TW - 14; xx += 4) { var yy = 90 + jj * 50 + Math.sin(xx * 0.09 + jj * 2 + kk) * 12; xx === 14 ? c.moveTo(o + xx, yy) : c.lineTo(o + xx, yy); } c.stroke(); } }
           else if (kk === 2) { for (xx = 0; xx < 12; xx++) for (jj = 0; jj < 9; jj++) { c.fillStyle = 'hsla(' + (150 + ((xx * 7 + jj * 11) % 40)) + ',90%,' + (28 + ((xx * 5 + jj * 3) % 30)) + '%,.8)'; c.fillRect(o + 16 + xx * 19, 44 + jj * 22, 16, 18); } }
           else if (kk === 3) { for (jj = 0; jj < 5; jj++) { c.fillStyle = 'rgba(125,255,205,.18)'; c.fillRect(o + 40, 56 + jj * 36, 180, 12); c.fillStyle = '#9dffd6'; c.fillRect(o + 40, 56 + jj * 36, 80 + ((jj * 37) % 90), 12); } }

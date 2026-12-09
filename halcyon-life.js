@@ -1,0 +1,54 @@
+/* HALCYON LIFE SUPPORT (Dec 9, Halcyon Phase 3). Equipment ring on the Second Brain gallery: perfusion pump, membrane oxygenator, nutrient reservoirs,
+   metabolic filter, thermal regulator, neural interface, digital coprocessor (models/halcyon/A_Biological/*.glb, Asset Kit 0.1).
+   ONE merged static mesh per material NAME across all units (the kit shares titanium/bronze/steel/cyan/glass/...), so the whole ring is ~8 draw calls.
+   Pump rotors stay separate and spin (pump_beat). Pipes: three SEPARATE lines per unit (fluid = blue, power = amber, data = cyan), never one shared glowing tube.
+   Units are solid (window.WAYFARER.coreSolids, read by wf-core-clamp). Halcyon fiction: labels say "neural activity", not clinical EEG.
+   API: WAYFARER.halcyon.life(parent, { MOB }) -> { group, update(t) } */
+(function () {
+  var THREE = AFRAME.THREE, ROOT = 'models/halcyon/A_Biological/';
+  window.WAYFARER = window.WAYFARER || {};
+  var NAMES = ['perfusion_pump', 'membrane_oxygenator', 'nutrient_reservoir', 'metabolic_filter', 'thermal_regulator', 'neural_interface', 'digital_coprocessor'];
+  function loadAll() { return Promise.all(NAMES.map(function (n) { return new Promise(function (ok) { new THREE.GLTFLoader().load(ROOT + n + '.glb?v=1', function (g) { ok([n, g]); }, undefined, function () { ok([n, null]); }); }); })); }
+
+  function life(parent, o) {
+    o = o || {}; var MOB = !!o.MOB, R = 8.0, SC = 1.5, group = new THREE.Group(), rotors = [];
+    group.name = 'HalcyonLife'; group.userData.noCollide = true; group.userData.v8Skip = true; group.userData.wfNoBatch = true; parent.add(group);
+    /* slot angles (deg) skip the two doorways at +-Z (90/270) */
+    var slots = MOB ? [[20, 'perfusion_pump'], [60, 'membrane_oxygenator'], [135, 'metabolic_filter'], [180, 'nutrient_reservoir'], [225, 'neural_interface'], [300, 'digital_coprocessor'], [340, 'nutrient_reservoir']]
+                    : [[20, 'perfusion_pump'], [60, 'membrane_oxygenator'], [135, 'metabolic_filter'], [180, 'nutrient_reservoir'], [225, 'thermal_regulator'], [265 - 0, 'neural_interface'], [305, 'digital_coprocessor'], [340, 'nutrient_reservoir']].filter(function (s) { return Math.abs(s[0] - 270) > 25; });
+    var solids = window.WAYFARER.coreSolids = window.WAYFARER.coreSolids || [];
+    loadAll().then(function (list) {
+      var G = {}; list.forEach(function (p) { if (p[1]) G[p[0]] = p[1]; });
+      var byMat = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(SC, SC, SC), P = new THREE.Vector3(), E = new THREE.Euler();
+      slots.forEach(function (s) {
+        var g = G[s[1]]; if (!g) return; var a = s[0] * Math.PI / 180, px = Math.cos(a) * R, pz = Math.sin(a) * R;
+        E.set(0, Math.atan2(-px, -pz), 0); Q.setFromEuler(E); P.set(px, 0.02, pz); M.compose(P, Q, S); g.scene.updateMatrixWorld(true);
+        solids.push({ x: px, z: pz, r: 0.95 });
+        g.scene.traverse(function (n) {
+          if (!n.isMesh) return; var key = n.material.name || 'm', gm = n.geometry.clone(), mm = M.clone().multiply(n.matrixWorld);
+          if (n.parent && n.parent.name === 'pump_rotor') { var rm = new THREE.Mesh(n.geometry, n.material); var pv = new THREE.Group(); pv.matrixAutoUpdate = false; pv.matrix.copy(M.clone().multiply(n.parent.matrixWorld)); group.add(pv); rm.position.copy(n.position); rm.quaternion.copy(n.quaternion); rm.scale.copy(n.scale); pv.add(rm); rotors.push(pv); return; }
+          gm.applyMatrix4(mm); (byMat[key] = byMat[key] || { mat: n.material, geos: [] }).geos.push(gm);
+        });
+      });
+      Object.keys(byMat).forEach(function (k) {
+        var e = byMat[k], pos = [], nor = [], uv = [], idx = [], off = 0;
+        e.geos.forEach(function (gm) { var p = gm.attributes.position, nn = gm.attributes.normal, u = gm.attributes.uv, i;
+          for (i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(nn.getX(i), nn.getY(i), nn.getZ(i)); uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); }
+          if (gm.index) for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); else for (i = 0; i < p.count; i++) idx.push(i + off); off += p.count; });
+        var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); mg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(idx);
+        var mesh = new THREE.Mesh(mg, e.mat); mesh.frustumCulled = false; mesh.userData.v8Skip = true; mesh.name = 'life_' + k; group.add(mesh);
+      });
+      /* three separate lines per unit, laid as low conduits from the unit toward the vat plate (fluid blue, power amber, data cyan). One merged mesh per colour. */
+      var COL = [[0x5aa8ff, -0.18], [0xffa23a, 0], [0x35d3ed, 0.18]];
+      COL.forEach(function (c) {
+        var geos = []; slots.forEach(function (s) { if (!G[s[1]]) return; var a = s[0] * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, nz = ca, r0 = R - 1.05, r1 = 6.0, d = c[1];
+          var A = new THREE.Vector3(ca * r0 + nx * d, 0.09, sa * r0 + nz * d), B = new THREE.Vector3(ca * r1 + nx * d * 0.4, 0.09, sa * r1 + nz * d * 0.4), len = A.distanceTo(B);
+          var cg = new THREE.CylinderGeometry(0.035, 0.035, len, 6, 1); cg.rotateX(Math.PI / 2); var m4 = new THREE.Matrix4().lookAt(A, B, new THREE.Vector3(0, 1, 0)); m4.setPosition(A.clone().add(B).multiplyScalar(0.5)); cg.applyMatrix4(m4); geos.push(cg); });
+        var pos = [], idx = [], off = 0; geos.forEach(function (gm) { var p = gm.attributes.position, i; for (i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i)); for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); off += p.count; });
+        var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setIndex(idx);
+        var pm = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: c[0], fog: false, toneMapped: false })); pm.frustumCulled = false; pm.userData.v8Skip = true; pm.userData.noHalo = true; group.add(pm); });
+    });
+    return { group: group, update: function (t) { var a = t / 1000 * 5.5, i; for (i = 0; i < rotors.length; i++) { rotors[i].matrix.copy(rotors[i].userData.base || (rotors[i].userData.base = rotors[i].matrix.clone())); rotors[i].matrix.multiply(new THREE.Matrix4().makeRotationY(a)); rotors[i].matrixWorldNeedsUpdate = true; } } };
+  }
+  window.WAYFARER.halcyon = Object.assign(window.WAYFARER.halcyon || {}, { life: life });
+})();
