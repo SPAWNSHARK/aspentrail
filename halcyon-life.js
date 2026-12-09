@@ -50,5 +50,30 @@
     });
     return { group: group, update: function (t) { var a = t / 1000 * 5.5, i; for (i = 0; i < rotors.length; i++) { rotors[i].matrix.copy(rotors[i].userData.base || (rotors[i].userData.base = rotors[i].matrix.clone())); rotors[i].matrix.multiply(new THREE.Matrix4().makeRotationY(a)); rotors[i].matrixWorldNeedsUpdate = true; } } };
   }
-  window.WAYFARER.halcyon = Object.assign(window.WAYFARER.halcyon || {}, { life: life });
+
+  /* SUPPORT LEADS (Phase 3b): fine electrode leads, perfusion/telemetry lines and suspension cables from the chamber's top and base rings to the LOCKED brain.
+     Pure additions around the brain (no brain/eel mesh is touched). Three merged meshes (wire / amber tips + suspension / cyan telemetry). Brain centre (0,5.65,0), half-extents ~(1.55,1.25,1.8). */
+  function leads(parent, o) {
+    o = o || {}; var MOB = !!o.MOB, g = new THREE.Group(), V = THREE.Vector3, C = new V(0, 5.65, 0), HX = 1.55, HY = 1.25, HZ = 1.8, seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    g.name = 'HalcyonLeads'; g.userData.noCollide = true; g.userData.v8Skip = true; g.userData.wfNoBatch = true; parent.add(g);
+    var buckets = { wire: [], amber: [], cyan: [] };
+    function onBrain(th, ph, k) { return new V(C.x + Math.cos(th) * Math.sin(ph) * HX * k, C.y + Math.cos(ph) * HY * k, C.z + Math.sin(th) * Math.sin(ph) * HZ * k); }
+    function lead(kind, A, B, sag, rad, seg) {
+      var mid = A.clone().lerp(B, 0.5); mid.y -= sag; mid.x += (rnd() - 0.5) * 0.35; mid.z += (rnd() - 0.5) * 0.35;
+      var cv = new THREE.CatmullRomCurve3([A, A.clone().lerp(mid, 0.55), mid, mid.clone().lerp(B, 0.55), B]); buckets[kind].push(new THREE.TubeGeometry(cv, seg, rad, 4, false));
+    }
+    var nTop = MOB ? 10 : 18, nBase = MOB ? 4 : 8, nSusp = MOB ? 4 : 6, i, th;
+    for (i = 0; i < nTop; i++) { th = i / nTop * 6.283 + rnd() * 0.2; lead(i % 4 === 0 ? 'cyan' : 'wire', new V(Math.cos(th) * 4.5, 8.78, Math.sin(th) * 4.5), onBrain(th + (rnd() - 0.5) * 0.5, 0.35 + rnd() * 0.5, 0.97), 0.55 + rnd() * 0.5, 0.011, MOB ? 10 : 16); }
+    for (i = 0; i < nBase; i++) { th = (i + 0.5) / nBase * 6.283; lead(i % 2 ? 'cyan' : 'amber', new V(Math.cos(th) * 4.35, 1.42, Math.sin(th) * 4.35), onBrain(th, 1.9 + rnd() * 0.3, 0.98), -0.3, 0.02, MOB ? 10 : 16); }
+    for (i = 0; i < nSusp; i++) { th = (i + 0.25) / nSusp * 6.283; lead('amber', new V(Math.cos(th) * 4.6, 8.78, Math.sin(th) * 4.6), onBrain(th, 0.55, 1.0), 0.15, 0.017, 12); }
+    var MAT = { wire: new THREE.MeshStandardMaterial({ color: 0x8c98a2, metalness: 0.8, roughness: 0.4 }), amber: new THREE.MeshStandardMaterial({ color: 0x9a6a38, metalness: 0.8, roughness: 0.4, emissive: 0x5a3208, emissiveIntensity: 0.6 }), cyan: new THREE.MeshBasicMaterial({ color: 0x35d3ed, toneMapped: false, fog: false }) };
+    Object.keys(buckets).forEach(function (k) {
+      var pos = [], idx = [], off = 0, nor = []; buckets[k].forEach(function (gm) { var p = gm.attributes.position, nn = gm.attributes.normal, j; for (j = 0; j < p.count; j++) { pos.push(p.getX(j), p.getY(j), p.getZ(j)); nor.push(nn.getX(j), nn.getY(j), nn.getZ(j)); } for (j = 0; j < gm.index.count; j++) idx.push(gm.index.getX(j) + off); off += p.count; });
+      var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); mg.setIndex(idx);
+      var m = new THREE.Mesh(mg, MAT[k]); m.frustumCulled = false; m.userData.v8Skip = true; m.userData.noHalo = true; m.name = 'lead_' + k; g.add(m);
+    });
+    return { group: g };
+  }
+  window.WAYFARER.halcyon = Object.assign(window.WAYFARER.halcyon || {}, { life: life, leads: leads });
 })();

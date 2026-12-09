@@ -166,6 +166,7 @@
     // brain (a-entity placed in the HTML at y 5.55) + eels
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
     eels(sc);
+    if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.leads) window.WAYFARER.halcyon.leads(g, { MOB: MOB });   // electrode / perfusion / suspension leads around the locked brain
     if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.life) window.__coreLife = window.WAYFARER.halcyon.life(g, { MOB: MOB });   // Halcyon Phase 3: life-support equipment ring (solid, merged per material)
     // keep the player off the pit: inner rail r 5.8
     AFRAME.registerComponent('wf-core-clamp', { tick: function () { try { var cm0 = document.getElementById('cam'), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(); cm0.object3D.getWorldPosition(v0); (window.WAYFARER.signs || []).forEach(function (sg0) { sg0.getWorldPosition(v1); sg0.material.opacity = Math.max(0.06, Math.min(1, 1.3 - v0.distanceTo(v1) / 9)); }); } catch (e0) {}   /* Nov 29 (user: door sign too visible through the Core glass): signs fade with distance on this page */
