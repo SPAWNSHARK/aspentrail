@@ -29,7 +29,8 @@
   <script src="textures.js?v=20261127zu"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="batch.js?v=20261203bt2"></script>
-  <script src="brain.js?v=20261203b1"></script>
+  <script src="halcyon-abyss.js?v=20261209ab1"></script>
+  <script src="brain.js?v=20261209ab1"></script>
   <script src="mobile.js?v=20261205ag4"></script>
   <script src="ship-spec.js?v=20261128sp"></script>
   <script src="life.js?v=20261208ag2"></script>
@@ -727,7 +728,7 @@
       }
       document.getElementById('brain').setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
       // Nov 27 (user: the brain must be the SAME brain on both decks): same hydrogel green tint as core-room.js
-      setInterval(function () { var o = document.getElementById('brain').object3D; o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0x5fa87a); if (m.material.sheenColor) m.material.sheenColor.set(0x70ffb0); m.material.envMapIntensity = 0.35; } }); }, 1000);
+      setInterval(function () { var o = document.getElementById('brain').object3D; o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0xe6d8d0); if (m.material.sheenColor) m.material.sheenColor.set(0x7fe8ff); m.material.envMapIntensity = 0.5; } }); }, 1000);
 
       // Curved wall: 18 tiles of 3.84 m x 5 m around a 69 m circumference
       const walls = document.getElementById('lib-walls');

@@ -7,30 +7,29 @@
   var CR = 5.0, CB = 1.35, CT = 8.85, GI = 5.55, PIT = -5.55, WR = 10.2, WH = 9.4, SEGS = MOB ? 40 : 72;
   var plasma = null, steam = null, hv = new THREE.Vector2(); function sc0() { return document.querySelector('a-scene'); }
   function mat(c, m, r, e, ei) { return new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: e || 0, emissiveIntensity: ei || 0, side: THREE.DoubleSide }); }
-  var steel = mat(0x30353b, 0.55, 0.5), dark = mat(0x1c2024, 0.6, 0.55), bronze = mat(0x5a6670, 0.8, 0.38), floor = mat(0x23282d, 0.5, 0.35),
+  var steel = mat(0x30353b, 0.55, 0.5), dark = mat(0x1c2024, 0.6, 0.55), bronze = mat(0x9a6a38, 0.85, 0.38), ti = mat(0x39424a, 0.8, 0.4), amberB = new THREE.MeshBasicMaterial({ color: 0xffa23a, fog: false }), floor = mat(0x23282d, 0.5, 0.35),
       teal = new THREE.MeshBasicMaterial({ color: 0x7dfff0, fog: false }), white = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, fog: false });
-  var glass = new THREE.MeshStandardMaterial({ color: 0x7dffb8, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
+  var glass = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
 
-  var bio = new THREE.MeshStandardMaterial({ color: 0x3f6650, roughness: 0.42, metalness: 0.05, emissive: 0x10663a, emissiveIntensity: 0.55, side: THREE.DoubleSide }),
-      vessel = new THREE.MeshStandardMaterial({ color: 0x7a2a3a, roughness: 0.38, metalness: 0.05, emissive: 0x5a0f22, emissiveIntensity: 0.5, side: THREE.DoubleSide });   // Nov 28: grown tissue, pulses with the heartbeat
+  var bio = new THREE.MeshStandardMaterial({ color: 0x7a5a36, roughness: 0.4, metalness: 0.8, emissive: 0xff8a1e, emissiveIntensity: 0.55, side: THREE.DoubleSide }),   // Dec 9 palette: bronze machinery with an amber pump-pulse glow
+      vessel = new THREE.MeshStandardMaterial({ color: 0x3a4650, roughness: 0.38, metalness: 0.8, emissive: 0x20b8d8, emissiveIntensity: 0.5, side: THREE.DoubleSide });   // Dec 9: titanium data/coolant lines with a cyan pulse
   function build(sc) {
     var g = new THREE.Group(); sc.object3D.add(g);
     function cyl(r0, r1, y0, y1, m, open, seg) { var o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, y1 - y0, seg || SEGS, 1, !!open), m); o.position.y = (y0 + y1) / 2; g.add(o); return o; }
     function ring(r, y, t, m) { var o = new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, MOB ? 48 : 96), m); o.rotation.x = Math.PI / 2; o.position.y = y; g.add(o); return o; }
     // chamber
     cyl(CR, CR, CB, CT, glass, true);
-    cyl(CR - 0.06, CR - 0.06, CB, CT, new THREE.MeshBasicMaterial({ color: 0x0c9a4c, transparent: true, opacity: 0.42, side: THREE.BackSide, depthWrite: false, fog: false }), true);
+    cyl(CR - 0.06, CR - 0.06, CB, CT, new THREE.MeshBasicMaterial({ color: 0x0a7f9c, transparent: true, opacity: 0.36, side: THREE.BackSide, depthWrite: false, fog: false }), true);
     var cap = new THREE.Mesh(new THREE.CircleGeometry(CR, 64), glass); cap.rotation.x = -Math.PI / 2; cap.position.y = CT; g.add(cap);
     var plate = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.35, 64), steel); plate.rotation.x = Math.PI / 2; plate.position.y = CB - 0.02; g.add(plate);
-    var p2 = new THREE.Mesh(new THREE.CircleGeometry(CR, 64), mat(0x0c1a16, 0.7, 0.5, 0x0a3a2a, 0.6)); p2.rotation.x = -Math.PI / 2; p2.position.y = CB + 0.02; g.add(p2);
+    var p2 = new THREE.Mesh(new THREE.CircleGeometry(CR, 64), mat(0x10191d, 0.7, 0.5, 0x0a4a5a, 0.6)); p2.rotation.x = -Math.PI / 2; p2.position.y = CB + 0.02; g.add(p2);
     [CB, CB + 1.6, CT - 3.6, CT - 0.05].forEach(function (y, i) { ring(CR + 0.05, y, i === 1 ? 0.07 : 0.16, i === 1 ? teal : bronze); });
-    // reactor
-    cyl(GI - 0.05, GI - 0.05, PIT, 0, mat(0x1d3027, 0.55, 0.45, 0x0a2a1a, 0.5), true);
-    var pf = new THREE.Mesh(new THREE.CircleGeometry(GI, 64), steel); pf.rotation.x = -Math.PI / 2; pf.position.y = PIT; g.add(pf);
-    var RC = 1.35, cg = glass.clone(); cg.opacity = 0.2; cyl(RC, RC, PIT, CB, cg, true, 40);
+    // Dec 9: the old pit (green wall + floor at y -5.55) is gone. Under the vat is now the ABYSS: a deep, non-traversable service shaft (halcyon-abyss.js, shared with the Library's view down).
+    if (window.WAYFARER.halcyon) window.WAYFARER.halcyon.abyss(g, { y: 0, lod: MOB ? 'proxy' : 'full', R: GI - 0.05, depth: 44, trunkTop: PIT });
+    var RC = 1.35, cg = glass.clone(); cg.opacity = 0.2; cyl(RC, RC, PIT, CB, cg, true, 40); ring(RC + 0.08, PIT, 0.14, bronze); ring(RC + 0.08, PIT + 0.35, 0.05, amberB);   // Dec 9: supply trunk collar where the glass tube meets the utility trunk below
     plasma = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
       vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-      fragmentShader: 'uniform float t; varying vec3 p; void main(){ float a = atan(p.z,p.x); float f = .5+.5*sin(p.y*3.2 - t*2.4 + sin(a*3.+t)*1.5); float g = .5+.5*sin(a*6.+p.y*1.7+t*1.3); float c = f*.6+g*.4; vec3 col = mix(vec3(.05,.45,.9), vec3(.55,1.,.95), c*c); gl_FragColor = vec4(col, .35+.5*c); }' });
+      fragmentShader: 'uniform float t; varying vec3 p; void main(){ float a = atan(p.z,p.x); float f = .5+.5*sin(p.y*3.2 - t*2.4 + sin(a*3.+t)*1.5); float g = .5+.5*sin(a*6.+p.y*1.7+t*1.3); float c = f*.6+g*.4; vec3 col = mix(vec3(.05,.45,.9), vec3(.55,1.,.95), c*c); gl_FragColor = vec4(col, .22+.36*c); }' });
     cyl(0.6, 0.6, PIT, CB + 3.1, plasma, true, 28);   // ONE column from the pit floor into the brain stem (was 0.84 below / 0.3 above, offset)
     /* Dec 9 (user idea): steam venting from under the brain vat. ONE Points cloud (one draw call), all motion in the vertex shader (no per-frame JS per particle),
        soft mint puffs that start in the gap UNDER the vat plate (y .2-.4, r 4.9) and roll out low across the floor, drift outward over the gallery and rise while growing and fading. No lights, no shadows. */
@@ -42,12 +41,6 @@
         fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=1.-smoothstep(.15,1.,d); gl_FragColor=vec4(.72,.95,.86,vA*k*(.55+.45*k)); }' });
       var pts = new THREE.Points(geo, steam); pts.frustumCulled = false; pts.renderOrder = 3; pts.name = 'CoreSteam'; pts.userData.v8Skip = true; pts.userData.noCollide = true; pts.userData.wfNoBatch = true; pts.userData.noHalo = true; g.add(pts); }());
     [PIT + 0.5, -3.6, -1.9, -0.3, CB - 0.35].forEach(function (y) { ring(0.74, y, 0.1, bio); });   // ribbed tissue sheath rings on the column
-    // roots: the column grows into the pit floor and up the pit wall like a grafted organ
-    for (i = 0; i < 14; i++) {
-      var ra = i / 14 * Math.PI * 2 + 0.1, rc = Math.cos(ra), rs = Math.sin(ra), wob = 0.25 * Math.sin(i * 2.3);
-      var rcurve = new THREE.CatmullRomCurve3([new THREE.Vector3(rc * 0.7, PIT + 1.3, rs * 0.7), new THREE.Vector3(rc * 1.3, PIT + 0.35, rs * 1.3), new THREE.Vector3(rc * (2.4 + wob), PIT + 0.1, rs * (2.4 + wob)), new THREE.Vector3(rc * (4.1 + wob), PIT + 0.16, rs * (4.1 + wob)), new THREE.Vector3(rc * 5.35, PIT + 1.1 + (i % 3) * 0.7, rs * 5.35), new THREE.Vector3(rc * 5.4, PIT + 2.9 + (i % 4) * 0.4, rs * 5.4)]);
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(rcurve, MOB ? 30 : 56, i % 2 ? 0.17 : 0.1, 8, false), i % 3 === 0 ? vessel : bio));
-    }
     ring(RC + 0.1, PIT + 1.4, 0.05, teal);
     var pipe = bio, i;
     for (i = 0; i < 8; i++) {
@@ -80,18 +73,18 @@
     // grown-tissue ribbed pilasters, two tiers of live monitor panels (canvas), glowing organic interface pods on a ledge
     var wallM = mat(0x1e272b, 0.3, 0.7); wallM.userData.v8Skip = true;
     [0.108, Math.PI + 0.108].forEach(function (t0) { var wall = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH, 48, 1, true, t0, Math.PI - 0.216), wallM); wall.userData.v8Skip = true; wall.position.y = WH / 2; g.add(wall); });   // Nov 28: two arcs, doorways at +Z (stairs) and -Z (lower hall)
-    [[0.12, teal], [1.12, teal], [9.1, white]].forEach(function (q) { [0.108, Math.PI + 0.108].forEach(function (t0) { var b = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.04, WR - 0.04, 0.07, 48, 1, true, t0, Math.PI - 0.216), q[1]); b.position.y = q[0]; g.add(b); }); });
+    [[0.12, amberB], [1.12, amberB], [9.1, white]].forEach(function (q) { [0.108, Math.PI + 0.108].forEach(function (t0) { var b = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.04, WR - 0.04, 0.07, 48, 1, true, t0, Math.PI - 0.216), q[1]); b.position.y = q[0]; g.add(b); }); });
     (function () {
       var NB = 22, TH0 = 0.3, SPAN = Math.PI * 2 - 0.6, DT = SPAN / NB, R = WR - 0.06, k, i;
       // ledge round the wall
       [-Math.PI / 2 + 0.108, Math.PI / 2 + 0.108].forEach(function (a0) { var led = new THREE.Mesh(new THREE.RingGeometry(WR - 0.7, WR - 0.1, 48, 1, a0, Math.PI - 0.216), steel.clone()); led.material.side = THREE.DoubleSide; led.userData.v8Skip = true; led.rotation.x = -Math.PI / 2; led.position.y = 1.05; /* Nov 28: floating slab removed (user) */ });   // Nov 28: was a CLOSED cylinder = a full disc over the floor + pit (user: 'no need to cover the bottom layer'); now a 0.6 m ledge ring
       // ribbed pilasters (one InstancedMesh): lathe profile with soft ribs, grown-tissue material (shares the heartbeat pulse)
       var pr = []; for (k = 0; k <= 40; k++) { var yy = k / 40 * WH, rr = 0.2 + 0.05 * Math.sin(k * 1.6) + (k < 3 ? 0.08 * (3 - k) : 0) + (k > 37 ? 0.07 * (k - 37) : 0); pr.push(new THREE.Vector2(rr, yy - WH / 2)); }
-      var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), bio, NB + 1), M = new THREE.Matrix4();
+      var pil = new THREE.InstancedMesh(new THREE.LatheGeometry(pr, 10), ti, NB + 1), M = new THREE.Matrix4();
       for (i = 0; i <= NB; i++) { var ta = TH0 + i * DT; M.makeTranslation(Math.sin(ta) * (WR - 0.2), WH / 2, Math.cos(ta) * (WR - 0.2)); if (i === 11) M.makeScale(0, 0, 0); pil.setMatrixAt(i, M); }   /* i 11 sits in the north doorway */
       pil.userData.v8Skip = true; pil.userData.wfBody = true; g.add(pil);
       // glowing organic interface pods (squashed ellipsoids on the ledge) – soft translucent green, pulse with the same heartbeat
-      var podM = new THREE.MeshStandardMaterial({ color: 0x3f8a68, roughness: 0.25, metalness: 0.05, emissive: 0x20d98a, emissiveIntensity: 0.7, transparent: true, opacity: 0.88 }); podM.userData.v8Skip = true; window.__corePod = podM;
+      var podM = new THREE.MeshStandardMaterial({ color: 0x8a5a2a, roughness: 0.3, metalness: 0.5, emissive: 0xffa23a, emissiveIntensity: 0.7, transparent: true, opacity: 0.88 }); podM.userData.v8Skip = true; window.__corePod = podM;
       var pg = new THREE.SphereGeometry(0.3, 14, 10); pg.scale(1.5, 0.5, 0.8);
       var pods = new THREE.InstancedMesh(pg, podM, NB), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
       for (i = 0; i < NB; i++) { var tb = TH0 + (i + 0.5) * DT; E.set(0, tb, 0); Q.setFromEuler(E); P.set(Math.sin(tb) * (WR - 0.45), 1.18, Math.cos(tb) * (WR - 0.45)); M.compose(P, Q, (i === 10 || i === 11) ? new THREE.Vector3(0, 0, 0) : S); pods.setMatrixAt(i, M); }
@@ -99,10 +92,10 @@
       // live monitor textures: 6 kinds, shared by both tiers
       var TW = 256, TX = [], CV = [], kind;
       for (kind = 0; kind < 6; kind++) { var cv = document.createElement('canvas'); cv.width = cv.height = TW; var tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.repeat.x = -1; tx.offset.x = 1; TX.push(tx); CV.push(cv); }
-      var NAMES = ['CORTEX · EEG', 'VITALS · PULSE', 'NEURAL FLUX', 'HYDROGEL CHEM', 'PERFUSION SCAN', 'SYNAPSE MAP'];
+      var NAMES = ['NEURAL ACTIVITY', 'VITALS · PULSE', 'NEURAL FLUX', 'PERFUSATE CHEM', 'PERFUSION SCAN', 'SYNAPSE MAP'];
       function frame(c, kind, t) {
-        c.fillStyle = '#06130f'; c.fillRect(0, 0, TW, TW);
-        var gr = c.createLinearGradient(0, 0, 0, TW); gr.addColorStop(0, 'rgba(60,255,170,.10)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, TW, TW);
+        c.fillStyle = '#071017'; c.fillRect(0, 0, TW, TW);
+        var gr = c.createLinearGradient(0, 0, 0, TW); gr.addColorStop(0, 'rgba(255,170,60,.09)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, TW, TW);
         c.strokeStyle = 'rgba(125,205,255,.55)'; c.lineWidth = 3; c.strokeRect(4, 4, TW - 8, TW - 8);
         c.strokeStyle = 'rgba(125,205,255,.18)'; c.lineWidth = 1; for (var q = 1; q < 6; q++) { c.beginPath(); c.moveTo(14, 36 + q * 34); c.lineTo(TW - 14, 36 + q * 34); c.stroke(); }
         c.fillStyle = '#bfe6ff'; c.font = '600 15px monospace'; c.fillText(NAMES[kind], 14, 26);
@@ -130,7 +123,7 @@
         });
       }
       // upper band: a slow glowing "tissue" ribbon of soft light between pilasters
-      for (i = 0; i < NB; i += 1) { if (i === 10 || i === 11) continue; var tu = TH0 + (i + 0.5) * DT; var gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x5dffb4 : 0x7dfff0, fog: false })); gl2.scale.set(1, 0.4, 1); gl2.position.set(Math.sin(tu) * (WR - 0.3), 7.6, Math.cos(tu) * (WR - 0.3)); g.add(gl2); }
+      for (i = 0; i < NB; i += 1) { if (i === 10 || i === 11) continue; var tu = TH0 + (i + 0.5) * DT; var gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb454 : 0x7dfff0, fog: false })); gl2.scale.set(1, 0.4, 1); gl2.position.set(Math.sin(tu) * (WR - 0.3), 7.6, Math.cos(tu) * (WR - 0.3)); g.add(gl2); }
       var last = 0;
       AFRAME.registerComponent('wf-core-displays', { tick: function (t) {
         var T = t / 1000, step = MOB ? 130 : 80; if (t - last < step) return; last = t; var n = Math.floor(t / step);
@@ -167,7 +160,7 @@
     })();
     ring(8.4, WH - 0.1, 0.07, white); ring(CR + 0.5, WH - 0.1, 0.06, teal);
     [[0, 8, 0x2dff7a, 2.2, 9, 5.5], [0, -2.5, 0x3fb8ff, 5, 12, 0], [7.4, 2.6, 0xd8e8ff, 4, 13, 0], [-7.4, 2.6, 0xd8e8ff, 4, 13, 0], [0, 2.6, 7.4, 0xd8e8ff, 4, 13, 0], [0, 2.6, -7.4, 0xd8e8ff, 4, 13, 0]];
-    var LT = [[0, 5.5, 0, 0x2dff7a, 2.6, 10], [0, 3.0, 0, 0x2dffa0, 1.8, 9], [0, -2.8, 0, 0x3fb8ff, 5, 12], [7.4, 2.4, 0, 0xd8e8ff, 4, 14], [-7.4, 2.4, 0, 0xd8e8ff, 4, 14], [0, 2.4, 7.4, 0xd8e8ff, 4, 14], [0, 2.4, -7.4, 0xd8e8ff, 4, 14]];
+    var LT = [[0, 5.5, 0, 0x58d8ff, 2.6, 10], [0, 3.0, 0, 0xffa43a, 1.8, 9], [0, -2.8, 0, 0x3fb8ff, 5, 12], [7.4, 2.4, 0, 0xd8e8ff, 4, 14], [-7.4, 2.4, 0, 0xd8e8ff, 4, 14], [0, 2.4, 7.4, 0xd8e8ff, 4, 14], [0, 2.4, -7.4, 0xd8e8ff, 4, 14]];
     LT.forEach(function (q) { var l = new THREE.PointLight(q[3], q[4], q[5], 1.6); l.position.set(q[0], q[1], q[2]); g.add(l); });
     g.add(new THREE.HemisphereLight(0x9fb4c8, 0x20262c, 0.55));
     // brain (a-entity placed in the HTML at y 5.55) + eels
@@ -186,7 +179,7 @@
   // eels: orbit r 4.05–4.75 inside the glass (chamber centre y 5.1); brain re-tinted green every second
   function eels(sc) {
     var NE = MOB ? 3 : 5, SEG = 22, g = new THREE.Group(); g.position.set(0, 5.95, 0); g.userData.noCollide = true; sc.object3D.add(g);
-    var eelM = new THREE.MeshStandardMaterial({ color: 0x0c3a2a, roughness: 0.35, metalness: 0.2, emissive: 0x0b7a48, emissiveIntensity: 0.5 }),
+    var eelM = new THREE.MeshStandardMaterial({ color: 0x0c2a3a, roughness: 0.35, metalness: 0.2, emissive: 0x0b7a9a, emissiveIntensity: 0.5 }),
         eel = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), eelM, NE * SEG), eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 6, 4), new THREE.MeshBasicMaterial({ color: 0xc8ffe0, toneMapped: false }), NE * 2);
     eel.frustumCulled = eyes.frustumCulled = false; g.add(eel); g.add(eyes);
     var E = []; for (var i = 0; i < NE; i++) E.push({ ph: i * 1.3, sp: 0.22 + (i % 3) * 0.07, dir: i % 2 ? -1 : 1, r: 4.05 + (i % 3) * 0.35, y: [-3.4, -1.2, 1.3, -2.2, 0.2][i], sz: 0.085 + (i % 2) * 0.02 });
@@ -213,7 +206,7 @@
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);
           if (k === 0) for (var s = 0; s < 2; s++) { M.makeTranslation(P0.x + V.z * (s ? 1 : -1) * tp * 0.6, P0.y + tp * 0.4, P0.z - V.x * (s ? 1 : -1) * tp * 0.6); eyes.setMatrixAt(ei * 2 + s, M); } } }
       eel.instanceMatrix.needsUpdate = eyes.instanceMatrix.needsUpdate = true;
-      if (t - tt > 1000) { tt = t; var b = document.getElementById('brain'), o = b && b.object3D; if (o) o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0x5fa87a); if (m.material.sheenColor) m.material.sheenColor.set(0x70ffb0); m.material.envMapIntensity = 0.35; } }); }
+      if (t - tt > 1000) { tt = t; var b = document.getElementById('brain'), o = b && b.object3D; if (o) o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0xe6d8d0); if (m.material.sheenColor) m.material.sheenColor.set(0x7fe8ff); m.material.envMapIntensity = 0.6; } }); }
     } });
     sc.setAttribute('wf-core-eels', '');
   }

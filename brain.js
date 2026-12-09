@@ -345,7 +345,7 @@
       })();
 
       var brass = new THREE.MeshStandardMaterial({ color: 0xa8843e, roughness: 0.38, metalness: 0.95, emissive: 0x2a1a06, emissiveIntensity: 0.6 });
-      var tealM = new THREE.MeshBasicMaterial({ color: 0x6fd08c, fog: false });
+      var tealM = new THREE.MeshBasicMaterial({ color: 0x6fd8ff, fog: false });
       
       // ── Nov 28 (user sketch): the REAL Core room seen through the Library floor — wide polar gallery floor, pit, solid-based glass cylinder ──
       var G = -9.4, pc = document.createElement('canvas'), pe = document.createElement('canvas'); pc.width = pc.height = pe.width = pe.height = 512;
@@ -358,9 +358,8 @@
       var floor = new THREE.Mesh(new THREE.RingGeometry(5.55, 10.2, low ? 64 : 128, 1), new THREE.MeshStandardMaterial({ map: gt, emissiveMap: get, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }));
       floor.rotation.x = -Math.PI / 2; floor.position.y = G; grp.add(floor);
       var fr = new THREE.Mesh(new THREE.TorusGeometry(10.1, 0.04, 6, 128), tealM); fr.rotation.x = Math.PI / 2; fr.position.y = G + 0.05; grp.add(fr);
-      var pitW = new THREE.Mesh(new THREE.CylinderGeometry(5.55, 5.55, 5.55, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0x14261f, roughness: 0.7, metalness: 0.3, emissive: 0x0a3a24, emissiveIntensity: 0.5, side: THREE.BackSide })); pitW.position.y = G - 2.775; grp.add(pitW);
-      var pitF = new THREE.Mesh(new THREE.CircleGeometry(5.55, 64), new THREE.MeshStandardMaterial({ color: 0x0c1a16, roughness: 0.8, emissive: 0x0a3a24, emissiveIntensity: 0.6 })); pitF.rotation.x = -Math.PI / 2; pitF.position.y = G - 5.55; grp.add(pitF);
-      var col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 8.7, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x5dffb4, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); col.position.y = G - 5.55 + 4.35; grp.add(col);
+      if (window.WAYFARER && window.WAYFARER.halcyon) window.WAYFARER.halcyon.abyss(grp, { y: G, worldY: G, lod: 'proxy', R: 5.5, depth: 30, trunkTop: G - 5.55 });   // Halcyon Phase 2: same Abyss as the Core room, cheap proxy tier
+      var col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 8.7, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x6fe4ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); col.position.y = G - 5.55 + 4.35; grp.add(col);
       var baseD = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.3, 0.3, 64), new THREE.MeshStandardMaterial({ color: 0x2a3438, roughness: 0.4, metalness: 0.8, emissive: 0x0a2a18, emissiveIntensity: 0.4 })); baseD.position.y = G + 1.2; grp.add(baseD);   // solid base of the cylinder
       var glassC = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 7.5, low ? 48 : 96, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe8c0, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, fog: false })); glassC.position.y = -4.3; grp.add(glassC);
       [-8.05, -0.55].forEach(function (y) { var rg = new THREE.Mesh(new THREE.TorusGeometry(5.0, 0.06, 6, 96), tealM); rg.rotation.x = Math.PI / 2; rg.position.y = y; grp.add(rg); });
