@@ -45,7 +45,7 @@
        per-instance colour re-rolled ~8x/s from a hash so they blink like a control bank. */
     (function () {
       var PAL = [0xff2d95, 0x00f0ff, 0x39ff14, 0xffe600, 0xff6a00, 0xb026ff], pos = [], rows = [0.55, 0.85, 1.15, 1.45];
-      rows.forEach(function (y, ri) { for (var a = 0; a < 360; a += 3.2) { var an = (a + ri * 1.1) * Math.PI / 180; if (Math.abs(((a + 540) % 360) - 180) < 0) continue; pos.push([Math.cos(an) * (WR - 0.14), y, Math.sin(an) * (WR - 0.14), an, 0.09]); } });
+      rows.forEach(function (y, ri) { for (var a = 0; a < 360; a += 3.2) { var an = (a + ri * 1.1) * Math.PI / 180; var ad = (a + ri * 1.1) % 360; if (Math.abs(ad - 90) < 15 || Math.abs(ad - 270) < 15) continue;   /* keep the doorways clear of buttons */ pos.push([Math.cos(an) * (WR - 0.14), y, Math.sin(an) * (WR - 0.14), an, 0.09]); } });
       for (var b = 0; b < 360; b += 5) { var bn = b * Math.PI / 180; pos.push([Math.cos(bn) * 5.7, 1.08, Math.sin(bn) * 5.7, bn, 0.05]); }
       var N = pos.length, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.07, 0.04), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false }), N), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), i;
       for (i = 0; i < N; i++) { P.set(pos[i][0], pos[i][1], pos[i][2]); S.setScalar(pos[i][4] / 0.09); Q.setFromAxisAngle(UP, -pos[i][3] - Math.PI / 2); M4.compose(P, Q, S); im.setMatrixAt(i, M4); im.setColorAt(i, col.setHex(PAL[i % PAL.length])); }
