@@ -4,7 +4,7 @@
 // conduits + buttresses; eels orbiting the brain. Gallery ring r 5.55…10.45 is the only walkable floor; inner rail keeps you off the pit.
 (function () {
   var THREE = AFRAME.THREE, MOB = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
-  var CR = 5.0, CB = 1.35, CT = 8.85, GI = 5.55, PIT = -5.55, WR = 10.2, WH = 9.4, SEGS = MOB ? 40 : 72;
+  var CR = 5.0, CB = 1.35, CT = 8.85, GI = 7.0, PIT = -5.55, WR = 10.2, WH = 9.4, SEGS = MOB ? 40 : 72;
   var plasma = null, steam = null, hv = new THREE.Vector2(); function sc0() { return document.querySelector('a-scene'); }
   function mat(c, m, r, e, ei) { return new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: e || 0, emissiveIntensity: ei || 0, side: THREE.DoubleSide }); }
   var steel = mat(0x0e0f11, 0.6, 0.45), dark = mat(0x050506, 0.6, 0.5), bronze = mat(0x17181b, 0.85, 0.3), ti = mat(0x121316, 0.8, 0.35), amberB = new THREE.MeshBasicMaterial({ color: 0xffa23a, fog: false }), floor = mat(0x08090a, 0.5, 0.3),
@@ -19,42 +19,35 @@
     function ring(r, y, t, m) { var o = new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, MOB ? 48 : 96), m); o.rotation.x = Math.PI / 2; o.position.y = y; g.add(o); return o; }
     // chamber
     cyl(CR, CR, CB, CT, glass, true);
-    cyl(CR - 0.06, CR - 0.06, CB, CT, new THREE.MeshBasicMaterial({ color: 0x0a7f9c, transparent: true, opacity: 0.36, side: THREE.BackSide, depthWrite: false, fog: false }), true);
+    cyl(CR - 0.06, CR - 0.06, CB, CT, new THREE.MeshBasicMaterial({ color: 0x1646ff, transparent: true, opacity: 0.34, side: THREE.BackSide, depthWrite: false, fog: false }), true);
     var cap = new THREE.Mesh(new THREE.CircleGeometry(CR, 64), glass); cap.rotation.x = -Math.PI / 2; cap.position.y = CT; g.add(cap);
     var plate = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.35, 64), steel); plate.rotation.x = Math.PI / 2; plate.position.y = CB - 0.02; g.add(plate);
-    var p2 = new THREE.Mesh(new THREE.CircleGeometry(CR, 64), mat(0x10191d, 0.7, 0.5, 0x0a4a5a, 0.6)); p2.rotation.x = -Math.PI / 2; p2.position.y = CB + 0.02; g.add(p2);
+    var p2m = (function () { var W = 1024, c = document.createElement('canvas'); c.width = c.height = W; var x = c.getContext('2d'), h = W / 2, i, r;   /* Dec 10 (user): vat floor = radial jet-black plate, metallic spokes + rings + bolts */
+      x.fillStyle = '#050607'; x.fillRect(0, 0, W, W); x.translate(h, h);
+      for (i = 0; i < 24; i++) { x.save(); x.rotate(i * Math.PI / 12); x.fillStyle = '#6d7885'; x.fillRect(40, -3, h - 50, 6); x.fillStyle = 'rgba(160,190,230,.35)'; x.fillRect(40, -1, h - 50, 2); x.restore(); }
+      [0.16, 0.36, 0.6, 0.82, 0.97].forEach(function (f, k) { x.strokeStyle = k % 2 ? '#47515c' : '#7f8b99'; x.lineWidth = k % 2 ? 4 : 7; x.beginPath(); x.arc(0, 0, f * h, 0, 7); x.stroke(); });
+      [0.27, 0.48, 0.71, 0.9].forEach(function (f, k) { var n = 24 + k * 12; for (i = 0; i < n; i++) { var a = (i + 0.5) / n * Math.PI * 2; x.fillStyle = '#9aa6b4'; x.beginPath(); x.arc(Math.cos(a) * f * h, Math.sin(a) * f * h, 5, 0, 7); x.fill(); x.fillStyle = '#10151a'; x.beginPath(); x.arc(Math.cos(a) * f * h + 1, Math.sin(a) * f * h + 1, 2, 0, 7); x.fill(); } });
+      var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, color: 0xffffff, roughness: 0.45, metalness: 0.6, emissive: 0x0a2a9a, emissiveIntensity: 0.12 }); }());
+    var p2 = new THREE.Mesh(new THREE.CircleGeometry(CR, 64), p2m); p2.rotation.x = -Math.PI / 2; p2.position.y = CB + 0.02; g.add(p2);
     [CB, CB + 1.6, CT - 3.6, CT - 0.05].forEach(function (y, i) { ring(CR + 0.05, y, i === 1 ? 0.07 : 0.16, i === 1 ? teal : bronze); });
     // Dec 9: the old pit (green wall + floor at y -5.55) is gone. Under the vat is now the ABYSS: a deep, non-traversable service shaft (halcyon-abyss.js, shared with the Library's view down).
     if (window.WAYFARER.halcyon) window.WAYFARER.halcyon.abyss(g, { y: 0, lod: MOB ? 'proxy' : 'full', R: GI - 0.05, depth: 44, trunkTop: PIT });
     var RC = 1.35, cg = glass.clone(); cg.opacity = 0.2; cyl(RC, RC, PIT, CB, cg, true, 40); ring(RC + 0.08, PIT, 0.14, bronze); ring(RC + 0.08, PIT + 0.35, 0.05, amberB);   // Dec 9: supply trunk collar where the glass tube meets the utility trunk below
     plasma = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-      vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-      fragmentShader: 'uniform float t; varying vec3 p; void main(){ float a = atan(p.z,p.x); float f = .5+.5*sin(p.y*3.2 - t*2.4 + sin(a*3.+t)*1.5); float g = .5+.5*sin(a*6.+p.y*1.7+t*1.3); float c = f*.6+g*.4; vec3 col = mix(vec3(.05,.45,.9), vec3(.55,1.,.95), c*c); gl_FragColor = vec4(col, .22+.36*c); }' });
-    cyl(0.6, 0.6, PIT, CB + 3.1, plasma, true, 28);   // ONE column from the pit floor into the brain stem (was 0.84 below / 0.3 above, offset)
+      vertexShader: 'varying vec3 p, vN, vV; void main(){ p = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform float t; varying vec3 p, vN, vV; void main(){ float ndv = abs(dot(normalize(vN), normalize(vV))); float soft = pow(ndv, 1.6); float a = atan(p.z,p.x); float fl = .5+.5*sin(p.y*5. - t*3. + sin(a*2.+t*.7)*1.2); float y = clamp((p.y + 5.55) / 9.6, 0., 1.); float fade = smoothstep(0., .18, y) * (1. - smoothstep(.78, 1., y)); vec3 col = mix(vec3(.04,.22,1.), vec3(.35,.7,1.), fl * .6); gl_FragColor = vec4(col * (.5 + .5 * fl), soft * fade * (.16 + .22 * fl)); }' });
+    cyl(0.42, 0.42, PIT, CB + 3.1, plasma, true, 28);   // ONE column from the pit floor into the brain stem (was 0.84 below / 0.3 above, offset)
     /* Dec 9 (user idea): steam venting from under the brain vat. ONE Points cloud (one draw call), all motion in the vertex shader (no per-frame JS per particle),
        soft mint puffs that start in the gap UNDER the vat plate (y .2-.4, r 4.9) and roll out low across the floor, drift outward over the gallery and rise while growing and fading. No lights, no shadows. */
-    (function () { var N = MOB ? 140 : 240, V = 14, pos = new Float32Array(N * 3), av = new Float32Array(N), ap = new Float32Array(N), asd = new Float32Array(N), ar = new Float32Array(N);
+    (function () { var N = MOB ? 190 : 320, V = 14, pos = new Float32Array(N * 3), av = new Float32Array(N), ap = new Float32Array(N), asd = new Float32Array(N), ar = new Float32Array(N);
       for (var i = 0; i < N; i++) { av[i] = (Math.floor(Math.random() * V) / V) * 6.2832 + 0.22; ap[i] = Math.random(); asd[i] = 0.75 + Math.random() * 0.5; ar[i] = Math.random(); }
       var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aV', new THREE.BufferAttribute(av, 1)); geo.setAttribute('aP', new THREE.BufferAttribute(ap, 1)); geo.setAttribute('aS', new THREE.BufferAttribute(asd, 1)); geo.setAttribute('aR', new THREE.BufferAttribute(ar, 1));
       steam = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uH: { value: 800 } }, transparent: true, depthWrite: false, fog: false,
         vertexShader: 'attribute float aV,aP,aS,aR; uniform float uT,uH; varying float vA; void main(){ float a=fract(uT*.2*aS+aP); float r=4.9+2.6*(1.-exp(-2.4*a))*(.6+.8*aR); float y=.18+.22*aR+.5*a+1.1*a*a*(.4+aR); float an=aV+(aR-.5)*.12+.18*sin(uT*.6+aR*6.)*a; vec3 p=vec3(cos(an)*r,y,sin(an)*r); vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; float sz=(.7+1.7*a)*(.8+.4*aR); gl_PointSize=min(110.,sz*projectionMatrix[1][1]*uH*.5/max(.2,-mv.z)); vA=smoothstep(0.,.12,a)*(1.-smoothstep(.5,1.,a))*.36*smoothstep(2.,5.5,-mv.z); }',
-        fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=1.-smoothstep(.15,1.,d); gl_FragColor=vec4(.72,.95,.86,vA*k*(.55+.45*k)); }' });
+        fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=1.-smoothstep(.15,1.,d); gl_FragColor=vec4(.32,.58,1.,vA*k*(.55+.45*k)); }' });
       var pts = new THREE.Points(geo, steam); pts.frustumCulled = false; pts.renderOrder = 3; pts.name = 'CoreSteam'; pts.userData.v8Skip = true; pts.userData.noCollide = true; pts.userData.wfNoBatch = true; pts.userData.noHalo = true; g.add(pts); }());
 
-    /* Dec 9 (user): the Core is black with neon flashing buttons. ONE InstancedMesh (one draw call) of small buttons in rows on the gallery wall and studs on the inner rail;
-       per-instance colour re-rolled ~8x/s from a hash so they blink like a control bank. */
-    (function () {
-      var PAL = [0xff2d95, 0x00f0ff, 0x39ff14, 0xffe600, 0xff6a00, 0xb026ff], pos = [], rows = [0.55, 0.85, 1.15, 1.45];
-      rows.forEach(function (y, ri) { for (var a = 0; a < 360; a += 3.2) { var an = (a + ri * 1.1) * Math.PI / 180; var ad = (a + ri * 1.1) % 360; if (Math.abs(ad - 90) < 15 || Math.abs(ad - 270) < 15) continue;   /* keep the doorways clear of buttons */ pos.push([Math.cos(an) * (WR - 0.14), y, Math.sin(an) * (WR - 0.14), an, 0.09]); } });
-      for (var b = 0; b < 360; b += 5) { var bn = b * Math.PI / 180; pos.push([Math.cos(bn) * 5.7, 1.08, Math.sin(bn) * 5.7, bn, 0.05]); }
-      var N = pos.length, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.07, 0.04), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false }), N), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), i;
-      for (i = 0; i < N; i++) { P.set(pos[i][0], pos[i][1], pos[i][2]); S.setScalar(pos[i][4] / 0.09); Q.setFromAxisAngle(UP, -pos[i][3] - Math.PI / 2); M4.compose(P, Q, S); im.setMatrixAt(i, M4); im.setColorAt(i, col.setHex(PAL[i % PAL.length])); }
-      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.userData.v8Skip = true; im.userData.noCollide = true; im.userData.wfNoBatch = true; im.userData.noHalo = true; im.name = 'CoreNeonButtons'; g.add(im);
-      var last = -1;
-      window.__coreNeon = function (T) { var f = Math.floor(T * 8); if (f === last) return; last = f;
-        for (var k = 0; k < N; k++) { var h = Math.sin(k * 12.9898 + f * (1 + (k % 7) * 0.31)) * 43758.5453; h = h - Math.floor(h); var base = PAL[(k + (h > 0.5 ? 1 : 0)) % PAL.length], on = h > 0.38 || (k % 11 === 0); col.setHex(base); if (!on) col.multiplyScalar(0.12); im.setColorAt(k, col); }
-        im.instanceColor.needsUpdate = true; };
-    }());
+    /* Dec 10 (user): the neon rectangles were removed — they did nothing. The wall screens are the interface now (tap one: see the tap handler below). */
     [PIT + 0.5, -3.6, -1.9, -0.3, CB - 0.35].forEach(function (y) { ring(0.74, y, 0.1, bio); });   // ribbed tissue sheath rings on the column
     ring(RC + 0.1, PIT + 1.4, 0.05, teal);
     var pipe = bio, i;
@@ -120,22 +113,26 @@
       var TW = 256, TX = [], CV = [], kind;
       for (kind = 0; kind < 6; kind++) { var cv = document.createElement('canvas'); cv.width = cv.height = TW; var tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.repeat.x = -1; tx.offset.x = 1; TX.push(tx); CV.push(cv); }
       var NAMES = ['NEURAL ACTIVITY', 'VITALS · PULSE', 'NEURAL FLUX', 'PERFUSATE CHEM', 'PERFUSION SCAN', 'SYNAPSE MAP'];
+      var SCR = [], MODE = [0, 0, 0, 0, 0, 0], DETAIL = [['SPIKE RATE 38 Hz', 'CORTEX LINK ACTIVE'], ['BEAT PUSHED +25%', 'PACER OVERRIDE ON'], ['FLUX GRID LOCKED', 'PATTERN STORED'], ['PERFUSATE FLUSH', 'LINES CLEARED'], ['SWEEP 4 CONTACTS', 'ALL INSIDE VAT'], ['SYNAPSE BURST', 'NODES FIRED']],
+        DETAIL2 = ['ZAPPING THE BRAIN', 'HEART BOOST 6 s', 'LOGGED TO CORE', 'FLOW RESTORED', 'NO INTRUDERS', 'ARCS TO THE BRAIN'];
       function frame(c, kind, t) {
         c.fillStyle = '#071017'; c.fillRect(0, 0, TW, TW);
-        var gr = c.createLinearGradient(0, 0, 0, TW); gr.addColorStop(0, 'rgba(255,170,60,.09)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, TW, TW);
+        var gr = c.createLinearGradient(0, 0, 0, TW); gr.addColorStop(0, 'rgba(40,120,255,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, TW, TW);
         c.strokeStyle = 'rgba(125,205,255,.55)'; c.lineWidth = 3; c.strokeRect(4, 4, TW - 8, TW - 8);
         c.strokeStyle = 'rgba(125,205,255,.18)'; c.lineWidth = 1; for (var q = 1; q < 6; q++) { c.beginPath(); c.moveTo(14, 36 + q * 34); c.lineTo(TW - 14, 36 + q * 34); c.stroke(); }
         c.fillStyle = '#bfe6ff'; c.font = '600 15px monospace'; c.fillText(NAMES[kind], 14, 26);
-        c.fillStyle = (Math.floor(t * 2) % 2) ? '#7dd8ff' : '#1e5a50'; c.beginPath(); c.arc(TW - 20, 21, 5, 0, 7); c.fill();
+        c.fillStyle = (Math.floor(t * 2) % 2) ? '#7dd8ff' : '#103a7a'; c.beginPath(); c.arc(TW - 20, 21, 5, 0, 7); c.fill();
       }
       function draw(kind, t) {
         var c = CV[kind].getContext('2d'), x, y, j; frame(c, kind, t);
-        if (kind === 0) { for (j = 0; j < 4; j++) { c.strokeStyle = ['#7dd8ff', '#9dffb0', '#6fd0ff', '#d8ffe8'][j]; c.lineWidth = 2; c.beginPath(); for (x = 14; x < TW - 14; x += 4) { y = 70 + j * 44 + Math.sin(x * 0.07 + t * 3 + j * 1.7) * 10 * (0.6 + 0.4 * Math.sin(x * 0.02 + t + j)) + Math.sin(x * 0.31 + t * 7 + j) * 4; x === 14 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } }
-        else if (kind === 1) { c.strokeStyle = '#8fd8ff'; c.lineWidth = 2.5; c.beginPath(); for (x = 14; x < TW - 14; x += 2) { var u = (((x / TW * 3 - t * 0.9) % 1) + 1) % 1; y = 140 - 62 * Math.exp(-Math.pow((u - 0.3) / 0.012, 2)) + 14 * Math.exp(-Math.pow((u - 0.2) / 0.03, 2)) + 12 * Math.exp(-Math.pow((u - 0.5) / 0.05, 2)); x === 14 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); c.fillStyle = '#d8ffe8'; c.font = '700 38px monospace'; c.fillText('62', 22, 214); c.font = '600 14px monospace'; c.fillStyle = '#7dd8ff'; c.fillText('BPM  ·  STABLE', 84, 212); }
-        else if (kind === 2) { for (var gi = 0; gi < 12; gi++) for (var gj = 0; gj < 9; gj++) { var v = (Math.sin(gi * 0.7 + t * 1.3) + Math.sin(gj * 0.9 - t * 1.7) + Math.sin((gi + gj) * 0.5 + t)) / 3; c.fillStyle = 'hsla(' + (160 - v * 40) + ',90%,' + (30 + v * 25) + '%,' + (0.55 + v * 0.4) + ')'; c.fillRect(16 + gi * 19, 44 + gj * 19, 16, 16); } c.fillStyle = '#bfe6ff'; c.font = '600 13px monospace'; c.fillText('ACTIVITY  NOMINAL', 16, 236); }
-        else if (kind === 3) { var L = ['pH 7.41', 'O2  94%', 'GLU 5.2', 'TEMP 37.0', 'FLOW 0.8']; for (j = 0; j < 5; j++) { var f = 0.62 + 0.18 * Math.sin(t * 0.4 + j * 1.3); c.fillStyle = '#bfe6ff'; c.font = '600 13px monospace'; c.fillText(L[j], 16, 66 + j * 36); c.fillStyle = 'rgba(125,205,255,.18)'; c.fillRect(104, 53 + j * 36, 134, 12); c.fillStyle = j === 3 ? '#ffd27a' : '#5dffb4'; c.fillRect(104, 53 + j * 36, 134 * f, 12); } }
-        else if (kind === 4) { c.strokeStyle = 'rgba(125,205,255,.4)'; c.lineWidth = 1.5; for (j = 1; j <= 4; j++) { c.beginPath(); c.arc(128, 142, j * 24, 0, 7); c.stroke(); } var an = t * 1.4; c.strokeStyle = 'rgba(160,255,220,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(128, 142); c.lineTo(128 + Math.cos(an) * 96, 142 + Math.sin(an) * 96); c.stroke(); for (j = 0; j < 7; j++) { var ba = j * 2.1 + 0.5, br = 26 + (j * 37) % 62; c.fillStyle = 'rgba(125,205,255,' + (0.4 + 0.5 * Math.max(0, Math.sin(an - ba))) + ')'; c.beginPath(); c.arc(128 + Math.cos(ba) * br, 142 + Math.sin(ba) * br, 4, 0, 7); c.fill(); } }
-        else { var N = []; for (j = 0; j < 14; j++) N.push([40 + (j * 53) % 180 + Math.sin(t * 0.5 + j) * 6, 60 + (j * 71) % 150 + Math.cos(t * 0.6 + j * 1.3) * 6]); c.lineWidth = 1; for (j = 0; j < 14; j++) for (var m = j + 1; m < 14; m++) { var dd = Math.hypot(N[j][0] - N[m][0], N[j][1] - N[m][1]); if (dd < 72) { c.strokeStyle = 'rgba(125,205,255,' + (0.5 - dd / 160) + ')'; c.beginPath(); c.moveTo(N[j][0], N[j][1]); c.lineTo(N[m][0], N[m][1]); c.stroke(); } } for (j = 0; j < 14; j++) { c.fillStyle = Math.sin(t * 2 + j * 2.3) > 0.7 ? '#e8fff4' : '#5dffb4'; c.beginPath(); c.arc(N[j][0], N[j][1], 4, 0, 7); c.fill(); } }
+        if (kind === 0) { for (j = 0; j < 4; j++) { c.strokeStyle = ['#7dd8ff', '#5fc4ff', '#6fd0ff', '#dff0ff'][j]; c.lineWidth = 2; c.beginPath(); for (x = 14; x < TW - 14; x += 4) { y = 70 + j * 44 + Math.sin(x * 0.07 + t * 3 + j * 1.7) * 10 * (0.6 + 0.4 * Math.sin(x * 0.02 + t + j)) + Math.sin(x * 0.31 + t * 7 + j) * 4; x === 14 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } }
+        else if (kind === 1) { c.strokeStyle = '#8fd8ff'; c.lineWidth = 2.5; c.beginPath(); for (x = 14; x < TW - 14; x += 2) { var u = (((x / TW * 3 - t * 0.9) % 1) + 1) % 1; y = 140 - 62 * Math.exp(-Math.pow((u - 0.3) / 0.012, 2)) + 14 * Math.exp(-Math.pow((u - 0.2) / 0.03, 2)) + 12 * Math.exp(-Math.pow((u - 0.5) / 0.05, 2)); x === 14 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); c.fillStyle = '#dff0ff'; c.font = '700 38px monospace'; c.fillText('62', 22, 214); c.font = '600 14px monospace'; c.fillStyle = '#7dd8ff'; c.fillText('BPM  ·  STABLE', 84, 212); }
+        else if (kind === 2) { for (var gi = 0; gi < 12; gi++) for (var gj = 0; gj < 9; gj++) { var v = (Math.sin(gi * 0.7 + t * 1.3) + Math.sin(gj * 0.9 - t * 1.7) + Math.sin((gi + gj) * 0.5 + t)) / 3; c.fillStyle = 'hsla(' + (215 - v * 25) + ',90%,' + (30 + v * 25) + '%,' + (0.55 + v * 0.4) + ')'; c.fillRect(16 + gi * 19, 44 + gj * 19, 16, 16); } c.fillStyle = '#bfe6ff'; c.font = '600 13px monospace'; c.fillText('ACTIVITY  NOMINAL', 16, 236); }
+        else if (kind === 3) { var L = ['pH 7.41', 'O2  94%', 'GLU 5.2', 'TEMP 37.0', 'FLOW 0.8']; for (j = 0; j < 5; j++) { var f = 0.62 + 0.18 * Math.sin(t * 0.4 + j * 1.3); c.fillStyle = '#bfe6ff'; c.font = '600 13px monospace'; c.fillText(L[j], 16, 66 + j * 36); c.fillStyle = 'rgba(125,205,255,.18)'; c.fillRect(104, 53 + j * 36, 134, 12); c.fillStyle = j === 3 ? '#a8d4ff' : '#4aa8ff'; c.fillRect(104, 53 + j * 36, 134 * f, 12); } }
+        else if (kind === 4) { c.strokeStyle = 'rgba(125,205,255,.4)'; c.lineWidth = 1.5; for (j = 1; j <= 4; j++) { c.beginPath(); c.arc(128, 142, j * 24, 0, 7); c.stroke(); } var an = t * 1.4; c.strokeStyle = 'rgba(150,215,255,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(128, 142); c.lineTo(128 + Math.cos(an) * 96, 142 + Math.sin(an) * 96); c.stroke(); for (j = 0; j < 7; j++) { var ba = j * 2.1 + 0.5, br = 26 + (j * 37) % 62; c.fillStyle = 'rgba(125,205,255,' + (0.4 + 0.5 * Math.max(0, Math.sin(an - ba))) + ')'; c.beginPath(); c.arc(128 + Math.cos(ba) * br, 142 + Math.sin(ba) * br, 4, 0, 7); c.fill(); } }
+        else { var N = []; for (j = 0; j < 14; j++) N.push([40 + (j * 53) % 180 + Math.sin(t * 0.5 + j) * 6, 60 + (j * 71) % 150 + Math.cos(t * 0.6 + j * 1.3) * 6]); c.lineWidth = 1; for (j = 0; j < 14; j++) for (var m = j + 1; m < 14; m++) { var dd = Math.hypot(N[j][0] - N[m][0], N[j][1] - N[m][1]); if (dd < 72) { c.strokeStyle = 'rgba(125,205,255,' + (0.5 - dd / 160) + ')'; c.beginPath(); c.moveTo(N[j][0], N[j][1]); c.lineTo(N[m][0], N[m][1]); c.stroke(); } } for (j = 0; j < 14; j++) { c.fillStyle = Math.sin(t * 2 + j * 2.3) > 0.7 ? '#e8f4ff' : '#4aa8ff'; c.beginPath(); c.arc(N[j][0], N[j][1], 4, 0, 7); c.fill(); } }
+        if (MODE[kind]) { c.fillStyle = 'rgba(4,14,40,.78)'; c.fillRect(8, 168, TW - 16, 80); c.strokeStyle = 'rgba(95,196,255,.8)'; c.lineWidth = 1.5; c.strokeRect(8, 168, TW - 16, 80);
+          c.fillStyle = '#dff0ff'; c.font = '700 15px monospace'; c.fillText(DETAIL[kind][MODE[kind] - 1], 16, 192); c.font = '600 12px monospace'; c.fillStyle = '#8fc8ff'; c.fillText(DETAIL2[kind], 16, 214); c.fillText('TAP AGAIN: ' + (MODE[kind] >= 2 ? 'CLOSE' : 'MORE'), 16, 236); }
         TX[kind].needsUpdate = true;
       }
       for (kind = 0; kind < 6; kind++) draw(kind, 0);
@@ -150,23 +147,54 @@
       panelBy.forEach(function (list, ti) { var nv = 0, o = 0; list.forEach(function (gg) { nv += gg.attributes.position.count; }); var pa = new Float32Array(nv * 3), na = new Float32Array(nv * 3), ua = new Float32Array(nv * 2);
         list.forEach(function (gg) { pa.set(gg.attributes.position.array, o * 3); na.set(gg.attributes.normal.array, o * 3); ua.set(gg.attributes.uv.array, o * 2); o += gg.attributes.position.count; });
         var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); mg.setAttribute('normal', new THREE.BufferAttribute(na, 3)); mg.setAttribute('uv', new THREE.BufferAttribute(ua, 2));
-        var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TX[ti], color: 0x4c4c4c, side: THREE.DoubleSide, toneMapped: false, fog: false })); pm.userData.v8Skip = true; g.add(pm); });
-      // upper band: a slow glowing "tissue" ribbon of soft light between pilasters
-      for (i = 0; i < NB; i += 1) { if (i === 10 || i === 11) continue; var tu = TH0 + (i + 0.5) * DT; var gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb454 : 0x7dfff0, fog: false })); gl2.scale.set(1, 0.4, 1); gl2.position.set(Math.sin(tu) * (WR - 0.3), 7.6, Math.cos(tu) * (WR - 0.3)); g.add(gl2); }
+        var pm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ map: TX[ti], color: 0x7a7a7a, side: THREE.DoubleSide, toneMapped: false, fog: false })); pm.userData.v8Skip = true; pm.userData.screenKind = ti; SCR.push(pm); g.add(pm); });
+      // Dec 10 (user): no round recessed lights — curved rectangular light strips that follow the wall circle, one per bay, merged into ONE mesh, blue-white
+      (function () { var gs = [], nv = 0, o = 0, q; for (i = 0; i < NB; i += 1) { if (i === 10 || i === 11) continue; var cg2 = new THREE.CylinderGeometry(WR - 0.3, WR - 0.3, 0.26, 10, 1, true, TH0 + i * DT + DT * 0.1, DT * 0.8).toNonIndexed(); cg2.translate(0, 7.6, 0); gs.push(cg2); nv += cg2.attributes.position.count; }
+        var pa = new Float32Array(nv * 3); gs.forEach(function (gg) { pa.set(gg.attributes.position.array, o * 3); o += gg.attributes.position.count; }); var mg2 = new THREE.BufferGeometry(); mg2.setAttribute('position', new THREE.BufferAttribute(pa, 3));
+        var lm = new THREE.Mesh(mg2, new THREE.MeshBasicMaterial({ color: 0x9fd4ff, side: THREE.DoubleSide, fog: false, toneMapped: false })); lm.userData.v8Skip = true; lm.userData.noCollide = true; lm.userData.wfNoBatch = true; lm.name = 'CoreLightStrips'; g.add(lm); }());
       var last = 0;
       AFRAME.registerComponent('wf-core-displays', { tick: function (t) {
         var T = t / 1000, step = MOB ? 130 : 80; if (t - last < step) return; last = t; var n = Math.floor(t / step);
         draw(n % 2 === 0 ? 0 : 1, T); if (n % 4 === 0) draw(2 + (Math.floor(n / 4) % 4), T);
         if (window.__corePod) window.__corePod.emissiveIntensity = 0.55 + 0.4 * Math.pow(Math.max(0, Math.sin(2.6 * T)), 3);
       } });
+      /* Dec 10 (user): the screens are the interface. Tap one: it opens a detail readout (tap again: more, again: close) and acts on the brain — neural screens zap it, vitals boost the heartbeat. */
+      (function () {
+        var rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), d0 = null;
+        function cv() { return sc.canvas; }
+        function go() { var c = cv(); if (!c) return; c.addEventListener('pointerdown', function (e) { d0 = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+          c.addEventListener('pointerup', function (e) { if (!d0 || e.target !== c) return; var mv = Math.hypot(e.clientX - d0.x, e.clientY - d0.y), dt = performance.now() - d0.t; d0 = null; if (mv > 10 || dt > 380) return;
+            var r = c.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, sc.camera); rc.far = 14;
+            var h = rc.intersectObjects(SCR, false)[0]; if (!h) return; var k = h.object.userData.screenKind; MODE[k] = (MODE[k] + 1) % 3; draw(k, performance.now() / 1000);
+            var bm = document.querySelector('#brain'), bc = bm && bm.components && bm.components['brain-mesh'];
+            if (MODE[k] === 1) { if ((k === 0 || k === 2 || k === 5) && bc && bc.strike) { try { bc.strike(); } catch (x) {} } if (k === 1) window.__coreBoost = performance.now() + 6000; if (window.WF_LIFE && WF_LIFE.toast) WF_LIFE.toast(NAMES[k] + ' · ' + DETAIL[k][0]); }
+            if (MODE[k]) setTimeout(function () { if (MODE[k]) { MODE[k] = 0; draw(k, performance.now() / 1000); } }, 12000); }); }
+        if (sc.canvas) go(); else sc.addEventListener('render-target-loaded', go); }());
       sc.setAttribute('wf-core-displays', '');
     })();
     // Nov 27 (user: the lower deck should have a glass viewing area up into the Library): solid centre disc round the chamber, glass annulus out to the wall, the Library (shelves, dome, lamps) visible above
     (function () {
       var seg = MOB ? 72 : 128, gm = new THREE.MeshStandardMaterial({ color: 0x9fd8f0, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
       var gl = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.6, seg), gm); gl.rotation.x = Math.PI / 2; gl.position.y = WH; gl.userData.v8Skip = true; g.add(gl);   // Nov 28: glass = the hole over the chamber (looks up at the Library + brain)
+      /* Dec 10 (user): blue water shimmer over the glass looking up into the Library: one additive plane, caustic ripples in the shader (one draw call). */
+      var wm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false,
+        vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: 'uniform float uT; varying vec2 vP; void main(){ vec2 p = vP * .9; float a = sin(p.x * 2.3 + uT * .9 + sin(p.y * 1.7 + uT * .6) * 1.4) + sin(p.y * 2.9 - uT * .7 + sin(p.x * 1.9 - uT * .5) * 1.2) + sin((p.x + p.y) * 1.7 + uT * 1.1); float c = pow(smoothstep(.2, 2.6, a), 3.); float r = length(vP); float edge = smoothstep(" + (CR + 0.6).toFixed(2) + " + 3.0, " + (CR + 0.6).toFixed(2) + ", r); gl_FragColor = vec4(vec3(.1, .35, .95) * (.22 + .9 * c) * (.55 + .45 * edge), 1.); }' });
+      var wp = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.6 + 3.0, seg), wm); wp.rotation.x = Math.PI / 2; wp.position.y = WH - 0.03; wp.userData.v8Skip = true; wp.userData.noCollide = true; wp.userData.wfNoBatch = true; wp.renderOrder = 5; g.add(wp); window.__coreWater = wm;
+      /* Dec 10 (user sketch): the ceiling is a reverse staircase — three stepped rings narrowing down to a collar round the glass, so the Core reads as carrying the Library's load. Jet-black, bolted, blue light line on each riser. */
+      (function () { var blk = new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 0.5, metalness: 0.65, side: THREE.DoubleSide }), lit = new THREE.MeshBasicMaterial({ color: 0x4f9bff, fog: false, toneMapped: false, side: THREE.DoubleSide }), rs = [9.0, 7.7, 6.5, CR + 0.6], dy = 0.55, k2;
+        function add(m, o) { o.userData.v8Skip = true; o.userData.noCollide = true; o.userData.wfNoBatch = true; g.add(o); return o; }
+        for (k2 = 0; k2 < 3; k2++) { var yb = WH - dy * (k2 + 1), ro = rs[k2], ri = rs[k2 + 1];
+          var rz = new THREE.Mesh(new THREE.CylinderGeometry(ro, ro, dy, seg, 1, true), blk); rz.position.y = yb + dy / 2; add(blk, rz);                    // riser (outer face of the step)
+          var un = new THREE.Mesh(new THREE.RingGeometry(ri, ro, seg, 1), blk); un.rotation.x = Math.PI / 2; un.position.y = yb; add(blk, un);                  // underside of the step
+          var ln = new THREE.Mesh(new THREE.TorusGeometry(ro - 0.04, 0.028, 6, seg), lit); ln.rotation.x = Math.PI / 2; ln.position.y = yb + 0.06; add(lit, ln);   // blue light line on the lip
+          var rb = new THREE.Mesh(new THREE.TorusGeometry(ri + 0.12, 0.05, 6, seg), blk); rb.rotation.x = Math.PI / 2; rb.position.y = yb - 0.02; add(blk, rb); }                // rolled edge hint
+        var ci = rs[3], cl = new THREE.Mesh(new THREE.CylinderGeometry(ci, ci, dy * 3, seg, 1, true), blk); cl.position.y = WH - dy * 1.5; add(blk, cl);              // collar to the glass
+        var bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 6), new THREE.MeshStandardMaterial({ color: 0x9aa6b4, metalness: 0.8, roughness: 0.35 }), 3 * 48), bm = new THREE.Matrix4(), bi = 0, bq = new THREE.Quaternion();
+        for (k2 = 0; k2 < 3; k2++) for (i = 0; i < 48; i++) { var ba = i / 48 * Math.PI * 2, rr = (rs[k2] + rs[k2 + 1]) / 2; bm.makeTranslation(Math.cos(ba) * rr, WH - dy * (k2 + 1) - 0.02, Math.sin(ba) * rr); bolts.setMatrixAt(bi++, bm); }
+        add(null, bolts); }());
       var fgeo = new THREE.RingGeometry(CR + 0.6, WR, seg, 6), fuv = fgeo.attributes.uv, fi; for (fi = 0; fi < fuv.count; fi++) fuv.setXY(fi, (fi % (seg + 1)) / seg * 36, Math.floor(fi / (seg + 1)) / 6 * 2);   // Nov 28: polar plates (36 round x 2 rows) so the seams run radial + concentric like the room
-      var fmat = fm2.clone(); fmat.color.set(0xc87533); fmat.side = THREE.DoubleSide; fmat.needsUpdate = true;
+      var fmat = fm2.clone(); fmat.color.set(0x050506); fmat.roughness = 0.6; fmat.metalness = 0.3; if (fmat.map) fmat.map = null; if (fmat.emissive) fmat.emissive.set(0x000000);   /* Dec 10 (user): jet-black underside whatever the Library colour */ fmat.side = THREE.DoubleSide; fmat.needsUpdate = true;
       var fl = new THREE.Mesh(fgeo, fmat); fl.userData.v8Skip = true; fl.rotation.x = Math.PI / 2; fl.position.y = WH; g.add(fl);   // solid Library floor underside round it
       [0, Math.PI].forEach(function (t) { var lt = new THREE.Mesh(new THREE.CylinderGeometry(WR, WR, WH - 2.9, 16, 1, true, t - 0.108, 0.216), wallM); lt.userData.v8Skip = true; lt.position.y = 2.9 + (WH - 2.9) / 2; g.add(lt);
         /* Nov 28 (user: gaps all over): close the doorway reveal — jambs, soffit and a back plate in front of the door so no void shows round the frame */
@@ -196,12 +224,12 @@
     var br = document.getElementById('brain'); if (br && AFRAME.components['brain-mesh']) br.setAttribute('brain-mesh', { detail: MOB ? 'low' : 'high' });
     /* Dec 9 (user): eels removed on both levels to save draw calls (eels(sc) kept below, uncalled) */
     if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.leads) window.WAYFARER.halcyon.leads(g, { MOB: MOB });   // electrode / perfusion / suspension leads around the locked brain
-    if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.life) window.__coreLife = window.WAYFARER.halcyon.life(g, { MOB: MOB });   // Halcyon Phase 3: life-support equipment ring (solid, merged per material)
+    if (window.WAYFARER.halcyon && window.WAYFARER.halcyon.life) window.__coreLife = window.WAYFARER.halcyon.life(g, { MOB: MOB, GI: GI });   // Halcyon Phase 3: life-support equipment ring (solid, merged per material)
     // keep the player off the pit: inner rail r 5.8
     AFRAME.registerComponent('wf-core-clamp', { tick: function () { try { var cm0 = document.getElementById('cam'), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(); cm0.object3D.getWorldPosition(v0); (window.WAYFARER.signs || []).forEach(function (sg0) { sg0.getWorldPosition(v1); sg0.material.opacity = Math.max(0.06, Math.min(1, 1.3 - v0.distanceTo(v1) / 9)); }); } catch (e0) {}   /* Nov 29 (user: door sign too visible through the Core glass): signs fade with distance on this page */
       var pl = document.getElementById('player'); if (!pl || window.WAYFARER.frozen) return; var cam = document.getElementById('cam'), wp = new THREE.Vector3(); cam.object3D.getWorldPosition(wp); var r = Math.hypot(wp.x, wp.z); var RDS = window.WAYFARER.roomDoors || {}, sg = wp.z >= 0 ? 1 : -1, RD = RDS[sg > 0 ? 'core' : 'corenorth']; if (RD && Math.abs(wp.z) > 7.8 && Math.abs(wp.x) < 1.7) RD.open();   /* walk up to an exit and it opens */
       var sol = window.WAYFARER.coreSolids; if (sol) for (var si = 0; si < sol.length; si++) { var dx = wp.x - sol[si].x, dz = wp.z - sol[si].z, dd = Math.hypot(dx, dz); if (dd < sol[si].r && dd > 1e-4) { pl.object3D.position.x += dx / dd * (sol[si].r - dd); pl.object3D.position.z += dz / dd * (sol[si].r - dd); wp.x += dx / dd * (sol[si].r - dd); wp.z += dz / dd * (sol[si].r - dd); r = Math.hypot(wp.x, wp.z); } }
-      if (r < 5.85 && r > 1e-3) { var k = 5.85 / r; pl.object3D.position.x += wp.x * (k - 1); pl.object3D.position.z += wp.z * (k - 1); }
+      if (r < GI + 0.3 && r > 1e-3) { var k = (GI + 0.3) / r; pl.object3D.position.x += wp.x * (k - 1); pl.object3D.position.z += wp.z * (k - 1); }
       /* outer limit = the wall (r 10.0), except through the two doorways (|x| < 0.95) where you may walk on to the door's pass line (|z| 11.2) */
       else if (r > 10.0) { if (Math.abs(wp.z) > 9.5 && Math.abs(wp.x) < 0.95) { if (Math.abs(wp.z) > 11.2) pl.object3D.position.z -= sg * (Math.abs(wp.z) - 11.2); } else { var k2 = 10.0 / r; pl.object3D.position.x += wp.x * (k2 - 1); pl.object3D.position.z += wp.z * (k2 - 1); } } } });
     sc.setAttribute('wf-core-clamp', '');
@@ -232,13 +260,12 @@
         e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
     }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
-      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreNeon) window.__coreNeon(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreNeon) window.__coreNeon(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (window.__coreWater) window.__coreWater.uniforms.uT.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
       var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);
           if (k === 0) for (var s = 0; s < 2; s++) { M.makeTranslation(P0.x + V.z * (s ? 1 : -1) * tp * 0.6, P0.y + tp * 0.4, P0.z - V.x * (s ? 1 : -1) * tp * 0.6); eyes.setMatrixAt(ei * 2 + s, M); } } }
       eel.instanceMatrix.needsUpdate = eyes.instanceMatrix.needsUpdate = true;
-      if (t - tt > 1000) { tt = t; var b = document.getElementById('brain'), o = b && b.object3D; if (o) o.traverse(function (m) { if (m.isMesh && m.material && m.material.vertexColors) { m.material.color.set(0x5fa87a); if (m.material.sheenColor) m.material.sheenColor.set(0x70ffb0); m.material.envMapIntensity = 0.35; } }); }
     } });
     sc.setAttribute('wf-core-eels', '');
   }

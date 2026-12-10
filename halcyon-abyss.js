@@ -49,7 +49,7 @@
     group.name = 'HalcyonAbyss'; group.position.y = y0; group.userData.noCollide = true; group.userData.v8Skip = true; group.userData.wfNoBatch = true; group.userData.noHalo = true; parent.add(group);
     /* shaft wall: dark plated, sparse amber/cyan slit lights, fades to black */
     var wt = wallTex(); wt.map.repeat.set(14, D / 5); wt.emissive.repeat.set(14, D / 5);
-    var wm = fade(new THREE.MeshStandardMaterial({ map: wt.map, emissiveMap: wt.emissive, emissive: 0xffffff, emissiveIntensity: 1.1, roughness: 0.55, metalness: 0.6, side: THREE.BackSide }), U);
+    var wm = fade(new THREE.MeshStandardMaterial({ map: wt.map, emissiveMap: wt.emissive, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.55, metalness: 0.6, side: THREE.BackSide }), U);
     var wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, D, seg, 1, true), wm); wall.position.y = -D / 2; wall.userData.v8Skip = true; group.add(wall);
     /* deep stand-ins (cheap): dark torus rings every 3.4 m, trunk core cylinder, heavy conduits (instanced cylinders), vertical amber light strips */
     var sm = fade(new THREE.MeshStandardMaterial({ color: 0x6b7680, metalness: 0.8, roughness: 0.4 }), U), am = fade(new THREE.MeshBasicMaterial({ color: 0xffa23a, toneMapped: false, fog: false }), U), cm = fade(new THREE.MeshBasicMaterial({ color: 0x35d3ed, toneMapped: false, fog: false }), U),

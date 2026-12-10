@@ -159,7 +159,7 @@
   }
 
   AFRAME.registerComponent('brain-mesh', {
-    schema: { detail: { default: 'high' }, motes: { default: 520 }, filaments: { default: 16 } },
+    schema: { detail: { default: 'high' }, motes: { default: 520 }, filaments: { default: 16 }, style: { default: 'synthetic' } },
 
     init: function () {
       var grp = new THREE.Group(), self = this, i, low = this.data.detail === 'low';
@@ -234,6 +234,18 @@
       this.zap = new THREE.PointLight(0x9fe8ff, 0, 14, 2); grp.add(this.zap);
       this.nextZap = 2.5; this.zapT = -1;
 
+      /* Dec 10 (user): the brain is synthetic now — optogenetic-blue, glowing, "protomolecule" look (The Expanse): flat blue emissive tissue, glowing blue veins and filaments,
+         plus a thin additive fresnel shell around each lobe (4 extra draw calls). style:'organic' keeps the old pink tissue. */
+      if (this.data.style === 'synthetic') {
+        this.blue = true; tissue.vertexColors = false; tissue.color.set(0x2a62ff); tissue.roughness = 0.28; tissue.metalness = 0.25; tissue.emissive.setRGB(0.1, 0.35, 1); tissue.emissiveIntensity = 0.7;
+        if (tissue.sheenColor) { tissue.sheenColor.set(0x7fd0ff); tissue.sheen = 1; } tissue.needsUpdate = true;
+        this.pathMat.color.set(0x14307a); this.pathMat.emissive.setRGB(0.3, 0.75, 1); this.fm = fm; fm.color.set(0x0a1a44); fm.emissive.set(0x4fa8ff); this.motes.material.color.set(0x8fc8ff);
+        this.shellMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false,
+          vertexShader: 'varying vec3 vN, vV; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = -mv.xyz; vP = position; gl_Position = projectionMatrix * mv; }',
+          fragmentShader: 'uniform float t, k; varying vec3 vN, vV, vP; void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.0); float v = .5 + .5 * sin(vP.x * 5. + vP.y * 4. + t * 1.6) * sin(vP.z * 5. - t); gl_FragColor = vec4(vec3(.15, .5, 1.) * (0.55 + 0.9 * v) * k, f * (0.55 + 0.35 * v)); }' });
+        for (i = 0; i < 4; i++) { var sh = new THREE.Mesh(grp.children[i].geometry, this.shellMat); sh.scale.setScalar(1.035); sh.renderOrder = 4; sh.frustumCulled = false; grp.add(sh); }
+      }
+
       this.el.setObject3D('brain', grp);
     },
 
@@ -263,11 +275,11 @@
       this.filMat.emissiveIntensity = 0.85 + 0.45 * Math.sin(t / 700);
       var g = this.el.getObject3D('brain');
       // no turning (user): it PUMPS — a lub-dub heartbeat (~66 bpm) swells it slightly and flushes the vessels with blood
-      var bt = (t / 1000) % 0.9, beat = Math.exp(-Math.pow((bt - 0.08) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((bt - 0.3) / 0.06, 2));
+      var bt = (t / 1000) % 0.9, beat = Math.exp(-Math.pow((bt - 0.08) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((bt - 0.3) / 0.06, 2)); if (window.__coreBoost && performance.now() < window.__coreBoost) { bt = (t / 720) % 1; beat = 1.25 * (Math.exp(-Math.pow((bt - 0.08) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((bt - 0.3) / 0.06, 2))); }
       if (g) { g.scale.set(1 + 0.018 * beat, 1 + 0.024 * beat, 1 + 0.018 * beat); }
       var talk = window.__aiTalk && performance.now() < window.__aiTalk ? 0.5 + 0.5 * Math.sin(t / 90) : 0;   /* Halcyon speaking: the brain flickers with thought */
       if (this.pathMat) this.pathMat.emissiveIntensity = 0.15 + 0.9 * beat + 1.4 * talk;
-      if (this.mat) { this.mat.emissive.setRGB(0.32, 0.03, 0.05); this.mat.emissiveIntensity = 0.08 + 0.22 * beat; }
+      if (this.mat) { if (this.blue) { this.mat.emissive.setRGB(0.1, 0.35, 1); this.mat.emissiveIntensity = 0.55 + 0.35 * beat + 0.5 * talk; this.shellMat.uniforms.t.value = t / 1000; this.shellMat.uniforms.k.value = 0.85 + 0.5 * beat + 0.6 * talk; } else { this.mat.emissive.setRGB(0.32, 0.03, 0.05); this.mat.emissiveIntensity = 0.08 + 0.22 * beat; } }
       // electrical discharges every few seconds: flicker for ~0.35 s
       var ts = t / 1000;
       if (this.zapT < 0 && ts > this.nextZap) { this.strike(); this.nextZap = ts + 10 + Math.random() * 14; }   /* toned down (user, Nov 26) */
@@ -288,11 +300,11 @@
   function gradTex() {
     var c = document.createElement('canvas'); c.width = 4; c.height = 256; var x = c.getContext('2d');
     var g = x.createLinearGradient(0, 0, 0, 256);          // top (y=0) → bottom (y=-16)
-    g.addColorStop(0.00, 'rgba(60,170,110,0.10)');
-    g.addColorStop(0.30, 'rgba(40,140,90,0.32)');
-    g.addColorStop(0.48, 'rgba(95,168,122,0.55)');         // glow around the brain
-    g.addColorStop(0.70, 'rgba(24,90,60,0.38)');
-    g.addColorStop(1.00, 'rgba(8,40,28,0.60)');
+    g.addColorStop(0.00, 'rgba(40,90,255,0.10)');
+    g.addColorStop(0.30, 'rgba(30,80,230,0.32)');
+    g.addColorStop(0.48, 'rgba(70,140,255,0.55)');         // glow around the brain
+    g.addColorStop(0.70, 'rgba(14,40,150,0.38)');
+    g.addColorStop(1.00, 'rgba(6,16,70,0.60)');
     x.fillStyle = g; x.fillRect(0, 0, 4, 256);
     var t = new THREE.CanvasTexture(c); return t;
   }
