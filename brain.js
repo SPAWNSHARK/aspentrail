@@ -140,14 +140,14 @@
   // ── Brainstem + spinal cord: a tapered, slightly bent tube ───────────────
   function stem(low) {
     var curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, -1.5, -1.1), new THREE.Vector3(0, -3.1, -1.7),
-      new THREE.Vector3(0, -5.0, -2.2), new THREE.Vector3(0.25, -7.0, -2.6), new THREE.Vector3(0.1, -8.7, -2.5)]);
+      new THREE.Vector3(0, -1.5, -1.1), new THREE.Vector3(0, -3.1, -1.5),
+      new THREE.Vector3(0, -5.0, -1.2), new THREE.Vector3(0, -6.6, -0.5), new THREE.Vector3(0, -8.0, 0), new THREE.Vector3(0, -9.9, 0)]);   /* Dec 10: the stem runs down to the centre pole (x=z=0) and on into it, no longer cut off beside it */
     var TS = low ? 50 : 90, RS = low ? 14 : 24;
     var g = new THREE.TubeGeometry(curve, TS, 1, RS, false), pos = g.attributes.position, n = pos.count, i;
     var seg = RS + 1, col = new Float32Array(n * 3);
     for (i = 0; i < n; i++) {
       var ring = Math.floor(i / seg), t = ring / TS, c = curve.getPointAt(Math.min(1, t));
-      var rad = 0.64 - 0.40 * smooth(0, 0.4, t) - 0.06 * smooth(0.4, 1, t);
+      var rad = 0.64 - 0.40 * smooth(0, 0.4, t) + 0.10 * smooth(0.4, 1, t);
       var x = pos.getX(i) - c.x, y = pos.getY(i) - c.y, z = pos.getZ(i) - c.z;
       var wob = 1 + 0.07 * noise(c.x * 3 + 70, c.y * 2.4, c.z * 3 + ring * 0.07);
       pos.setXYZ(i, c.x + x * rad * wob, c.y + y * rad * wob, c.z + z * rad * wob);
@@ -159,11 +159,11 @@
   }
 
   AFRAME.registerComponent('brain-mesh', {
-    schema: { detail: { default: 'high' }, motes: { default: 520 }, filaments: { default: 16 }, style: { default: 'synthetic' } },
+    schema: { detail: { default: 'high' }, motes: { default: 520 }, filaments: { default: 30 }, style: { default: 'synthetic' } },
 
     init: function () {
       var grp = new THREE.Group(), self = this, i, low = this.data.detail === 'low';
-      var nMotes = low ? 160 : this.data.motes, nFil = low ? 8 : this.data.filaments;
+      var nMotes = low ? 160 : this.data.motes, nFil = low ? 14 : this.data.filaments;
 
       // wet tissue: glossy clearcoat under the brain lights
       var tissue = low
@@ -197,24 +197,25 @@
       // glowing filaments from the underside down to the tank floor / ring
       var fm = new THREE.MeshStandardMaterial({ color: 0x0a2a22, emissive: new THREE.Color(0x6fe8c4), emissiveIntensity: 1.0, transparent: true, opacity: 0.8, roughness: 0.4 });
       this.filMat = fm;
+      var CABLE = [[0xe8e8ee, 0x303038], [0x101014, 0x000000], [0xe01820, 0x901018], [0x2f6bff, 0x1646ff]].map(function (q) { return new THREE.MeshStandardMaterial({ color: q[0], emissive: q[1], emissiveIntensity: 0.6, roughness: 0.45, metalness: 0.2 }); });   /* white/black/red/blue wiring */
       for (i = 0; i < nFil; i++) {
         var a = (i / nFil) * Math.PI * 2 + noise(i * 1.7, 3, 9) * 0.6;
         var sx = Math.cos(a) * (0.6 + Math.abs(noise(i, 1, 2)) * 2.0), sz = -0.8 + Math.sin(a) * (0.8 + Math.abs(noise(i, 4, 7)) * 2.2);
-        var R = 5.2 + Math.abs(noise(i * 2.1, 5, 1)) * 2.0;
+        var R = 3.2 + Math.abs(noise(i * 2.1, 5, 1)) * 1.5;   /* Dec 10: stay inside the vat (world r<5) */
         var curve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(sx, -1.3, sz),
           new THREE.Vector3(sx * 1.6 + Math.cos(a) * 1.2, -3.2, sz * 1.4 + Math.sin(a) * 1.2),
-          new THREE.Vector3(Math.cos(a) * (R * 0.7), -5.4, Math.sin(a) * (R * 0.7)),
-          new THREE.Vector3(Math.cos(a) * R, -8.6, Math.sin(a) * R)]);
-        grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.025 + (i % 3) * 0.012, 6, false), fm));
+          new THREE.Vector3(Math.cos(a) * (R * 0.7), -3.9, Math.sin(a) * (R * 0.7)),
+          new THREE.Vector3(Math.cos(a) * R, -5.0, Math.sin(a) * R)]);
+        grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, i % 2 ? 0.025 + (i % 3) * 0.012 : 0.05, 6, false), i % 2 ? fm : CABLE[(i >> 1) % 4]));
       }
 
       // drifting electrogel motes (local y: tank floor ≈ -8.7 … glass floor ≈ +7.3)
       var N = nMotes, mp = new Float32Array(N * 3);
       this.moteSpeed = new Float32Array(N);
       for (i = 0; i < N; i++) {
-        var r = Math.sqrt(Math.random()) * 7.2, th = Math.random() * 6.283;
-        mp[i * 3] = Math.cos(th) * r; mp[i * 3 + 1] = -8.7 + Math.random() * 16; mp[i * 3 + 2] = Math.sin(th) * r;
+        var r = Math.sqrt(Math.random()) * 4.7, th = Math.random() * 6.283;
+        mp[i * 3] = Math.cos(th) * r; mp[i * 3 + 1] = -5.0 + Math.random() * 8.6; mp[i * 3 + 2] = Math.sin(th) * r;
         this.moteSpeed[i] = 0.05 + Math.random() * 0.12;
       }
       var mg = new THREE.BufferGeometry();
@@ -269,7 +270,7 @@
       for (i = 0; i < n; i++) {
         a[i * 3 + 1] += this.moteSpeed[i] * s;
         a[i * 3] += Math.sin(t / 2300 + i) * 0.002;
-        if (a[i * 3 + 1] > 7.3) a[i * 3 + 1] = -8.7;
+        if (a[i * 3 + 1] > 3.6) a[i * 3 + 1] = -5.0;
       }
       p.needsUpdate = true;
       this.filMat.emissiveIntensity = 0.85 + 0.45 * Math.sin(t / 700);

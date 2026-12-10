@@ -58,7 +58,7 @@
         var tg = new THREE.TorusGeometry(GE - 0.02, 0.045, 8, 128); tg.rotateX(Math.PI / 2); tg.translate(0, 0.09, 0); fg.push(tg);
         var pos = [], nor = [], idx = [], off = 0; fg.forEach(function (gm) { var p = gm.attributes.position, nn = gm.attributes.normal, i; for (i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(nn.getX(i), nn.getY(i), nn.getZ(i)); } for (i = 0; i < gm.index.count; i++) idx.push(gm.index.getX(i) + off); off += p.count; });
         var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); bg.setIndex(idx);
-        var bm = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x9a6a38, metalness: 0.85, roughness: 0.4 })); bm.userData.noCollide = true; bm.userData.v8Skip = true; bm.frustumCulled = false; group.add(bm); }());
+        var bm = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.9, roughness: 0.3, emissive: 0x1646ff, emissiveIntensity: 0.35 })); bm.userData.noCollide = true; bm.userData.v8Skip = true; bm.frustumCulled = false; group.add(bm); }());
     });
     return { group: group, update: function (t) { var a = t / 1000 * 5.5, i; for (i = 0; i < rotors.length; i++) { rotors[i].matrix.copy(rotors[i].userData.base || (rotors[i].userData.base = rotors[i].matrix.clone())); rotors[i].matrix.multiply(new THREE.Matrix4().makeRotationY(a)); rotors[i].matrixWorldNeedsUpdate = true; } } };
   }
@@ -79,7 +79,7 @@
     for (i = 0; i < nTop; i++) { th = i / nTop * 6.283 + rnd() * 0.2; lead(i % 4 === 0 ? 'cyan' : 'wire', new V(Math.cos(th) * 4.5, 8.78, Math.sin(th) * 4.5), onBrain(th + (rnd() - 0.5) * 0.5, 0.35 + rnd() * 0.5, 0.97), 0.55 + rnd() * 0.5, 0.011, MOB ? 10 : 16); }
     for (i = 0; i < nBase; i++) { th = (i + 0.5) / nBase * 6.283; lead(i % 2 ? 'cyan' : 'amber', new V(Math.cos(th) * 4.35, 1.42, Math.sin(th) * 4.35), onBrain(th, 1.9 + rnd() * 0.3, 0.98), -0.3, 0.02, MOB ? 10 : 16); }
     for (i = 0; i < nSusp; i++) { th = (i + 0.25) / nSusp * 6.283; lead('amber', new V(Math.cos(th) * 4.6, 8.78, Math.sin(th) * 4.6), onBrain(th, 0.55, 1.0), 0.15, 0.017, 12); }
-    var MAT = { wire: new THREE.MeshStandardMaterial({ color: 0x8c98a2, metalness: 0.8, roughness: 0.4 }), amber: new THREE.MeshStandardMaterial({ color: 0x9a6a38, metalness: 0.8, roughness: 0.4, emissive: 0x5a3208, emissiveIntensity: 0.6 }), cyan: new THREE.MeshBasicMaterial({ color: 0x35d3ed, toneMapped: false, fog: false }) };
+    var MAT = { wire: new THREE.MeshStandardMaterial({ color: 0x8c98a2, metalness: 0.8, roughness: 0.4 }), amber: new THREE.MeshStandardMaterial({ color: 0x0a0b0e, metalness: 0.85, roughness: 0.35, emissive: 0x1646ff, emissiveIntensity: 0.6 }), cyan: new THREE.MeshBasicMaterial({ color: 0x35d3ed, toneMapped: false, fog: false }) };
     Object.keys(buckets).forEach(function (k) {
       var pos = [], idx = [], off = 0, nor = []; buckets[k].forEach(function (gm) { var p = gm.attributes.position, nn = gm.attributes.normal, j; for (j = 0; j < p.count; j++) { pos.push(p.getX(j), p.getY(j), p.getZ(j)); nor.push(nn.getX(j), nn.getY(j), nn.getZ(j)); } for (j = 0; j < gm.index.count; j++) idx.push(gm.index.getX(j) + off); off += p.count; });
       var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); mg.setIndex(idx);

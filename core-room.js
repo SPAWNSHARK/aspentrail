@@ -7,11 +7,11 @@
   var CR = 5.0, CB = 1.35, CT = 8.85, GI = 7.0, PIT = -5.55, WR = 10.2, WH = 9.4, SEGS = MOB ? 40 : 72;
   var plasma = null, steam = null, hv = new THREE.Vector2(); function sc0() { return document.querySelector('a-scene'); }
   function mat(c, m, r, e, ei) { return new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: e || 0, emissiveIntensity: ei || 0, side: THREE.DoubleSide }); }
-  var steel = mat(0x0e0f11, 0.6, 0.45), dark = mat(0x050506, 0.6, 0.5), bronze = mat(0x17181b, 0.85, 0.3), ti = mat(0x121316, 0.8, 0.35), amberB = new THREE.MeshBasicMaterial({ color: 0xffa23a, fog: false }), floor = mat(0x08090a, 0.5, 0.3),
+  var steel = mat(0x0e0f11, 0.6, 0.45), dark = mat(0x050506, 0.6, 0.5), bronze = mat(0x17181b, 0.85, 0.3), ti = mat(0x121316, 0.8, 0.35), amberB = new THREE.MeshBasicMaterial({ color: 0x2f8bff, fog: false }), floor = mat(0x08090a, 0.5, 0.3),
       teal = new THREE.MeshBasicMaterial({ color: 0x7dfff0, fog: false }), white = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, fog: false });
   var glass = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
 
-  var bio = new THREE.MeshStandardMaterial({ color: 0x7a5a36, roughness: 0.4, metalness: 0.8, emissive: 0xff8a1e, emissiveIntensity: 0.55, side: THREE.DoubleSide }),   // Dec 9 palette: bronze machinery with an amber pump-pulse glow
+  var bio = new THREE.MeshStandardMaterial({ color: 0x0a0b0e, roughness: 0.35, metalness: 0.85, emissive: 0x1646ff, emissiveIntensity: 0.5, side: THREE.DoubleSide }),   // Dec 9 palette: bronze machinery with an amber pump-pulse glow
       vessel = new THREE.MeshStandardMaterial({ color: 0x3a4650, roughness: 0.38, metalness: 0.8, emissive: 0x20b8d8, emissiveIntensity: 0.5, side: THREE.DoubleSide });   // Dec 9: titanium data/coolant lines with a cyan pulse
   function build(sc) {
     var g = new THREE.Group(); sc.object3D.add(g);
@@ -36,7 +36,7 @@
     plasma = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
       vertexShader: 'varying vec3 p, vN, vV; void main(){ p = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform float t; varying vec3 p, vN, vV; void main(){ float ndv = abs(dot(normalize(vN), normalize(vV))); float soft = pow(ndv, 1.6); float a = atan(p.z,p.x); float fl = .5+.5*sin(p.y*5. - t*3. + sin(a*2.+t*.7)*1.2); float y = clamp((p.y + 5.55) / 9.6, 0., 1.); float fade = smoothstep(0., .18, y) * (1. - smoothstep(.78, 1., y)); vec3 col = mix(vec3(.04,.22,1.), vec3(.35,.7,1.), fl * .6); gl_FragColor = vec4(col * (.5 + .5 * fl), soft * fade * (.16 + .22 * fl)); }' });
-    cyl(0.42, 0.42, PIT, CB + 3.1, plasma, true, 28);   // ONE column from the pit floor into the brain stem (was 0.84 below / 0.3 above, offset)
+    cyl(0.42, 0.42, PIT, CB + 0.2, plasma, true, 28);   // ONE column from the pit floor into the brain stem (was 0.84 below / 0.3 above, offset)
     /* Dec 9 (user idea): steam venting from under the brain vat. ONE Points cloud (one draw call), all motion in the vertex shader (no per-frame JS per particle),
        soft mint puffs that start in the gap UNDER the vat plate (y .2-.4, r 4.9) and roll out low across the floor, drift outward over the gallery and rise while growing and fading. No lights, no shadows. */
     (function () { var N = MOB ? 190 : 320, V = 14, pos = new Float32Array(N * 3), av = new Float32Array(N), ap = new Float32Array(N), asd = new Float32Array(N), ar = new Float32Array(N);
@@ -48,14 +48,8 @@
       var pts = new THREE.Points(geo, steam); pts.frustumCulled = false; pts.renderOrder = 3; pts.name = 'CoreSteam'; pts.userData.v8Skip = true; pts.userData.noCollide = true; pts.userData.wfNoBatch = true; pts.userData.noHalo = true; g.add(pts); }());
 
     /* Dec 10 (user): the neon rectangles were removed — they did nothing. The wall screens are the interface now (tap one: see the tap handler below). */
-    [PIT + 0.5, -3.6, -1.9, -0.3, CB - 0.35].forEach(function (y) { ring(0.74, y, 0.1, bio); });   // ribbed tissue sheath rings on the column
-    ring(RC + 0.1, PIT + 1.4, 0.05, teal);
-    var pipe = bio, i;
-    for (i = 0; i < 8; i++) {
-      var an = i / 8 * Math.PI * 2 + 0.2, c = Math.cos(an), s = Math.sin(an);
-      var curve = new THREE.CatmullRomCurve3([new THREE.Vector3(c * (RC + 0.2), PIT + 1.6, s * (RC + 0.2)), new THREE.Vector3(c * 3.2, -3.0, s * 3.2), new THREE.Vector3(c * (CR + 0.45), -0.05, s * (CR + 0.45)), new THREE.Vector3(c * (CR + 0.45), CB + 0.6, s * (CR + 0.45)), new THREE.Vector3(c * (CR + 0.2), CT - 0.4, s * (CR + 0.2))]);
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, MOB ? 24 : 40, 0.13, 8, false), i % 2 ? vessel : pipe));
-    }
+    ring(0.74, CB - 0.35, 0.1, bio);   // Dec 10 (user): under the vat is ONE straight trunk down to the abyss — hoses and sheath rings removed
+    var i;
     for (i = 0; i < 4; i++) {
       var ab = i / 4 * Math.PI * 2 + Math.PI / 4, p0 = new THREE.Vector3(Math.cos(ab) * (GI + 0.1), 0, Math.sin(ab) * (GI + 0.1)), p1 = new THREE.Vector3(Math.cos(ab) * (CR + 0.1), CB, Math.sin(ab) * (CR + 0.1));
       var st = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, p0.distanceTo(p1), 10), bronze); st.position.copy(p0.clone().add(p1).multiplyScalar(0.5)); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize()); g.add(st);
@@ -95,16 +89,48 @@
       tubeSlots.forEach(function (sl, n) { var ta = TH0 + sl * DT, px = Math.sin(ta) * (WR - 0.2), pz = Math.cos(ta) * (WR - 0.2); tpos.push([px, pz]); M.makeTranslation(px, WH / 2, pz); tubes.setMatrixAt(n, M);
         COL_Y.forEach(function (cy) { M.makeTranslation(px, cy, pz); colls.setMatrixAt(ci++, M); }); });
       tubes.userData.v8Skip = true; tubes.userData.wfBody = true; tubes.renderOrder = 2; colls.userData.v8Skip = true; g.add(tubes); g.add(colls);
-      var capB = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.13, 0.36, 12), steel, NT), bookM = new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.5, metalness: 0.3, emissive: 0xffa23a, emissiveIntensity: 0.9 }), capK = new THREE.InstancedMesh(new THREE.BoxGeometry(0.15, 0.22, 0.05), bookM, NT);
+      var capB = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.13, 0.36, 12), steel, NT), bookM = new THREE.MeshStandardMaterial({ color: 0x0a1330, roughness: 0.5, metalness: 0.3, emissive: 0x2f8bff, emissiveIntensity: 0.9 }), capK = new THREE.InstancedMesh(new THREE.BoxGeometry(0.15, 0.22, 0.05), bookM, NT);
       capB.userData.v8Skip = capK.userData.v8Skip = true; capB.frustumCulled = capK.frustumCulled = false; g.add(capB); g.add(capK);
-      var qI = new THREE.Quaternion(), pP = new THREE.Vector3(), sS = new THREE.Vector3(1, 1, 1);
+      var TU = [], qI = new THREE.Quaternion(), pP = new THREE.Vector3(), sS = new THREE.Vector3(1, 1, 1);
       window.__coreTubes = { update: function (T) { for (var n = 0; n < NT; n++) {
         var ph = n * 1.7, sp = 0.09 + (n % 5) * 0.025, u = 0.5 - 0.5 * Math.cos(T * sp * 6.283 + ph);   // eased ping-pong between terminals (dwells at the ends)
-        u = u * u * (3 - 2 * u); var y = 0.55 + (WH - 1.1) * u; pP.set(tpos[n][0], y, tpos[n][1]); M.compose(pP, qI, sS); capB.setMatrixAt(n, M);
+        u = u * u * (3 - 2 * u); TU[n] = u; var y = 0.55 + (WH - 1.1) * u; pP.set(tpos[n][0], y, tpos[n][1]); M.compose(pP, qI, sS); capB.setMatrixAt(n, M);
         var a = Math.atan2(tpos[n][0], tpos[n][1]); qI.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a); pP.y = y; M.compose(pP, qI, sS); capK.setMatrixAt(n, M); qI.set(0, 0, 0, 1); }
         capB.instanceMatrix.needsUpdate = true; capK.instanceMatrix.needsUpdate = true; } };
+      /* Dec 10 (user idea): a small wheeled intake bot waits at the foot of one book tube, takes the capsule's book when it lands, rolls to the walkway edge, reaches across the gap and
+         hands it to the digester (a microwave-style box beside the vat); the box glows, a pulse runs down a conduit into the vat and the brain's heartbeat lifts. ~8 draw calls, no collision (the walkway is clamped clear of it). */
+      (function () {
+        var SL = 5, NS = tubeSlots.indexOf(SL), dx = tpos[NS][0] / Math.hypot(tpos[NS][0], tpos[NS][1]), dz = tpos[NS][1] / Math.hypot(tpos[NS][0], tpos[NS][1]), rot = Math.atan2(-dx, -dz);
+        function mergeG(list) { var nv = 0, o2 = 0, pa = [], na = []; list.forEach(function (q) { q = q.index ? q.toNonIndexed() : q; pa.push(q.attributes.position.array); na.push(q.attributes.normal.array); nv += q.attributes.position.count; });
+          var P = new Float32Array(nv * 3), N2 = new Float32Array(nv * 3); pa.forEach(function (a, k) { P.set(a, o2 * 3); N2.set(na[k], o2 * 3); o2 += a.length / 3; }); var m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(P, 3)); m.setAttribute('normal', new THREE.BufferAttribute(N2, 3)); return m; }
+        function mk(geo, m) { var o3 = new THREE.Mesh(geo, m); o3.userData.v8Skip = true; o3.userData.noCollide = true; o3.userData.wfNoBatch = true; return o3; }
+        var metal = new THREE.MeshStandardMaterial({ color: 0x0c0d10, metalness: 0.85, roughness: 0.35, side: THREE.DoubleSide }), neon = new THREE.MeshBasicMaterial({ color: 0x4fa8ff, fog: false, toneMapped: false }), glowM = new THREE.MeshBasicMaterial({ color: 0x1646ff, fog: false, toneMapped: false });
+        // bot (local +z = forward)
+        var bb = new THREE.Group(); var bg = [new THREE.BoxGeometry(0.46, 0.26, 0.56)]; bg[0].translate(0, 0.3, 0);
+        [-1, 1].forEach(function (sx) { [-0.2, 0.2].forEach(function (zz) { var w = new THREE.CylinderGeometry(0.11, 0.11, 0.07, 12); w.rotateZ(Math.PI / 2); w.translate(sx * 0.27, 0.11, zz); bg.push(w); }); });
+        var mast = new THREE.BoxGeometry(0.1, 0.34, 0.1); mast.translate(0, 0.6, -0.15); bg.push(mast);
+        bb.add(mk(mergeG(bg), metal)); var st = mk(new THREE.BoxGeometry(0.48, 0.03, 0.58), neon); st.position.y = 0.4; bb.add(st);
+        var arm = new THREE.Group(); arm.position.set(0, 0.62, 0.0); var al = mk(new THREE.BoxGeometry(0.06, 0.06, 1), metal); al.position.z = 0.5; arm.add(al);
+        var book = mk(new THREE.BoxGeometry(0.17, 0.05, 0.23), glowM); book.position.set(0, 0.07, 1.0); arm.add(book); bb.add(arm); g.add(bb);
+        // digester box beside the vat, on a bracket over the gap, door facing the walkway
+        var bx = new THREE.Group(), BR = 6.15, BY = 0.85; bx.position.set(dx * BR, BY, dz * BR); bx.rotation.y = Math.atan2(dx, dz);
+        var bodyG = [new THREE.BoxGeometry(1.0, 0.62, 0.72)]; var br = new THREE.CylinderGeometry(0.1, 0.14, 1.6, 8); br.translate(0, -1.1, -0.1); bodyG.push(br);
+        bx.add(mk(mergeG(bodyG), metal)); var door = mk(new THREE.PlaneGeometry(0.7, 0.4), new THREE.MeshBasicMaterial({ color: 0x1646ff, fog: false, toneMapped: false })); door.position.set(-0.08, 0.02, 0.365); bx.add(door); g.add(bx);
+        var conduit = mk(new THREE.CylinderGeometry(0.07, 0.07, BR - CR - 0.2, 8), glowM); conduit.rotation.z = Math.PI / 2; conduit.rotation.y = -Math.atan2(dz, dx); conduit.position.set(dx * (BR + CR + 0.2) / 2 + 0, BY + 0.1, dz * (BR + CR + 0.2) / 2); g.add(conduit);
+        var pulse = mk(new THREE.SphereGeometry(0.11, 10, 8), neon); g.add(pulse);
+        var R0 = 9.55, R1 = 7.75, state = 0, t0 = 0, last = 0;
+        function setPos(r) { bb.position.set(dx * r, 0.0, dz * r); bb.rotation.y = rot; }
+        setPos(R0); arm.scale.set(1, 1, 0.001); pulse.visible = false; book.visible = false;
+        window.__coreBot = { update: function (T) { var u = TU[NS] || 0, el = T - t0, k;
+          if (state === 0) { if (u < 0.03 && T - last > 6) { state = 1; t0 = T; } }                                     // wait for the capsule to land
+          else if (state === 1) { book.visible = el > 0.5; arm.scale.z = Math.max(0.001, Math.min(el / 0.5, 1) * 0.0 + 0.001); if (el > 1.0) { state = 2; t0 = T; } }   // take the book
+          else if (state === 2) { k = Math.min(el / 1.5, 1); setPos(R0 + (R1 - R0) * k); if (k >= 1) { state = 3; t0 = T; } }                                   // roll in
+          else if (state === 3) { k = Math.min(el / 1.0, 1); arm.scale.z = 0.001 + k * 1.15; if (k >= 1) { state = 4; t0 = T; book.visible = false; } }       // reach across and hand over
+          else if (state === 4) { door.material.color.setHex(el % 0.3 < 0.15 ? 0x9fd4ff : 0x1646ff); arm.scale.z = Math.max(0.001, 1.15 - el * 1.6); pulse.visible = el > 0.6; k = Math.max(0, Math.min((el - 0.6) / 1.2, 1)); pulse.position.set(dx * (BR - 0.3 - k * (BR - CR - 0.3)), BY + 0.1, dz * (BR - 0.3 - k * (BR - CR - 0.3))); if (el > 1.9) { pulse.visible = false; window.__coreBoost = performance.now() + 1800; door.material.color.setHex(0x1646ff); state = 5; t0 = T; } }   // digest → into the vat
+          else if (state === 5) { arm.scale.z = 0.001; k = Math.min(el / 1.5, 1); setPos(R1 + (R0 - R1) * k); if (k >= 1) { state = 0; last = T; } } } };
+      }());
       // glowing organic interface pods (squashed ellipsoids on the ledge) – soft translucent green, pulse with the same heartbeat
-      var podM = new THREE.MeshStandardMaterial({ color: 0x8a5a2a, roughness: 0.3, metalness: 0.5, emissive: 0xffa23a, emissiveIntensity: 0.7, transparent: true, opacity: 0.88 }); podM.userData.v8Skip = true; window.__corePod = podM;
+      var podM = new THREE.MeshStandardMaterial({ color: 0x0a1330, roughness: 0.3, metalness: 0.5, emissive: 0x2f8bff, emissiveIntensity: 0.7, transparent: true, opacity: 0.88 }); podM.userData.v8Skip = true; window.__corePod = podM;
       var pg = new THREE.SphereGeometry(0.3, 14, 10); pg.scale(1.5, 0.5, 0.8);
       var pods = new THREE.InstancedMesh(pg, podM, NB), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
       for (i = 0; i < NB; i++) { var tb = TH0 + (i + 0.5) * DT; E.set(0, tb, 0); Q.setFromEuler(E); P.set(Math.sin(tb) * (WR - 0.45), 1.18, Math.cos(tb) * (WR - 0.45)); M.compose(P, Q, (i === 10 || i === 11) ? new THREE.Vector3(0, 0, 0) : S); pods.setMatrixAt(i, M); }
@@ -141,7 +167,7 @@
       for (i = 0; i < NB; i++) {
         if (i === 10 || i === 11) continue;      /* north doorway */
         var t0 = TH0 + i * DT + (DT - pw) / 2;
-        [[1.55, 1.8, i % 6], [4.0, 2.0, (i + 3) % 6]].forEach(function (p) { var pg = new THREE.CylinderGeometry(R, R, p[1], 6, 1, true, t0, pw); pg.translate(0, p[0] + p[1] / 2, 0); panelBy[p[2]].push(pg.toNonIndexed()); });
+        [[0.15, 2.1, i % 6], [2.4, 2.1, (i + 2) % 6], [4.65, 2.1, (i + 4) % 6], [6.9, 2.1, (i + 1) % 6]].forEach(function (p) {   /* Dec 10 (user): four tiers = full wall height, each panel ~square so the 256px screens are not stretched */ var pg = new THREE.CylinderGeometry(R, R, p[1], 6, 1, true, t0, pw); pg.translate(0, p[0] + p[1] / 2, 0); panelBy[p[2]].push(pg.toNonIndexed()); });
       }
       /* Dec 9: the 40 panels are merged per screen texture (6 draw calls, was 40) */
       panelBy.forEach(function (list, ti) { var nv = 0, o = 0; list.forEach(function (gg) { nv += gg.attributes.position.count; }); var pa = new Float32Array(nv * 3), na = new Float32Array(nv * 3), ua = new Float32Array(nv * 2);
@@ -176,13 +202,13 @@
     (function () {
       var seg = MOB ? 72 : 128, gm = new THREE.MeshStandardMaterial({ color: 0x9fd8f0, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
       var gl = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.6, seg), gm); gl.rotation.x = Math.PI / 2; gl.position.y = WH; gl.userData.v8Skip = true; g.add(gl);   // Nov 28: glass = the hole over the chamber (looks up at the Library + brain)
-      /* Dec 10 (user): blue water shimmer over the glass looking up into the Library: one additive plane, caustic ripples in the shader (one draw call). */
-      var wm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false,
+      /* Dec 10 (user): the hole in the ceiling looks up into the Library THROUGH rippling blue water: tinted blended plane + moving caustic lines + a wavy edge glow (one draw call). */
+      var wm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false,
         vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: 'uniform float uT; varying vec2 vP; void main(){ vec2 p = vP * .9; float a = sin(p.x * 2.3 + uT * .9 + sin(p.y * 1.7 + uT * .6) * 1.4) + sin(p.y * 2.9 - uT * .7 + sin(p.x * 1.9 - uT * .5) * 1.2) + sin((p.x + p.y) * 1.7 + uT * 1.1); float c = pow(smoothstep(.2, 2.6, a), 3.); float r = length(vP); float edge = smoothstep(" + (CR + 0.6).toFixed(2) + " + 3.0, " + (CR + 0.6).toFixed(2) + ", r); gl_FragColor = vec4(vec3(.1, .35, .95) * (.22 + .9 * c) * (.55 + .45 * edge), 1.); }' });
-      var wp = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.6 + 3.0, seg), wm); wp.rotation.x = Math.PI / 2; wp.position.y = WH - 0.03; wp.userData.v8Skip = true; wp.userData.noCollide = true; wp.userData.wfNoBatch = true; wp.renderOrder = 5; g.add(wp); window.__coreWater = wm;
+        fragmentShader: 'uniform float uT; varying vec2 vP; float cau(vec2 p, float t){ float a = sin(p.x * 1.9 + t * .8 + sin(p.y * 1.3 + t * .5) * 1.6) + sin(p.y * 2.3 - t * .7 + sin(p.x * 1.5 - t * .4) * 1.4) + sin((p.x * .8 + p.y) * 1.6 + t * .9); return pow(1. - abs(sin(a * 1.4)), 6.); } void main(){ vec2 p = vP; float c = cau(p, uT) * .7 + cau(p * 1.7 + 3., uT * 1.3) * .5; float r = length(p) / " + (CR + 0.6).toFixed(2) + "; float rim = smoothstep(.75, 1., r); vec3 deep = vec3(.02, .1, .55), hi = vec3(.45, .8, 1.); gl_FragColor = vec4(mix(deep, hi, clamp(c, 0., 1.)) + hi * rim * .35, .34 + .4 * clamp(c, 0., 1.) + .25 * rim); }' });
+      var wp = new THREE.Mesh(new THREE.CircleGeometry(CR + 0.6, seg), wm); wp.rotation.x = Math.PI / 2; wp.position.y = WH - 0.12; wp.userData.v8Skip = true; wp.userData.noCollide = true; wp.userData.wfNoBatch = true; wp.renderOrder = 5; g.add(wp); window.__coreWater = wm;
       /* Dec 10 (user sketch): the ceiling is a reverse staircase — three stepped rings narrowing down to a collar round the glass, so the Core reads as carrying the Library's load. Jet-black, bolted, blue light line on each riser. */
-      (function () { var blk = new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 0.5, metalness: 0.65, side: THREE.DoubleSide }), lit = new THREE.MeshBasicMaterial({ color: 0x4f9bff, fog: false, toneMapped: false, side: THREE.DoubleSide }), rs = [9.0, 7.7, 6.5, CR + 0.6], dy = 0.55, k2;
+      (function () { var blk = new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 0.5, metalness: 0.65, side: THREE.DoubleSide }), lit = new THREE.MeshBasicMaterial({ color: 0x4f9bff, fog: false, toneMapped: false, side: THREE.DoubleSide }), rs = [9.4, 8.0, 6.7, CR + 0.6], dy = 1.1, k2;
         function add(m, o) { o.userData.v8Skip = true; o.userData.noCollide = true; o.userData.wfNoBatch = true; g.add(o); return o; }
         for (k2 = 0; k2 < 3; k2++) { var yb = WH - dy * (k2 + 1), ro = rs[k2], ri = rs[k2 + 1];
           var rz = new THREE.Mesh(new THREE.CylinderGeometry(ro, ro, dy, seg, 1, true), blk); rz.position.y = yb + dy / 2; add(blk, rz);                    // riser (outer face of the step)
@@ -213,11 +239,11 @@
       var dc = document.createElement('canvas'); dc.width = dc.height = 256; var dx = dc.getContext('2d'); dx.fillStyle = '#0a1424'; dx.fillRect(0, 0, 256, 256); for (k = 0; k < 160; k++) { dx.fillStyle = 'rgba(255,255,255,' + (0.3 + Math.random() * 0.7) + ')'; dx.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5); }
       var dm = new THREE.Mesh(new THREE.SphereGeometry(WR - 0.2, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dc), side: THREE.BackSide })); dm.position.y = UY + UH; dm.scale.y = 0.55; dm.userData.v8Skip = true; g.add(dm);
       var rl = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.07, 6, seg), new THREE.MeshBasicMaterial({ color: 0xeaf4ff })); rl.rotation.x = Math.PI / 2; rl.position.y = UY + UH - 0.2; g.add(rl);
-      var ul = new THREE.PointLight(0xffb870, 1.2, 18, 1.6); ul.position.set(0, UY + 3, 0); g.add(ul);
+      var ul = new THREE.PointLight(0x4fa8ff, 1.2, 18, 1.6); ul.position.set(0, UY + 3, 0); g.add(ul);
     })();
     ring(8.4, WH - 0.1, 0.07, white); ring(CR + 0.5, WH - 0.1, 0.06, teal);
     [[0, 8, 0x2dff7a, 2.2, 9, 5.5], [0, -2.5, 0x3fb8ff, 5, 12, 0], [7.4, 2.6, 0xd8e8ff, 4, 13, 0], [-7.4, 2.6, 0xd8e8ff, 4, 13, 0], [0, 2.6, 7.4, 0xd8e8ff, 4, 13, 0], [0, 2.6, -7.4, 0xd8e8ff, 4, 13, 0]];
-    var LT = [[0, 5.5, 0, 0x58d8ff, 2.6, 10], [0, 3.0, 0, 0xffa43a, 1.8, 9], [0, -2.8, 0, 0x3fb8ff, 5, 12], [7.4, 2.4, 0, 0xd8e8ff, 4, 14], [-7.4, 2.4, 0, 0xd8e8ff, 4, 14], [0, 2.4, 7.4, 0xd8e8ff, 4, 14], [0, 2.4, -7.4, 0xd8e8ff, 4, 14]];
+    var LT = [[0, 5.5, 0, 0x58d8ff, 2.6, 10], [0, 3.0, 0, 0x4fa8ff, 1.8, 9], [0, -2.8, 0, 0x3fb8ff, 5, 12], [7.4, 2.4, 0, 0xd8e8ff, 4, 14], [-7.4, 2.4, 0, 0xd8e8ff, 4, 14], [0, 2.4, 7.4, 0xd8e8ff, 4, 14], [0, 2.4, -7.4, 0xd8e8ff, 4, 14]];
     LT.forEach(function (q) { var l = new THREE.PointLight(q[3], q[4], q[5], 1.6); l.position.set(q[0], q[1], q[2]); g.add(l); });
     g.add(new THREE.HemisphereLight(0x4a5060, 0x050607, 0.26));
     // brain (a-entity placed in the HTML at y 5.55) + eels
@@ -260,7 +286,7 @@
         e.v += (vi - e.v) * Math.min(1, dt * 1.5); e.a += e.v * dt; }
     }
     AFRAME.registerComponent('wf-core-eels', { tick: function (t) {
-      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreNeon) window.__coreNeon(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (window.__coreWater) window.__coreWater.uniforms.uT.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
+      var T = t / 1000, ei, k; if (window.__coreTubes) window.__coreTubes.update(T); if (window.__coreBot) window.__coreBot.update(T); if (window.__coreNeon) window.__coreNeon(T); if (window.__coreLife) window.__coreLife.update(t); if (plasma) plasma.uniforms.t.value = T; if (window.__coreWater) window.__coreWater.uniforms.uT.value = T; if (steam) { steam.uniforms.uT.value = T; try { steam.uniforms.uH.value = sc0().renderer.getDrawingBufferSize(hv).y; } catch (e) {} } var hb = 0.55 + 0.35 * Math.pow(Math.max(0, Math.sin(T * 2.6)), 3); bio.emissiveIntensity = hb; vessel.emissiveIntensity = hb * 0.9;
       var dtE = Math.min(0.1, Math.max(0, T - lastT)); lastT = T; steer(T, dtE);
       for (ei = 0; ei < NE; ei++) { var e = E[ei]; for (k = 0; k < SEG; k++) { at(e, T, k, P0); at(e, T, k + 1, P1); V.subVectors(P0, P1).normalize(); Q.setFromUnitVectors(UP, V);
           var tp = e.sz * (k < 2 ? 0.85 + k * 0.1 : 1 - (k - 2) / SEG * 0.85); SC.set(tp, tp * 0.75, tp * 1.9); M.compose(P0, Q, SC); eel.setMatrixAt(ei * SEG + k, M);

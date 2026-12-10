@@ -38,7 +38,7 @@
     for (i = 0; i < 70; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.012 + Math.random() * 0.02) + ')'; x.fillRect(0, Math.random() * 512, 256, 1); }
     x.fillStyle = '#0b0f12'; x.fillRect(0, 0, 256, 6); x.fillRect(0, 0, 6, 512); x.fillRect(0, 250, 256, 6); x.fillStyle = 'rgba(160,190,205,.22)'; x.fillRect(0, 6, 256, 1.5); x.fillRect(6, 0, 1.5, 512);
     x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 2; x.strokeRect(24, 24, 208, 200); x.strokeRect(24, 280, 208, 200);
-    xe.fillStyle = '#ffa23a'; xe.fillRect(36, 30, 70, 5); xe.fillRect(36, 286, 40, 5); xe.fillStyle = '#35d3ed'; xe.fillRect(170, 30, 50, 5); xe.fillRect(150, 286, 70, 5);
+    xe.fillStyle = '#2f8bff'; xe.fillRect(36, 30, 70, 5); xe.fillRect(36, 286, 40, 5); xe.fillStyle = '#35d3ed'; xe.fillRect(170, 30, 50, 5); xe.fillRect(150, 286, 70, 5);
     var t = new THREE.CanvasTexture(c), te = new THREE.CanvasTexture(e); [t, te].forEach(function (q) { q.wrapS = q.wrapT = THREE.RepeatWrapping; if (THREE.sRGBEncoding) q.encoding = THREE.sRGBEncoding; q.anisotropy = 2; });
     return { map: t, emissive: te };
   }
@@ -52,8 +52,8 @@
     var wm = fade(new THREE.MeshStandardMaterial({ map: wt.map, emissiveMap: wt.emissive, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.55, metalness: 0.6, side: THREE.BackSide }), U);
     var wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, D, seg, 1, true), wm); wall.position.y = -D / 2; wall.userData.v8Skip = true; group.add(wall);
     /* deep stand-ins (cheap): dark torus rings every 3.4 m, trunk core cylinder, heavy conduits (instanced cylinders), vertical amber light strips */
-    var sm = fade(new THREE.MeshStandardMaterial({ color: 0x6b7680, metalness: 0.8, roughness: 0.4 }), U), am = fade(new THREE.MeshBasicMaterial({ color: 0xffa23a, toneMapped: false, fog: false }), U), cm = fade(new THREE.MeshBasicMaterial({ color: 0x35d3ed, toneMapped: false, fog: false }), U),
-        bm = fade(new THREE.MeshStandardMaterial({ color: 0x9a6a38, metalness: 0.85, roughness: 0.38 }), U);
+    var sm = fade(new THREE.MeshStandardMaterial({ color: 0x6b7680, metalness: 0.8, roughness: 0.4 }), U), am = fade(new THREE.MeshBasicMaterial({ color: 0x2f8bff, toneMapped: false, fog: false }), U), cm = fade(new THREE.MeshBasicMaterial({ color: 0x35d3ed, toneMapped: false, fog: false }), U),
+        bm = fade(new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.9, roughness: 0.3, emissive: 0x1646ff, emissiveIntensity: 0.35 }), U);
     var N0 = lod === 'proxy' ? 2 : 3, NS = lod === 'proxy' ? 4 : 8, ry = [], k;
     for (k = 0; k < N0; k++) ry.push(-3.6 - k * 4.4);
     var standY = []; for (k = 0; k < NS; k++) standY.push(-3.6 - N0 * 4.4 - k * 3.6);
