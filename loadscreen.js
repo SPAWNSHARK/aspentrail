@@ -104,12 +104,34 @@ var el = null, box = null, cap = null, minUntil = 0, timer = null, capT = null, 
     var b = document.createElement('button'); b.innerHTML = '<svg viewBox="0 0 24 24" width="46%" height="46%" fill="currentColor"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg>'; b.setAttribute('aria-label', 'Skip intro');
     b.style.cssText = 'position:absolute;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);transform:translateX(-50%);width:60px;height:60px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.22),rgba(255,255,255,.04) 55%),rgba(16,22,34,.55);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 20px rgba(0,0,0,.35);color:#fff;padding:0;-webkit-tap-highlight-color:transparent'
     d.appendChild(v); d.appendChild(b); document.documentElement.appendChild(d); intro = d;
-    var done = false;
+    var done = false, held = false, sharing = false, pill = null, pillShown = false;
     function end() { if (done) return; done = true; try { v.pause(); } catch (e) {} d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); if (intro === d) intro = null; }, 700); }
     b.onclick = function (e) { e.stopPropagation(); end(); };
     d.addEventListener('click', function () { try { v.muted = false; v.volume = 1; v.play(); } catch (e) {} });
-    v.addEventListener('ended', end); v.addEventListener('error', end);
-    setTimeout(end, 16000);
+    /* Dec 10 (user): a glass "add to Home Screen" hint pill appears under WELCOME ABOARD for a few seconds (browser only, not in the installed app); its share button opens the iOS share sheet.
+       The film now holds its last frame for a few extra seconds so there is time to tap it (the SKIP button still ends it at once). */
+    var standalone = false; try { standalone = !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) {}
+    function showPill() {
+      if (pillShown || standalone) return; pillShown = true;
+      pill = document.createElement('div');
+      pill.style.cssText = 'position:absolute;left:50%;top:62%;transform:translate(-50%,8px);width:max-content;max-width:88vw;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.2),rgba(255,255,255,.04) 55%),rgba(16,22,34,.55);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 20px rgba(0,0,0,.35);color:#f1e6d0;font:600 13px/1.25 -apple-system,system-ui,sans-serif;letter-spacing:.2px;opacity:0;transition:opacity .6s ease,transform .6s ease;z-index:2'
+      var t = document.createElement('span'); t.textContent = 'For a better experience, share this web app to your Home Screen'; t.style.cssText = 'flex:1 1 auto;text-align:left';
+      var sb = document.createElement('button'); sb.setAttribute('aria-label', 'Share to Home Screen');
+      sb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 10.5h-1"/></svg>';
+      sb.style.cssText = 'flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;-webkit-tap-highlight-color:transparent';
+      sb.onclick = function (e) {
+        e.stopPropagation();
+        if (navigator.share) { sharing = true; navigator.share({ title: 'SS Wayfarer', text: 'SS Wayfarer', url: new URL('.', location.href).href }).catch(function () {}).then(function () { sharing = false; if (held) setTimeout(end, 1500); }); }
+        else { t.textContent = 'Tap your browser\u2019s Share button, then Add to Home Screen'; }
+      };
+      pill.appendChild(t); pill.appendChild(sb); pill.addEventListener('click', function (e) { e.stopPropagation(); });
+      d.appendChild(pill); requestAnimationFrame(function () { requestAnimationFrame(function () { pill.style.opacity = '1'; pill.style.transform = 'translate(-50%,0)'; }); });
+      setTimeout(function () { if (!sharing && pill) { pill.style.opacity = '0'; } }, 10500);
+    }
+    v.addEventListener('timeupdate', function () { if (v.currentTime >= 5.5) showPill(); });
+    v.addEventListener('ended', function () { showPill(); held = true; setTimeout(function () { if (!sharing) end(); }, pillShown ? 4500 : 2200); });
+    v.addEventListener('error', end);
+    setTimeout(function () { if (!sharing) end(); else setTimeout(end, 20000); }, 22000);
     v.muted = false;
     var p = v.play();
     if (p && p.catch) p.catch(function () { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(end); });
