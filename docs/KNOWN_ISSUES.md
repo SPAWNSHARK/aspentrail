@@ -3,6 +3,7 @@
 Add new entries at the top of the relevant section. Mark each `open` / `device-unverified` / `fixed (keep as pitfall)`. Headless = Playwright + swiftshader, which is NOT representative of iPhone frame rate or Safari quirks.
 
 ## Open / unverified on device
+- **Vault loader (Dec 12)** (device-unverified): never run in a real browser yet (jsdom only). Untested on iPhone: the Files picker reaching iCloud Drive from the Home Screen app, a real Compress zip, large vaults (whole zip is read into memory), and the Settings row's look. Sealed rooms re-ask for the passphrase on every visit because rooms are separate pages. atrium-library.js (not loaded by any page) still writes its placeholder scrolls with innerHTML; do not load it for real notes.
 - **Dec 5 laser / kiosk / dispensers** (device-unverified): laser alignment, hold-fire on iOS, kiosk tap. In third person the beam is mostly hidden behind the Captain; the dot shows. Atrium deck map and portal photos not recaptured since the kiosk.
 - **Captain's Manual stale route** (open): the Atrium section says you can walk past either side of the Library door; headless raycast at body height finds a wall there.
 - **Atrium rail z-fighting** (open): a thin strip along the far guardrail edge speckles (coplanar surfaces) in the view across the opening; batching changes which surface wins.
