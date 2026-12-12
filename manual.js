@@ -72,6 +72,11 @@
       'The Core gallery now ringed with life-support units (pump, oxygenator, filter, reservoirs, interface) joined by three separate lines: blue fluid, amber power, cyan data. Fine leads run from the chamber rings to the brain. Under the gallery floor a deep service shaft, the Core Abyss, drops away behind glass; you cannot enter it.',
       'In the Library, on the glass floor: a robotic archive. The robot fetches a codex from its shelf and loads it into a transfer capsule that rides a glass tube down to the Core, gets verified at the reader, and comes back. Two telemetry panels show its progress. Sound starts after your first tap.',
       'The brain is Halcyon, the ship\u2019s mind. Tap the eye icon or press I to talk.']],
+    ['Your vault (Obsidian notes)', [
+      'Bring your Obsidian notes aboard. In the Files app, long-press your vault folder and tap Compress. Then Settings \u203a Second brain \u203a Vault \u203a Load vault zip, and pick the zip. iOS 16.4 or later.',
+      'The ship reads the zip on your phone and keeps the notes on this phone only. Nothing is uploaded. Load a new zip to refresh; Forget vault wipes it.',
+      'Rooms: put room: xeno (or library, mess, armory, medbay, core, holodeck, quarters, media) in a note\u2019s frontmatter, or tag it #room/xeno. Everything else goes to the Library. Notes with private: true are never loaded.',
+      'Medbay and Mess Hall notes are locked with a passphrase you choose when you load. You type it each time you open those rooms. Forgot it? Load the zip again.']],
     ['Crew Lounge card games', [
       'ALIEN TV: tap the big screen to flip channels: KNN news, Glorpo’s Kitchen, the space-whale nature hour, Cryovale weather, Bioship racing, a Mandible Mints ad, and the Talking Rock.',
       'STARJACK: tap the deck of cards on the brass coffee table. Blackjack against a droid dealer while two more droids play and quip. Starjack (21 in two cards) pays 3:2.']],
@@ -127,7 +132,7 @@
   /* Dec 9: tile grid. 8 group tiles -> (if the group has several sections) a list of sections -> short pages of at most 4 bullets with a pager. Section text is unchanged. */
   var G = [
     ['Basics', 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', ['Getting around', 'Settings: Performance & Cardboard VR', 'Credits, rank & daily goals']],
-    ['The ship', 'M3 14l4-6h10l4 6-4 3H7zM9 8V5h6v3', ['The Atrium', 'The Library & The Core', 'Holodeck', 'Firefly cabin', 'Repairs']],
+    ['The ship', 'M3 14l4-6h10l4 6-4 3H7zM9 8V5h6v3', ['The Atrium', 'The Library & The Core', 'Your vault (Obsidian notes)', 'Holodeck', 'Firefly cabin', 'Repairs']],
     ['Command & flight', 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0', ['The helm (Command Bridge)', 'Flight Mode (the captain’s chair)', 'Red alert & light-speed escapes']],
     ['Halcyon', 'M8 6a3 3 0 1 0 0 6M16 6a3 3 0 1 1 0 6M8 12a3 3 0 1 0 0 6M16 12a3 3 0 1 1 0 6M12 5v14', ['Halcyon, the ship’s mind']],
     ['Crew & pets', 'M9 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 10a2.5 2.5 0 1 0 0-5M17 14c3 0 4 2 4 5', ['The crew', 'Droid crew (V2)', 'Crew life (cats + droids)', 'The cats']],
