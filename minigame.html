@@ -210,7 +210,7 @@
     <svg id="lock" viewBox="-50 -50 100 100"><path d="M-46 -26 V-46 H-26 M26 -46 H46 V-26 M46 26 V46 H26 M-26 46 H-46 V26"/><circle r="5"/></svg>
     <div id="crosshair" style="display:none"></div>
     <div id="wave-announce"></div>
-    <div id="boss"><span>BIOSHIP</span><i><u id="boss-fill"></u></i></div>
+    <div id="boss"><span id="boss-name">BIOSHIP</span><i><u id="boss-fill"></u></i></div>
     <div id="hail"></div>
     <div id="objective"></div>
     <div id="dock">DOCK AT HIVEPORT</div>
@@ -479,27 +479,54 @@ const SHIPS = [   // species traffic: each ship plies station <-> its people's h
   { name: 'SERVA-7 FOUNDRY TENDER', sp: 'Serva-7', home: 'FERRUM PRIME', col: 0xb0b8c0, lines: ['Unit Serva-7 acknowledges your transponder.', 'Alloy ingots in transit. Efficiency: 94 percent.', 'Greetings, organic. Hull integrity advisory: fine.'] }
 ];
 function shipHail(S) { let vis = []; try { vis = JSON.parse(WF_STORE.local.getItem('wf-visited') || '[]'); } catch (e) {} const seen = vis.some(v => String(v).toUpperCase().replace(/_/g, ' ') === S.home); const L = S.lines.slice(); if (seen) L.push('You have walked ' + S.home + '. Our people noticed, Captain.'); else L.push('Have you set foot on ' + S.home + ' yet? You should.'); return L[Math.floor(Math.random() * L.length)]; }
-const friendlies = [];
-for (let i = 0; i < 6; i++) {
-  const f = new THREE.Group(), hull = new THREE.MeshStandardMaterial({ color: SHIPS[i].col, metalness: 0.7, roughness: 0.45 });
-  // rounded hull (lathe along Z), cockpit bubble, ring of cargo pods, twin engine nacelles
-  const prof = [[0, -4.2], [0.6, -3.9], [1.05, -3.0], [1.25, -1.5], [1.3, 1.5], [1.1, 2.9], [0.7, 3.6], [0, 3.7]].map(q => new THREE.Vector2(q[0], q[1]));
-  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), hull); body.rotation.x = Math.PI / 2; f.add(body);
-  const cab = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 10), new THREE.MeshStandardMaterial({ color: 0x1a3040, metalness: 0.3, roughness: 0.1, emissive: 0x0a4050 })); cab.position.set(0, 0.6, -2.6); cab.scale.set(1, 0.6, 1.3); f.add(cab);
-  for (let k = 0; k < 4; k++) { const a2 = k / 4 * Math.PI * 2 + Math.PI / 4, pod = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.4, 12), new THREE.MeshStandardMaterial({ color: [0x8a5a3a, 0x5a6a78, 0x9a7a4a, 0x6a4a5a][k], metalness: 0.5, roughness: 0.55 })); pod.rotation.x = Math.PI / 2; pod.position.set(Math.cos(a2) * 1.55, Math.sin(a2) * 1.55, 0.4); f.add(pod); }
-  for (let k = 0; k < 2; k++) { const nac = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 2.6, 14), hull); nac.rotation.x = Math.PI / 2; nac.position.set((k ? 1 : -1) * 1.9, -0.2, 2.6); f.add(nac);
-    const eg = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x6ab8ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); eg.position.set((k ? 1 : -1) * 1.9, -0.2, 4.0); eg.scale.set(2.4, 2.4, 1); f.add(eg); }
-  const nav = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0x7aff9a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); nav.position.y = 1; nav.scale.set(1.6, 1.6, 1); nav.userData.blink = i * 0.3; f.add(nav);
-  fixColors(f); f.scale.setScalar(1.4); scene.add(f);
-  const P = planets.find(q => q.name === SHIPS[i].home) || planets[i % planets.length], a = STATION.group.position.clone(), b = P.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5), (Math.random() - 0.5) * 2).normalize().multiplyScalar(P.r * 1.6 + 120));
-  friendlies.push({ mesh: f, a, b, t: Math.random(), sp: 22 + Math.random() * 14, dir: 1, name: SHIPS[i].name, S: SHIPS[i] });
+/* TRAFFIC (Dec 12): two ships per species (12), one outbound and one inbound on each lane. All twelve draw as instances:
+   hull + fittings are two InstancedMeshes, engine glows and nav blinkers are two Points — 4 draw calls in all (was ~60 for 6).
+   Each friendlies[i].mesh is an unrendered Object3D proxy, so hail taps, flyby sound and skirmish victims read its position. */
+function mergeGeos(list) {   // [{geo, m: Matrix4, col?: hex}] -> one non-indexed BufferGeometry (position, normal, colour if any col given)
+  const pos = [], nor = [], col = [], anyCol = list.some(q => q.col !== undefined), c = new THREE.Color();
+  list.forEach(q => { const g = (q.geo.index ? q.geo.toNonIndexed() : q.geo.clone()).applyMatrix4(q.m); const P = g.attributes.position.array, N = g.attributes.normal.array;
+    for (let i = 0; i < P.length; i++) { pos.push(P[i]); nor.push(N[i]); }
+    if (anyCol) { c.setHex(q.col === undefined ? 0xffffff : q.col).convertSRGBToLinear(); for (let i = 0; i < P.length / 3; i++) col.push(c.r, c.g, c.b); } });
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  if (anyCol) out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return out;
 }
+const friendlies = [], TRAFFIC_N = SHIPS.length * 2;
+const TRAFFIC = (() => {
+  const M = (x, y, z, rx, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, 0, 0)), new THREE.Vector3(sx || 1, sy || 1, sz || 1));
+  // rounded hull (lathe along Z) + twin engine nacelles = species-tinted; cockpit bubble + ring of cargo pods = fixed colours
+  const prof = [[0, -4.2], [0.6, -3.9], [1.05, -3.0], [1.25, -1.5], [1.3, 1.5], [1.1, 2.9], [0.7, 3.6], [0, 3.7]].map(q => new THREE.Vector2(q[0], q[1]));
+  const hullG = mergeGeos([{ geo: new THREE.LatheGeometry(prof, 20), m: M(0, 0, 0, Math.PI / 2) }].concat([-1, 1].map(s => ({ geo: new THREE.CylinderGeometry(0.42, 0.55, 2.6, 14), m: M(s * 1.9, -0.2, 2.6, Math.PI / 2) }))));
+  const fitG = mergeGeos([{ geo: new THREE.SphereGeometry(0.8, 16, 10), m: M(0, 0.6, -2.6, 0, 1, 0.6, 1.3), col: 0x1a3040 }].concat([0, 1, 2, 3].map(k => { const a2 = k / 4 * Math.PI * 2 + Math.PI / 4;
+    return { geo: new THREE.CylinderGeometry(0.55, 0.55, 2.4, 12), m: M(Math.cos(a2) * 1.55, Math.sin(a2) * 1.55, 0.4, Math.PI / 2), col: [0x8a5a3a, 0x5a6a78, 0x9a7a4a, 0x6a4a5a][k] }; })));
+  const hull = new THREE.InstancedMesh(hullG, new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.7, roughness: 0.45 }), TRAFFIC_N);
+  const fit = new THREE.InstancedMesh(fitG, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.45, roughness: 0.4, emissive: 0x020a0e }), TRAFFIC_N);
+  [hull, fit].forEach(m => { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); });
+  const pts = (n, hex, size) => { const g = new THREE.BufferGeometry(), c = new THREE.Color(hex).convertSRGBToLinear(), cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) cols.set([c.r, c.g, c.b], i * 3);
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ map: DOT, size: size / Math.tan(camera.fov * Math.PI / 360), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    p.frustumCulled = false; p.userData.base = c; scene.add(p); return p; };
+  // world sizes match the old sprites (engine 2.4, nav 1.6, ship scale 1.4)
+  return { hull, fit, eng: pts(TRAFFIC_N * 2, 0x6ab8ff, 2.4 * 1.4), nav: pts(TRAFFIC_N, 0x7aff9a, 1.6 * 1.4), m: new THREE.Matrix4(), v: new THREE.Vector3() };
+})();
+for (let i = 0; i < TRAFFIC_N; i++) {
+  const S = SHIPS[i % SHIPS.length], f = new THREE.Object3D(); f.scale.setScalar(1.4);
+  TRAFFIC.hull.setColorAt(i, new THREE.Color(S.col).convertSRGBToLinear());
+  const P = planets.find(q => q.name === S.home) || planets[i % planets.length], a = STATION.group.position.clone(), b = P.group.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5), (Math.random() - 0.5) * 2).normalize().multiplyScalar(P.r * 1.6 + 120));
+  friendlies.push({ mesh: f, a, b, t: i < SHIPS.length ? Math.random() * 0.5 : 0.5 + Math.random() * 0.5, sp: 22 + Math.random() * 14, dir: i < SHIPS.length ? 1 : -1, name: S.name, S, blink: i * 0.3 });
+}
+if (TRAFFIC.hull.instanceColor) TRAFFIC.hull.instanceColor.needsUpdate = true;
 function updateFriendlies(dt, t) {
-  friendlies.forEach(F => { const L = F.a.distanceTo(F.b); F.t += F.dir * F.sp * dt / L; if (F.t > 1 || F.t < 0) { F.dir *= -1; F.t = Math.max(0, Math.min(1, F.t)); }
+  const T = TRAFFIC, E = T.eng.geometry.attributes.position, N = T.nav.geometry.attributes.position, NC = T.nav.geometry.attributes.color, nb = T.nav.userData.base;
+  friendlies.forEach((F, i) => { const L = F.a.distanceTo(F.b); F.t += F.dir * F.sp * dt / L; if (F.t > 1 || F.t < 0) { F.dir *= -1; F.t = Math.max(0, Math.min(1, F.t)); }
     const p = F.a.clone().lerp(F.b, F.t); F.mesh.position.copy(p).add(new THREE.Vector3(Math.sin(t * 0.3 + F.sp) * 6, Math.sin(t * 0.5 + F.sp) * 3, 0));
-    F.mesh.lookAt(F.mesh.position.clone().add(F.b.clone().sub(F.a).multiplyScalar(-F.dir))); });
+    F.mesh.lookAt(F.mesh.position.clone().add(F.b.clone().sub(F.a).multiplyScalar(-F.dir))); F.mesh.updateMatrix();
+    T.hull.setMatrixAt(i, F.mesh.matrix); T.fit.setMatrixAt(i, F.mesh.matrix);
+    [-1, 1].forEach((s, k) => { T.v.set(s * 1.9, -0.2, 4.0).applyMatrix4(F.mesh.matrix); E.setXYZ(i * 2 + k, T.v.x, T.v.y, T.v.z); });
+    T.v.set(0, 1, 0).applyMatrix4(F.mesh.matrix); N.setXYZ(i, T.v.x, T.v.y, T.v.z);
+    const on = ((t + F.blink) % 1.4) < 0.25 ? 1 : 0; NC.setXYZ(i, nb.r * on, nb.g * on, nb.b * on); });
+  T.hull.instanceMatrix.needsUpdate = T.fit.instanceMatrix.needsUpdate = E.needsUpdate = N.needsUpdate = NC.needsUpdate = true;
   if (STATION.rotor) STATION.rotor.rotation.y = t * 0.025; else STATION.group.rotation.y = t * 0.03;   /* only the habitation belt turns */
-  [STATION.group].concat(friendlies.map(F => F.mesh)).forEach(g => g.children.forEach(c => { if (c.userData.blink !== undefined) c.visible = ((t + c.userData.blink) % 1.4) < 0.25; }));
+  STATION.group.children.forEach(c => { if (c.userData.blink !== undefined) c.visible = ((t + c.userData.blink) % 1.4) < 0.25; });
 }
 /* SKIRMISHES (Nov 30): a red raider jumps one of the friendly ships and they trade fire (visual only; never targets you). */
 const skirm = { raider: null, victim: null, t: 0, next: 25 + Math.random() * 30, bolts: [] };
@@ -921,7 +948,7 @@ const ENEMY_SKIN = (() => { const c = cvs(256, 256), x = c.getContext('2d'); x.f
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 function buildEnemyShip(kind) {
   const g = new THREE.Group();
-  const c = kind === 'striker' ? 0xff4a3a : kind === 'brute' ? 0xb04cff : [0x4cff7a, 0x3aa8ff][Math.floor(Math.random() * 2)];
+  const c = kind === 'ace' ? 0xff2a3a : kind === 'striker' ? 0xff4a3a : kind === 'brute' ? 0xb04cff : [0x4cff7a, 0x3aa8ff][Math.floor(Math.random() * 2)];
   const shell = new THREE.MeshStandardMaterial({ color: 0x1a1820, roughness: 0.35, metalness: 0.6, emissive: c, emissiveMap: ENEMY_SKIN, emissiveIntensity: 1.3 });
   // body: a ridged seed shape, pointed at the front (+Z faces the player via lookAt)
   const bg = new THREE.SphereGeometry(0.7, 28, 18), p = bg.attributes.position;
@@ -942,6 +969,12 @@ function buildEnemyShip(kind) {
   g.userData.color = c;
   if (kind === 'brute') { g.scale.setScalar(1.9); const crown = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.08, 8, 24), shell); crown.position.z = -0.2; g.add(crown); }
   if (kind === 'striker') g.scale.set(1.05, 0.8, 1.25);
+  if (kind === 'ace') {   // RAIDER ACE (Dec 12): a big crimson striker with a gold crown ring and two swept gold war-fins
+    const gold = new THREE.MeshStandardMaterial({ color: 0x3a2a10, roughness: 0.3, metalness: 0.8, emissive: 0xffb040, emissiveIntensity: 0.9 });
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.07, 8, 28), gold); crown.position.z = -0.15; g.add(crown);
+    [-1, 1].forEach(sd => { const fin = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.5, 6), gold); fin.position.set(sd * 0.75, 0.35, -0.5); fin.rotation.set(-1.1, 0, sd * 0.5); g.add(fin); });
+    g.scale.set(1.8, 1.45, 2.1);
+  }
   g.userData.shell = shell;
   return fixColors(g);
 }
@@ -1145,7 +1178,7 @@ function hail(who, text) { if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak
 function tapShoot(cx, cy) {
   if (state !== 'playing' || (warp && !warp.arrive)) return;
   const r = renderer.domElement.getBoundingClientRect(), touchR = TOUCH ? 70 : 45; let best = null, bd = 1e9;
-  enemies.forEach(e => { const t = toScreen(e.mesh.position); if (t.z >= 1) return; const pad = e.kind === 'carrier' ? touchR * 2.2 : e.kind === 'brute' ? touchR * 1.3 : touchR;
+  enemies.forEach(e => { const t = toScreen(e.mesh.position); if (t.z >= 1) return; const pad = e.kind === 'carrier' ? touchR * 2.2 : e.kind === 'brute' || e.kind === 'ace' ? touchR * 1.3 : touchR;
     const d = Math.hypot(t.x + r.left - cx, t.y + r.top - cy); if (d < pad && d < bd) { bd = d; best = e; } });
   if (best) { lockTarget = best; shootCD = 0; tryShoot(best); return; }
   if (skirm.raider) { const t = toScreen(skirm.raider.mesh.position); if (t.z < 1 && Math.hypot(t.x + r.left - cx, t.y + r.top - cy) < touchR * 1.3) { shootCD = 0; tryShoot(null, skirm.raider.mesh.position.clone().sub(shipPos).normalize()); return; } }
@@ -1215,7 +1248,8 @@ function launchWave() {
   spawnTimer    = 0;
   spawnInterval = Math.max(0.9, 3.5 - wave * 0.3);
   announce(`WAVE  ${wave}`);
-  if (wave % 3 === 0) setTimeout(spawnCarrier, 2500);
+  if (wave % 6 === 3) setTimeout(spawnCarrier, 2500);   // boss slot alternates: Bioship on 3, 9, 15...; Raider Pack on 6, 12, 18...
+  else if (wave % 6 === 0) setTimeout(spawnPack, 2500);
 }
 
 const _v = new THREE.Vector3();
@@ -1315,8 +1349,34 @@ function spawnCarrier() {
   const mesh = buildBioship(), off = new THREE.Vector3(40, 15, -110).applyEuler(new THREE.Euler(0, shipYaw, 0));
   mesh.position.copy(shipPos).add(off); scene.add(mesh);
   enemies.push({ mesh, kind: 'carrier', hp: 30, max: 30, t: 0, fire: 3, orbit: 0, shots: 0, flash: 0, spawn: 5 });
-  announce('BIOSHIP INBOUND'); document.getElementById('boss').style.display = 'block';
+  announce('BIOSHIP INBOUND'); document.getElementById('boss-name').textContent = 'BIOSHIP'; document.getElementById('boss').style.display = 'block';
 }
+/* RAIDER PACK (Dec 12, boss on waves 6, 12, 18...): a named ace leads a V of strikers. The wing holds formation on the ace and
+   fires when the ace fires; the ace makes strafing runs past you. Kill the ace and the pack breaks: the wing flees and the wave clears. */
+const ACES = ['VREK THE KNIFE', 'MOTHER SKARRA', 'ASH-TOOTH OLUN', 'RED JASSIK', 'THE WIDOW ORRA', 'GHAL TWO-HEARTS'];
+const fleeing = [];
+function spawnPack() {
+  if (state !== 'playing' || mode !== 'combat') return;
+  const name = ACES[Math.floor(wave / 6 - 1) % ACES.length], wing = Math.min(6, 2 + Math.floor(wave / 3));
+  const at = shipPos.clone().add(new THREE.Vector3(-30, 10, -95).applyEuler(new THREE.Euler(0, shipYaw, 0)));
+  const ace = { mesh: buildEnemyShip('ace'), kind: 'ace', hp: 14, max: 14, t: 0, fire: 3, orbit: 0, shots: 0, flash: 0, run: 0, nextRun: 6, name };
+  ace.mesh.position.copy(at); scene.add(ace.mesh); enemies.push(ace);
+  for (let k = 0; k < wing; k++) { const row = Math.floor(k / 2) + 1, sd = k % 2 ? 1 : -1, m = buildEnemyShip('striker');
+    const slot = new THREE.Vector3(sd * 4.5 * row, -0.6 * row, -5 * row);   // +Z faces you (lookAt), so the V trails behind the ace m.position.copy(at).add(slot); scene.add(m);
+    enemies.push({ mesh: m, kind: 'striker', hp: 2, t: Math.random() * 10, fire: 99, orbit: 0, shots: 0, flash: 0, leader: ace, slot }); }
+  announce('RAIDER PACK — ' + name); hail(name, ['You fly a fat copper target, Wayfarer.', 'Your cargo. Your hull. Both mine.', 'Wing, take the copper one apart.'][Math.floor(Math.random() * 3)]);
+  document.getElementById('boss-name').textContent = name; document.getElementById('boss').style.display = 'block';
+}
+function breakPack(ace) {   // ace down: every wingman leaves the fight (and the wave count), then despawns
+  explode(ace.mesh.position.clone().add(new THREE.Vector3(1.5, 0.5, 0)), 0xffb040); setTimeout(() => explode(ace.mesh.position.clone(), 0xff2a3a), 180);
+  for (let j = enemies.length - 1; j >= 0; j--) if (enemies[j].leader === ace) { const w = enemies[j]; enemies.splice(j, 1);
+    fleeing.push({ mesh: w.mesh, life: 4, vel: w.mesh.position.clone().sub(shipPos).setY(0).normalize().multiplyScalar(45).add(new THREE.Vector3(0, 8, 0)) }); }
+  if (lockTarget && !enemies.includes(lockTarget)) lockTarget = null;
+  document.getElementById('boss').style.display = 'none'; announce('PACK BROKEN');
+  const pay = Math.min(900, 300 + 60 * wave); if (window.WF_LIFE) { WF_LIFE.add(pay, 'Raider ace ' + ace.name + ' downed'); WF_LIFE.event('rescue'); }
+  setTimeout(() => hail('HIVEPORT CONTROL', ace.name + ' is down. The lanes thank you, Wayfarer. ' + pay + ' credits posted.'), 1200);
+}
+function updateFleeing(dt) { for (let i = fleeing.length - 1; i >= 0; i--) { const f = fleeing[i]; f.life -= dt; f.mesh.position.addScaledVector(f.vel, dt); f.mesh.lookAt(f.mesh.position.clone().add(f.vel)); if (f.life <= 0) { scene.remove(f.mesh); fleeing.splice(i, 1); } } }
 function explode(pos, color) {
   if (window.WF_SOUND) WF_SOUND.boom(color === 0xffd090 || color === 0xff6a3a, panOf(pos) * 0.8);
   const mesh = new THREE.Group(); mesh.position.copy(pos); scene.add(mesh);
@@ -1425,7 +1485,7 @@ if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge
       if (!dead) {
         for (let j = enemies.length - 1; j >= 0; j--) {
           const ej = enemies[j];
-          if (b.mesh.position.distanceTo(ej.mesh.position) < (ej.kind === 'carrier' ? 11 : ej.kind === 'brute' ? 3.2 : 1.9)) {
+          if (b.mesh.position.distanceTo(ej.mesh.position) < (ej.kind === 'carrier' ? 11 : ej.kind === 'brute' || ej.kind === 'ace' ? 3.2 : 1.9)) {
             dead = true; ej.hp--; impactFX(b.mesh.position.clone(), ej.mesh.userData.color || 0x9ffff0);
             if (ej.hp > 0) { hitFlash(ej); break; }
             explode(ej.mesh.position.clone(), ej.mesh.userData.color || 0xff6600);
@@ -1433,8 +1493,9 @@ if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge
             if (ej.kind === 'carrier') { for (let v = 0; v < 6; v++) setTimeout(() => explode(ej.mesh.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 30)), v % 2 ? 0xff6a3a : 0xffd090), v * 160); document.getElementById('boss').style.display = 'none'; announce('BIOSHIP DESTROYED'); }
             scene.remove(ej.mesh);
             enemies.splice(j, 1);
+            if (ej.kind === 'ace') breakPack(ej);
             missionEvent('kill:' + ej.kind);
-            score += (ej.kind === 'carrier' ? 2500 : ej.kind === 'brute' ? 400 : ej.kind === 'striker' ? 200 : 100) * wave;
+            score += (ej.kind === 'carrier' ? 2500 : ej.kind === 'ace' ? 1800 : ej.kind === 'brute' ? 400 : ej.kind === 'striker' ? 200 : 100) * wave;
             hud_score();
             break;
           }
@@ -1455,6 +1516,19 @@ if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge
         e.fire -= dt; if (e.fire <= 0 && dist < 160) { for (let v = 0; v < 2; v++) setTimeout(() => { if (enemies.includes(e)) enemyShoot(e.mesh.position.clone().add(new THREE.Vector3(0, -2, 0)), true); }, v * 350); e.fire = 4.2; }
         e.spawn -= dt; if (e.spawn <= 0) { e.spawn = 7; for (let v = 0; v < 2; v++) { const d = buildEnemyShip('drone'); d.position.copy(e.mesh.position).add(new THREE.Vector3((v - 0.5) * 6, -3, 0)); scene.add(d); enemies.push({ mesh: d, kind: 'drone', hp: 1, t: Math.random() * 10, fire: 9, orbit: 0, shots: 0, flash: 0 }); } }
         document.getElementById('boss-fill').style.width = (e.hp / e.max * 100) + '%';
+      } else if (e.kind === 'ace') {                                     // hold ahead and circle; every ~8 s a strafing run past you
+        e.orbit += dt * 0.35; e.nextRun -= dt;
+        if (e.run > 0) { e.run -= dt; e.mesh.position.addScaledVector(e.runV, dt); if (e.run <= 0) e.nextRun = 7 + Math.random() * 3; }
+        else { if (e.nextRun <= 0) { e.run = 2.4; e.runV = shipPos.clone().add(side.clone().multiplyScalar(9)).sub(e.mesh.position).normalize().multiplyScalar(dist / 1.6 + 6); }
+          const want = shipPos.clone().add(new THREE.Vector3(Math.cos(e.orbit) * 18, 6 + Math.sin(e.orbit * 0.7) * 4, -38).applyEuler(new THREE.Euler(0, shipYaw, 0)));
+          e.mesh.position.lerp(want, Math.min(1, dt * 0.7)); }
+        e.fire -= dt;
+        if (e.fire <= 0 && dist < 80) { e.fire = Math.max(1.6, 2.6 - wave * 0.04); enemyShoot(e.mesh.position.clone(), true);
+          enemies.forEach(w => { if (w.leader === e) setTimeout(() => { if (enemies.includes(w)) enemyShoot(w.mesh.position.clone(), false); }, 120 + Math.random() * 300); }); }
+        document.getElementById('boss-fill').style.width = (e.hp / e.max * 100) + '%';
+      } else if (e.leader) {                                             // pack wingman: hold its slot in the ace's V
+        const want = e.slot.clone().applyQuaternion(e.leader.mesh.quaternion).add(e.leader.mesh.position);
+        e.mesh.position.lerp(want, Math.min(1, dt * 2.2));
       } else if (e.kind === 'drone' || (e.kind === 'striker' && e.shots >= 3)) {            // weave in and ram
         const sp = (ENEMY_SPD + wave * 0.6) * (e.kind === 'striker' ? 1.5 : 1);
         e.mesh.position.addScaledVector(toPlayer, sp * dt).addScaledVector(side, Math.sin(e.t * 2.6) * 5 * dt).y += Math.cos(e.t * 1.9) * 2 * dt;
@@ -1467,9 +1541,9 @@ if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge
         if (e.fire <= 0 && dist < 60) { enemyShoot(e.mesh.position.clone(), e.kind === 'brute'); e.shots++; e.fire = (e.kind === 'brute' ? 3.6 : 2.9) - Math.min(0.8, wave * 0.08); }
       }
       e.mesh.lookAt(shipPos);
-      if (e.kind === 'carrier') { e.mesh.rotation.z = Math.sin(e.t * 0.4) * 0.08; } else e.mesh.rotation.z += dt * (e.kind === 'brute' ? 0.4 : 1.3);
+      if (e.kind === 'carrier' || e.kind === 'ace' || e.leader) { e.mesh.rotation.z = Math.sin(e.t * 0.4) * (e.kind === 'carrier' ? 0.08 : 0.25); } else e.mesh.rotation.z += dt * (e.kind === 'brute' ? 0.4 : 1.3);
       if (e.flash > 0) { e.flash -= dt; if (e.flash <= 0) e.mesh.userData.shell.emissiveIntensity = e.kind === 'carrier' ? 1.6 : 1.3; }
-      if (e.kind !== 'carrier' && e.mesh.position.distanceTo(shipPos) < (e.kind === 'brute' ? 4 : 2.4)) {
+      if (e.kind !== 'carrier' && e.kind !== 'ace' && e.mesh.position.distanceTo(shipPos) < (e.kind === 'brute' ? 4 : 2.4)) {
         explode(e.mesh.position.clone(), 0xff2200);
         scene.remove(e.mesh);
         enemies.splice(i, 1);
@@ -1478,6 +1552,7 @@ if (document.documentElement.classList.contains('from-bridge')) arriveFromBridge
       }
     }
 
+    updateFleeing(dt);
     // --- ENEMY BOLTS ---
     for (let i = enemyBolts.length - 1; i >= 0; i--) {
       const b = enemyBolts[i]; b.mesh.position.addScaledVector(b.vel, dt); b.life -= dt;

@@ -91,7 +91,8 @@
       'Explore (peaceful — no enemies, but you can still fire the lasers for fun) or Combat. Steer with the stick / WASD. Zoom: pinch, mouse wheel, or Z / X. Leave with the round ✕ (top left) or Esc: the camera swoops back into the ship and you get up from the captain’s chair.',
       'NAV chip: ‹ › pick a destination, WARP to jump there. Fly near the Hiveport → DOCK AT HIVEPORT (F) plays the docking sequence (SKIP to cut it short).',
       'SCAN (G): fly close to a planet you haven’t scanned, or one of today’s three anomalies (glowing rings near random planets). Planets 80 cr once, anomalies 150 cr. Results: Agenda → SCIENCE, or Vesper’s console in the Library.',
-      'Combat: tap an enemy to lock on and fire homing shots. Drones, Strikers, Brutes; every third wave a BIOSHIP carrier boss.',
+      'Combat: tap an enemy to lock on and fire homing shots. Drones, Strikers, Brutes. Boss waves alternate: a BIOSHIP carrier on waves 3, 9, 15…, a RAIDER PACK on waves 6, 12, 18… — a named ace (gold crown) leads a V of Strikers; shoot the ace down and the whole pack breaks and flees (bounty paid).',
+      'Traffic: twelve alien ships (two per species) run the lanes between the Hiveport and their home worlds. Tap one to hail it.',
       'Upgrades from the Hiveport shipwright: engines (+12 % speed each), shields (+1 hull bar), cannons (fire faster), hull paint (also shows in Ship View).']],
     ['The Hiveport', [
       'Resin Spire bar (tap the bartender) · Job board (contracts) · Airlock home (walk in).',
