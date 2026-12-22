@@ -37,13 +37,19 @@
   <script src="avatar.js?v=20261208aim15"></script>
   <script src="player-moves.js?v=20261208sf1"></script>
   <script src="field-combat.js?v=20261208ho2"></script>
-  <script src="ammo-console.js?v=20261207bt10"></script>
+
   <!-- WF_INTERACTION_V11 -->
   <script src="interaction-v11/core.js?v=11.0.0"></script>
   <script src="interaction-v11/runtime.js?v=11.0.1"></script>
   <script src="door.js?v=20261203cp1"></script>
   <script src="lcars.js?v=20261201lc1"></script>
   <script src="crew.js?v=20261205ag2"></script>
+  <script>
+    // Suppress only this room's physical prop before the crew component attaches.
+    // Keep the station and its graph node so existing crew saves still resolve.
+    const mediaStation=window.WAYFARER?.crewLayout?.stations?.find(s=>s.id==='tac_remote');
+    if(mediaStation) mediaStation.placement=null;
+  </script>
   <script src="repairs.js?v=20261203st1"></script>
 
   <style>
@@ -107,7 +113,7 @@
   </a-entity>
 </a-scene>
 
-<script src="nexus.js?v=20261222b"></script>
+<script src="nexus.js?v=20261222c"></script>
 <script>
 (function () {
   var THREE = AFRAME.THREE, sc = document.querySelector('a-scene');
@@ -168,10 +174,10 @@
     clearTimeout(select.timer);
     select.timer=setTimeout(()=>lab.style.opacity=0,1800);
   }
-  function wall(i,angle,dist,w,h,y,big=false) {
+  function wall(i,angle,dist,w,h,y,big=false,offset=0,entry=false) {
     const g=new THREE.Group();
     g.rotation.y=-angle;
-    g.position.set(Math.sin(angle)*dist,y,-Math.cos(angle)*dist);
+    g.position.set(offset+Math.sin(angle)*dist,y,-Math.cos(angle)*dist);
     root.add(g);
     // Hollow trim: no backing faces competing for depth with the picture.
     const a=w/2+.045, b=h/2+.045, x=w/2+.025, v=h/2+.025;
@@ -181,14 +187,15 @@
     hole.moveTo(-x,-v); hole.lineTo(x,-v); hole.lineTo(x,v); hole.lineTo(-x,v); hole.closePath();
     frame.holes.push(hole);
     mesh(g,new THREE.ShapeGeometry(frame),seam,0,0,0);
-    const map=nexus.card(nexus.channels[i],big);
+    const map=entry?nexus.entrance(i):nexus.card(nexus.channels[i],big);
     map.anisotropy=Math.min(4,sc.renderer?.capabilities?.getMaxAnisotropy?.() || 1);
     map.minFilter=THREE.LinearMipmapLinearFilter;
     map.magFilter=THREE.LinearFilter;
     mesh(g,new THREE.PlaneGeometry(w,h,16,8),new THREE.MeshBasicMaterial({
       map,toneMapped:false
     }),0,0,0);
-    target(w,h,angle,dist-.02,y,big?()=>nexus.open():()=>select(i));
+    const hit=target(w,h,angle,dist-.02,y,big?()=>nexus.open():()=>select(i));
+    hit.object3D.position.x+=offset;
   }
   function chair() {
     const g=new THREE.Group();
@@ -199,16 +206,16 @@
     mesh(g,new THREE.CylinderGeometry(.14,.2,.39,16),steel,0,.28,0);
     box(g,.82,.13,.78,steel,0,.43,0);
     box(g,.74,.14,.71,leather,0,.54,-.04);
-    box(g,.78,.93,.14,steel,0,1,.34).rotation.x=.12;
-    for(let i=0;i<4;i++) box(g,.62,.165,.16,leather,0,.7+i*.18,.205+i*.022).rotation.x=.12;
-    box(g,.5,.23,.2,leather,0,1.48,.325);
+    box(g,.78,.59,.14,steel,0,.86,.34).rotation.x=.12;
+    for(let i=0;i<3;i++) box(g,.62,.165,.16,leather,0,.7+i*.18,.205+i*.022).rotation.x=.12;
+    box(g,.68,.07,.18,leather,0,1.15,.32);
     for(const s of [-1,1]) {
       box(g,.1,.42,.42,steel,s*.43,.64,.03);
       box(g,.16,.09,.72,leather,s*.43,.87,-.04);
       box(g,.025,.012,.19,guide,s*.43,.92,-.23);
-      box(g,.026,.68,.02,guide,s*.329,1.04,.438).rotation.x=.12;
+      box(g,.026,.44,.02,guide,s*.329,.88,.422).rotation.x=.12;
     }
-    seatTarget=target(1.1,1.58,0,-.46,.8,toggleSeat);
+    seatTarget=target(1.1,1.17,0,-.46,.61,toggleSeat);
     const btn=document.getElementById('seat-control');
     btn.addEventListener('click',toggleSeat);
     btn.hidden=false;
@@ -265,17 +272,20 @@
     [-141.5,-98.5,-55.5,55.5,98.5,141.5].forEach((deg,col)=>{
       [1.66,4.74].forEach((y,row)=>wall(col*2+row,deg*rad,dist,width,2.97,y));
     });
+    // Live portal surround. The top of the door frame is 2.9 m above deck.
+    wall(1,Math.PI,8.5,5.04,3.06,4.64,false,0,true);
+    wall(5,Math.PI,8.5,1.25,2.87,1.57,false,-1.895,true);
+    wall(9,Math.PI,8.5,1.25,2.87,1.57,false,1.895,true);
+    const dial=mesh(root,new THREE.CircleGeometry(7.38,160),new THREE.MeshBasicMaterial({
+      map:nexus.ceiling(),toneMapped:false
+    }),0,H-.075,0);
+    dial.rotation.x=Math.PI/2;
+    dial.userData.noCollide=true;
     chair();
     nexus.start();
   }
   AFRAME.registerComponent('wf-media', {
     init: function () {
-      // Only the Media Nexus replaces the decorative crew console with a live wall.
-      sc.querySelectorAll?.('[gltf-model*="Console_Tactical.glb"]').forEach(e=>e.setAttribute('visible',false));
-      sc.addEventListener('child-attached',e=>{
-        const child=e.detail.el;
-        if(child?.getAttribute('gltf-model')?.toString().includes('Console_Tactical.glb')) child.setAttribute('visible',false);
-      });
       if(sc.hasLoaded) build(); else sc.addEventListener('loaded',build,{once:true});
     },
     tick: function(t) {
