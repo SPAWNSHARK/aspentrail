@@ -101,7 +101,7 @@
   vr-mode-ui="enabled: true" renderer="antialias: true; toneMapping: ACESFilmic; exposure: 1.1" background="color: #000000">
 
   <a-entity id="player" position="0 0 6.5">
-    <a-camera wasd-controls="acceleration: 20; fly: false" look-controls="pointerLockEnabled: true; touchEnabled: true; magicWindowTrackingEnabled: false" position="0 1.6 0">
+    <a-camera near="0.05" far="80" wasd-controls="acceleration: 20; fly: false" look-controls="pointerLockEnabled: true; touchEnabled: true; magicWindowTrackingEnabled: false" position="0 1.6 0">
       <a-cursor color="#bcf582" fuse="true" fuse-timeout="1500" raycaster="objects: .clickable"></a-cursor>
     </a-camera>
   </a-entity>
@@ -126,6 +126,25 @@
   function box(parent,w,h,d,material,x,y,z) {
     return mesh(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);
   }
+  // A-Frame can emit a click at the end of a look gesture.
+  let pointer=null, ignoreUntil=0;
+  function watchTurns(canvas) {
+    if(!canvas) return;
+    canvas.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary) return;
+      pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+      ignoreUntil=0;
+    },true);
+    function track(e) {
+      if(!pointer || e.pointerId!==pointer.id) return;
+      if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9) pointer.drag=true;
+      if(e.type!=='pointermove') {
+        if(pointer.drag || e.type==='pointercancel') ignoreUntil=performance.now()+350;
+        pointer=null;
+      }
+    }
+    for(const event of ['pointermove','pointerup','pointercancel']) window.addEventListener(event,track,true);
+  }
   function target(w,h,angle,distance,y,action) {
     const e=document.createElement('a-entity');
     e.setAttribute('class','clickable');
@@ -137,7 +156,7 @@
     e.setObject3D('mesh',hit);
     e.object3D.position.set(Math.sin(angle)*distance,y,-Math.cos(angle)*distance);
     e.object3D.rotation.y=-angle;
-    e.addEventListener('click',()=>{if(!nexus.opened) action();});
+    e.addEventListener('click',()=>{if(!nexus.opened && !pointer?.drag && performance.now()>=ignoreUntil) action();});
     return e;
   }
   function select(i) {
@@ -154,10 +173,20 @@
     g.rotation.y=-angle;
     g.position.set(Math.sin(angle)*dist,y,-Math.cos(angle)*dist);
     root.add(g);
-    box(g,w+.09,h+.09,.06,seam,0,0,-.052);
-    box(g,w+.06,h+.06,.03,black,0,0,-.017);
+    // Hollow trim: no backing faces competing for depth with the picture.
+    const a=w/2+.045, b=h/2+.045, x=w/2+.025, v=h/2+.025;
+    const frame=new THREE.Shape();
+    frame.moveTo(-a,-b); frame.lineTo(-a,b); frame.lineTo(a,b); frame.lineTo(a,-b); frame.closePath();
+    const hole=new THREE.Path();
+    hole.moveTo(-x,-v); hole.lineTo(x,-v); hole.lineTo(x,v); hole.lineTo(-x,v); hole.closePath();
+    frame.holes.push(hole);
+    mesh(g,new THREE.ShapeGeometry(frame),seam,0,0,0);
+    const map=nexus.card(nexus.channels[i],big);
+    map.anisotropy=Math.min(4,sc.renderer?.capabilities?.getMaxAnisotropy?.() || 1);
+    map.minFilter=THREE.LinearMipmapLinearFilter;
+    map.magFilter=THREE.LinearFilter;
     mesh(g,new THREE.PlaneGeometry(w,h,16,8),new THREE.MeshBasicMaterial({
-      map:nexus.card(nexus.channels[i],big),toneMapped:false
+      map,toneMapped:false
     }),0,0,0);
     target(w,h,angle,dist-.02,y,big?()=>nexus.open():()=>select(i));
   }
@@ -218,6 +247,7 @@
   }
   function build() {
     sc.object3D.add(root);
+    watchTurns(sc.canvas);
     const R=9.2, H=6.4;
     mesh(root,new THREE.CylinderGeometry(R,R,H,128,12,true),black,0,H/2,0);
     for(const y of [0,H]) mesh(root,new THREE.RingGeometry(.001,R,128,16),black,0,y,0).rotation.x=-Math.PI/2;
