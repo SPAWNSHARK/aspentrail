@@ -3,66 +3,66 @@ window.createMediaNexus = function (THREE, tune) {
   'use strict';
   // Simplified Natural Earth 1:110m land, public domain. Plate carrée, 4 units/degree.
   const coast = new Path2D('M482 680 479 684 455 681 482 680ZM83 678 75 679 65 674 75 674 83 678ZM539 672 544 674 547 680 518 684 503 683 525 672 539 672ZM235 654 245 654 239 656 230 655 235 654ZM218 654 224 655 211 654 218 654ZM324 648 335 650 311 648 324 648ZM446 644 445 649 436 650 423 649 420 647 432 645 433 638 439 636 446 644ZM486 617 472 619 469 622 472 625 457 632 473 643 477 655 463 661 438 667 411 667 425 672 408 674 408 677 419 681 481 690 487 693 521 687 549 688 557 685 606 681 601 677 577 678 577 673 650 661 657 658 658 656 654 655 658 653 679 645 690 647 693 644 719 647 751 640 763 643 774 640 828 642 848 639 855 634 875 639 938 623 966 632 976 630 996 632 999 637 991 641 996 643 992 647 999 649 1015 639 1031 638 1051 629 1067 629 1072 625 1079 629 1103 630 1119 629 1131 622 1145 628 1174 624 1199 629 1213 626 1259 625 1260 621 1270 628 1302 628 1315 634 1337 634 1366 642 1405 647 1397 655 1384 658 1374 665 1374 668 1379 673 1388 675 1367 677 1359 684 1398 695 1440 699 1440 720 0 720 0 699 4 697 22 698 40 696 88 701 148 700 148 698 106 695 109 688 93 684 117 685 134 681 122 677 99 676 88 672 87 668 115 670 136 666 135 662 179 657 236 658 264 655 271 659 290 661 320 659 310 656 305 650 335 654 360 653 363 650 394 655 399 653 420 655 451 650 446 639 450 633 449 629 468 619 491 614 486 617ZM449 575 460 579 443 582 421 571 436 576 443 570 449 575ZM486 564 488 568 475 567 486 564ZM1001 559 995 559 996 555 1002 556 1001 559ZM1302 523 1313 524 1312 533 1304 534 1299 525 1302 523ZM1412 524 1417 525 1411 533 1412 535 1406 537 1402 544 1397 547 1387 545 1388 540 1402 532 1408 524 1412 524ZM1418 505 1427 512 1434 511 1432 517 1429 517 1421 527 1419 525 1420 520 1415 518 1419 510 1411 498 1417 501 1418 505ZM1388 449 1382 447 1376 440 1388 449ZM1433 429 1434 433 1430 433 1433 429ZM1437 427 1434 427 1440 424 1437 427ZM1388 420 1389 423 1387 419 1388 420ZM920 414 922 423 919 423 908 460 902 462 896 460 893 448 897 440 896 430 898 425 911 418 917 408 920 414ZM1294 415 1301 420 1306 436 1315 442 1319 449 1323 450 1333 464 1334 472 1332 487 1321 503 1320 510 1305 516 1300 514 1300 512 1294 515 1283 512 1278 505 1272 502 1273 498 1267 501 1271 492 1264 500 1257 490 1245 486 1225 489 1217 492 1215 496 1200 496 1192 500 1180 497 1183 486 1173 464 1175 466 1174 462 1177 465 1174 458 1177 447 1177 450 1187 443 1203 439 1212 426 1215 428 1214 426 1223 417 1228 415 1238 420 1242 410 1250 408 1247 405 1249 405 1261 409 1266 407 1268 409 1262 420 1281 431 1285 426 1290 403 1294 415ZM1368 402 1367 403 1365 401 1368 402ZM1203 401 1196 398 1200 397 1203 401ZM1218 401 1214 401 1220 395 1229 394 1218 401ZM1192 392 1197 395 1187 396 1192 392ZM1212 392 1211 395 1200 395 1212 392ZM1154 387 1163 386 1183 393 1178 395 1141 387 1144 384 1154 387ZM1259 385 1257 388 1258 382 1259 385ZM1328 382 1321 385 1313 383 1321 380 1323 382 1326 377 1329 377 1328 382ZM1242 372 1243 375 1232 374 1233 371 1242 372ZM1333 378 1323 371 1329 373 1333 378ZM1257 365 1258 371 1262 373 1265 369 1273 367 1298 375 1304 382 1311 384 1309 390 1323 402 1312 401 1304 392 1299 391 1291 397 1277 392 1270 394 1275 389 1272 382 1255 374 1252 376 1248 371 1255 369 1249 369 1242 364 1250 361 1257 365ZM1221 354 1215 359 1201 359 1204 366 1213 362 1206 368 1213 381 1209 381 1211 378 1206 378 1204 371 1201 372 1202 382 1197 382 1198 374 1195 371 1200 358 1204 355 1212 356 1221 354ZM1235 355 1232 364 1230 356 1232 351 1235 355ZM1143 383 1139 383 1130 377 1101 338 1110 339 1123 352 1127 352 1135 360 1134 363 1144 372 1143 383ZM1192 353 1196 356 1191 357 1185 376 1161 372 1156 362 1159 352 1165 353 1165 349 1172 348 1187 332 1197 338 1189 347 1192 353ZM1226 326 1226 331 1225 335 1223 331 1221 333 1222 338 1217 335 1214 329 1208 331 1214 325 1215 327 1222 324 1222 321 1226 326ZM1045 335 1041 336 1039 333 1041 321 1047 330 1045 335ZM476 320 472 320 476 316 476 320ZM1216 319 1212 324 1210 321 1212 316 1214 316 1213 319 1216 315 1216 319ZM1194 323 1189 327 1198 315 1199 318 1194 323ZM1208 312 1212 314 1208 318 1208 312ZM1222 311 1223 316 1220 315 1219 319 1217 310 1222 311ZM1206 308 1205 311 1201 306 1206 308ZM1205 286 1209 286 1210 292 1207 296 1207 303 1216 305 1216 310 1212 306 1203 305 1204 302 1200 300 1200 295 1201 296 1203 286 1205 286ZM412 289 407 287 415 288 412 289ZM430 281 440 281 447 286 437 286 434 290 422 287 431 285 426 281 430 281ZM1161 285 1155 286 1155 283 1163 280 1161 285ZM98 284 97 279 101 282 98 284ZM401 269 423 279 409 281 412 278 405 274 391 270 393 269 380 272 391 267 401 269ZM410 265 406 262 407 259 410 265ZM1205 269 1203 272 1200 266 1206 259 1208 260 1205 269ZM412 254 411 256 409 252 412 254ZM1259 223 1257 227 1249 228 1252 224 1259 223ZM858 217 852 222 849 220 858 217ZM815 217 825 219 819 220 815 217ZM782 207 780 214 770 210 770 207 782 207ZM757 195 759 203 755 204 753 196 757 195ZM1284 211 1281 219 1269 222 1263 226 1260 222 1244 224 1248 227 1245 234 1241 234 1242 231 1238 227 1250 218 1263 218 1267 211 1270 213 1278 207 1280 198 1285 194 1288 203 1284 211ZM758 191 757 194 754 191 758 188 758 191ZM1296 183 1301 182 1302 187 1296 188 1293 192 1286 189 1284 194 1280 194 1279 190 1286 186 1288 178 1296 183ZM465 174 472 174 469 176 462 173 465 174ZM226 166 217 165 208 160 207 157 217 159 226 166ZM495 157 493 161 506 163 505 166 508 165 509 170 508 173 503 173 503 169 498 172 496 172 499 170 495 169 483 170 483 166 491 157 498 154 495 157ZM189 144 193 144 192 148 195 151 188 146 187 143 189 144ZM1295 157 1299 164 1293 163 1290 169 1294 175 1291 173 1288 176 1289 156 1286 152 1287 147 1290 145 1289 143 1291 143 1295 157ZM693 151 680 153 683 149 681 144 693 139 697 142 693 151ZM771 138 768 141 764 137 769 136 771 138ZM108 132 104 133 101 130 111 130 108 132ZM708 125 704 130 712 129 708 136 712 136 722 148 727 149 724 153 726 155 699 160 697 159 706 154 699 152 703 151 702 146 708 146 708 144 701 141 700 137 698 139 695 133 700 125 708 125ZM403 111 401 113 399 112 403 111ZM379 97 400 105 388 104 378 108 377 105 371 106 375 104 376 97 379 97ZM662 94 661 97 666 99 645 106 629 104 633 102 624 100 631 98 623 98 631 94 638 97 662 94ZM417 91 411 90 413 87 420 88 417 91ZM20 94 33 92 40 96 30 98 28 103 7 98 5 96 0 97 2 98 0 100 0 84 20 91 20 94ZM337 84 321 82 327 79 337 84ZM1440 77 1435 76 1440 74 1440 77ZM5 76 0 77 0 74 10 75 5 76ZM358 82 358 86 363 83 368 86 367 89 371 91 378 85 378 80 390 81 395 83 392 87 395 90 387 94 377 94 371 101 347 112 343 116 341 124 347 125 351 132 356 131 380 139 391 139 392 147 400 155 406 150 401 141 414 134 406 125 411 121 408 111 425 110 435 115 442 116 443 124 449 127 462 119 474 132 473 135 491 141 497 147 497 151 480 159 454 159 436 173 445 167 460 163 463 165 460 168 462 175 474 176 478 172 481 176 459 186 456 186 455 182 462 179 451 179 437 188 440 193 425 196 432 196 424 197 420 204 418 202 420 206 416 211 415 203 415 208 412 207 415 208 417 218 395 234 400 252 398 259 393 257 388 244 384 240 380 241 374 238 363 239 363 243 359 244 345 241 334 247 331 250 329 270 335 283 342 287 352 285 357 283 359 276 372 274 364 296 380 296 386 299 385 316 394 325 402 322 413 325 420 316 426 315 433 310 435 312 432 314 433 324 436 321 434 316 439 314 440 311 447 318 460 320 472 317 469 318 470 320 477 322 477 326 484 328 491 336 504 337 515 343 520 353 518 360 526 361 526 365 529 362 540 366 542 371 560 371 571 379 578 381 581 389 579 396 565 412 563 431 556 448 552 452 541 453 529 460 526 464 524 475 505 498 495 499 486 496 493 508 489 513 483 515 471 515 471 523 469 524 460 524 460 528 466 530 459 534 458 540 451 542 450 545 457 549 456 553 443 563 447 569 437 572 436 575 420 569 418 555 423 548 417 547 423 536 427 538 429 530 426 528 425 533 423 533 427 517 426 509 434 490 439 439 439 433 434 429 416 419 401 389 395 385 394 379 401 371 396 369 396 364 400 357 405 354 411 345 407 327 402 324 398 328 400 330 396 331 396 329 386 326 380 320 380 322 377 320 377 316 370 307 355 304 341 295 334 297 306 287 298 280 299 274 296 269 271 244 267 235 261 233 261 239 282 267 280 269 271 261 271 256 260 249 263 246 258 242 251 228 238 222 222 199 224 178 221 167 228 168 230 172 229 164 210 157 209 151 203 149 184 128 132 116 127 117 128 120 113 123 118 115 104 123 107 125 103 127 86 136 61 142 89 130 92 124 72 125 73 121 65 121 56 114 62 107 77 105 74 102 77 101 60 102 48 97 62 94 73 96 53 87 72 79 94 75 174 84 201 79 204 81 207 78 217 82 222 79 223 82 234 81 264 86 259 88 280 88 284 90 289 88 285 87 287 85 295 85 314 89 326 89 326 86 329 86 336 87 335 91 343 84 334 80 334 75 339 72 354 79 350 81 358 82ZM263 68 261 69 280 68 287 73 289 72 286 68 294 68 298 69 302 76 316 82 309 82 310 85 296 83 267 86 251 80 270 79 248 78 246 76 256 75 242 74 249 69 263 68ZM302 66 298 69 292 66 302 66ZM415 68 402 69 396 67 408 65 415 68ZM374 67 377 70 381 67 391 65 398 69 397 72 409 69 424 75 431 74 445 78 452 83 445 85 473 93 464 100 453 94 448 95 447 97 459 102 461 106 460 109 445 105 455 112 436 108 421 101 409 103 406 102 408 99 424 98 423 97 429 91 428 89 404 79 380 80 365 78 362 77 366 75 360 75 359 71 362 67 377 65 374 67ZM319 65 330 65 328 68 334 70 333 73 323 75 310 70 318 69 314 67 319 65ZM1294 67 1279 67 1288 65 1294 67ZM347 69 338 72 336 66 342 63 358 65 347 69ZM238 74 228 76 216 73 224 65 220 63 250 63 258 66 243 70 238 74ZM346 60 333 60 341 57 346 60ZM1300 58 1297 61 1276 62 1268 59 1275 55 1300 58ZM326 53 329 55 327 60 310 58 310 55 326 53ZM287 55 297 58 271 62 265 61 273 59 249 59 258 54 284 58 278 54 282 53 287 55ZM950 77 935 77 926 72 938 65 934 65 944 61 943 60 965 55 995 54 954 63 942 71 942 74 950 77ZM341 52 354 53 363 58 395 57 401 60 361 62 350 61 344 55 332 53 341 52ZM255 49 252 54 229 56 244 50 255 49ZM1148 52 1177 57 1158 63 1172 64 1174 67 1182 65 1213 68 1213 65 1228 66 1234 68 1236 70 1234 72 1245 77 1249 73 1279 74 1277 70 1282 69 1318 71 1332 77 1356 77 1359 78 1359 81 1364 82 1391 82 1398 85 1403 84 1400 81 1402 80 1423 80 1440 84 1440 100 1430 102 1437 108 1437 111 1415 113 1401 120 1396 118 1374 121 1368 127 1373 130 1372 135 1369 136 1367 139 1368 141 1361 143 1360 147 1354 148 1353 152 1347 156 1342 138 1344 133 1347 129 1353 128 1375 115 1378 110 1360 118 1357 113 1347 114 1337 121 1340 123 1325 125 1325 122 1319 121 1289 124 1261 141 1273 145 1280 143 1285 148 1286 151 1280 166 1273 175 1259 186 1254 189 1249 187 1230 201 1238 213 1236 220 1226 222 1224 213 1227 212 1219 208 1221 202 1217 200 1204 204 1209 198 1207 196 1192 203 1190 205 1196 210 1209 210 1210 212 1204 213 1197 220 1201 223 1208 233 1205 237 1208 241 1207 247 1195 262 1184 269 1163 274 1162 279 1160 279 1159 274 1154 273 1144 281 1143 284 1156 299 1157 306 1157 313 1141 326 1140 320 1134 317 1130 311 1123 309 1124 306 1120 306 1117 323 1132 338 1137 355 1126 349 1120 334 1114 326 1113 329 1115 314 1109 292 1101 297 1097 296 1097 287 1086 269 1082 269 1081 273 1068 274 1066 279 1049 294 1041 296 1039 319 1030 328 1014 296 1011 275 1002 276 997 272 997 269 985 258 966 260 950 257 946 251 939 254 926 249 920 239 912 240 923 261 924 256 926 257 927 264 936 264 945 254 947 263 955 266 959 271 951 279 951 284 941 291 930 294 929 298 915 304 894 309 891 293 877 275 874 265 859 248 860 242 856 249 850 241 863 264 862 268 867 272 870 286 877 296 893 310 891 313 898 318 924 312 924 317 911 343 881 370 877 379 875 386 878 387 877 394 882 403 883 419 878 427 859 439 862 455 850 463 849 475 833 491 823 496 810 495 798 499 794 497 793 487 781 468 777 448 767 432 767 423 775 403 768 380 755 364 759 348 758 345 754 341 744 343 737 335 727 335 712 341 701 339 690 343 684 341 670 331 661 316 654 311 650 301 654 295 655 288 652 272 662 255 682 240 683 230 692 224 696 217 711 219 726 214 758 211 764 212 761 225 796 239 800 236 801 231 806 229 836 237 844 234 855 236 864 221 865 213 850 216 831 213 825 207 827 204 825 202 829 198 835 198 837 195 845 196 854 192 873 196 881 196 887 192 867 179 876 171 860 175 865 180 856 183 850 179 853 176 843 174 835 180 831 190 835 196 825 199 820 196 815 197 818 199 816 200 811 199 816 209 812 208 813 214 810 214 798 199 798 193 773 177 769 178 770 184 794 199 787 198 786 201 788 204 784 208 782 200 756 183 746 187 732 188 732 192 723 196 719 203 720 205 711 213 703 213 698 216 694 212 684 213 685 207 682 205 685 197 682 188 688 185 712 186 714 184 715 176 702 168 702 165 714 165 712 161 716 163 725 159 727 156 735 154 739 148 752 146 755 144 752 138 754 132 762 129 761 132 764 134 759 138 764 144 770 142 776 145 790 141 799 142 805 139 806 130 810 129 816 132 818 126 813 123 836 120 832 118 811 121 805 117 806 107 822 100 816 96 809 97 805 100 805 102 791 109 788 115 795 120 787 125 784 136 772 139 761 122 754 127 743 126 740 112 762 102 779 89 797 81 812 79 818 76 833 75 845 78 840 79 844 82 866 84 884 90 885 93 874 96 853 93 859 96 860 102 868 105 866 101 869 99 878 102 882 101 879 98 888 94 896 96 898 93 894 86 905 87 907 89 902 90 902 92 905 93 935 85 938 85 934 87 955 84 960 87 964 84 960 82 962 81 994 88 997 86 988 82 987 76 997 69 1010 69 1007 74 1011 78 1010 84 1015 86 1005 95 1010 95 1020 89 1018 87 1020 84 1014 81 1018 77 1012 74 1020 72 1019 69 1023 71 1021 75 1025 75 1024 73 1030 71 1046 73 1042 65 1067 64 1064 62 1069 60 1123 54 1137 49 1144 51 1139 51 1148 52ZM916 195 922 199 918 199 915 205 917 210 923 213 935 212 936 204 931 200 932 196 939 196 935 192 931 195 930 189 925 187 921 182 932 179 932 173 916 174 907 182 916 195ZM819 49 803 49 806 48 803 47 812 46 819 49ZM337 48 328 48 325 45 338 46 337 48ZM320 47 321 48 299 46 303 45 298 43 320 47ZM1140 47 1118 48 1128 43 1141 45 1140 47ZM793 41 806 44 796 46 788 53 784 53 775 50 779 49 762 41 793 41ZM822 38 830 40 812 42 789 39 822 38ZM925 38 910 40 899 38 925 38ZM1120 44 1100 44 1085 39 1104 35 1121 41 1120 44ZM372 41 377 43 357 47 348 47 344 45 347 42 333 39 343 36 341 35 350 35 372 41ZM446 28 473 29 449 34 458 34 435 41 412 43 418 43 415 44 418 46 401 51 408 53 398 55 362 54 362 52 369 51 367 48 380 50 368 47 380 43 372 39 393 38 370 38 354 32 403 27 446 28ZM612 26 637 29 592 31 632 33 627 35 657 32 671 35 640 39 649 39 641 45 641 49 646 52 633 53 641 56 642 59 637 59 643 63 634 63 638 65 637 66 626 67 631 71 621 71 631 74 633 77 626 78 618 74 619 77 615 79 631 79 609 86 593 88 583 93 561 98 555 106 549 109 550 112 546 120 527 117 513 105 504 91 508 87 514 85 517 80 501 82 503 77 514 78 497 73 501 70 486 58 446 56 434 52 453 50 427 48 457 42 459 41 448 40 471 35 469 33 518 30 542 33 533 29 566 26 612 26Z');
-  const cyan = '#69ece2', gold = '#ffbc67', white = '#ecf7ff';
+  const cyan = '#b1ee80', gold = '#ffc15a', white = '#f6fff0';
   const map = {label:'World map', glow:cyan, source:'Natural Earth', rows:[]};
   const channels = [map];
   const clock = t => new Date(t).toISOString().slice(11,16) + ' UTC';
-  const row = (title, link, point) => ({title, link, point});
+  const row = (title, link, point, metric) => ({title, link, point, metric});
   function feed(label, glow, source, home, url, minutes, parse) {
     channels.push({label, glow, source, home, url, interval:minutes*60000, parse, rows:[], state:'Connecting', due:0});
   }
   const news = 'https://feeds.bbci.co.uk/news/world/rss.xml';
-  feed('World wire', '#77beff', 'BBC via RSS2JSON', 'https://www.bbc.com/news/world',
+  feed('World wire', '#badfa0', 'BBC via RSS2JSON', 'https://www.bbc.com/news/world',
     'https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(news), 10,
     d => d.items.map(a => row(a.title,a.link)));
-  feed('Conflict reports', '#ff8673', 'GDELT • news coverage', 'https://www.gdeltproject.org/',
+  feed('Conflict reports', '#ffac60', 'GDELT • news coverage', 'https://www.gdeltproject.org/',
     'https://api.gdeltproject.org/api/v2/doc/doc?query=%28ceasefire%20OR%20airstrike%20OR%20fighting%29%20sourcelang%3Aenglish&mode=artlist&format=json&sort=datedesc&timespan=24h&maxrecords=15', 15,
     d => d.articles.map(a => row(a.title,a.url)));
-  feed('Exchange rates', '#84d999', 'Frankfurter • daily', 'https://frankfurter.dev/',
+  feed('Exchange rates', '#90df93', 'Frankfurter • daily', 'https://frankfurter.dev/',
     'https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,JPY,CHF,CAD,AUD', 60,
     d => Object.entries(d.rates).map(([k,v]) => row('USD / '+k+'    '+v+'    '+d.date)));
   feed('Crypto spot', gold, 'Coinbase • USD', 'https://www.coinbase.com/explore',
     'https://api.coinbase.com/v2/exchange-rates?currency=USD', 5,
     d => ['BTC','ETH','SOL','LTC','XRP'].filter(k=>+d.data.rates[k]>0).map(k =>
       row(k+'    $'+(1/d.data.rates[k]).toLocaleString('en-US',{maximumFractionDigits:4}))));
-  feed('Earthquakes', '#ffa474', 'USGS • M2.5+ / 24 h', 'https://earthquake.usgs.gov/earthquakes/map/',
+  feed('Earthquakes', '#ffc35c', 'USGS • M2.5+ / 24 h', 'https://earthquake.usgs.gov/earthquakes/map/',
     'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson', 5,
-    d => d.features.map(f => row('M'+f.properties.mag+'   '+f.properties.place+' · '+clock(f.properties.time), f.properties.url, f.geometry.coordinates)));
-  feed('Natural hazards', '#ed97ce', 'NASA EONET • open', 'https://eonet.gsfc.nasa.gov/',
+    d => d.features.map(f => row('M'+f.properties.mag+'   '+f.properties.place+' · '+clock(f.properties.time), f.properties.url, f.geometry.coordinates,f.properties.mag)));
+  feed('Natural hazards', '#f98a53', 'NASA EONET • open', 'https://eonet.gsfc.nasa.gov/',
     'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=80', 15,
     d => d.events.map(e => {
       const g = e.geometry[e.geometry.length-1];
       return row(e.title,e.sources[0]?.url,g?.type==='Point' ? g.coordinates : null);
     }));
-  feed('Air traffic', '#93c9ff', 'Airplanes.live • Denver 50 NM', 'https://globe.airplanes.live/',
+  feed('Air traffic', '#b2eb81', 'Airplanes.live • Denver 50 NM', 'https://globe.airplanes.live/',
     'https://api.airplanes.live/v2/point/39.86/-104.67/50', 2,
     d => d.ac.filter(a=>a.lat!=null && a.lon!=null).map(a =>
-      row((a.flight?.trim() || a.hex)+'   '+(typeof a.alt_baro==='number' ? a.alt_baro+' ft' : a.alt_baro || '—'),null,[a.lon,a.lat])));
+      row((a.flight?.trim() || a.hex)+'   '+(typeof a.alt_baro==='number' ? a.alt_baro+' ft' : a.alt_baro || '—'),null,[a.lon,a.lat],a.alt_baro)));
   const cities = [['Aspen',39.19,-106.82],['London',51.51,-0.13],['Tokyo',35.68,139.69],['Cairo',30.04,31.24],['Sydney',-33.87,151.21]];
   const seas = [['English Channel',50,-2],['Gulf of Mexico',25,-90],['North Atlantic',40,-40],['Arabian Sea',15,65],['North Pacific',35,-145]];
   function locations(points) {
     return '?latitude='+points.map(p=>p[1])+'&longitude='+points.map(p=>p[2]);
   }
-  feed('Ocean waves', '#59cbe5', 'Open-Meteo • marine', 'https://open-meteo.com/en/docs/marine-weather-api',
+  feed('Ocean waves', '#7cdabb', 'Open-Meteo • marine', 'https://open-meteo.com/en/docs/marine-weather-api',
     'https://marine-api.open-meteo.com/v1/marine'+locations(seas)+'&current=wave_height', 30,
-    d => d.map((a,i) => a.current.wave_height==null ? null : row(seas[i][0]+'    '+a.current.wave_height+' m',null,[a.longitude,a.latitude])).filter(Boolean));
-  feed('World weather', '#a5e781', 'Open-Meteo • current', 'https://open-meteo.com/',
+    d => d.map((a,i) => a.current.wave_height==null ? null : row(seas[i][0]+'    '+a.current.wave_height+' m',null,[a.longitude,a.latitude],a.current.wave_height)).filter(Boolean));
+  feed('World weather', '#dbe9a1', 'Open-Meteo • current', 'https://open-meteo.com/',
     'https://api.open-meteo.com/v1/forecast'+locations(cities)+'&current=temperature_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph', 15,
     d => d.map((a,i) => row(cities[i][0]+'   '+a.current.temperature_2m+' °F   '+a.current.wind_speed_10m+' mph',null,[a.longitude,a.latitude])));
-  feed('ISS position', '#ccacff', 'Where the ISS at?', 'https://wheretheiss.at/',
+  feed('ISS position', '#f4f3cb', 'Where the ISS at?', 'https://wheretheiss.at/',
     'https://api.wheretheiss.at/v1/satellites/25544', 0.5,
     a => [row('ISS    '+a.latitude.toFixed(2)+'°, '+a.longitude.toFixed(2)+'°',null,[a.longitude,a.latitude]),
       row('Altitude    '+Math.round(a.altitude)+' km'),row('Velocity    '+Math.round(a.velocity)+' km/h'),row(clock(a.timestamp*1000))]);
   feed('Space weather', gold, 'NOAA SWPC • planetary Kp', 'https://www.swpc.noaa.gov/products/planetary-k-index',
     'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', 15,
-    d => d.slice(1).reverse().slice(0,12).map(a=>row('Kp '+a[1]+'    '+a[0].slice(0,16)+' UTC')));
+    d => d.slice(1).reverse().slice(0,12).map(a=>row('Kp '+a[1]+'    '+a[0].slice(0,16)+' UTC',null,null,Number(a[1]))));
 
   let current = map, main, timer, active = false, layer = null, focus = null;
   const screens = new Map();
   function card(ch,big) {
     const c = document.createElement('canvas');
-    c.width = big ? 1280 : 512;
-    c.height = big ? 520 : 304;
+    c.width = big ? 1440 : 768;
+    c.height = big ? 864 : 352;
     const texture = new THREE.CanvasTexture(c);
     texture.colorSpace = THREE.SRGBColorSpace;
     const panel = {c,texture,big};
@@ -71,23 +71,23 @@ window.createMediaNexus = function (THREE, tune) {
     draw(panel,ch);
     return texture;
   }
-  function points() {
-    return channels.filter(ch=>!layer || layer===ch).flatMap(ch=>
+  function points(filter=layer) {
+    return channels.filter(ch=>!filter || filter===ch).flatMap(ch=>
       ch.rows.filter(r=>r.point && Number.isFinite(r.point[0]) && Number.isFinite(r.point[1])).map(r=>({ch,r})));
   }
-  function atlas(ctx,x,y,w,h) {
+  function atlas(ctx,x,y,w,h,filter=layer) {
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(w/1440,h/720);
-    ctx.fillStyle='#195067';
-    ctx.strokeStyle='#5799a9';
+    ctx.fillStyle='#294c32';
+    ctx.strokeStyle='#80ab68';
     ctx.lineWidth=1.4;
     ctx.fill(coast,'evenodd');
     ctx.stroke(coast);
-    ctx.fillStyle='rgba(138,210,244,.14)';
+    ctx.fillStyle='rgba(184,235,150,.18)';
     for(let i=0;i<1440;i+=120) ctx.fillRect(i,0,2,720);
     for(let i=0;i<720;i+=120) ctx.fillRect(0,i,1440,2);
-    for(const {ch,r} of points()) {
+    for(const {ch,r} of points(filter)) {
       const [lon,lat]=r.point;
       ctx.fillStyle=ch.glow;
       ctx.globalAlpha=0.22;
@@ -98,40 +98,82 @@ window.createMediaNexus = function (THREE, tune) {
     ctx.restore();
   }
   function draw({c,texture,big},ch) {
-    const ctx=c.getContext('2d'), w=c.width, h=c.height, pad=big?32:18;
-    const gradient=ctx.createLinearGradient(0,0,w,h);
-    gradient.addColorStop(0,'#0a2134'); gradient.addColorStop(1,'#030c18');
-    ctx.fillStyle=gradient; ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=ch.glow; ctx.fillRect(0,0,w,6);
-    function print(s,x,y,size,color,max=w-2*pad) {
+    const ctx=c.getContext('2d'), w=c.width, h=c.height;
+    const ix=channels.indexOf(ch), accent=ch.glow, muted='#aac0a3';
+    const pad=big?32:20, index=n=>String(n).padStart(2,'0');
+    function rect(x,y,a,b,color) {
+      ctx.fillStyle=color; ctx.fillRect(x,y,a,b);
+    }
+    function print(s,x,y,size,color,max=w-x-pad,mono=false) {
+      ctx.font='bold '+size+'px '+(mono?'monospace':'Arial, sans-serif');
       ctx.fillStyle=color;
-      ctx.font='600 '+size+'px system-ui, sans-serif';
-      let t=String(s);
+      let t=String(s).slice(0,230);
       if(ctx.measureText(t).width>max) {
-        while(t.length && ctx.measureText(t+'…').width>max) t=t.slice(0,-1);
+        while(t && ctx.measureText(t+'…').width>max) t=t.slice(0,-1);
         t+='…';
       }
       ctx.fillText(t,x,y);
     }
-    print(String(channels.indexOf(ch)+1).padStart(2,'0')+'   /   '+ch.label.toUpperCase(),pad,big?55:43,big?37:29,ch.glow);
+    rect(0,0,w,h,'#020503');
+    rect(0,0,w,7,accent);
+    rect(0,7,w,big?92:60,'#111a12');
+    const badge=big?72:46;
+    rect(pad,big?21:14,badge,big?61:44,accent);
+    print(index(ix+1),pad+(big?10:5),big?66:47,big?42:29,'#071006',badge,true);
+    print(ch.label.toUpperCase(),pad+badge+14,big?69:48,big?52:33,white,big?893:470);
+    const state=ch===map ? points().length+(points().length===1?' PLOT':' PLOTS') : ch.state==='Ready'?ch.rows.length+(ch.rows.length===1?' ITEM':' ITEMS'):ch.state.toUpperCase();
+    print(state,big?1116:585,big?62:45,big?31:21,ch.state==='Offline'?gold:accent,260,true);
     if(ch===map) {
       if(big) {
-        atlas(ctx,24,69,780,390);
-        print('MAP POINTS   /   '+points().length,844,96,22,white);
+        rect(32,123,954,477,'#09110d');
+        atlas(ctx,32,123,954,477);
+        print('TRACKING  /  '+(layer?'FILTER':'ALL'),1010,157,28,muted,400,true);
         channels.slice(5,11).forEach((item,i)=>{
-          print(item.label+'   '+(item.state==='Ready'?item.rows.filter(r=>r.point).length:item.state),844,148+i*49,25,item.glow,410);
+          const y=220+i*66;
+          rect(1010,y-26,9,30,item.glow);
+          print(item.label,1033,y,27,white,228);
+          const count=item.state==='Ready'?item.rows.filter(r=>r.point).length:item.state.toUpperCase();
+          print(count,1280,y,22,item.glow,128,true);
+          rect(1010,y+17,395,2,'#334331');
         });
-        print('NATURAL EARTH   /   '+(layer?.label || 'ALL LAYERS').toUpperCase(),pad,497,21,cyan);
-        print(channels[1].rows[0]?.title || 'Open map to filter events',540,497,22,white,700);
-      } else atlas(ctx,16,55,480,240);
+        print('NATURAL EARTH   +   '+(layer?.label || 'All layers').toUpperCase(),32,640,22,muted,880,true);
+        print('TAP TO EXPAND',1080,640,23,accent,330,true);
+        rect(32,666,w-64,3,accent);
+        const wire=channels[1];
+        print('WORLD WIRE',32,718,28,accent,278,true);
+        print(wire.state==='Ready'?clock(wire.time):wire.state.toUpperCase(),32,762,24,muted,260,true);
+        if(wire.rows.length) wire.rows.slice(0,3).forEach((r,i)=>print(r.title,310,720+54*i,33,i===0?white:'#c1d4b9',1090));
+        else print('Select a map marker to inspect its source',310,725,34,white);
+      } else {
+        atlas(ctx,16,76,620,310);
+        channels.slice(5,11).forEach((item,i)=>rect(664,92+i*43,66,25,item.glow));
+      }
     } else {
-      const rows=ch.rows.length ? ch.rows : [row(ch.state==='Connecting'?'Connecting…':ch.state==='Ready'?'No current reports':'Offline · retry pending')];
-      rows.slice(0,big?6:4).forEach((r,i)=>{
-        const y=(big?121:92)+i*(big?60:46);
-        ctx.fillStyle='#224052'; ctx.fillRect(pad,y+13,w-2*pad,1);
-        print(r.title,pad,y,big?32:23,i===0?white:'#bed8e4');
+      const geo=ch.rows.some(r=>r.point);
+      const cols=geo?(big?678:351):w-2*pad;
+      if(geo) {
+        const mw=big?659:337, mx=w-pad-mw, my=big?166:105;
+        rect(mx,my,mw,mw/2,'#0a160f');
+        atlas(ctx,mx,my,mw,mw/2,ch);
+        print('GEOLOCATED   /   '+ch.rows.filter(r=>r.point).length,mx,my+mw/2+(big?42:27),big?24:17,accent,mw,true);
+        const [lon,lat]=ch.rows.find(r=>r.point).point;
+        if(big) print('01   '+lat.toFixed(3)+'°   '+lon.toFixed(3)+'°',mx,602,30,white,mw,true);
+      }
+      const bars=ch.rows.map(r=>r.metric).filter(Number.isFinite);
+      const peak=Math.max(1,...bars.map(Math.abs));
+      const rows=ch.rows.length?ch.rows:[row(ch.state==='Connecting'?'Connecting to source…':ch.state==='Ready'?'No current reports':'Feed unavailable · automatic retry')];
+      const limit=big?7:4;
+      rows.slice(0,limit).forEach((r,i)=>{
+        const y=(big?176:114)+i*(big?88:57);
+        print(index(i+1),pad,y,big?25:18,accent,52,true);
+        print(r.title,pad+(big?60:34),y,big?36:24,i===0?white:'#d2deca',cols-(big?70:38));
+        rect(pad,y+(big?23:14),cols,2,'#334331');
+        if(Number.isFinite(r.metric)) rect(pad,y+(big?22:13),cols*Math.abs(r.metric)/peak,big?6:4,accent);
       });
-      print(ch.source+'   /   '+(ch.state==='Ready'?'Fetched '+clock(ch.time):ch.state),pad,h-18,big?24:17,ch.glow);
+      const foot=big?775:314;
+      rect(0,foot,w,h-foot,'#111a12');
+      print(ch.source,pad,foot+(big?54:31),big?29:20,muted,big?916:480,true);
+      print(ch.time?clock(ch.time):'NO SIGNAL',big?1160:590,foot+(big?54:31),big?29:19,accent,260,true);
     }
     texture.needsUpdate=true;
   }
@@ -143,10 +185,10 @@ window.createMediaNexus = function (THREE, tune) {
     parent.append(el);
     return el;
   }
-  const dialog=node('dialog',document.body,null,'width:96vw;max-width:1100px;height:90dvh;max-height:92vh;padding:0;background:#061321;color:'+white+';border:1px solid #396075;border-radius:16px;font:16px/1.4 system-ui;touch-action:pan-y;overflow:auto;overscroll-behavior:contain');
+  const dialog=node('dialog',document.body,null,'width:96vw;max-width:1100px;height:90dvh;max-height:92vh;padding:0;background:#030603;color:'+white+';border:1px solid #526948;border-radius:16px;font:16px/1.4 system-ui;touch-action:pan-y;overflow:auto;overscroll-behavior:contain');
   dialog.setAttribute('aria-label','Media Nexus');
-  const bar=node('div',dialog,null,'position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#0b2435;z-index:1');
-  const control='border:1px solid #396075;border-radius:8px;color:'+cyan+';background:#102a40;min-height:44px;font:600 15px system-ui;padding:8px;cursor:pointer';
+  const bar=node('div',dialog,null,'position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#111a12;z-index:1');
+  const control='border:1px solid #526948;border-radius:8px;color:'+cyan+';background:#15200f;min-height:44px;font:600 15px system-ui;padding:8px;cursor:pointer';
   const picker=node('select',bar,null,control+';min-width:0;flex:1');
   channels.forEach(ch=>node('option',picker,ch.label));
   picker.onchange=()=>tune(picker.selectedIndex);
@@ -158,7 +200,7 @@ window.createMediaNexus = function (THREE, tune) {
   const layers=[null,...channels.slice(5,11)];
   layers.forEach(ch=>node('option',filters,ch?.label || 'All layers'));
   filters.onchange=()=>{layer=layers[filters.selectedIndex];focus=null;refresh();};
-  const canvas=node('canvas',body,null,'width:100%;margin:10px 0;cursor:crosshair;background:#081c2c');
+  const canvas=node('canvas',body,null,'width:100%;margin:10px 0;cursor:crosshair;background:#081008');
   canvas.width=1440;canvas.height=720;
   canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(), x=(e.clientX-b.left)*1440/b.width, y=(e.clientY-b.top)*720/b.height;
@@ -207,7 +249,7 @@ window.createMediaNexus = function (THREE, tune) {
     return (ch.state==='Ready'?ch.rows.length+' reports':ch.state)+(ch.time?' · fetched '+clock(ch.time):'');
   }
   function showRow({r,ch}) {
-    const d=node('div',list,null,'padding:12px 0;border-top:1px solid #294152;overflow-wrap:anywhere');
+    const d=node('div',list,null,'padding:12px 0;border-top:1px solid #283a23;overflow-wrap:anywhere');
     node('div',d,r.title);
     if(r.point) node('small',d,ch.label+' · '+r.point[1].toFixed(3)+', '+r.point[0].toFixed(3));
     node('br',d);
