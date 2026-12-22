@@ -252,16 +252,69 @@
     seatTarget.object3D.scale.setScalar(.00001);
     btn.textContent='Stand';
   }
+  function lightDeck(radius) {
+    // Bake the diffusion, grid and flush seat pad together to avoid depth
+    // flicker at grazing angles. No reflections or per-frame texture uploads.
+    const c=document.createElement('canvas');
+    c.width=c.height=1024;
+    const ctx=c.getContext('2d'), scale=512/radius;
+    ctx.translate(512,512);
+    const wash=ctx.createRadialGradient(0,0,0,0,0,512);
+    ['#24382c','#485f4a','#415842','#364c3a','#0a100c'].forEach((color,i)=>
+      wash.addColorStop([0,.23,.58,.83,1][i],color));
+    ctx.fillStyle=wash;
+    ctx.fillRect(-512,-512,1024,1024);
+    // Metre grid with a soft underlay and small registration crosses.
+    for(const [width,color] of [[6,'rgba(165,221,157,.035)'],[1.4,'rgba(171,218,157,.17)']]) {
+      ctx.strokeStyle=color; ctx.lineWidth=width; ctx.beginPath();
+      for(let k=-9;k<=9;k++) {
+        const n=k*scale;
+        ctx.moveTo(n,-512); ctx.lineTo(n,512);
+        ctx.moveTo(-512,n); ctx.lineTo(512,n);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle='rgba(194,240,169,.36)';
+    for(let i=-8;i<=8;i+=2) for(let j=-8;j<=8;j+=2) {
+      ctx.fillRect(i*scale-4,j*scale-.75,8,1.5);
+      ctx.fillRect(i*scale-.75,j*scale-4,1.5,8);
+    }
+    function circle(r,width,color) {
+      ctx.beginPath();ctx.arc(0,0,r*scale,0,Math.PI*2);
+      if(width) {ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();}
+      else {ctx.fillStyle=color;ctx.fill();}
+    }
+    for(const r of [7.12,7.32,8.12]) {
+      circle(r,14,'rgba(163,225,138,.06)');
+      circle(r,6,'rgba(163,225,138,.12)');
+      circle(r,2,r===7.32?'#b3dc92':'#749c6a');
+    }
+    for(let i=0;i<120;i++) {
+      ctx.fillStyle=i%10?'#719067':'#bcdf9d';
+      ctx.fillRect(-1,7.39*scale,2,i%10?4:12);
+      ctx.rotate(Math.PI/60);
+    }
+    circle(1.49,16,'rgba(160,220,130,.12)');
+    circle(1.47,0,'#050806');
+    circle(1.46,2.5,'#adc98b');
+    circle(1.34,1.5,'#32412e');
+    const texture=new THREE.CanvasTexture(c);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=Math.min(4,sc.renderer?.capabilities?.getMaxAnisotropy?.() || 1);
+    const deck=mesh(root,new THREE.RingGeometry(.001,radius,128,20),
+      new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),0,0,0);
+    deck.rotation.x=-Math.PI/2;
+    deck.name='Nexus light deck';
+  }
   function build() {
     sc.object3D.add(root);
     watchTurns(sc.canvas);
     const R=9.2, H=6.4;
     mesh(root,new THREE.CylinderGeometry(R,R,H,128,12,true),black,0,H/2,0);
-    for(const y of [0,H]) mesh(root,new THREE.RingGeometry(.001,R,128,16),black,0,y,0).rotation.x=-Math.PI/2;
-    // Low floor guides and a seat locator, with no reflective deck wash.
-    mesh(root,new THREE.RingGeometry(1.02,1.045,96),guide,0,.008,0).rotation.x=-Math.PI/2;
-    for(const s of [-1,1]) box(root,.022,.008,7.85,seam,s*.86,.007,4.63);
-    root.add(new THREE.HemisphereLight(0xe7f3e9,0x343b38,1.25));
+    mesh(root,new THREE.RingGeometry(.001,R,128,16),black,0,H,0).rotation.x=-Math.PI/2;
+    lightDeck(R);
+    // The ground hemisphere gives crew and furniture a soft green bounce.
+    root.add(new THREE.HemisphereLight(0xe7f3e9,0x779b72,1.25));
     const rim=new THREE.PointLight(0xc4ffc2,5,5,1.6);
     rim.position.set(0,2.5,1.6);
     root.add(rim);
