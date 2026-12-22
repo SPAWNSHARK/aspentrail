@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#120c08">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-title" content="SS WAYFARER">
   <link rel="apple-touch-icon" sizes="180x180" href="/aspentrail/icons/apple-touch-icon.png?v=4">
   <link rel="icon" href="/aspentrail/icons/favicon.ico?v=4">
@@ -45,7 +45,7 @@
   <script src="lcars.js?v=20261201lc1"></script>
   <script src="crew.js?v=20261205ag2"></script>
   <script src="repairs.js?v=20261203st1"></script>
-  <script src="props.js?v=20261127s"></script>
+
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { overflow: hidden; background: #000; }
@@ -53,23 +53,23 @@
       position: fixed; top: 0; left: 0; right: 0;
       padding: 14px 20px;
       display: flex; justify-content: space-between; align-items: center;
-      color: #4488cc;
+      color: #bbd4ad;
       font-family: 'Courier New', monospace; font-size: 11px;
       letter-spacing: 3px; text-transform: uppercase;
       pointer-events: none;
-      text-shadow: 0 0 8px #0066ff;
+      text-shadow: 0 0 8px #000000;
       background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
       z-index: 10;
     }
     #channel-label {
-      font-family: -apple-system, system-ui, sans-serif !important; color: #ffd9a0 !important; text-shadow: 0 0 10px #ff8a20 !important;
+      font-family: -apple-system, system-ui, sans-serif !important; text-shadow: 0 1px 5px black;
       position: fixed;
       bottom: 60px; left: 50%;
       transform: translateX(-50%);
       color: #88bbff;
       font-family: 'Courier New', monospace; font-size: 14px;
       letter-spacing: 5px; text-transform: uppercase;
-      text-shadow: 0 0 10px #0066ff;
+      text-shadow: 0 0 10px #000000;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s;
@@ -79,166 +79,186 @@
     #controls-hint {
       position: fixed; bottom: 18px; left: 50%;
       transform: translateX(-50%);
-      color: #b4dded;
+      color: #c2d7ba;
       font-family: 'Courier New', monospace; font-size: 10px;
       letter-spacing: 2px; text-transform: uppercase;
       pointer-events: none; z-index: 10;
     }
+  #seat-control {position:fixed;bottom:calc(48px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#d4ffb4;background:#040904ed;border:1px solid #778d69;padding:12px 23px;min-height:44px;border-radius:5px;z-index:1001;font:bold 14px monospace;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+    #channel-label {bottom:110px;letter-spacing:2px}
+    @media(max-width:740px){#controls-hint{display:none}#seat-control{bottom:calc(18px + env(safe-area-inset-bottom))}}
   </style>
 </head>
 <body>
+<button hidden id="seat-control">Sit</button>
 <div id="hud"><span>SS WAYFARER</span><span>MEDIA NEXUS</span><span>DECK 2</span></div>
 <div id="channel-label"></div>
-<div id="controls-hint">SIDE TV · TUNE &nbsp; / &nbsp; MAIN TV · EXPAND</div>
+<div id="controls-hint">SIDE TV · TUNE &nbsp; / &nbsp; MAIN TV · EXPAND &nbsp; / &nbsp; J · SEAT</div>
 
 <!-- Media Nexus • Earth observation and news -->
 
 <a-scene device-orientation-permission-ui="enabled: false" wayfarer-mobile="radius: 8.3" wf-media light="defaultLightsEnabled: false"
-  vr-mode-ui="enabled: true" renderer="antialias: true; toneMapping: ACESFilmic; exposure: 1.1" background="color: #050302">
-
-  <!-- recliners: two rows with a centre aisle; back row on a riser -->
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="-1.9 0 -0.6"  rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="-0.95 0 -0.6" rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="0.95 0 -0.6"  rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="1.9 0 -0.6"   rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="-1.9 0.36 1.7"  rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="-0.95 0.36 1.7" rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="0.95 0.36 1.7"  rotation="0 180 0"></a-entity>
-  <a-entity class="old-seat" wf-prop="src: cinema_seat; height: 1.15" position="1.9 0.36 1.7"   rotation="0 180 0"></a-entity>
-  <!-- speaker towers flanking the main screen -->
-  <a-entity wf-prop="src: speaker_tower; height: 2.3" position="-5.4 0 -6.6" rotation="0 25 0"></a-entity>
-  <a-entity wf-prop="src: speaker_tower; height: 2.3" position="5.4 0 -6.6"  rotation="0 -25 0"></a-entity>
+  vr-mode-ui="enabled: true" renderer="antialias: true; toneMapping: ACESFilmic; exposure: 1.1" background="color: #000000">
 
   <a-entity id="player" position="0 0 6.5">
     <a-camera wasd-controls="acceleration: 20; fly: false" look-controls="pointerLockEnabled: true; touchEnabled: true; magicWindowTrackingEnabled: false" position="0 1.6 0">
-      <a-cursor color="#ffb060" fuse="true" fuse-timeout="1500" raycaster="objects: .clickable"></a-cursor>
+      <a-cursor color="#bcf582" fuse="true" fuse-timeout="1500" raycaster="objects: .clickable"></a-cursor>
     </a-camera>
   </a-entity>
 </a-scene>
 
-<script src="nexus.js?v=20261222a"></script>
+<script src="nexus.js?v=20261222b"></script>
 <script>
 (function () {
   var THREE = AFRAME.THREE, sc = document.querySelector('a-scene');
-  var R = 9.2, H = 4.0, SCR_Z = -8.2, SCR_W = 6.4, SCR_H = 2.6, SCR_Y = 2.0;
-  var nexus = window.createMediaNexus(THREE, select), CHANNELS = nexus.channels, card = nexus.card;
+  const nexus = window.createMediaNexus(THREE, select);
+  const root = new THREE.Group();
+  const matte = color => new THREE.MeshBasicMaterial({color, toneMapped:false, side:THREE.DoubleSide});
+  const black = matte(0x000000), seam = matte(0x26332b), guide = matte(0x667e50);
+  let seated, seatTarget;
 
-  function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function tex(c, rx, ry) { var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.anisotropy = 4; return t; }
-  function rr(w, h, r) { var x = -w / 2, y = -h / 2, s = new THREE.Shape(); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
-  function soft(sh, d, b) { var g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -d / 2); return g; }
-  function polar(th, r, y) { return new THREE.Vector3(r * Math.sin(th), y, -r * Math.cos(th)); }      // th 0 = toward the main screen (−Z)
-  function dotTex() { var c = cv(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
-  function add(map, col, op) { return new THREE.MeshBasicMaterial({ map: map || null, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); }
-
-  var root, anim = [], bronze, amber, mainMesh, mainGlow, mainLight;
-  function build() {
-    root = new THREE.Group(); sc.object3D.add(root);
-    var r = rng(11);
-    // ── materials ──
-    var bc = cv(256, 256), bx = bc.getContext('2d'); bx.fillStyle = '#8c6234'; bx.fillRect(0, 0, 256, 256); for (var i = 0; i < 1400; i++) { var a = r() * 0.18; bx.fillStyle = r() < 0.5 ? 'rgba(255,215,150,' + a * 0.5 + ')' : 'rgba(40,20,6,' + a * 0.5 + ')'; bx.fillRect(0, r() * 256, 256, 1); }
-    bronze = new THREE.MeshStandardMaterial({ map: tex(bc), color: 0xd8b58a, roughness: 0.42, metalness: 0.8, emissive: 0x1a0e04, emissiveIntensity: 0.6 });
-    amber = new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false });
-    var Wc = cv(512, 1024), wx = Wc.getContext('2d'), Y = function (m) { return (1 - m / H) * 1024; };
-    wx.fillStyle = '#2b221c'; wx.fillRect(0, 0, 512, 1024);
-    function inset(y0, y1, col) { wx.fillStyle = col; wx.fillRect(26, Y(y1), 460, Y(y0) - Y(y1)); wx.fillStyle = 'rgba(255,210,150,0.07)'; wx.fillRect(26, Y(y1), 460, 3); wx.fillStyle = 'rgba(0,0,0,0.35)'; wx.fillRect(26, Y(y0) - 3, 460, 3); }
-    inset(1.06, 5.4, '#372b23'); inset(0.14, 0.86, '#2f251e'); wx.fillStyle = 'rgba(0,0,0,0.55)'; wx.fillRect(0, 0, 3, 1024);
-    function rail(m, h) { var gr = wx.createLinearGradient(0, Y(m + h), 0, Y(m)); gr.addColorStop(0, '#d9a866'); gr.addColorStop(0.5, '#9a6c36'); gr.addColorStop(1, '#5a3d1e'); wx.fillStyle = gr; wx.fillRect(0, Y(m + h), 512, Y(m) - Y(m + h)); }
-    rail(0.95, 0.05); rail(5.55, 0.04);
-    for (i = 0; i < 8000; i++) { wx.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,220,180,0.025)'; wx.fillRect(r() * 512, r() * 1024, 1 + r() * 2, 1 + r() * 8); }
-    var walls = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 128, 14, true), new THREE.MeshStandardMaterial({ map: tex(Wc, 44, 1), roughness: 0.62, metalness: 0.15, side: THREE.BackSide }));
-    walls.position.y = H / 2; root.add(walls);
-    // floor: polished dark deck (many small triangles — see the RULE in CLAUDE.md), amber rings, a carpeted seating area
-    var Dc = cv(512, 512), dx = Dc.getContext('2d'); dx.fillStyle = '#1e1a17'; dx.fillRect(0, 0, 512, 512);
-    for (i = 0; i < 70; i++) { dx.fillStyle = 'rgba(' + (r() < 0.5 ? '0,0,0' : '255,230,200') + ',' + (0.015 + r() * 0.025) + ')'; dx.fillRect(r() * 512, r() * 512, 40 + r() * 160, 20 + r() * 90); }
-    dx.fillStyle = 'rgba(0,0,0,0.65)'; dx.fillRect(0, 0, 512, 3); dx.fillRect(0, 0, 3, 512);
-    var fg = new THREE.RingGeometry(0.001, R, 128, 16); fg.rotateX(-Math.PI / 2);
-    var uv = fg.attributes.uv, ps = fg.attributes.position; for (i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) / (2 * R) + 0.5, -ps.getZ(i) / (2 * R) + 0.5);
-    root.add(new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex(Dc, 9, 9), roughness: 0.32, metalness: 0.45, color: 0xa89e92 })));
-    [[R - 0.6, 0.03], [6.8, 0.02]].forEach(function (q) { var t = new THREE.Mesh(new THREE.RingGeometry(q[0] - q[1], q[0] + q[1], 160), amber); t.rotation.x = -Math.PI / 2; t.position.y = 0.006; root.add(t); });
-    var Cc = cv(256, 256), cx2 = Cc.getContext('2d'); cx2.fillStyle = '#3a1c14'; cx2.fillRect(0, 0, 256, 256); for (i = 0; i < 6000; i++) { cx2.fillStyle = 'rgba(' + (r() < 0.5 ? '0,0,0' : '200,120,80') + ',0.08)'; cx2.fillRect(r() * 256, r() * 256, 2, 2); }
-    var carpet = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6, 8, 8), new THREE.MeshStandardMaterial({ map: tex(Cc, 4, 4), roughness: 0.95 })); carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.008, 0.55); root.add(carpet);
-    var riser = new THREE.Mesh(soft(rr(5.4, 1.9, 0.12), 0.36, 0.03), new THREE.MeshStandardMaterial({ map: tex(Cc, 3, 1), roughness: 0.9 })); riser.rotation.x = -Math.PI / 2; riser.position.set(0, 0.18, 1.85); root.add(riser);
-    var rl = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.02, 0.02), amber); rl.position.set(0, 0.05, 0.88); root.add(rl);
-    // ceiling: dark panels, bronze rims, the amber ring, cove
-    var Kc = cv(512, 512), kx = Kc.getContext('2d'); kx.fillStyle = '#231b15'; kx.fillRect(0, 0, 512, 512); for (i = 0; i < 4000; i++) { kx.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,220,180,0.03)'; kx.fillRect(r() * 512, r() * 512, 2, 2); } kx.strokeStyle = 'rgba(0,0,0,0.5)'; kx.lineWidth = 3; kx.strokeRect(0, 0, 512, 512);
-    var cg = new THREE.RingGeometry(0.001, R, 96, 12); cg.rotateX(Math.PI / 2); var cuv = cg.attributes.uv, cps = cg.attributes.position; for (i = 0; i < cuv.count; i++) cuv.setXY(i, cps.getX(i) / 18 + 0.5, cps.getZ(i) / 18 + 0.5);
-    var ceil = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: tex(Kc, 7, 7), roughness: 0.8, metalness: 0.15 })); ceil.position.y = H; root.add(ceil);
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.1, 10, 128), new THREE.MeshBasicMaterial({ color: 0xffb060, toneMapped: false })); ring.rotation.x = Math.PI / 2; ring.position.set(0, H - 0.25, 0.5); root.add(ring);
-    [3.9, 4.55].forEach(function (rr2) { var t = new THREE.Mesh(new THREE.TorusGeometry(rr2, 0.06, 8, 128), bronze); t.rotation.x = Math.PI / 2; t.position.set(0, H - 0.2, 0.5); root.add(t); });
-    var cove = new THREE.Mesh(new THREE.TorusGeometry(R - 0.12, 0.035, 6, 192), amber); cove.rotation.x = Math.PI / 2; cove.position.y = H - 0.18; root.add(cove);
-    var crn = new THREE.Mesh(new THREE.TorusGeometry(R - 0.1, 0.09, 8, 192), bronze); crn.rotation.x = Math.PI / 2; crn.position.y = H - 0.08; root.add(crn);
-    // bronze ribs round the wall, clear of the screens and the door
-    var leg = soft(rr(0.24, H - 0.4, 0.05), 0.1, 0.03);
-    [-150, -130, -40, 40, 130, 150].forEach(function (d) { var t = d * Math.PI / 180, p = polar(t, R - 0.06, (H - 0.4) / 2), m = new THREE.Mesh(leg, bronze); m.position.copy(p); m.rotation.y = -t; root.add(m); });
-
-    buildMainScreen(); buildChannelWalls(); nexus.start();
-
-    // ── lights ──
-    root.add(new THREE.HemisphereLight(0xffd8b0, 0x2a1c12, 0.9));
-    [[-3, 2], [3, 2], [-3, -4], [3, -4]].forEach(function (q) { var l = new THREE.PointLight(0xffb070, 1.4, 11, 1.4); l.position.set(q[0], H - 0.6, q[1]); root.add(l); });
+  function mesh(parent,geometry,material,x,y,z) {
+    const m=new THREE.Mesh(geometry,material);
+    m.position.set(x,y,z);
+    parent.add(m);
+    return m;
   }
-
-  // ── the main screen: big, in a bronze proscenium with an amber glow, shows the selected channel ──
-  function buildMainScreen() {
-    var g = new THREE.Group(); g.position.set(0, 0, SCR_Z); root.add(g);
-    var fr = new THREE.Mesh(soft(rr(SCR_W + 0.5, SCR_H + 0.5, 0.25), 0.18, 0.05), bronze); fr.position.set(0, SCR_Y, 0); g.add(fr);
-    mainMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCR_W, SCR_H), new THREE.MeshBasicMaterial({ map: card(CHANNELS[0], true, 1), toneMapped: false })); mainMesh.position.set(0, SCR_Y, 0.15); g.add(mainMesh);
-    var dot = dotTex(); mainGlow = new THREE.Mesh(new THREE.PlaneGeometry(SCR_W + 4, SCR_H + 3), add(dot, CHANNELS[0].glow, 0.35)); mainGlow.position.set(0, SCR_Y, 0.02); g.add(mainGlow);
-    var strip = new THREE.Mesh(new THREE.BoxGeometry(SCR_W + 0.3, 0.025, 0.025), amber); strip.position.set(0, SCR_Y - SCR_H / 2 - 0.3, 0.2); g.add(strip);
-    var stage = new THREE.Mesh(soft(rr(SCR_W + 1.4, 1.2, 0.2), 0.3, 0.04), bronze); stage.rotation.x = -Math.PI / 2; stage.position.set(0, 0.15, 0.4); g.add(stage);
-    mainLight = new THREE.PointLight(new THREE.Color(CHANNELS[0].glow), 1.0, 10, 1.6); mainLight.position.set(0, SCR_Y, 2.2); g.add(mainLight);
-    var ent = document.createElement('a-entity'); ent.setAttribute('class', 'clickable'); sc.appendChild(ent);
-    ent.setObject3D('mesh', new THREE.Mesh(new THREE.PlaneGeometry(SCR_W, SCR_H), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
-    ent.object3D.position.set(0, SCR_Y, SCR_Z + 0.2);
-    ent.addEventListener('click', function () { nexus.open(); });
+  function box(parent,w,h,d,material,x,y,z) {
+    return mesh(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);
+  }
+  function target(w,h,angle,distance,y,action) {
+    const e=document.createElement('a-entity');
+    e.setAttribute('class','clickable');
+    sc.appendChild(e);
+    const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({
+      transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide
+    }));
+    hit.userData.noCollide=true;
+    e.setObject3D('mesh',hit);
+    e.object3D.position.set(Math.sin(angle)*distance,y,-Math.cos(angle)*distance);
+    e.object3D.rotation.y=-angle;
+    e.addEventListener('click',()=>{if(!nexus.opened) action();});
+    return e;
   }
   function select(i) {
-    var ch = CHANNELS[i];
     nexus.select(i);
-    mainGlow.material.color.set(ch.glow); mainLight.color.set(ch.glow);
-    var lab = document.getElementById('channel-label'); lab.textContent = 'NOW SHOWING · ' + ch.label; lab.style.opacity = 1; clearTimeout(select.t); select.t = setTimeout(function () { lab.style.opacity = 0; }, 2000);
+    const ch=nexus.channels[i], lab=document.getElementById('channel-label');
+    lab.textContent='MAIN   /   '+ch.label.toUpperCase();
+    lab.style.color=ch.glow;
+    lab.style.opacity=1;
+    clearTimeout(select.timer);
+    select.timer=setTimeout(()=>lab.style.opacity=0,1800);
   }
-
-  // ── channel screens covering both side walls: 3 columns × 2 rows each side ──
-  function buildChannelWalls() {
-    var dot = dotTex(), SW = 1.75, SH = 1.04, frameG = soft(rr(SW + 0.16, SH + 0.16, 0.08), 0.08, 0.02);
-    var cols = [-112, -84, -56, 56, 84, 112], rows = [1.45, 2.75];
-    var k = 0;
-    cols.forEach(function (deg) {
-      rows.forEach(function (y) {
-        if (k >= CHANNELS.length) return;
-        var i = k++, ch = CHANNELS[i], th = deg * Math.PI / 180, p = polar(th, R - 0.18, y), g = new THREE.Group();
-        g.position.copy(p); g.rotation.y = -th; root.add(g);                      // local +z faces the room
-        var fr = new THREE.Mesh(frameG, bronze); g.add(fr);
-        var scr = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: card(ch, false, i + 20), toneMapped: false })); scr.position.z = 0.12; g.add(scr);
-        var gl = new THREE.Mesh(new THREE.PlaneGeometry(SW + 1.2, SH + 1), add(dot, ch.glow, 0.25)); gl.position.z = -0.02; g.add(gl);
-        var scan = new THREE.Mesh(new THREE.PlaneGeometry(SW, 0.02), add(null, ch.glow, 0.35)); scan.position.z = 0.125; g.add(scan);
-        anim.push(function (t) { scan.position.y = ((t * 0.35 + i * 0.13) % 1 - 0.5) * SH; });
-        var ent = document.createElement('a-entity'); ent.setAttribute('class', 'clickable'); sc.appendChild(ent);
-        ent.setObject3D('mesh', new THREE.Mesh(new THREE.PlaneGeometry(SW + 0.1, SH + 0.1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
-        ent.object3D.position.copy(polar(th, R - 0.28, y)); ent.object3D.rotation.y = -th;
-        ent.addEventListener('click', function () { if (!nexus.opened) select(i); });
-        ent.addEventListener('mouseenter', function () { scr.scale.setScalar(1.04); });
-        ent.addEventListener('mouseleave', function () { scr.scale.setScalar(1); });
-      });
+  function wall(i,angle,dist,w,h,y,big=false) {
+    const g=new THREE.Group();
+    g.rotation.y=-angle;
+    g.position.set(Math.sin(angle)*dist,y,-Math.cos(angle)*dist);
+    root.add(g);
+    box(g,w+.09,h+.09,.06,seam,0,0,-.052);
+    box(g,w+.06,h+.06,.03,black,0,0,-.017);
+    mesh(g,new THREE.PlaneGeometry(w,h,16,8),new THREE.MeshBasicMaterial({
+      map:nexus.card(nexus.channels[i],big),toneMapped:false
+    }),0,0,0);
+    target(w,h,angle,dist-.02,y,big?()=>nexus.open():()=>select(i));
+  }
+  function chair() {
+    const g=new THREE.Group();
+    root.add(g);
+    const leather=new THREE.MeshStandardMaterial({color:0x171c19,roughness:.77});
+    const steel=new THREE.MeshStandardMaterial({color:0x454e48,metalness:.45,roughness:.36});
+    mesh(g,new THREE.CylinderGeometry(.38,.52,.11,32),steel,0,.055,0);
+    mesh(g,new THREE.CylinderGeometry(.14,.2,.39,16),steel,0,.28,0);
+    box(g,.82,.13,.78,steel,0,.43,0);
+    box(g,.74,.14,.71,leather,0,.54,-.04);
+    box(g,.78,.93,.14,steel,0,1,.34).rotation.x=.12;
+    for(let i=0;i<4;i++) box(g,.62,.165,.16,leather,0,.7+i*.18,.205+i*.022).rotation.x=.12;
+    box(g,.5,.23,.2,leather,0,1.48,.325);
+    for(const s of [-1,1]) {
+      box(g,.1,.42,.42,steel,s*.43,.64,.03);
+      box(g,.16,.09,.72,leather,s*.43,.87,-.04);
+      box(g,.025,.012,.19,guide,s*.43,.92,-.23);
+      box(g,.026,.68,.02,guide,s*.329,1.04,.438).rotation.x=.12;
+    }
+    seatTarget=target(1.1,1.58,0,-.46,.8,toggleSeat);
+    const btn=document.getElementById('seat-control');
+    btn.addEventListener('click',toggleSeat);
+    btn.hidden=false;
+    window.addEventListener('keydown',e=>{
+      if(e.code==='KeyJ' && !e.repeat && !e.target.closest?.('input,textarea,select,[contenteditable]')) toggleSeat();
     });
   }
-
+  function toggleSeat() {
+    const W=window.WAYFARER, cam=sc.camera?.el, btn=document.getElementById('seat-control');
+    if(!cam || nexus.opened) return;
+    const obj=cam.object3D, look=cam.components['look-controls'];
+    if(seated) {
+      obj.position.copy(seated.position);
+      cam.setAttribute('wasd-controls','enabled',seated.walk);
+      W.avatar?.script(null);
+      W.frozen=false;
+      document.body.classList.remove('wf-seated');
+      seatTarget.object3D.scale.setScalar(1);
+      btn.textContent='Sit';
+      seated=null;
+      return;
+    }
+    if(W.frozen || sc.is('vr-mode')) return;
+    seated={position:obj.position.clone(),walk:cam.components['wasd-controls']?.data.enabled!==false,
+      x:0,y:0,z:0,yaw:Math.PI,clip:'Seated_Idle',cam:'free',up:.7,time:0};
+    W.frozen=true;
+    cam.setAttribute('wasd-controls','enabled',false);
+    document.body.classList.add('wf-seated');
+    obj.parent.updateWorldMatrix(true,false);
+    obj.position.copy(obj.parent.worldToLocal(new THREE.Vector3(0,1.32,-.28)));
+    if(look?.yawObject) look.yawObject.rotation.y=0;
+    if(look?.pitchObject) look.pitchObject.rotation.x=.18;
+    W.avatar?.script(seated);
+    seatTarget.object3D.scale.setScalar(.00001);
+    btn.textContent='Stand';
+  }
+  function build() {
+    sc.object3D.add(root);
+    const R=9.2, H=6.4;
+    mesh(root,new THREE.CylinderGeometry(R,R,H,128,12,true),black,0,H/2,0);
+    for(const y of [0,H]) mesh(root,new THREE.RingGeometry(.001,R,128,16),black,0,y,0).rotation.x=-Math.PI/2;
+    // Low floor guides and a seat locator, with no reflective deck wash.
+    mesh(root,new THREE.RingGeometry(1.02,1.045,96),guide,0,.008,0).rotation.x=-Math.PI/2;
+    for(const s of [-1,1]) box(root,.022,.008,7.85,seam,s*.86,.007,4.63);
+    root.add(new THREE.HemisphereLight(0xe7f3e9,0x343b38,1.25));
+    const rim=new THREE.PointLight(0xc4ffc2,5,5,1.6);
+    rim.position.set(0,2.5,1.6);
+    root.add(rim);
+    // Flat chords inscribed inside the hull. Leave 34 degrees at the aft door.
+    const rad=Math.PI/180;
+    wall(0,0,7.48,10,6,H/2,true);
+    const dist=8.42, width=2*dist*Math.tan(21.5*rad)-.12;
+    [-141.5,-98.5,-55.5,55.5,98.5,141.5].forEach((deg,col)=>{
+      [1.66,4.74].forEach((y,row)=>wall(col*2+row,deg*rad,dist,width,2.97,y));
+    });
+    chair();
+    nexus.start();
+  }
   AFRAME.registerComponent('wf-media', {
-    init: function () { if (sc.hasLoaded) build(); else sc.addEventListener('loaded', build); },
-    tick: function (t) { var s = t / 1000; anim.forEach(function (f) { f(s); }); }
+    init: function () {
+      // Only the Media Nexus replaces the decorative crew console with a live wall.
+      sc.querySelectorAll?.('[gltf-model*="Console_Tactical.glb"]').forEach(e=>e.setAttribute('visible',false));
+      sc.addEventListener('child-attached',e=>{
+        const child=e.detail.el;
+        if(child?.getAttribute('gltf-model')?.toString().includes('Console_Tactical.glb')) child.setAttribute('visible',false);
+      });
+      if(sc.hasLoaded) build(); else sc.addEventListener('loaded',build,{once:true});
+    },
+    tick: function(t) {
+      if(seated) seated.time=t/1000;
+      else if(sc.camera?.el && !window.WAYFARER.frozen) {
+        const obj=sc.camera.el.object3D;
+        const z=obj.getWorldPosition(this.pos || (this.pos=new THREE.Vector3())).z;
+        if(z < -6.98) obj.position.z+=-6.98-z;
+      }
+    }
   });
 }());
 </script>
 <script>window.WAYFARER.door.roomExit('media');</script>
-  <script src="wayfarer-core.js?v=20261208wm2"></script><script src="room-dress.js?v=20261204rd1"></script><script src="interior-v8.js?v=20261209w11"></script>
-  <script src="furniture.js?v=20261201w9"></script>
-  <script>  /* Furniture Upgrade 01 props pass (Nov 26) */
-    document.querySelector('a-scene').addEventListener('loaded', function () { document.querySelectorAll('.old-seat').forEach(function (e) { WF_FURN.swapEntity(e, 'cinema_recliner'); }); });
-  </script>
-  <script src="realism-loader.js?v=20261203rl1"></script>
 </body>
 </html>
-
