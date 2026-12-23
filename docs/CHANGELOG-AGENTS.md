@@ -18,3 +18,6 @@ Format: `YYYY-MM-DD · agent/tool · files · summary (commit)`.
 - 2026-12-23 · Claude (Claude Code) · CLAUDE.md, docs/CHANGELOG-AGENTS.md (new) · Rule 13: agents fetch + read all-branch log before editing and log every change here (e0bbcc3)
 - 2026-12-23 · Claude (Claude Code) · nexus.js, store.js, manual.js, all room pages (cache tags) · Media Nexus offline mode: saved feeds shown as CACHED/STALE, Feeds live/off switch, offline-aware polling; nexus-countries.js tag fixed (ff020a3)
 - 2026-12-23 · Claude (Claude Code) · app/ (new), .github/workflows/desktop-app.yml (new), tests/storage-keys.test.mjs, docs/DESKTOP-APP.md (new) · Tauri desktop shell + macOS .dmg CI on branch claude/tauri-shell; baseline 23a0004 recorded (622f9a9, 5b2b673)
+- 2026-12-22 (US date) · Claude · menubar.js, starmap.js, nav/galaxy.json, all pages (cache tags), tests/lights-and-galaxy.test.mjs (new) · Black Hiveport/Library/Lounge on Macs fixed (shadow lights off in Full mode); Unknown 01-04 removed from the galaxy map
+- 2026-12-22 (US date) · Claude · docs/PRODUCT-DIRECTION.md (new), CLAUDE.md (docs map) · Mac app direction, settled decisions and order of work, from the roadmap audit
+- 2026-12-23 · Claude · merge of claude/hello-mssbj4 into claude/tauri-shell · Mac app now includes the Hiveport/Library/Lounge shadow fix and the galaxy map without Unknown 01-04

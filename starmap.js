@@ -79,7 +79,7 @@
   addEventListener('touchmove', function (e) { if (state !== 'on' || e.touches.length !== 2) return; var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) zoom = Math.max(0.6, Math.min(1.6, zoom * d / pinch)); pinch = d; }, { passive: true });
   addEventListener('touchend', function () { pinch = 0; }, { passive: true });
   AFRAME.registerComponent('wf-starmap', {
-    init: function () { sc = this.el; var self = this; fetch('nav/galaxy.json?v=2').then(function (r) { return r.json(); }).then(function (G) { build(G); }); lectern(); },
+    init: function () { sc = this.el; var self = this; fetch('nav/galaxy.json?v=3').then(function (r) { return r.json(); }).then(function (G) { build(G); }); lectern(); },
     tick: function (t) {
       if (lectern.halo) lectern.halo.material.opacity = 0.4 + 0.25 * Math.sin(t / 400);
       if (!gal || state === 'off') return; var lc = look(), k;
