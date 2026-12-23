@@ -47,6 +47,7 @@ Dark gunmetal interiors with pale-blue/white light; copper exteriors, droids, ca
 - All persistence goes through one registry module (`WF_STORE`, part of Wayfarer Core): scopes device / progress / session / private; local-first, offline-safe sync of progress keys only.
 
 ## Docs map
+- `docs/PRODUCT-DIRECTION.md` — where the project is going (offline Mac app over the user's vault), settled decisions, order of work
 - `docs/BACKLOG.md` — authoritative open work, P0–P3, status/dependencies/acceptance
 - `docs/ARCHITECTURE.md` — layout, scripts, collision, NPCs, storage, deployment, tests
 - `docs/DESIGN.md` — style authority, glass UI, HUD, references, rejected directions
