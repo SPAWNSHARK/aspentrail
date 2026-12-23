@@ -15,3 +15,5 @@ Format: `YYYY-MM-DD · agent/tool · files · summary (commit)`.
 - 2026-12-22 · other agent · nexus-countries.js (new) · Bundled Natural Earth borders and dated country statistics (0d65fa2)
 - 2026-12-22 · other agent · nexus.js · Linked globe, country feeds, UTC timeline and polar ceiling (0f26bd1)
 - 2026-12-22 · other agent · media.html · Country selection enabled; dashboard assets refreshed (613a7f8)
+- 2026-12-23 · Claude (Claude Code) · CLAUDE.md, docs/CHANGELOG-AGENTS.md (new) · Rule 13: agents fetch + read all-branch log before editing and log every change here (e0bbcc3)
+- 2026-12-23 · Claude (Claude Code) · nexus.js, store.js, manual.js, all room pages (cache tags) · Media Nexus offline mode: saved feeds shown as CACHED/STALE, Feeds live/off switch, offline-aware polling; nexus-countries.js tag fixed (ff020a3)
