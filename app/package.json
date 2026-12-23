@@ -1,0 +1,19 @@
+{
+  "name": "ss-wayfarer-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Tauri desktop shell for the SS Wayfarer static site (macOS first). See docs/DESKTOP-APP.md.",
+  "type": "module",
+  "scripts": {
+    "prepare-site": "node prepare-site.mjs",
+    "dev": "node prepare-site.mjs && tauri dev",
+    "build": "node prepare-site.mjs && tauri build --bundles dmg",
+    "smoke": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "aframe": "1.5.0",
+    "playwright": "1.57.0",
+    "three": "0.128.0"
+  }
+}

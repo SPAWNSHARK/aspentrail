@@ -1,0 +1,5 @@
+dist/
+node_modules/
+smoke-out/
+src-tauri/target/
+src-tauri/gen/

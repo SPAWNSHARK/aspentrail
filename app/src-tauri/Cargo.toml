@@ -1,0 +1,21 @@
+[package]
+name = "ss-wayfarer"
+version = "0.1.0"
+description = "SS Wayfarer desktop app (Tauri shell around the static site)"
+edition = "2021"
+rust-version = "1.92"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Default features minus "compression": the ship's ~200 MB of models, textures and audio are
+# embedded as-is (most are already compressed), which keeps release builds fast. The .dmg is compressed anyway.
+# "devtools" turns on right-click > Inspect Element in the test build, for debugging rooms in WKWebView.
+tauri = { version = "=2.13.1", default-features = false, features = ["wry", "common-controls-v6", "dynamic-acl", "x11", "dbus", "devtools"] }
+
+[profile.release]
+codegen-units = 16
+lto = false
+strip = true

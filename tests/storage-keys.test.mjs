@@ -1,6 +1,6 @@
 // WF_STORE: every saved key is registered, nothing else touches browser storage directly, and old saves carry over.
 import test from 'node:test'; import assert from 'node:assert'; import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
-const SKIP = /^(node_modules|reference|tests|docs|tools|\..*)$/;   // reference/ holds vendored packs no page loads
+const SKIP = /^(node_modules|reference|tests|docs|tools|app|\..*)$/;   // reference/ holds vendored packs no page loads; app/ is the desktop shell + its generated site copy
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => SKIP.test(e.name) ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : /\.(m?js|html)$/.test(e.name) ? [path.join(d, e.name)] : []);
 const files = walk('.'), src = Object.fromEntries(files.map(f => [f, fs.readFileSync(f, 'utf8')]));
 function boot(disk = {}, { full = false } = {}) {

@@ -1,0 +1,87 @@
+# SS Wayfarer desktop app (Tauri). Builds unsigned (ad-hoc signed) macOS .dmg files on GitHub's Mac
+# runners and runs an offline smoke test of the bundled site on Linux. Download the .dmg from the run's
+# "Artifacts" section. No secrets, signing certificates or notarization are used. See docs/DESKTOP-APP.md.
+name: Desktop app
+
+on:
+  push:
+    branches: ['claude/tauri-shell']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-smoke:
+    name: Offline smoke test (Linux, headless)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned tools
+        working-directory: app
+        run: npm ci
+      - name: Build app/dist (local A-Frame and three.js)
+        working-directory: app
+        run: node prepare-site.mjs
+      - name: Install headless browsers
+        working-directory: app
+        run: npx playwright install --with-deps chromium webkit
+      - name: Open every page with the network cut off
+        working-directory: app
+        run: node smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-smoke-report
+          path: app/smoke-out/
+          retention-days: 14
+
+  macos-dmg:
+    name: macOS .dmg (${{ matrix.label }})
+    runs-on: macos-14
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            label: Apple Silicon
+            artifact: SS-Wayfarer-macOS-AppleSilicon
+          - target: x86_64-apple-darwin
+            label: Intel
+            artifact: SS-Wayfarer-macOS-Intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust toolchain (pinned in app/src-tauri/rust-toolchain.toml)
+        working-directory: app/src-tauri
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
+          rustc --version
+      - name: Install pinned tools
+        working-directory: app
+        run: npm ci
+      - name: Build app/dist (local A-Frame and three.js)
+        working-directory: app
+        run: node prepare-site.mjs
+      - name: Build the app and .dmg
+        working-directory: app
+        run: npx tauri build --target ${{ matrix.target }} --bundles dmg --ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: app/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
