@@ -29,6 +29,7 @@ A personal dashboard built as a 3D walkable spaceship (SS Wayfarer). Walk the at
 12. Git: separate commits for docs vs gameplay; end commit messages with
     `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_015swmRVpJVpNi9d6qbqqzTD`.
     Push: `git push -q origin HEAD:claude/hello-mssbj4`.
+13. **More than one AI agent edits this repo.** Before editing: `git fetch` and read `git log --all -15` (every branch) so you build on the other agent's work. After each change: append one line to `docs/CHANGELOG-AGENTS.md` (date · agent/tool · files · one-line summary) in the same push.
 
 ## Current architecture (1-minute version; detail in docs/ARCHITECTURE.md)
 - Split-level ship: upper deck (Bridge bow · Holodeck/Quarters port · Lounge/Media starboard · atrium hall · Library aft) and lower deck (Firefly hangar · Medbay · Xeno · Mess · Armory · Core) joined by two stair flights in the Library-end shaft. Bow = −Z; upper floor y 0, lower y −5.95.
@@ -51,6 +52,7 @@ Dark gunmetal interiors with pale-blue/white light; copper exteriors, droids, ca
 - `docs/DESIGN.md` — style authority, glass UI, HUD, references, rejected directions
 - `docs/KNOWN_ISSUES.md` — open bugs, device-unverified items, pitfalls, failed approaches
 - `docs/CHANGELOG.md` — condensed chronological history with verification tags
+- `docs/CHANGELOG-AGENTS.md` — one line per change, per agent (rule 13)
 - `docs/HISTORY.md` — verbatim archive of the former CLAUDE.md (do not edit)
 - `reference/` — art direction images and vendored packs' READMEs; `tools/` — portal/map/icon scripts
 
