@@ -107,54 +107,6 @@
    "destinations": [
     "Hiveport"
    ]
-  },
-  {
-   "id": "UNK_1",
-   "name": "Unknown 01",
-   "position": [
-    -55,
-    3,
-    31
-   ],
-   "faction": "Uncharted",
-   "starColor": "#8799ae",
-   "destinations": []
-  },
-  {
-   "id": "UNK_2",
-   "name": "Unknown 02",
-   "position": [
-    5,
-    7,
-    49
-   ],
-   "faction": "Uncharted",
-   "starColor": "#8799ae",
-   "destinations": []
-  },
-  {
-   "id": "UNK_3",
-   "name": "Unknown 03",
-   "position": [
-    62,
-    -2,
-    4
-   ],
-   "faction": "Uncharted",
-   "starColor": "#8799ae",
-   "destinations": []
-  },
-  {
-   "id": "UNK_4",
-   "name": "Unknown 04",
-   "position": [
-    -35,
-    -5,
-    -48
-   ],
-   "faction": "Uncharted",
-   "starColor": "#8799ae",
-   "destinations": []
   }
  ],
  "destinations": [
