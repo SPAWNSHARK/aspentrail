@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: desktop-app-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   offline-smoke:
@@ -46,7 +46,7 @@ jobs:
 
   macos-dmg:
     name: macOS .dmg (${{ matrix.label }})
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 75
     strategy:
       fail-fast: false
