@@ -30,6 +30,11 @@
     ['Crew Lounge', [
       'Alien aquarium in the port wall: glowing fish, a drifting ray, swaying kelp. Star-fire hearth on the starboard wall. Brass pendants over the table, bar cabinet by the door. Alien TV on the window wall (tap to change channel), Starjack on the coffee table.'
     ]],
+    ['Media Nexus', [
+      'Black operations room on the starboard side: sit in the one seat and tap the big screen for the world map, globe and live public feeds (news, quakes, hazards, flights, sea, weather, the ISS, markets). Tap a country to inspect it.',
+      'Offline mode: with no signal, the screens keep the last feeds saved on this device, marked CACHED or STALE with the time they were fetched. The map and country borders always work.',
+      'Feeds live / Feeds off (top bar of the big screen) stops every web request until you switch it back on.'
+    ]],
     ['Getting around', [
       'Phone: left glass stick walks, right stick looks. Desktop: WASD / arrows walk, drag (or click to lock the mouse) to look.',
       'Top bar: clock and credits on the left (display only); icons for Halcyon (brain) · deck map · settings. The big AGENDA button at the bottom centre opens one menu: Deck Map, Halcyon, Manual, Weapons, Ammo and Settings, plus the GOALS, CARGO, SCIENCE, OUTFIT, HUB and ORDERS tabs. The settings menu holds sound on/off, this manual (the ? row), thumbstick size (S / M / L) and opacity, VR / gyro look, level the view, and 1st / 3rd person.',
@@ -127,7 +132,7 @@
   /* Dec 9: tile grid. 8 group tiles -> (if the group has several sections) a list of sections -> short pages of at most 4 bullets with a pager. Section text is unchanged. */
   var G = [
     ['Basics', 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', ['Getting around', 'Settings: Performance & Cardboard VR', 'Credits, rank & daily goals']],
-    ['The ship', 'M3 14l4-6h10l4 6-4 3H7zM9 8V5h6v3', ['The Atrium', 'The Library & The Core', 'Holodeck', 'Firefly cabin', 'Repairs']],
+    ['The ship', 'M3 14l4-6h10l4 6-4 3H7zM9 8V5h6v3', ['The Atrium', 'The Library & The Core', 'Holodeck', 'Media Nexus', 'Firefly cabin', 'Repairs']],
     ['Command & flight', 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0', ['The helm (Command Bridge)', 'Flight Mode (the captain’s chair)', 'Red alert & light-speed escapes']],
     ['Halcyon', 'M8 6a3 3 0 1 0 0 6M16 6a3 3 0 1 1 0 6M8 12a3 3 0 1 0 0 6M16 12a3 3 0 1 1 0 6M12 5v14', ['Halcyon, the ship’s mind']],
     ['Crew & pets', 'M9 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 10a2.5 2.5 0 1 0 0-5M17 14c3 0 4 2 4 5', ['The crew', 'Droid crew (V2)', 'Crew life (cats + droids)', 'The cats']],

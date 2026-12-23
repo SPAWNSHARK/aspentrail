@@ -87,6 +87,31 @@ window.createMediaNexus = function (THREE, tune) {
   channels.forEach((ch,i)=>{ch.glow=palette[i];ch.all=[];ch.original={url:ch.url,parse:ch.parse,label:ch.label,source:ch.source,home:ch.home};});
   const scope=()=>region?.name || 'Global overview';
   const within=(c,p)=>!!c && !!p && pen.isPointInPath(c.path,1080+p[0]*6,540-p[1]*6,'evenodd');
+  // Offline mode: the last good copy of every global feed is kept on the phone (WF_STORE) and shown, marked CACHED/STALE with its date,
+  // whenever the network is down or feeds are switched off. 'Feeds off' (dialog bar), window.WF_OFFLINE=true or ?feeds=off stop every request.
+  const S=window.WF_STORE, CACHE_KEY='wf-nexus-cache-v1', OFF_KEY='wf-nexus-offline', regional=[1,2,3,7,9];
+  let feedsOff=!!S?.get(OFF_KEY,false) || window.WF_OFFLINE===true || /[?&]feeds=off\b/.test(location.search);
+  const online=()=>!feedsOff && navigator.onLine!==false;
+  const stamp=t=>Date.now()-t>12*3600000?new Date(t).toISOString().slice(5,16).replace('T',' '):clock(t);
+  function remember(ch) {
+    const i=channels.indexOf(ch);
+    if(!S || i<1 || (region && regional.includes(i)) || Date.now()-(ch.kept||0)<300000) return;
+    ch.kept=Date.now();
+    S.update(CACHE_KEY,o=>{
+      o=o&&typeof o==='object'?o:{};
+      o[i]={time:ch.time,rows:ch.all.slice(0,40).map(({title,link,point,metric,at})=>({title,link,point,metric,at}))};
+      return o;
+    },{});
+  }
+  {
+    const kept=S?.get(CACHE_KEY,{})||{};
+    channels.forEach((ch,i)=>{
+      const k=i&&kept[i];
+      if(!k || !Array.isArray(k.rows) || !k.rows.length || !Number.isFinite(k.time)) return;
+      ch.all=annotate(ch,k.rows.filter(r=>r && typeof r.title==='string'));
+      ch.time=k.time;ch.state='Cached';filterRows(ch);
+    });
+  }
   function base() {
     const now=new Date(), key=(region?.code||'')+Math.floor(+now/60000);
     if(key===baseKey) return;
@@ -456,7 +481,7 @@ window.createMediaNexus = function (THREE, tune) {
     print(index(ix+1),pad+(big?10:5),big?66:47,big?42:29,'#071006',badge,true);
     print(((region ? ([4,8,10,11].includes(ix)?'GLOBAL':region.code)+' / ':'')+ch.label).toUpperCase(),pad+badge+14,big?69:48,big?52:33,white,big?893:470);
     const state=ch===map ? points().length+(points().length===1?' PLOT':' PLOTS') : ch.state==='Ready'?ch.rows.length+(ch.rows.length===1?' ITEM':' ITEMS'):ch.state.toUpperCase();
-    print(state,big?1116:585,big?62:45,big?31:21,ch.state==='Offline'?gold:accent,260,true);
+    print(state,big?1116:585,big?62:45,big?31:21,['Offline','Cached','Stale'].includes(ch.state)?gold:accent,260,true);
     if(ch===map) {
       if(big) {
         rect(0,0,w,h,ink);
@@ -497,7 +522,7 @@ window.createMediaNexus = function (THREE, tune) {
       }
       const bars=ch.rows.map(r=>r.metric).filter(Number.isFinite);
       const peak=Math.max(1,...bars.map(Math.abs));
-      const rows=ch.rows.length?ch.rows:[row(ch.state==='Connecting'?'Connecting to source…':ch.state==='Ready'?'No current reports':'Feed unavailable · automatic retry')];
+      const rows=ch.rows.length?ch.rows:[row(ch.state==='Connecting'?'Connecting to source…':ch.state==='Ready'?'No current reports':feedsOff?'Feeds off · offline mode':navigator.onLine===false?'No network · waiting for a connection':'Feed unavailable · automatic retry')];
       const limit=big?7:4;
       rows.slice(0,limit).forEach((r,i)=>{
         const y=(big?176:114)+i*(big?88:57);
@@ -509,7 +534,7 @@ window.createMediaNexus = function (THREE, tune) {
       const foot=big?775:314;
       rect(0,foot,w,h-foot,'#0c1c30');
       print(ch.source,pad,foot+(big?54:31),big?29:20,muted,big?916:480,true);
-      print(ch.time?clock(ch.time):'NO SIGNAL',big?1160:590,foot+(big?54:31),big?29:19,accent,260,true);
+      print(ch.time?stamp(ch.time):'NO SIGNAL',big?1160:590,foot+(big?54:31),big?29:19,accent,260,true);
     }
     texture.needsUpdate=true;
   }
@@ -530,6 +555,14 @@ window.createMediaNexus = function (THREE, tune) {
   picker.onchange=()=>tune(picker.selectedIndex);
   const home=node('button',bar,'Map',control);
   home.onclick=()=>tune(0);
+  const live=node('button',bar,'',control);
+  const liveLabel=()=>{live.textContent=feedsOff?'Feeds off':'Feeds live';live.style.color=feedsOff?gold:cyan;};
+  liveLabel();
+  live.onclick=()=>{
+    feedsOff=!feedsOff;S?.set(OFF_KEY,feedsOff);liveLabel();
+    if(!feedsOff)channels.forEach(ch=>{ch.due=0;});
+    poll();refresh();
+  };
   node('button',bar,'Close',control).onclick=()=>dialog.close();
   const body=node('div',dialog,null,'padding:12px 16px 32px');
   const board=node('div',body,null,'font-family:"Arial Narrow",system-ui,sans-serif');
@@ -672,8 +705,9 @@ window.createMediaNexus = function (THREE, tune) {
     if(isMap) {
       dashboard();
       status.textContent='Drag to pan or rotate · Tap land to select a country · Dots open reports. Arcs connect countries named in the same headline. Shading shows current daylight. The timeline counts dated items in loaded feeds only.';
-      const down=channels.slice(1).filter(ch=>ch.state==='Offline'||ch.state==='Stale');
-      if(down.length)node('div',links,'Offline or stale · '+down.map(ch=>ch.label).join(' · '),'color:#ffc46c;font:13px monospace;margin:8px 0');
+      if(!online())node('div',links,(feedsOff?'Feeds off':'No network')+' · showing feeds saved on this device','color:#ffc46c;font:13px monospace;margin:8px 0');
+      const down=channels.slice(1).filter(ch=>ch.state==='Offline'||ch.state==='Stale'||ch.state==='Cached');
+      if(down.length)node('div',links,'Offline, saved or stale · '+down.map(ch=>ch.label).join(' · '),'color:#ffc46c;font:13px monospace;margin:8px 0');
       link(links,'Natural Earth ↗','https://www.naturalearthdata.com/');
       link(links,'Vessel traffic ↗','https://www.marinetraffic.com/');
       if(focus) {
@@ -688,7 +722,7 @@ window.createMediaNexus = function (THREE, tune) {
     }
   }
   function summary(ch) {
-    return (ch.state==='Ready'?ch.rows.length+' reports':ch.state)+(ch.time?' · fetched '+clock(ch.time):'');
+    return (ch.state==='Ready'?ch.rows.length+' reports':ch.state)+(ch.time?' · fetched '+stamp(ch.time):'');
   }
   function showRow({r,ch}) {
     const d=node('div',list,null,'padding:12px 0;border-top:1px solid #283a23;overflow-wrap:anywhere');
@@ -734,6 +768,7 @@ window.createMediaNexus = function (THREE, tune) {
       ch.all=annotate(ch,rows.filter(r=>typeof r.title==='string' && r.title.length).slice(0,300));
       filterRows(ch);
       ch.state='Ready'; ch.time=Date.now();
+      remember(ch);
     } catch {
       if(ch.pending!==controller) return;
       ch.state=ch===channels[3] && region && ch.all.length?'Baseline':ch.time?'Stale':'Offline';
@@ -749,6 +784,15 @@ window.createMediaNexus = function (THREE, tune) {
   function poll() {
     if(!active) return;
     const jobs=channels.slice(1);
+    if(!online()) {
+      let changed=false;
+      for(const ch of jobs) {
+        if(ch.pending){ch.pending.abort();ch.pending=null;}
+        if(ch.state==='Connecting'||ch.state==='Ready'){ch.state=ch.all.length?'Cached':'Offline';changed=true;}
+      }
+      if(changed)refresh();
+      return;
+    }
     const slots=3-jobs.filter(ch=>ch.pending).length;
     jobs.filter(ch=>!ch.pending && ch.due<=Date.now()).slice(0,slots).forEach(load);
   }
@@ -770,6 +814,8 @@ window.createMediaNexus = function (THREE, tune) {
   document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
   window.addEventListener('pagehide',stop);
   window.addEventListener('pageshow',start);
+  window.addEventListener('online',()=>{channels.forEach(ch=>{ch.due=0;});poll();});
+  window.addEventListener('offline',poll);
   return {channels,card,start,ceiling,entrance,
     select(i) {
       current=channels[i];picker.selectedIndex=i;focus=null;
