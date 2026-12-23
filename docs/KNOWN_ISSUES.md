@@ -21,6 +21,7 @@ Add new entries at the top of the relevant section. Mark each `open` / `device-u
 - Clip audit leftovers: one eye-close cell beside the atrium bow ammo console; Core door leaves just beyond the doorway trigger. Hiveport raycast audit not completed (walkable area measured identical to before).
 
 ## Recurring pitfalls (fixed once, will recur)
+- **Texture slots (Mac/iPhone = 16 per surface; headless Chromium here = 32):** headless renders CANNOT show this failure. Never set `castShadow = true` on room lights; count sampler uniforms per program instead of trusting a screenshot.
 - **Safari/Home Screen caching:** forgetting to bump `?v=` tags on ALL pages ships stale builds (atrium.js was on 3 different tags). Users must fully close/reopen the Home Screen app.
 - **Floors/walls look pale or pink:** warm hex lights tint reflective floors; point lights with `castShadow` overflow 32 texture units and walls render BLACK (pool lights must be forced `castShadow=false`); hangar-style light stacks overexpose any standard material even at near-black colour (use MeshLambert + low env, scale lights while aboard).
 - **THREE HSL/lum are linear:** sRGB 0x79 ≈ 0.19, so "lit colour" thresholds (>0.3) never match; use ~0.08.
