@@ -53,6 +53,7 @@ Dark gunmetal interiors with pale-blue/white light; copper exteriors, droids, ca
 - `docs/KNOWN_ISSUES.md` — open bugs, device-unverified items, pitfalls, failed approaches
 - `docs/CHANGELOG.md` — condensed chronological history with verification tags
 - `docs/CHANGELOG-AGENTS.md` — one line per change, per agent (rule 13)
+- `docs/DESKTOP-APP.md` — Tauri desktop app (macOS .dmg): baseline commit, build steps, CI, opening the unsigned app
 - `docs/HISTORY.md` — verbatim archive of the former CLAUDE.md (do not edit)
 - `reference/` — art direction images and vendored packs' READMEs; `tools/` — portal/map/icon scripts
 
