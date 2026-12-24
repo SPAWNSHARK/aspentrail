@@ -3,6 +3,7 @@
 Add new entries at the top of the relevant section. Mark each `open` / `device-unverified` / `fixed (keep as pitfall)`. Headless = Playwright + swiftshader, which is NOT representative of iPhone frame rate or Safari quirks.
 
 ## Open / unverified on device
+- Dec 24 Library vault graph (holograph.js): headless only. Watch on iPhone: frame rate while the graph settles (O(n²) layout, 220 nodes max on phones), label overlap, tap-to-pick accuracy, and that drags spin the graph without turning the view. The old star map (starmap.js) is no longer in the Library.
 - **Lounge TV on iPhone** (Dec 23, device-unverified): the user saw a tiny garbled copy of the show with black areas. Headless Chromium draws it cleanly, so the fix (CPU canvas via willReadFrequently, screen-matched 1024x482 canvas, cleared frame) needs a check in iPhone Safari and the Mac app.
 - **Dec 5 laser / kiosk / dispensers** (device-unverified): laser alignment, hold-fire on iOS, kiosk tap. In third person the beam is mostly hidden behind the Captain; the dot shows. Atrium deck map and portal photos not recaptured since the kiosk.
 - **Captain's Manual stale route** (open): the Atrium section says you can walk past either side of the Library door; headless raycast at body height finds a wall there.
