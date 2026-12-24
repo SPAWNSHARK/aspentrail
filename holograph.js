@@ -2,8 +2,8 @@
 // actually be all files and this can function more so like the graph node viewer function in obsidian. You could replace the
 // starmap orb in the center of the room with a floating holographic open book that once clicked causes you to look up and the
 // ceiling window then begins to display the graph node view of everything".
-// A copper emitter stands at the centre of the glass floor with an open book of light floating over it (a page turns now and
-// then). Tap it: a beam climbs to the dome, your view tilts up, and the graph grows under the glass: one dot per file, one line
+// A copper emitter stands at the centre of the glass floor with a purple open book of light floating and slowly turning over
+// it (a page turns now and then; user, Dec 24: "a floating purple holographic book that rotates"). Tap it: a beam climbs to the dome, your view tilts up, and the graph grows under the glass: one dot per file, one line
 // per link, coloured by group, settling like Obsidian's graph view. Drag to spin, pinch / wheel to zoom, tap a dot to see what
 // it is (its links light up), tap the empty sky to clear, ✕ to close.
 // Where the graph comes from: window.WF_LIBRARY_GRAPH.load() -> Promise<graph | null>. The Mac app sets it (the open vault, read
@@ -36,12 +36,12 @@
   // ---------- the open book of light ----------
   function pageTex(right) {
     var c = document.createElement('canvas'); c.width = 256; c.height = 352; var x = c.getContext('2d');
-    x.strokeStyle = 'rgba(160,250,255,.9)'; x.lineWidth = 4; x.strokeRect(6, 6, 244, 340);
-    x.fillStyle = 'rgba(160,250,255,.75)';
+    x.strokeStyle = 'rgba(214,190,255,.9)'; x.lineWidth = 4; x.strokeRect(6, 6, 244, 340);
+    x.fillStyle = 'rgba(214,190,255,.75)';
     var sd = right ? 11 : 5; function r() { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }
     if (right) {   // a little graph drawn on the right page
       var p = []; for (var i = 0; i < 9; i++) p.push([40 + r() * 176, 150 + r() * 160]);
-      x.lineWidth = 2; x.strokeStyle = 'rgba(160,250,255,.6)'; x.beginPath(); for (i = 1; i < p.length; i++) { var j = Math.floor(r() * i); x.moveTo(p[i][0], p[i][1]); x.lineTo(p[j][0], p[j][1]); } x.stroke();
+      x.lineWidth = 2; x.strokeStyle = 'rgba(214,190,255,.6)'; x.beginPath(); for (i = 1; i < p.length; i++) { var j = Math.floor(r() * i); x.moveTo(p[i][0], p[i][1]); x.lineTo(p[j][0], p[j][1]); } x.stroke();
       p.forEach(function (q) { x.beginPath(); x.arc(q[0], q[1], 5 + r() * 6, 0, 6.3); x.fill(); });
       for (i = 0; i < 6; i++) x.fillRect(28, 34 + i * 17, 60 + r() * 140, 6);
     } else for (var k = 0; k < 15; k++) x.fillRect(28, 30 + k * 20, (k % 5 === 4 ? 80 : 150) + r() * 50, 6);
@@ -68,25 +68,25 @@
     var cu = new THREE.MeshStandardMaterial({ color: 0xc8743a, roughness: 0.32, metalness: 0.9 });
     var prof = [[0, 0], [0.4, 0], [0.42, 0.05], [0.22, 0.14], [0.11, 0.48], [0.13, 0.8], [0.3, 0.88], [0.32, 0.93], [0, 0.93]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
     g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 40), cu));
-    var lens = new THREE.Mesh(new THREE.CircleGeometry(0.27, 40), new THREE.MeshBasicMaterial({ color: 0x5ee7ff, transparent: true, opacity: 0.9, toneMapped: false })); lens.rotation.x = -Math.PI / 2; lens.position.y = 0.935; g.add(lens);
-    var cone = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.22, 0.56, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x5ee7ff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); cone.position.y = 1.22; g.add(cone);
-    var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot(), color: 0x5ee7ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); halo.position.y = 1.45; halo.scale.set(1.9, 1.9, 1); g.add(halo);
+    var lens = new THREE.Mesh(new THREE.CircleGeometry(0.27, 40), new THREE.MeshBasicMaterial({ color: 0xb08cff, transparent: true, opacity: 0.9, toneMapped: false })); lens.rotation.x = -Math.PI / 2; lens.position.y = 0.935; g.add(lens);
+    var cone = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.22, 0.56, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xb08cff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); cone.position.y = 1.22; g.add(cone);
+    var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot(), color: 0xb08cff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); halo.position.y = 1.45; halo.scale.set(1.9, 1.9, 1); g.add(halo);
     var bk = new THREE.Group(); bk.position.y = 1.5; g.add(bk);
-    var tilt = new THREE.Group(); tilt.rotation.x = 0.95; bk.add(tilt);   // the open pages lean toward whoever looks (the book turns to face you)
-    function mat(t) { return new THREE.MeshBasicMaterial({ map: t, color: 0x9ff8ff, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); }
+    var tilt = new THREE.Group(); tilt.rotation.x = 0.6; bk.add(tilt);   // the open pages lean back a little, like a book on a stand
+    function mat(t) { return new THREE.MeshBasicMaterial({ map: t, color: 0xd2b8ff, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); }
     var L = mat(pageTex(false)), Rt = mat(pageTex(true));
-    tilt.add(pageMesh(L, -1)); tilt.add(pageMesh(Rt, 1)); tilt.add(outline(-1, 0x9ff8ff)); tilt.add(outline(1, 0x9ff8ff));
+    tilt.add(pageMesh(L, -1)); tilt.add(pageMesh(Rt, 1)); tilt.add(outline(-1, 0xd2b8ff)); tilt.add(outline(1, 0xd2b8ff));
     var spine = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, PH, 6), new THREE.MeshBasicMaterial({ color: 0xffd39a, toneMapped: false })); spine.rotation.x = Math.PI / 2; tilt.add(spine);
     // the page that turns now and then (flat, pivots on the spine)
     var fg = new THREE.PlaneGeometry(PW, PH); fg.translate(PW / 2, 0, 0); fg.rotateX(-Math.PI / 2);
-    var flipM = new THREE.MeshBasicMaterial({ color: 0xbffcff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    var flipM = new THREE.MeshBasicMaterial({ color: 0xe6d8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
     var flip = new THREE.Mesh(fg, flipM); flip.position.y = 0.01; tilt.add(flip);
     // motes rising from the emitter into the pages
     var N = 36, mp = new Float32Array(N * 3), seed = 3; function r() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
     for (var i = 0; i < N; i++) mp.set([(r() - 0.5) * 0.5, r(), (r() - 0.5) * 0.5], i * 3);
     var mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
-    var motes = new THREE.Points(mg, new THREE.PointsMaterial({ map: dot(), color: 0x9ff8ff, size: 0.035, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); g.add(motes);
-    var c = document.createElement('canvas'); c.width = 512; c.height = 96; var x = c.getContext('2d'); x.fillStyle = '#d8fbff'; x.font = '700 44px -apple-system, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText('✦ VAULT GRAPH ✦', 256, 62);
+    var motes = new THREE.Points(mg, new THREE.PointsMaterial({ map: dot(), color: 0xd2b8ff, size: 0.035, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); g.add(motes);
+    var c = document.createElement('canvas'); c.width = 512; c.height = 96; var x = c.getContext('2d'); x.fillStyle = '#e8dcff'; x.font = '700 44px -apple-system, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText('✦ VAULT GRAPH ✦', 256, 62);
     var tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace; var sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: tt, transparent: true, depthWrite: false })); sign.position.y = 2.25; sign.scale.set(1.3, 0.24, 1); g.add(sign);
     sc.object3D.add(g);
     hit = document.createElement('a-entity'); hit.setAttribute('class', 'interactive clickable'); hit.setObject3D('mesh', new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 2.1, 16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
@@ -96,7 +96,7 @@
   function animBook(t) {
     if (!book) return; var s = t / 1000;
     book.bk.position.y = 1.5 + Math.sin(s * 1.3) * 0.035;
-    if (sc.camera) { var cp = new THREE.Vector3(); sc.camera.getWorldPosition(cp); var want = Math.atan2(cp.x - CFG.x, cp.z - CFG.z) + Math.sin(s * 0.5) * 0.25, d = want - book.bk.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); book.bk.rotation.y += d * 0.04; }
+    book.bk.rotation.y = s * 0.3;   // the book turns slowly, all the way round (user, Dec 24: "a floating purple holographic book that rotates")
     var sh = 0.55 + 0.07 * Math.sin(s * 7.1) + 0.04 * Math.sin(s * 23); book.L.opacity = sh; book.Rt.opacity = sh;   // hologram shimmer
     book.halo.material.opacity = 0.35 + 0.2 * Math.sin(s * 2.4); book.cone.material.opacity = 0.09 + 0.04 * Math.sin(s * 3.1);
     var k = (s % 7) / 2.4; if (k < 1) { book.flip.rotation.z = 0.22 + (Math.PI - 0.44) * (k * k * (3 - 2 * k)); book.flipM.opacity = 0.5 * Math.sin(k * Math.PI); } else book.flipM.opacity = 0;
@@ -292,7 +292,7 @@
   AFRAME.registerComponent('wf-holograph', {
     init: function () {
       sc = this.el; root = new THREE.Group(); root.position.set(CFG.x, Y, CFG.z); root.userData.noCollide = true; root.userData.v8Skip = true; sc.object3D.add(root);
-      beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.22, 1, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x5ee7ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.22, 1, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xb08cff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
       beam.position.set(CFG.x, 1.5, CFG.z); beam.userData.noCollide = true; beam.userData.v8Skip = true; beam.visible = false; sc.object3D.add(beam);
       buildBook();
     },
