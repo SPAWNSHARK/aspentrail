@@ -16,7 +16,7 @@
 (function () {
   if (!window.AFRAME || !/library\.html/.test(location.pathname)) return;
   var THREE = AFRAME.THREE, sc = null, root = null, gfx = null, beam = null, book = null, hit = null, btn = null, card = null, chip = null;
-  var CFG = window.WF_HOLO_CFG || { x: 0, z: 0, Y: 6.1, R: 6.4, pitch: 1.25 }, Y = CFG.Y, PT = CFG.pitch, R = CFG.R;
+  var CFG = window.WF_HOLO_CFG || { x: 0, z: 0, Y: 6.1, R: 6.4, pitch: 1.3 }, Y = CFG.Y, PT0 = CFG.pitch, PT = PT0, R = CFG.R;
   var MOB = /iPhone|iPad|Android/.test(navigator.userAgent) || !!(window.WAYFARER && window.WAYFARER.mobile);
   var CAP = MOB ? 220 : 400, ECAP = MOB ? 900 : 2400, LBL = MOB ? 14 : 26, STEPS = 280, PER = MOB ? 3 : 6;
   var state = 'off', t0 = 0, prev = null, spin = 0, tilt = 0, zoom = 1, drag = null, pinch = 0, loading = null;
@@ -270,7 +270,7 @@
   function begin() {
     state = 'opening'; t0 = performance.now(); gfx.visible = true; window.WAYFARER.frozen = true; spin = 0; tilt = 0; zoom = 1;
     if (document.exitPointerLock && document.pointerLockElement) document.exitPointerLock();
-    var lc = look(); if (lc) { prev = { yaw: lc.yawObject.rotation.y, pitch: lc.pitchObject.rotation.x }; var cp = new THREE.Vector3(); sc.camera.getWorldPosition(cp); lc.yawObject.rotation.y = Math.atan2(-(CFG.x - cp.x), -(CFG.z - cp.z)); prev.lockYaw = lc.yawObject.rotation.y; }
+    var lc = look(); if (lc) { prev = { yaw: lc.yawObject.rotation.y, pitch: lc.pitchObject.rotation.x }; var cp = new THREE.Vector3(); sc.camera.getWorldPosition(cp); lc.yawObject.rotation.y = Math.atan2(-(CFG.x - cp.x), -(CFG.z - cp.z)); prev.lockYaw = lc.yawObject.rotation.y; PT = Math.max(0.45, Math.min(PT0, Math.atan2(Y - cp.y, Math.hypot(CFG.x - cp.x, CFG.z - cp.z)))); }   // aim at the graph's centre from wherever you stand
     if (window.WF_SOUND) { WF_SOUND.warpRise && WF_SOUND.warpRise(); WF_SOUND.droid && WF_SOUND.droid('scan', 0, 0.6); }
     ui(); btn.style.display = 'block'; showChip(); if (window.WF_LIFE) WF_LIFE.event('starmap');
     if (window.WF_SOUND && WF_SOUND.speak) WF_SOUND.speak('Vault graph projected.', 'ai');
