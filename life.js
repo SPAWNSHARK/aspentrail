@@ -302,14 +302,32 @@
   function wrapRot(svg) { var vb = svg.getAttribute('viewBox').split(' ').map(Number), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'rot'); while (svg.firstChild) g.appendChild(svg.firstChild); svg.appendChild(g); svg._rot = { g: g, w: vb[2], h: vb[3], cx: vb[0] + vb[2] / 2, cy: vb[1] + vb[3] / 2, cur: null, tgt: 0, k: 1, on: false }; mapAng = null; }
   function applyRot(svg) {
     var r = svg._rot; if (!r || mapAng == null) return; var d = (((-mapAng - rotCum) % 360) + 540) % 360 - 180; rotCum += d;
-    var rad = rotCum * Math.PI / 180, c = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad)), k = Math.min(1, r.w / (r.w * c + r.h * sn), r.h / (r.w * sn + r.h * c));
+    var rad = rotCum * Math.PI / 180, c = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad)), k = r.land ? 1 : Math.min(1, r.w / (r.w * c + r.h * sn), r.h / (r.w * sn + r.h * c));
     r.tgt = rotCum; r.k = k; if (r.cur === null) r.cur = rotCum;
     if (!r.on) { r.on = true; (function step() { if (!svg.isConnected) { r.on = false; return; } r.cur += (r.tgt - r.cur) * 0.2; if (Math.abs(r.tgt - r.cur) < 0.05) r.cur = r.tgt;
       r.g.setAttribute('transform', 'translate(' + r.cx + ' ' + r.cy + ') rotate(' + r.cur.toFixed(2) + ') scale(' + r.k.toFixed(3) + ') translate(' + (-r.cx) + ' ' + (-r.cy) + ')'); requestAnimationFrame(step); }()); }
     var m = ((rotCum % 360) + 360) % 360, flip = m > 100 && m < 260;
+    if (r.land) return landText(svg);
     Array.prototype.forEach.call(svg.querySelectorAll('text'), function (t) { if (t.__o === undefined) { t.__o = t.getAttribute('transform') || ''; try { var b = t.getBBox(); t.__c = [b.x + b.width / 2, b.y + b.height / 2]; } catch (e) { t.__c = [0, 0]; } }
       var want = flip ? t.__o + ' rotate(180 ' + t.__c[0].toFixed(1) + ' ' + t.__c[1].toFixed(1) + ')' : t.__o; if (want) t.setAttribute('transform', want); else t.removeAttribute('transform'); });
   }
+  // Dec 24 (user: "If in landscape mode (public site or Mac app) I want this turned sideways to fill the screen better"): in a window wider than tall
+  //   the deck map lies on its side, bow to the right, at full size. Plain labels (room names, crew, stairs) turn back to read level;
+  //   labels drawn along something (the atrium) keep reading along it, never upside down. Portrait keeps the old nose-down map untouched.
+  function isLand() { return window.innerWidth > window.innerHeight; }
+  function nAng(a) { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; }
+  function landText(svg) {
+    Array.prototype.forEach.call(svg.querySelectorAll('text'), function (t) {
+      if (t.__o === undefined) { t.__o = t.getAttribute('transform') || ''; var mm = /rotate\(\s*(-?[\d.]+)/.exec(t.__o); t.__a = mm ? +mm[1] : 0; try { var b = t.getBBox(); t.__c = [b.x + b.width / 2, b.y + b.height / 2]; } catch (e) { t.__c = [0, 0]; } }
+      var f = nAng(t.__a + rotCum), ex = t.__a === 0 ? nAng(-rotCum) : (f > 90 || f <= -90 ? 180 : 0);
+      var want = ex ? (t.__o + ' rotate(' + ex.toFixed(1) + ' ' + t.__c[0].toFixed(1) + ' ' + t.__c[1].toFixed(1) + ')').trim() : t.__o;
+      if (t.__w !== want) { t.__w = want; if (want) t.setAttribute('transform', want); else t.removeAttribute('transform'); } });
+  }
+  var LCX = 300, LCY = 516, LW = 920, LH = 510, drawnLand = null;   // landscape: what the side-on ship needs (880 × 480 map units) + margin, about its centre
+  function landVB(w, h) { var a = Math.max(0.5, w / Math.max(1, h)), W = LW, H = LH; if (a >= LW / LH) W = LH * a; else H = LW / a; return [LCX - W / 2, LCY - H / 2, W, H].map(function (v) { return +v.toFixed(1); }); }
+  (function () { var tm = 0; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () {
+    if (drawnLand === null || PAGE === 'hiveport' || !isOpen() || tab !== 'map') return; var L = isLand();
+    if (L !== drawnLand) render(); }, 220); }); })();   // same orientation: the map's own size watcher refits it (keeps zoom, pin and route)
   // ═══ UNIFIED DECK MAP (user + ChatGPT review, Nov 28) ═══
   // ONE ship coordinate system (layout.json metres: x starboard +, z aft +, bow = −z), ONE uniform scale, ONE hull, both decks bow-up.
   // Rooms come from layout.json (ship coords); furniture from maps/deck.json (upper, page-local → ship via XF) and maps/deck-lower.json (lower).
@@ -384,19 +402,20 @@
     var which = mapDeck || (onLower() ? 'lower' : 'upper');
     var tok = ++mapTok; mapData(function () { if (tok !== mapTok || !box || tab !== 'map' || !LAYOUT) return; drawDeck(which); });
   }
-  function mapSvg(vb) {
+  function mapSvg(vb, bg) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', vb); svg.setAttribute('class', 'map');
     var add = function (tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; };
     var V = vb.split(' ').map(Number), defs = add('defs', {});
     var g1 = add('pattern', { id: 'dg', width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, defs); add('path', { d: 'M8 0H0V8', fill: 'none', stroke: 'rgba(120,200,255,.07)', 'stroke-width': .6 }, g1);
     var g2 = add('pattern', { id: 'dgm', width: 80, height: 80, patternUnits: 'userSpaceOnUse', patternTransform: 'translate(' + (MOX % 80) + ' ' + (MOZ % 80) + ')' }, defs); add('path', { d: 'M80 0H0V80', fill: 'none', stroke: 'rgba(120,200,255,.15)', 'stroke-width': .8 }, g2);
     var hp = add('pattern', { id: 'dh', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs); add('path', { d: 'M0 0V5', stroke: 'rgba(127,227,255,.14)', 'stroke-width': .8 }, hp);
-    add('rect', { x: V[0], y: V[1], width: V[2], height: V[3], fill: '#0a1424' }); add('rect', { x: V[0], y: V[1], width: V[2], height: V[3], fill: 'url(#dg)' }); add('rect', { x: V[0], y: V[1], width: V[2], height: V[3], fill: 'url(#dgm)' });
+    var B = bg || V; add('rect', { x: B[0], y: B[1], width: B[2], height: B[3], fill: '#0a1424' }); add('rect', { x: B[0], y: B[1], width: B[2], height: B[3], fill: 'url(#dg)' }); add('rect', { x: B[0], y: B[1], width: B[2], height: B[3], fill: 'url(#dgm)' });
     return { svg: svg, add: add };
   }
   var C_HULL = '#c98a52', C_LINE = '#7fe3ff', C_BIO = '#4fbfa8', C_TXT = '#cfeeff', FONT = 'ui-monospace,Menlo,monospace';
   function drawDeck(which) {
-    var vbW = Math.max(488, Math.min(900, 876 * (window.innerWidth - 24) / Math.max(300, window.innerHeight - 330))), M = mapSvg((300 - vbW / 2).toFixed(1) + ' 62 ' + vbW.toFixed(1) + ' 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
+    var land = isLand(); drawnLand = land;
+    var vbW = Math.max(488, Math.min(900, 876 * (window.innerWidth - 24) / Math.max(300, window.innerHeight - 330))), M = land ? mapSvg(landVB(window.innerWidth - 24, Math.max(120, window.innerHeight - 330)).join(' '), [LCX - 1400, LCY - 1400, 2800, 2800]) : mapSvg((300 - vbW / 2).toFixed(1) + ' 62 ' + vbW.toFixed(1) + ' 876'), svg = M.svg, add = M.add, P = MP, eng = mapMode === 'eng', lower = which === 'lower', D1 = DECK, D2 = DECK2 || {};
     var IMG = !eng, PR = LAYOUT.deckProfiles, up = PR.upper, lo = PR.lower;   // IMG: maps/deck-<deck>.jpg = real 3D rooms rendered top-down (tools/render-room-top.js + assemble-deck.py); ENGINEERING uses the vector blueprint
     var ptsS = function (a) { return a.map(function (q) { var p = P(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
     var i0 = P(-30, -53); add('image', { href: 'maps/deck-' + (lower ? 'lower' : 'upper') + '.jpg?v=20261203dm1', x: i0[0], y: i0[1], width: 60 * MS, height: 110 * MS, preserveAspectRatio: 'none', 'pointer-events': 'none' });
@@ -455,11 +474,15 @@
       var m = P.apply(null, WF_SPEC.pt(sx, st.rc, (st.t0 + st.t1) / 2)), t = add('text', { x: m[0], y: m[1], 'text-anchor': 'middle', fill: '#ffd27a', 'font-size': 6.2, 'font-family': FONT, 'letter-spacing': 1, 'pointer-events': 'none' }); t.textContent = lower ? 'UP' : 'DOWN'; });
     if (eng) { for (z = -50; z <= 50; z += 10) { var gz = P(0, z), tk = add('text', { x: 66, y: gz[1] + 2, fill: 'rgba(207,238,255,.45)', 'font-size': 6, 'font-family': FONT }); tk.textContent = (z > 0 ? '+' : '') + z + ' m'; add('path', { d: 'M62 ' + gz[1] + 'H68', stroke: 'rgba(207,238,255,.4)', 'stroke-width': .6 }); } }
     // title block + compass + scale
-    add('circle', { cx: 84, cy: 100, r: 16, fill: 'none', stroke: 'rgba(207,238,255,.6)', 'stroke-width': .8 }); add('path', { d: 'M84 86 L89 106 L84 102 L79 106 Z', fill: C_TXT }); var nt = add('text', { x: 84, y: 82, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT }); nt.textContent = 'BOW';
+    var cpT = land ? { transform: 'translate(46 0)' } : {}, cpA = function (a) { for (var k in cpT) a[k] = cpT[k]; return a; };   // landscape: the compass sits below the metre ticks, BOW clear of its ring
+    add('circle', cpA({ cx: 84, cy: 100, r: 16, fill: 'none', stroke: 'rgba(207,238,255,.6)', 'stroke-width': .8 })); add('path', cpA({ d: 'M84 86 L89 106 L84 102 L79 106 Z', fill: C_TXT })); var nt = add('text', cpA({ x: 84, y: land ? 72 : 82, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 7, 'font-family': FONT })); nt.textContent = 'BOW';
     add('path', { d: 'M62 920H142M62 916V924M102 917V923M142 916V924', stroke: 'rgba(160,220,255,.8)', 'stroke-width': 1, fill: 'none' }); var sc = add('text', { x: 102, y: 934, 'text-anchor': 'middle', fill: C_TXT, 'font-size': 6.5, 'font-family': FONT }); sc.textContent = '10 m';
     var rt = add('g', { 'pointer-events': 'none' }), live = add('g', { 'pointer-events': 'none' }), goBar = el('div', 'go', ''), dest = mapDest;
     box.appendChild(el('p', 'sub', 'Tap a spot to plan a route, then GO · drag to pan · pinch to zoom'));
-    if (mapTop) { box.appendChild(mapTop); mapTop = null; } box.appendChild(svg); wrapRot(svg); mapAng = 180; applyRot(svg); mapZoom(svg); box.appendChild(goBar); var leg = el('p', 'sub', ''); box.appendChild(leg); var lgd = el('div', 'maplegend', ''); lgd.innerHTML = [['#ffe27a','You'],['#bfe9f7','Droid'],['#ffb36b','Cat'],['#ff6b6b','Fault'],['#ffd27a','Route']].map(function (k) { return '<span><i style="background:' + k[0] + '"></i>' + k[1] + '</span>'; }).join(''); box.appendChild(lgd); if (mapCtl) { var mb = el('div', 'mbar', ''), xb = box.querySelector('.x.mapx'); if (xb) mb.appendChild(xb); mb.appendChild(mapCtl); box.appendChild(mb); mapCtl = null; }
+    if (mapTop) { box.appendChild(mapTop); mapTop = null; } box.appendChild(svg); if (!land) { wrapRot(svg); mapAng = 180; applyRot(svg); mapZoom(svg); } box.appendChild(goBar); var leg = el('p', 'sub', ''); box.appendChild(leg); var lgd = el('div', 'maplegend', ''); lgd.innerHTML = [['#ffe27a','You'],['#bfe9f7','Droid'],['#ffb36b','Cat'],['#ff6b6b','Fault'],['#ffd27a','Route']].map(function (k) { return '<span><i style="background:' + k[0] + '"></i>' + k[1] + '</span>'; }).join(''); box.appendChild(lgd); if (mapCtl) { var mb = el('div', 'mbar', ''), xb = box.querySelector('.x.mapx'); if (xb) mb.appendChild(xb); mb.appendChild(mapCtl); box.appendChild(mb); mapCtl = null; }
+    if (land) { var sr = svg.getBoundingClientRect(); if (sr.width > 40 && sr.height > 40) svg.setAttribute('viewBox', landVB(sr.width, sr.height).join(' '));
+      wrapRot(svg); svg._rot.land = true; mapAng = -90; applyRot(svg); mapZoom(svg);
+      if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!svg.isConnected) { ro.disconnect(); return; } var q = svg.getBoundingClientRect(); if (q.width > 40 && q.height > 40 && svg._refit) svg._refit(landVB(q.width, q.height)); }); ro.observe(svg); } }
     function drawRoute() {
       while (rt.firstChild) rt.removeChild(rt.firstChild); goBar.style.display = dest ? 'flex' : 'none'; if (!dest) return; goBar.innerHTML = '';
       var rp = planRoute(dest), info = el('span', '', ''), go = el('button', 'on', 'GO'), clr = el('button', '', 'CLEAR');
@@ -571,6 +594,7 @@
     function set() { var k = Math.min(1, V[2] / V0[2]); V[0] = Math.max(V0[0] - 40, Math.min(V0[0] + V0[2] - V[2] + 40, V[0])); V[1] = Math.max(V0[1] - 40, Math.min(V0[1] + V0[3] - V[3] + 40, V[1])); svg.setAttribute('viewBox', V.join(' ')); }
     function zoom(f, cx, cy) { var nw = Math.max(V0[2] / 5, Math.min(V0[2], V[2] * f)), r = nw / V[2], nh = V[3] * r; V[0] = cx - (cx - V[0]) * r; V[1] = cy - (cy - V[1]) * r; V[2] = nw; V[3] = nh; set(); }
     function toV(e) { var r = svg.getBoundingClientRect(); return [V[0] + (e.clientX - r.left) / r.width * V[2], V[1] + (e.clientY - r.top) / r.height * V[3]]; }
+    svg._refit = function (nv) { var z = V[2] / V0[2], cx = V[0] + V[2] / 2, cy = V[1] + V[3] / 2; V0 = nv; V = [cx - nv[2] * z / 2, cy - nv[3] * z / 2, nv[2] * z, nv[3] * z]; set(); };   // landscape: the map's box changed size (GO bar, window resize)
     svg.addEventListener('wheel', function (e) { e.preventDefault(); var c = toV(e); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, c[0], c[1]); }, { passive: false });
     svg.addEventListener('pointerdown', function (e) { pts[e.pointerId] = [e.clientX, e.clientY]; moved = 0; svg._dragged = false; last = null; });
     svg.addEventListener('pointermove', function (e) { if (!pts[e.pointerId]) return; var ids = Object.keys(pts), prev = pts[e.pointerId]; pts[e.pointerId] = [e.clientX, e.clientY];
